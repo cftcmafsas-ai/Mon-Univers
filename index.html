@@ -147,7 +147,8 @@ body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;backg
 @media(max-width:700px){.control-shell{grid-template-columns:1fr;min-height:0}.control-rail{padding:12px;border-radius:18px;gap:10px}.rail-brand,.rail-bottom,.rail-group-label{display:none}.rail-links{display:flex;overflow-x:auto;padding-bottom:3px}.rail-links a{white-space:nowrap;padding:9px 11px}.rail-links a span{width:auto}.command-hero{grid-template-columns:1fr;min-height:0;padding:24px 20px}.holo-stage{height:195px;grid-row:1}.hero-copy{grid-row:2}.holo-core{width:115px;height:115px}.holo-orbit{width:170px;height:170px}.holo-orbit.two{width:210px;height:210px}.hero-copy h1{font-size:32px}.command-bar{align-items:flex-start;flex-direction:column}.command-actions{width:100%;flex-wrap:wrap}.dash-widget{grid-column:span 6;padding:14px}.dash-widget.wide,.dash-widget.full{grid-column:span 12}}
 @media(max-width:420px){.dash-widget{grid-column:span 12}.widget-links{grid-template-columns:repeat(3,1fr)}.hero-kpi{min-width:calc(50% - 6px)}}
 @media(prefers-reduced-motion:reduce){.holo-core,.holo-orbit,.holo-core:after{animation:none!important}}
-\n
+
+
 /* Logos vivants et lancement des espaces */
 .brand-logo.animated-mark{animation:markHover 4.8s ease-in-out infinite,markGlow 3.2s ease-in-out infinite}
 .app-icon{position:relative;animation:markHover 4.2s ease-in-out infinite,markGlow 3.4s ease-in-out infinite;transform-origin:50% 55%}
@@ -164,9 +165,44 @@ body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;backg
 @keyframes launchLift{0%{transform:translateY(0) scale(1)}65%{transform:translateY(-12px) scale(1.035)}100%{transform:translateY(-7px) scale(1.02)}}
 @media(prefers-reduced-motion:reduce){.animated-mark,.app-icon,.account-mark{animation:none!important}.launch-link.launching{animation:none!important}}
 
+
+/* V3 — hologram renforcé, icônes animées et transition d'ouverture */
+.holo-stage{isolation:isolate;border-radius:22px;background:radial-gradient(ellipse at 50% 52%,#39dfff20 0, #7564ff12 32%,transparent 68%)}
+.holo-stage:before,.holo-stage:after{content:"";position:absolute;left:50%;top:48%;width:205px;height:205px;border:1px solid #6beaff70;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 24px #54dfff55,inset 0 0 24px #54dfff24;animation:holoPulse 3.2s ease-in-out infinite;pointer-events:none}
+.holo-stage:after{width:300px;height:300px;border-color:#a28bff66;box-shadow:0 0 34px #8e73ff38,inset 0 0 30px #8e73ff1c;animation-delay:1.1s}
+.holo-core{width:178px;height:178px;background:radial-gradient(circle at 34% 27%,#fff 0 1.5%,#c9ffff 3%,#69efff 8%,#318edb 19%,#5247bd 39%,#172b70 58%,#081632 73%);box-shadow:0 0 18px 5px #70eaffb5,0 0 52px 18px #3daeff91,0 0 105px 38px #806cff70,0 0 165px 45px #35dfff30,inset -18px -18px 34px #02091e,inset 12px 10px 28px #d5ffffa6;animation:coreFloat 3.5s ease-in-out infinite,coreRadiance 2.4s ease-in-out infinite}
+.holo-core:before{inset:-28px;border-width:2px;border-color:#9df7ffcc;box-shadow:0 0 22px #65eaff88,inset 0 0 20px #65eaff55;animation:coreRing 10s linear infinite}
+.holo-core:after{inset:-52px;border-width:2px;border-color:#b3a2ffbb;box-shadow:0 0 30px #9b83ff80;animation:ringSpin 12s linear infinite}
+.holo-orbit{width:245px;height:245px;border-width:2px;border-color:#68edff88;box-shadow:0 0 28px #4ddfff55, inset 0 0 22px #4ddfff20;animation:ringSpin 14s linear infinite}
+.holo-orbit.two{width:300px;height:300px;border-width:1.5px;border-color:#a994ff88;box-shadow:0 0 34px #a18bff48;animation-duration:20s}
+.holo-point{width:10px;height:10px;box-shadow:0 0 10px 5px #5deaff,0 0 30px 12px #5deaff99;animation:pointBlink 1.8s ease-in-out infinite}
+.holo-caption{text-shadow:0 0 12px #68dfff;letter-spacing:2.5px}
+.widget-symbol{animation:markHover 3.6s ease-in-out infinite,markGlow 2.8s ease-in-out infinite}
+.widget-head .widget-symbol{flex:none}
+.rail-links a span{display:inline-block;animation:markGlow 3.1s ease-in-out infinite}
+.widget-link b{animation:markHover 3.3s ease-in-out infinite,markGlow 2.5s ease-in-out infinite}
+.app-icon,.account-mark,.access-icon,.widget-symbol{transform-origin:center}
+.app-link,.account-link{transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s,filter .25s}
+.app-link:hover,.account-link:hover{filter:brightness(1.16)}
+#open-transition{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:0;background:radial-gradient(circle at center,#62eaff55 0, #7166ff35 24%,#050b1b 78%);display:grid;place-items:center;transition:opacity .28s ease}
+#open-transition span{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:#d9fbff;text-shadow:0 0 22px #69eaff;opacity:0;transform:scale(.8);transition:all .28s ease}
+body.is-opening #open-transition{opacity:1}
+body.is-opening #open-transition span{opacity:1;transform:scale(1)}
+body.is-opening{overflow:hidden}
+body.is-opening .control-main{filter:blur(2px);transform:scale(.99);transition:filter .25s,transform .25s}
+.launch-link.launching{animation:launchLift .48s cubic-bezier(.2,.8,.2,1) both;z-index:5}
+@keyframes holoPulse{0%,100%{opacity:.42;scale:.92}50%{opacity:1;scale:1.08}}
+@keyframes coreRadiance{0%,100%{filter:brightness(1) saturate(1.1)}50%{filter:brightness(1.38) saturate(1.5)}}
+@keyframes coreRing{to{transform:rotateX(68deg) rotateZ(340deg)}}
+@keyframes pointBlink{0%,100%{opacity:.55;scale:.8}50%{opacity:1;scale:1.5}}
+@media(max-width:700px){.holo-stage:before{width:165px;height:165px}.holo-stage:after{width:225px;height:225px}.holo-core{width:128px;height:128px}.holo-orbit{width:185px;height:185px}.holo-orbit.two{width:225px;height:225px}}
+@media(prefers-reduced-motion:reduce){.holo-stage:before,.holo-stage:after,.holo-core,.holo-orbit,.holo-point,.widget-symbol,.rail-links a span,.widget-link b{animation:none!important}}
+
+ .section-arrive{animation:sectionArrive .85s ease both}@keyframes sectionArrive{0%{filter:brightness(1);box-shadow:0 0 0 transparent}35%{filter:brightness(1.35);box-shadow:0 0 36px #61dfff42}100%{filter:brightness(1);box-shadow:0 0 0 transparent}}
 </style>
 </head>
 <body>
+<div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
 <main class="shell">
 <header class="top">
   <div class="brand">
@@ -237,7 +273,8 @@ body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;backg
   <div class="quick-access"><a href="#applications">Explorer mes espaces ↗</a><a href="#entreprises">Configurer mon entreprise ↗</a><a href="#employes">Organiser mon équipe ↗</a></div>
  </div>
 </section>
-\n<nav class="nav" aria-label="Navigation principale">
+
+<nav class="nav" aria-label="Navigation principale">
   <a href="#accueil">Accueil</a><a href="#entreprises">Entreprises</a><a href="#applications">Mes sites</a><a href="#comptes">Mes comptes</a><a href="#employes">Mes employés</a><a href="#autorisations">Utilisateurs</a><a href="#securite">Sécurité</a>
 </nav>
 <section class="hero" id="accueil">
@@ -346,11 +383,35 @@ body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;backg
   document.querySelector('.control-shell').style.gridTemplateColumns=active?'1fr':'224px minmax(0,1fr)';
   e.currentTarget.textContent=active?'Quitter le focus':'Mode focus';
  });
+
+ // Transition visuelle avant l'ouverture d'un site ou d'un espace
+ document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('click',e=>{
+  if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  if(link.classList.contains('launching'))return;
+  link.classList.add('launching');
+  document.body.classList.add('is-opening');
+  const label=link.querySelector('h3,strong')?.textContent?.trim()||'Votre espace';
+  const caption=document.querySelector('#open-transition span');
+  if(caption)caption.textContent='Ouverture · '+label;
+  window.setTimeout(()=>{window.location.assign(link.href)},620);
+ }));
+ // Les liens internes ouvrent la section avec un effet de mise en évidence.
+ document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',()=>{
+  const target=document.querySelector(link.getAttribute('href'));
+  if(!target)return;
+  target.classList.remove('section-arrive');
+  void target.offsetWidth;
+  target.classList.add('section-arrive');
+  window.setTimeout(()=>target.classList.remove('section-arrive'),950);
+ }));
+
  const clock=document.getElementById('cockpit-clock');
  if(clock){const now=new Date();clock.textContent='Interface locale · '+now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
  document.querySelectorAll('.rail-links a').forEach(a=>a.addEventListener('click',()=>{
   document.querySelectorAll('.rail-links a').forEach(x=>x.classList.remove('active'));a.classList.add('active');
  }));
 })();
-</script>\n</body>
+</script>
+</body>
 </html>
