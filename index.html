@@ -209,6 +209,11 @@ body.is-opening .control-main{filter:blur(2px);transform:scale(.99);transition:f
 #open-transition{background:radial-gradient(circle at center,rgba(98,234,255,.28) 0,rgba(113,102,255,.12) 24%,transparent 68%)}
 body.is-opening{overflow-x:hidden;overflow-y:auto}body.is-opening .control-main{filter:none;transform:none}
 @media(prefers-reduced-motion:reduce){.app-icon,.app-icon:after{animation:none!important}}
+/* V5 — explosion lumineuse du logo avant le lancement de l’espace */
+.launch-link.launching .app-icon,.launch-link.launching .account-mark{position:relative;z-index:8;animation:logoExplosion .62s cubic-bezier(.16,.82,.22,1) both!important;}
+.launch-link.launching .app-icon:after{animation-duration:.62s;color:#fff;text-shadow:0 0 8px #fff,0 0 18px #ff5ecb,0 0 30px #ff28b8;}
+@keyframes logoExplosion{0%{transform:scale(1) rotate(0);filter:brightness(1);box-shadow:0 0 0 0 #ff55d000,0 0 12px #61dcff33}35%{transform:scale(1.65) rotate(-8deg);filter:brightness(1.8);box-shadow:0 0 0 9px #ff55d044,0 0 28px 10px #ff45c988,0 0 48px #6ceeff}68%{transform:scale(2.45) rotate(5deg);filter:brightness(2.1);box-shadow:0 0 0 19px #ff55d022,0 0 42px 18px #ff45c9aa,0 0 75px #6ceeff}100%{transform:scale(1.15);filter:brightness(1.35);box-shadow:0 0 0 30px #ff55d000,0 0 28px #ff45c966,0 0 46px #6ceeff66}}
+@media(prefers-reduced-motion:reduce){.launch-link.launching .app-icon,.launch-link.launching .account-mark{animation:none!important}}
 </style>
 </head>
 <body>
@@ -404,7 +409,7 @@ body.is-opening{overflow-x:hidden;overflow-y:auto}body.is-opening .control-main{
   const label=link.querySelector('h3,strong')?.textContent?.trim()||'Votre espace';
   const caption=document.querySelector('#open-transition span');
   if(caption)caption.textContent='Ouverture · '+label;
-  window.setTimeout(()=>{window.location.assign(link.href)},420);
+  window.setTimeout(()=>{window.location.assign(link.href)},680);
   window.setTimeout(()=>{if(document.visibilityState==='visible'&&document.body.classList.contains('is-opening'))resetOpening()},2200);
  }));
  // Les liens internes ouvrent la section avec un effet de mise en évidence.
