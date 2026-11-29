@@ -214,6 +214,36 @@ body.is-opening{overflow-x:hidden;overflow-y:auto}body.is-opening .control-main{
 .launch-link.launching .app-icon:after{animation-duration:.62s;color:#fff;text-shadow:0 0 8px #fff,0 0 18px #ff5ecb,0 0 30px #ff28b8;}
 @keyframes logoExplosion{0%{transform:scale(1) rotate(0);filter:brightness(1);box-shadow:0 0 0 0 #ff55d000,0 0 12px #61dcff33}35%{transform:scale(1.65) rotate(-8deg);filter:brightness(1.8);box-shadow:0 0 0 9px #ff55d044,0 0 28px 10px #ff45c988,0 0 48px #6ceeff}68%{transform:scale(2.45) rotate(5deg);filter:brightness(2.1);box-shadow:0 0 0 19px #ff55d022,0 0 42px 18px #ff45c9aa,0 0 75px #6ceeff}100%{transform:scale(1.15);filter:brightness(1.35);box-shadow:0 0 0 30px #ff55d000,0 0 28px #ff45c966,0 0 46px #6ceeff66}}
 @media(prefers-reduced-motion:reduce){.launch-link.launching .app-icon,.launch-link.launching .account-mark{animation:none!important}}
+
+/* V6 — navigation entièrement française et accès rapides animés */
+.widget-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+.widget-link,.quick-access a,.rail-links a{position:relative;overflow:hidden}
+.widget-link b{transition:transform .28s ease,filter .28s ease}
+.rail-links a.nav-clicked,.widget-link.nav-clicked,.quick-access a.nav-clicked{
+  animation:shortcutFlash .72s cubic-bezier(.2,.8,.2,1) both;
+  border-color:#83efff!important;
+  box-shadow:0 0 0 1px #65ddff55,0 0 25px #55dfff55,inset 0 0 20px #5feaff20!important;
+  color:#f3fdff!important;
+}
+.rail-links a.nav-clicked span,.widget-link.nav-clicked b{
+  animation:shortcutIcon .72s ease both;
+  color:#fff!important;
+  filter:drop-shadow(0 0 9px #67eaff);
+}
+.widget-link:active,.quick-access a:active,.rail-links a:active{transform:scale(.97)}
+@keyframes shortcutFlash{
+  0%{filter:brightness(1);transform:scale(1)}
+  35%{filter:brightness(1.65);transform:scale(1.035)}
+  100%{filter:brightness(1);transform:scale(1)}
+}
+@keyframes shortcutIcon{
+  0%{transform:scale(1) rotate(0)}
+  45%{transform:scale(1.45) rotate(12deg)}
+  100%{transform:scale(1) rotate(0)}
+}
+@media(max-width:700px){.widget-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.rail-links a.nav-clicked,.widget-link.nav-clicked,.quick-access a.nav-clicked,.rail-links a.nav-clicked span,.widget-link.nav-clicked b{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -253,7 +283,7 @@ body.is-opening{overflow-x:hidden;overflow-y:auto}body.is-opening .control-main{
 
 <section class="control-shell" id="cockpit">
  <aside class="control-rail">
-  <div class="rail-brand"><span>Command interface / 01</span><strong>MON ADMINISTRATION</strong></div>
+  <div class="rail-brand"><span>Interface de pilotage / 01</span><strong>MON ADMINISTRATION</strong></div>
   <div><div class="rail-group-label">Pilotage</div><nav class="rail-links" aria-label="Navigation du centre de contrôle">
    <a class="active" href="#cockpit"><span>⌘</span>Vue générale</a>
    <a href="#applications"><span>▦</span>Mes applications</a>
@@ -268,13 +298,13 @@ body.is-opening{overflow-x:hidden;overflow-y:auto}body.is-opening .control-main{
  <div class="control-main">
   <div class="command-bar">
    <div><small>Centre de contrôle / Tableau de bord</small><strong id="cockpit-clock">Système prêt · aperçu de l'interface</strong></div>
-   <div class="command-actions"><button class="cockpit-btn secondary" id="focus-toggle" type="button">Mode focus</button><button class="cockpit-btn" id="customize-toggle" type="button">✧ Personnaliser</button></div>
+   <div class="command-actions"><button class="cockpit-btn secondary" id="focus-toggle" type="button">Mode concentré</button><button class="cockpit-btn" id="customize-toggle" type="button">✧ Personnaliser</button></div>
   </div>
   <section class="command-hero">
    <div class="hero-copy"><div class="eyebrow">Interface de pilotage personnel</div><h1>Bienvenue dans<br>votre univers.</h1><p>Un poste de pilotage unique pour retrouver vos applications, organiser vos entreprises et configurer vos espaces de travail.</p>
     <div class="hero-kpis"><div class="hero-kpi"><strong>06</strong><span>Espaces répertoriés</span></div><div class="hero-kpi"><strong>01</strong><span>Administrateur principal</span></div><div class="hero-kpi"><strong>∞</strong><span>Espaces à organiser</span></div></div>
    </div>
-   <div class="holo-stage" aria-hidden="true"><div class="holo-orbit"></div><div class="holo-orbit two"></div><div class="holo-core"><span class="core-mark">⌘</span></div><i class="holo-point"></i><div class="holo-caption">Holographic command core</div></div>
+   <div class="holo-stage" aria-hidden="true"><div class="holo-orbit"></div><div class="holo-orbit two"></div><div class="holo-core"><span class="core-mark">⌘</span></div><i class="holo-point"></i><div class="holo-caption">Noyau holographique</div></div>
   </section>
   <div class="customize-note" id="customize-note">Mode personnalisation activé : fais glisser les panneaux pour les réorganiser. Utilise × pour masquer un panneau. Tes préférences seront conservées sur cet appareil.</div>
   <section class="dash-grid" id="dash-grid" aria-label="Widgets du tableau de bord personnalisable">
@@ -283,7 +313,7 @@ body.is-opening{overflow-x:hidden;overflow-y:auto}body.is-opening .control-main{
    <article class="dash-widget" draggable="true" data-widget="company"><div class="widget-head"><span>Espace entreprise</span><div class="widget-symbol">⌂</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">À configurer</div><div class="widget-desc">Nom, logo et coordonnées personnalisables après activation.</div></article>
    <article class="dash-widget" draggable="true" data-widget="team"><div class="widget-head"><span>Équipe & collaborateurs</span><div class="widget-symbol">♙</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">En préparation</div><div class="widget-desc">Invitations, fiches employés et gestion des rôles.</div></article>
    <article class="dash-widget" draggable="true" data-widget="security"><div class="widget-head"><span>Protection des espaces</span><div class="widget-symbol">⛨</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">Architecture prévue</div><div class="widget-desc">Séparation des entreprises et permissions contrôlées côté serveur.</div></article>
-   <article class="dash-widget full" draggable="true" data-widget="shortcuts"><div class="widget-head"><span>Accès rapides</span><div class="widget-symbol">⌁</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-links"><a class="widget-link" href="#applications"><b>▦</b>Applications</a><a class="widget-link" href="#comptes"><b>◉</b>Comptes</a><a class="widget-link" href="#entreprises"><b>⌂</b>Entreprises</a></div></article>
+   <article class="dash-widget full" draggable="true" data-widget="shortcuts"><div class="widget-head"><span>Accès rapides</span><div class="widget-symbol">⌁</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-links"><a class="widget-link" href="#applications"><b>▦</b>Mes applications</a><a class="widget-link" href="#comptes"><b>◉</b>Mes comptes</a><a class="widget-link" href="#comptes"><b>♙</b>Profil administrateur</a><a class="widget-link" href="#entreprises"><b>⌂</b>Espace entreprise</a><a class="widget-link" href="#employes"><b>♧</b>Équipe et collaborateurs</a><a class="widget-link" href="#securite"><b>⛨</b>Protection des espaces</a></div></article>
   </section>
   <div class="quick-access"><a href="#applications">Explorer mes espaces ↗</a><a href="#entreprises">Configurer mon entreprise ↗</a><a href="#employes">Organiser mon équipe ↗</a></div>
  </div>
@@ -396,7 +426,7 @@ body.is-opening{overflow-x:hidden;overflow-y:auto}body.is-opening .control-main{
   const active=document.body.classList.toggle('focus-mode');
   document.querySelector('.control-rail').style.display=active?'none':'flex';
   document.querySelector('.control-shell').style.gridTemplateColumns=active?'1fr':'224px minmax(0,1fr)';
-  e.currentTarget.textContent=active?'Quitter le focus':'Mode focus';
+  e.currentTarget.textContent=active?'Quitter le mode concentré':'Mode focus';
  });
 
  // Transition visuelle avant l'ouverture d'un site ou d'un espace
@@ -415,6 +445,10 @@ body.is-opening{overflow-x:hidden;overflow-y:auto}body.is-opening .control-main{
  // Les liens internes ouvrent la section avec un effet de mise en évidence.
  document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',()=>{
   const target=document.querySelector(link.getAttribute('href'));
+  link.classList.remove('nav-clicked');
+  void link.offsetWidth;
+  link.classList.add('nav-clicked');
+  window.setTimeout(()=>link.classList.remove('nav-clicked'),780);
   if(!target)return;
   target.classList.remove('section-arrive');
   void target.offsetWidth;
