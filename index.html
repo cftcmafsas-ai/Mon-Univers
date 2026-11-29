@@ -147,13 +147,30 @@ body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;backg
 @media(max-width:700px){.control-shell{grid-template-columns:1fr;min-height:0}.control-rail{padding:12px;border-radius:18px;gap:10px}.rail-brand,.rail-bottom,.rail-group-label{display:none}.rail-links{display:flex;overflow-x:auto;padding-bottom:3px}.rail-links a{white-space:nowrap;padding:9px 11px}.rail-links a span{width:auto}.command-hero{grid-template-columns:1fr;min-height:0;padding:24px 20px}.holo-stage{height:195px;grid-row:1}.hero-copy{grid-row:2}.holo-core{width:115px;height:115px}.holo-orbit{width:170px;height:170px}.holo-orbit.two{width:210px;height:210px}.hero-copy h1{font-size:32px}.command-bar{align-items:flex-start;flex-direction:column}.command-actions{width:100%;flex-wrap:wrap}.dash-widget{grid-column:span 6;padding:14px}.dash-widget.wide,.dash-widget.full{grid-column:span 12}}
 @media(max-width:420px){.dash-widget{grid-column:span 12}.widget-links{grid-template-columns:repeat(3,1fr)}.hero-kpi{min-width:calc(50% - 6px)}}
 @media(prefers-reduced-motion:reduce){.holo-core,.holo-orbit,.holo-core:after{animation:none!important}}
-\n</style>
+\n
+/* Logos vivants et lancement des espaces */
+.brand-logo.animated-mark{animation:markHover 4.8s ease-in-out infinite,markGlow 3.2s ease-in-out infinite}
+.app-icon{position:relative;animation:markHover 4.2s ease-in-out infinite,markGlow 3.4s ease-in-out infinite;transform-origin:50% 55%}
+.app:nth-child(2) .app-icon{animation-delay:.45s,.3s}.app:nth-child(3) .app-icon{animation-delay:.9s,.6s}.app:nth-child(4) .app-icon{animation-delay:1.35s,.9s}
+.access-icon.animated-mark{animation:markHover 3.8s ease-in-out infinite,markGlow 2.8s ease-in-out infinite}
+.account-link{display:block;color:inherit;text-decoration:none;position:relative;overflow:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}
+.account-mark{display:grid;place-items:center;width:34px;height:34px;margin-bottom:9px;border:1px solid #70dfff55;border-radius:11px;background:linear-gradient(140deg,#1caddc35,#7c60ff40);color:#9ceeff;font-size:19px;animation:markHover 4.1s ease-in-out infinite,markGlow 3s ease-in-out infinite}
+.account-link:hover{transform:translateY(-5px) scale(1.015);border-color:#68e7ff99;box-shadow:0 16px 35px #0006,0 0 25px #4bcfff24}
+.launch-link{cursor:pointer}
+.launch-link:active{transform:translateY(-9px) scale(1.025);border-color:#9cf4ff;box-shadow:0 20px 45px #0008,0 0 34px #5feaff66}
+.launch-link.launching{animation:launchLift .24s cubic-bezier(.2,.8,.2,1) both;z-index:5}
+@keyframes markHover{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes markGlow{0%,100%{filter:drop-shadow(0 0 3px #55dfff35)}50%{filter:drop-shadow(0 0 11px #62e8ffb0)}}
+@keyframes launchLift{0%{transform:translateY(0) scale(1)}65%{transform:translateY(-12px) scale(1.035)}100%{transform:translateY(-7px) scale(1.02)}}
+@media(prefers-reduced-motion:reduce){.animated-mark,.app-icon,.account-mark{animation:none!important}.launch-link.launching{animation:none!important}}
+
+</style>
 </head>
 <body>
 <main class="shell">
 <header class="top">
   <div class="brand">
-    <img class="brand-logo" src="https://raw.githubusercontent.com/cftcmafsas-ai/Ma-Gestion-Web/main/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado">
+    <img class="brand-logo animated-mark" src="https://raw.githubusercontent.com/cftcmafsas-ai/Ma-Gestion-Web/main/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado">
     <div><strong>Mon Administration</strong><small>Rodolphe Torres Tirado · Administrateur principal</small></div>
   </div>
   <div class="profile">Aperçu du futur espace</div>
@@ -231,24 +248,24 @@ body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;backg
 <section id="applications">
   <div class="section-head"><div><h2>Mes applications et mes sites</h2><p>Tous vos sites et applications, regroupés au même endroit.</p></div></div>
   <div class="apps">
-    <article class="app"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace d’écoute et vos bibliothèques musicales.</p><div class="status"><i class="dot"></i>Adresse de connexion à raccorder</div></article>
-    <article class="app"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Vos fichiers, votre espace de stockage et votre bibliothèque Mes Documents.</p><div class="status"><i class="dot"></i>Adresse de connexion à raccorder</div></article>
-    <article class="app"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre outil de gestion et de suivi web.</p><div class="status"><i class="dot"></i>Adresse de connexion à raccorder</div></article>
-    <article class="app"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre environnement de création.</p><div class="status"><i class="dot"></i>Adresse de connexion à raccorder</div></article>
-    <article class="app"><div class="app-icon">✿</div><h3>Guérisseur de l’Âme</h3><p>Votre site et votre espace d’accompagnement.</p><div class="status"><i class="dot"></i>Adresse de connexion à raccorder</div></article>
-    <article class="app"><div class="app-icon">◆</div><h3>BLEU PRO</h3><p>Votre espace professionnel.</p><div class="status"><i class="dot"></i>Adresse de connexion à raccorder</div></article>
+    <a class="app app-link launch-link" href="https://mon-espace-musique.rodolphetorrestirado.com/"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace d’écoute et vos bibliothèques musicales.</p><div class="status"><i class="dot"></i>Accéder à Ma Musique</div></a>
+    <a class="app app-link launch-link" href="https://mon-nuage.rodolphetorrestirado.com/"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Vos fichiers, votre espace de stockage et votre bibliothèque Mes Documents.</p><div class="status"><i class="dot"></i>Accéder à Mon Nuage</div></a>
+    <a class="app app-link launch-link" href="https://ma-gestion-web.rodolphetorrestorido.com/"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre outil de gestion et de suivi web.</p><div class="status"><i class="dot"></i>Accéder à Ma Gestion Web</div></a>
+    <a class="app app-link launch-link" href="https://espace-creatif.rodolphetorrestorido.com/"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre environnement de création.</p><div class="status"><i class="dot"></i>Accéder à Espace Créatif</div></a>
+    <a class="app app-link launch-link" href="https://guerisseur-dame.rodolphetorrestorido.com/"><div class="app-icon">✿</div><h3>Guérisseur de l’Âme</h3><p>Votre site et votre espace d’accompagnement.</p><div class="status"><i class="dot"></i>Accéder à Guérisseur de l’Âme</div></a>
+    <a class="app app-link launch-link" href="https://bleu-pro.rodolphetorrestorido.com/"><div class="app-icon">◆</div><h3>BLEU PRO</h3><p>Votre espace professionnel.</p><div class="status"><i class="dot"></i>Accéder à BLEU PRO</div></a>
   </div>
 </section>
 <section class="panel" id="comptes" style="margin-top:18px">
   <h2>Mes comptes personnels</h2><p>Vos comptes administrateur pour chacun de vos sites. Ils restent regroupés ici, sans créer un deuxième compte Mon Administration.</p>
-  <div class="access-row"><div class="access-icon">♙</div><div><strong>Administrateur principal</strong><span>Identité administrateur de référence</span><div class="admin-email">rodolphetorres@outlook.fr</div></div></div>
+  <div class="access-row"><div class="access-icon animated-mark">♙</div><div><strong>Administrateur principal</strong><span>Identité administrateur de référence</span><div class="admin-email">rodolphetorres@outlook.fr</div></div></div>
   <div class="account-grid">
-    <div class="account"><strong>Guérisseur de l’Âme</strong><small>Compte personnel administrateur à raccorder</small></div>
-    <div class="account"><strong>BLEU PRO</strong><small>Compte personnel administrateur à raccorder</small></div>
-    <div class="account"><strong>Ma Gestion Web</strong><small>Compte personnel administrateur à raccorder</small></div>
-    <div class="account"><strong>Espace Créatif</strong><small>Compte personnel administrateur à raccorder</small></div>
-    <div class="account"><strong>Mon Nuage</strong><small>Compte personnel administrateur à raccorder</small></div>
-    <div class="account"><strong>Ma Musique</strong><small>Compte personnel administrateur à raccorder · anciennement Mon Espace Musique</small></div>
+    <a class="account account-link launch-link" href="https://guerisseur-dame.rodolphetorrestorido.com/"><span class="account-mark">✿</span><strong>Guérisseur de l’Âme</strong><small>Accéder au site</small></a>
+    <a class="account account-link launch-link" href="https://bleu-pro.rodolphetorrestorido.com/"><span class="account-mark">◆</span><strong>BLEU PRO</strong><small>Accéder au site</small></a>
+    <a class="account account-link launch-link" href="https://ma-gestion-web.rodolphetorrestorido.com/"><span class="account-mark">⌘</span><strong>Ma Gestion Web</strong><small>Accéder au site</small></a>
+    <a class="account account-link launch-link" href="https://espace-creatif.rodolphetorrestorido.com/"><span class="account-mark">✧</span><strong>Espace Créatif</strong><small>Accéder au site</small></a>
+    <a class="account account-link launch-link" href="https://mon-nuage.rodolphetorrestorido.com/"><span class="account-mark">☁</span><strong>Mon Nuage</strong><small>Accéder au site</small></a>
+    <a class="account account-link launch-link" href="https://mon-espace-musique.rodolphetorrestorido.com/"><span class="account-mark">♫</span><strong>Ma Musique</strong><small>Accéder au site · anciennement Mon Espace Musique</small></a>
   </div>
   <div class="notice">Les mots de passe ne seront pas affichés ni stockés dans cette page. La connexion centralisée devra passer par un mécanisme d’authentification sécurisé.</div>
 </section>
