@@ -244,6 +244,61 @@ body.is-opening{overflow-x:hidden;overflow-y:auto}body.is-opening .control-main{
 @media(max-width:700px){.widget-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.rail-links a.nav-clicked,.widget-link.nav-clicked,.quick-access a.nav-clicked,.rail-links a.nav-clicked span,.widget-link.nav-clicked b{animation:none!important}}
 
+
+/* V7 — icônes animées, cadres roses et contour holographique en mouvement */
+.access-icon{position:relative;isolation:isolate;animation:accessIconFloat 3.2s ease-in-out infinite,accessIconGlow 2.5s ease-in-out infinite}
+.access-row:nth-child(2) .access-icon{animation-delay:.25s,.15s}
+.access-row:nth-child(3) .access-icon{animation-delay:.5s,.3s}
+.access-row:nth-child(4) .access-icon{animation-delay:.75s,.45s}
+@keyframes accessIconFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.055)}}
+@keyframes accessIconGlow{0%,100%{filter:drop-shadow(0 0 3px #ff65c633)}50%{filter:drop-shadow(0 0 10px #ff69c9bb)}}
+
+/* Cadres principaux soulignés d'un liseré rose lumineux */
+#comptes.panel,#entreprises.panel,#employes.panel,
+#autorisations.panel,#securite.panel{
+  border-color:rgba(255,103,198,.72);
+  box-shadow:0 18px 48px rgba(0,0,0,.24),0 0 22px rgba(255,77,183,.12),inset 0 0 0 1px rgba(255,111,205,.12);
+}
+#employes .employee-item,#entreprises .employee-item{
+  border-color:rgba(255,105,196,.48);
+  box-shadow:inset 0 0 0 1px rgba(255,105,196,.07),0 0 13px rgba(255,77,183,.06);
+}
+#comptes>.notice,#securite .notice{
+  border:1px solid rgba(255,105,196,.7);
+  box-shadow:0 0 18px rgba(255,77,183,.12),inset 0 0 14px rgba(255,77,183,.07);
+  background:linear-gradient(110deg,rgba(115,38,95,.24),rgba(67,53,122,.2));
+  color:#ffd8f1;
+}
+
+/* Le contour bleu-violet parcourt tout le rectangle des applications */
+@property --app-border-angle{
+  syntax:"<angle>";
+  inherits:false;
+  initial-value:0deg;
+}
+.app{--app-border-angle:0deg;border-color:transparent}
+.app:before{display:none}
+.app:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  padding:1.5px;
+  border-radius:inherit;
+  pointer-events:none;
+  background:conic-gradient(from var(--app-border-angle),transparent 0deg 235deg,#5feaff 270deg,#8b82ff 305deg,#e27bff 330deg,transparent 355deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  animation:appBorderTravel 4.2s linear infinite;
+  opacity:.95;
+}
+@keyframes appBorderTravel{to{--app-border-angle:360deg}}
+.app:hover:after{animation-duration:2.1s;filter:brightness(1.35)}
+@media(prefers-reduced-motion:reduce){
+ .access-icon{animation:none!important}
+ .app:after{animation:none!important}
+}
+
 </style>
 </head>
 <body>
