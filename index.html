@@ -414,7 +414,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
       <label for="signup-password">Créer un mot de passe</label><input id="signup-password" type="password" autocomplete="new-password" minlength="12" placeholder="12 caractères minimum" required>
       <button type="submit">Créer mon espace</button>
     </form>
-    <div class="pending">Après inscription, vérifiez votre boîte e-mail si une confirmation vous est demandée. Votre profil et vos accès administrateur seront préparés automatiquement.</div>
+    <div class="pending" id="signup-feedback" role="status" aria-live="polite" hidden></div>
   </div>
 </section>
 <div class="notice" id="auth-status" role="status" aria-live="polite" style="margin:0 0 16px"><strong>Compte administrateur :</strong> inscrivez-vous ou connectez-vous pour activer votre espace. Aucun compte n’est encore créé.</div>
@@ -625,6 +625,21 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase = createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co', 'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM');
 const statusBox = document.getElementById('auth-status');
+const signupFeedback = document.getElementById('signup-feedback');
+const publicReturnUrl = window.location.origin + window.location.pathname;
+const showSignupFeedback = (message, isError=false) => {
+  if (!signupFeedback) return;
+  signupFeedback.hidden = false;
+  signupFeedback.textContent = message;
+  signupFeedback.style.borderColor = isError ? 'rgba(255,120,140,.65)' : 'rgba(93,184,255,.55)';
+  signupFeedback.style.background = isError ? 'rgba(120,25,55,.25)' : 'rgba(20,100,150,.22)';
+  signupFeedback.style.color = isError ? '#ffc0cb' : '#d8f1ff';
+  signupFeedback.style.fontSize = '13px';
+  signupFeedback.style.padding = '14px';
+  signupFeedback.style.borderRadius = '12px';
+  signupFeedback.style.marginTop = '12px';
+  signupFeedback.scrollIntoView({behavior:'smooth', block:'center'});
+};
 const showStatus = (message, isError=false) => {
   if (!statusBox) return;
   statusBox.textContent = message;
@@ -658,26 +673,45 @@ document.getElementById('signup-form')?.addEventListener('submit', async (event)
   const email = document.getElementById('signup-email').value.trim();
   const password = document.getElementById('signup-password').value;
   const { data, error } = await supabase.auth.signUp({
-    email, password, options: { data: { full_name, company_name } }
+    email, password, options: { data: { full_name, company_name }, emailRedirectTo: publicReturnUrl }
   });
   setBusy(form, false);
-  if (error) return showStatus('Inscription impossible : ' + error.message, true);
+  if (error) {
+    showSignupFeedback('Échec de la création du compte : ' + error.message, true);
+    return showStatus('Inscription impossible : ' + error.message, true);
+  }
   if (data.session) {
-    showStatus('Compte créé et session ouverte. Le profil, l’espace entreprise et les accès administrateur ont été initialisés.');
+    const message = 'Votre compte est créé et votre session est ouverte. Le profil, l’espace entreprise et les accès administrateur ont été initialisés.';
+    showSignupFeedback(message);
+    showStatus(message);
   } else {
-    showStatus('Demande d’inscription enregistrée. Consultez ' + email + ' pour confirmer votre adresse avant de vous connecter. Vérifiez aussi les courriers indésirables.');
+    const message = 'E-mail de confirmation envoyé à ' + email + '. Ouvrez ce message et cliquez sur « Confirmer mon adresse e-mail ». Vous reviendrez ensuite automatiquement sur Mon Administration. Pensez à vérifier les courriers indésirables.';
+    showSignupFeedback(message);
+    showStatus(message);
   }
 });
 document.getElementById('reset-password')?.addEventListener('click', async () => {
   const email = document.getElementById('login-email').value.trim();
   if (!email) return showStatus('Saisissez votre adresse e-mail dans le champ de connexion avant de demander la réinitialisation.', true);
-  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: publicReturnUrl });
   if (error) return showStatus('Envoi impossible : ' + error.message, true);
   showStatus('Si cette adresse correspond à un compte, un e-mail de réinitialisation vient d’être demandé. Consultez votre boîte de réception.');
 });
-supabase.auth.onAuthStateChange((_event, session) => {
-  if (session?.user) showStatus('Session active : ' + session.user.email + '. Vous êtes connecté à Mon Administration.');
+supabase.auth.onAuthStateChange((event, session) => {
+  if (session?.user) {
+    const message = 'Adresse e-mail confirmée. Session active pour ' + session.user.email + '. Bienvenue dans Mon Administration.';
+    showStatus(message);
+    if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') showSignupFeedback(message);
+  }
 });
+const authParams = new URLSearchParams(window.location.hash.slice(1));
+const authError = authParams.get('error_description') || new URLSearchParams(window.location.search).get('error_description');
+if (authError) {
+  showStatus('Le retour de confirmation a signalé une erreur : ' + authError, true);
+} else if (window.location.hash.includes('access_token=')) {
+  showStatus('Lien de confirmation reçu. Vérification de votre session en cours…');
+}
+
 </script>
 
 </body>
