@@ -626,7 +626,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase = createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co', 'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM');
 const statusBox = document.getElementById('auth-status');
 const signupFeedback = document.getElementById('signup-feedback');
-const publicReturnUrl = window.location.origin + window.location.pathname;
+const publicReturnUrl = 'https://mon-administration.rodolphetorrestirado.com/';
 const showSignupFeedback = (message, isError=false) => {
   if (!signupFeedback) return;
   signupFeedback.hidden = false;
