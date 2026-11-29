@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10172b">
+<title>Mon Administration</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151e33;--panel2:#1b2740;--line:#2a3855;--text:#f4f7ff;--muted:#a9b5cc;--accent:#8b9cff;--mint:#76e0c1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#28365e 0,transparent 38%),linear-gradient(145deg,#0b1020,#111a2d 58%,#10172b);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.shell{max-width:1180px;margin:auto;padding:28px 22px 54px}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:36px}.brand{display:flex;align-items:center;gap:13px}.mark{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#9aa9ff,#6ddbc8);display:grid;place-items:center;color:#10172b;font-weight:900;font-size:21px;box-shadow:0 10px 30px #7185ff35}.brand strong{display:block;font-size:18px;letter-spacing:.2px}.brand small{color:var(--muted)}.profile{border:1px solid var(--line);border-radius:999px;padding:9px 14px;color:#dce4f7;background:#121b30;font-size:13px}
+.hero{padding:30px 0 26px;max-width:720px}.eyebrow{color:var(--mint);font-size:12px;text-transform:uppercase;letter-spacing:2px;font-weight:800}.hero h1{font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-1.6px;margin:12px 0}.hero p{color:var(--muted);font-size:16px;max-width:650px;margin:0}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 0 15px}.section-head h2{font-size:20px;margin:0}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.app{background:linear-gradient(160deg,#1b2740,#141e32);border:1px solid var(--line);border-radius:20px;padding:19px;min-height:190px;display:flex;flex-direction:column;transition:transform .2s,border-color .2s}.app:hover{transform:translateY(-3px);border-color:#6577b7}.app-icon{height:43px;width:43px;border-radius:14px;display:grid;place-items:center;font-size:21px;margin-bottom:15px;background:#34466c}.app:nth-child(2) .app-icon{background:#244c58}.app:nth-child(3) .app-icon{background:#51406c}.app:nth-child(4) .app-icon{background:#614c39}.app h3{margin:0 0 5px;font-size:17px}.app p{margin:0;color:var(--muted);font-size:13px}.status{margin-top:auto;padding-top:18px;display:flex;align-items:center;gap:7px;color:#c3cee2;font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:#e2b76e;box-shadow:0 0 10px #e2b76e55}
+.grid-two{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:18px}.panel{background:#141e32d9;border:1px solid var(--line);border-radius:20px;padding:21px}.panel h2{font-size:18px;margin:0 0 6px}.panel>p{margin:0;color:var(--muted);font-size:13px}.access-row{display:flex;gap:13px;align-items:flex-start;padding:17px 0;border-bottom:1px solid #293650}.access-row:last-child{border:0;padding-bottom:0}.access-icon{height:36px;width:36px;flex:none;border-radius:12px;background:#293957;display:grid;place-items:center}.access-row strong{display:block;font-size:14px}.access-row span{display:block;color:var(--muted);font-size:12px;margin-top:3px}.notice{margin-top:15px;border:1px solid #4a5277;background:#252d4a;border-radius:14px;padding:13px 15px;color:#dbe2ff;font-size:12px}.admin-email{color:#dfe6ff;font-size:13px;margin-top:15px;overflow-wrap:anywhere}.footer{margin-top:26px;color:#7f8ba5;font-size:12px;text-align:center}
+@media(max-width:850px){.apps{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-two{grid-template-columns:1fr}}
+@media(max-width:480px){.shell{padding:19px 15px 38px}.top{margin-bottom:20px}.profile{font-size:11px;padding:8px 10px}.apps{gap:10px}.app{padding:15px;min-height:180px}.hero{padding-top:22px}.hero p{font-size:14px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top">
+  <div class="brand"><div class="mark">A</div><div><strong>Mon Administration</strong><small>Votre espace de pilotage</small></div></div>
+  <div class="profile">Espace administrateur</div>
+</header>
+<section class="hero">
+  <div class="eyebrow">Bienvenue dans votre espace</div>
+  <h1>Toutes vos applications,<br>au même endroit.</h1>
+  <p>Un point de pilotage central pour retrouver vos applications et, progressivement, gérer les comptes, les invitations et les autorisations.</p>
+</section>
+<section>
+  <div class="section-head"><div><h2>Mes applications</h2><p>Les applications prévues pour votre espace.</p></div></div>
+  <div class="apps">
+    <article class="app"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace d’écoute et vos bibliothèques musicales.</p><div class="status"><i class="dot"></i>Connexion à configurer</div></article>
+    <article class="app"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Vos fichiers et votre espace de stockage.</p><div class="status"><i class="dot"></i>Connexion à configurer</div></article>
+    <article class="app"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre outil de gestion et de suivi web.</p><div class="status"><i class="dot"></i>Connexion à configurer</div></article>
+    <article class="app"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre environnement de création.</p><div class="status"><i class="dot"></i>Connexion à configurer</div></article>
+  </div>
+</section>
+<section class="grid-two">
+  <div class="panel"><h2>Comptes et autorisations</h2><p>Le futur espace de gestion des personnes autorisées à utiliser vos applications.</p>
+    <div class="access-row"><div class="access-icon">♙</div><div><strong>Administrateur principal</strong><span>Compte propriétaire et gestionnaire des accès</span><div class="admin-email">rodolphetorres@outlook.fr</div></div></div>
+    <div class="access-row"><div class="access-icon">✉</div><div><strong>Invitations</strong><span>Inviter une personne, suivre son accès et le révoquer si nécessaire.</span></div></div>
+    <div class="access-row"><div class="access-icon">✓</div><div><strong>Autorisations par application</strong><span>Définir précisément ce que chaque compte peut utiliser.</span></div></div>
+    <div class="notice">La gestion réelle des comptes sera activée après la mise en place du service d’authentification sécurisé. Aucun accès n’est accordé par cette page de présentation.</div>
+  </div>
+  <div class="panel"><h2>Centre de contrôle</h2><p>Une base claire, conçue pour évoluer avec vos projets.</p>
+    <div class="access-row"><div class="access-icon">▦</div><div><strong>Applications indépendantes</strong><span>Chaque application conserve sa propre base de données.</span></div></div>
+    <div class="access-row"><div class="access-icon">⌁</div><div><strong>Connexions sécurisées</strong><span>Les droits devront être vérifiés côté serveur pour chaque application.</span></div></div>
+    <div class="access-row"><div class="access-icon">＋</div><div><strong>Évolutif</strong><span>De nouvelles applications pourront être ajoutées plus tard.</span></div></div>
+  </div>
+</section>
+<footer class="footer">Mon Administration · Première structure du tableau de bord</footer>
+</main>
+</body>
+</html>
