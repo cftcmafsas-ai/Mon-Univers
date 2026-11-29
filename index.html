@@ -17,6 +17,8 @@
 .employee-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:17px}.employee-item{padding:15px;border:1px solid #e3eaf5;background:#f9fbff;border-radius:15px}.employee-item strong{display:block;font-size:14px}.employee-item span{display:block;color:var(--muted);font-size:12px;margin-top:4px}.employee-tag{display:inline-block;margin-top:10px;padding:4px 8px;border-radius:999px;background:#fff0d9;color:#926b35;font-size:11px;font-weight:700}
 .account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.account{border:1px solid #e3eaf5;background:#f9fbff;border-radius:14px;padding:13px}.account strong{display:block;font-size:14px}.account small{color:var(--muted);font-size:12px}
 .footer{margin-top:26px;color:#8793a8;font-size:12px;text-align:center}
+.auth-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.auth-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 8px 26px #51658b0c}.auth-card h2{margin:0 0 6px;font-size:18px}.auth-card p{color:var(--muted);font-size:13px;margin:0 0 14px}.auth-fields{display:grid;gap:9px}.auth-fields label{font-size:12px;color:#52617d;font-weight:700}.auth-fields input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#f9fbff;font:inherit}.auth-fields button{padding:11px 14px;border:0;border-radius:11px;background:#7188df;color:white;font-weight:750;opacity:.65;cursor:not-allowed}.pending{font-size:11px;color:#936f3d;background:#fff7e8;border:1px solid #f1dfbd;padding:9px 11px;border-radius:10px;margin-top:12px}.tenant-note{margin-top:18px}.app-link{color:inherit;text-decoration:none}.app-link:hover{transform:translateY(-2px);transition:.15s}
+@media(max-width:850px){.auth-layout{grid-template-columns:1fr}}
 @media(max-width:850px){.apps{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-two{grid-template-columns:1fr}}
 @media(max-width:540px){.shell{padding:18px 14px 36px}.top{margin-bottom:15px}.brand-logo{width:46px;height:46px}.brand strong{font-size:16px}.brand small{font-size:12px}.profile{font-size:11px;padding:8px 10px}.nav{gap:4px}.nav a{font-size:12px;padding:7px 9px}.apps{gap:10px}.app{padding:15px;min-height:175px}.hero{padding-top:20px}.hero p{font-size:14px}.employee-grid,.account-grid{grid-template-columns:1fr}.panel{padding:17px}}
 </style>
@@ -30,8 +32,30 @@
   </div>
   <div class="profile">Espace administrateur</div>
 </header>
+<section class="auth-layout" aria-label="Accès administrateur">
+  <div class="auth-card">
+    <h2>Se connecter</h2><p>Retrouver l’espace administrateur de votre entreprise.</p>
+    <form class="auth-fields" id="login-form">
+      <label for="login-email">Adresse e-mail</label><input id="login-email" type="email" autocomplete="username" placeholder="vous@entreprise.fr" required>
+      <label for="login-password">Mot de passe</label><input id="login-password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required>
+      <button type="submit" disabled>Connexion sécurisée bientôt disponible</button>
+    </form>
+    <div class="pending">Authentification à raccorder au serveur sécurisé. Aucun mot de passe ne sera enregistré dans cette page.</div>
+  </div>
+  <div class="auth-card">
+    <h2>Créer un compte entreprise</h2><p>Chaque entreprise disposera de son propre espace administrateur personnalisable.</p>
+    <form class="auth-fields" id="signup-form">
+      <label for="signup-name">Nom et prénom du responsable</label><input id="signup-name" type="text" autocomplete="name" placeholder="Nom du responsable" required>
+      <label for="signup-company">Nom de l’entreprise</label><input id="signup-company" type="text" autocomplete="organization" placeholder="Votre entreprise" required>
+      <label for="signup-email">Adresse e-mail</label><input id="signup-email" type="email" autocomplete="email" placeholder="vous@entreprise.fr" required>
+      <label for="signup-password">Créer un mot de passe</label><input id="signup-password" type="password" autocomplete="new-password" minlength="12" placeholder="12 caractères minimum" required>
+      <button type="submit" disabled>Créer mon espace (activation à venir)</button>
+    </form>
+    <div class="pending">L’inscription devra vérifier l’adresse e-mail et créer automatiquement un espace privé pour l’entreprise.</div>
+  </div>
+</section>
 <nav class="nav" aria-label="Navigation principale">
-  <a href="#accueil">Accueil</a><a href="#applications">Mes sites</a><a href="#comptes">Mes comptes</a><a href="#employes">Mes employés</a><a href="#autorisations">Utilisateurs</a><a href="#securite">Sécurité</a>
+  <a href="#accueil">Accueil</a><a href="#entreprises">Entreprises</a><a href="#applications">Mes sites</a><a href="#comptes">Mes comptes</a><a href="#employes">Mes employés</a><a href="#autorisations">Utilisateurs</a><a href="#securite">Sécurité</a>
 </nav>
 <section class="hero" id="accueil">
   <div class="eyebrow">Votre espace central</div>
@@ -47,6 +71,7 @@
     <article class="app"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre environnement de création.</p><div class="status"><i class="dot"></i>Adresse de connexion à raccorder</div></article>
     <article class="app"><div class="app-icon">✿</div><h3>Guérisseur de l’Âme</h3><p>Votre site et votre espace d’accompagnement.</p><div class="status"><i class="dot"></i>Adresse de connexion à raccorder</div></article>
     <article class="app"><div class="app-icon">◆</div><h3>BLEU PRO</h3><p>Votre espace professionnel.</p><div class="status"><i class="dot"></i>Adresse de connexion à raccorder</div></article>
+    <article class="app"><div class="app-icon">▤</div><h3>Mes Documents</h3><p>Votre espace documentaire et vos fichiers personnels.</p><div class="status"><i class="dot"></i>Application de base à conserver</div></article>
   </div>
 </section>
 <section class="panel" id="comptes" style="margin-top:18px">
@@ -87,7 +112,7 @@
     <div class="notice">Cette version met en place l’organisation et la présentation. La connexion protégée, les enregistrements, les invitations et les actions de gestion nécessitent encore le backend sécurisé dédié à Mon Administration.</div>
   </div>
 </section>
-<footer class="footer">Mon Administration · Espace central de Rodolphe Torres Tirado</footer>
+<footer class="footer">Mon Administration · Plateforme de gestion multi-entreprises</footer>
 </main>
 </body>
 </html>
