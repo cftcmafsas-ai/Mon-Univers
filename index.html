@@ -61,7 +61,93 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 @media(max-width:540px){#presentation{padding:25px 19px!important}#presentation:after{right:-170px;opacity:.7}#accueil{padding:18px 16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 
-</style>
+
+/* V2 — véritable cockpit holographique */
+:root{--space:#050a18;--glass:rgba(12,25,53,.72);--glass-hi:rgba(20,40,78,.78);--cyan:#68e7ff;--violet:#9b8cff;--ice:#eaf8ff;--dim:#9db4d5}
+body{background:#040916;color:var(--ice)}
+body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(rgba(93,169,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(93,169,255,.025) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 88%)}
+.shell{max-width:1500px;padding-top:20px}
+.top{position:relative;z-index:2;margin-bottom:18px}
+.control-shell{position:relative;z-index:1;display:grid;grid-template-columns:224px minmax(0,1fr);gap:18px;align-items:stretch;margin:8px 0 24px;min-height:720px}
+.control-rail{border:1px solid rgba(95,174,255,.22);border-radius:24px;padding:20px 14px;background:linear-gradient(180deg,rgba(14,29,59,.92),rgba(7,15,34,.88));box-shadow:0 20px 60px #0007,inset 0 1px #ffffff12;backdrop-filter:blur(20px);display:flex;flex-direction:column;gap:22px}
+.rail-brand{padding:4px 9px 16px;border-bottom:1px solid #8abaff22}
+.rail-brand span{display:block;color:#78eaff;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.rail-brand strong{display:block;font-size:16px;margin-top:5px;letter-spacing:.3px}
+.rail-group-label{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:#718aaa;padding:0 10px 7px;font-weight:800}
+.rail-links{display:grid;gap:5px}
+.rail-links a{display:flex;align-items:center;gap:11px;padding:11px 12px;color:#a9bddb;text-decoration:none;border:1px solid transparent;border-radius:12px;font-size:13px;font-weight:650;transition:.2s}
+.rail-links a span{width:20px;text-align:center;color:#78ddf6;font-size:16px}
+.rail-links a:hover,.rail-links a.active{background:linear-gradient(100deg,#1b739044,#765edb33);border-color:#67dfff44;color:#f0fbff;box-shadow:inset 0 0 18px #65dcff0c,0 0 18px #4ccaff10}
+.rail-bottom{margin-top:auto;padding:14px;border:1px solid #8b9cff30;border-radius:16px;background:linear-gradient(140deg,#163d654d,#533f8b35)}
+.rail-bottom small{display:block;color:#8da9cc;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.rail-bottom strong{display:block;font-size:13px;margin:5px 0;color:#e4faff}
+.rail-bottom p{font-size:11px;color:#9eb5d4;margin:0}
+.control-main{min-width:0;display:flex;flex-direction:column;gap:16px}
+.command-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 17px;border:1px solid #6aaaff30;border-radius:18px;background:#0b1831c9;backdrop-filter:blur(18px);box-shadow:0 10px 35px #0004}
+.command-bar small{color:#86a3c8;font-size:11px;letter-spacing:1.1px;text-transform:uppercase}
+.command-bar strong{display:block;font-size:14px;color:#e9f8ff;margin-top:3px}
+.command-actions{display:flex;align-items:center;gap:8px}
+.cockpit-btn{border:1px solid #75cfff55;border-radius:11px;padding:9px 13px;background:linear-gradient(120deg,#1a789a66,#6b5cc766);color:#eafaff;font-size:12px;font-weight:750;cursor:pointer;transition:.2s}
+.cockpit-btn:hover{box-shadow:0 0 22px #55dfff35;border-color:#76edff;transform:translateY(-1px)}
+.cockpit-btn.secondary{background:#101f3c;color:#b9cce8;border-color:#91b8e52c}
+.command-hero{position:relative;overflow:hidden;min-height:300px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(230px,.85fr);align-items:center;gap:10px;padding:30px 34px;border:1px solid #65cfff55;border-radius:26px;background:radial-gradient(ellipse at 75% 48%,#285d9c55,transparent 35%),radial-gradient(ellipse at 12% 0%,#5b43a644,transparent 45%),linear-gradient(115deg,#0d2345f2,#111b3bf2 65%,#0a1831f2);box-shadow:0 24px 70px #0007,inset 0 1px #ffffff18}
+.command-hero:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.34;background:repeating-linear-gradient(0deg,transparent 0 4px,#9feaff0a 5px,transparent 6px)}
+.command-hero:after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#79efff, #a18dff,transparent);box-shadow:0 0 18px #67dfff}
+.hero-copy{position:relative;z-index:2}
+.hero-copy .eyebrow{font-size:10px;letter-spacing:2.4px;color:#78eaff}
+.hero-copy h1{font-size:clamp(29px,4vw,47px);line-height:1.04;letter-spacing:-1.6px;margin:13px 0 12px;color:#f2fbff;text-shadow:0 0 28px #6acbff36}
+.hero-copy p{max-width:560px;color:#b2c7e4;font-size:14px;margin:0}
+.hero-kpis{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.hero-kpi{padding:9px 12px;border:1px solid #82caff2b;border-radius:12px;background:#07152d88;min-width:110px}
+.hero-kpi strong{display:block;color:#8deeff;font-size:17px}
+.hero-kpi span{display:block;color:#91a9c9;font-size:10px;margin-top:2px}
+.holo-stage{position:relative;z-index:1;height:250px;display:grid;place-items:center;perspective:700px}
+.holo-core{position:relative;width:164px;height:164px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#d6ffff 0,#62dff8 4%,#368acb 15%,#423c9b 40%,#111d50 66%,#07132c 75%);box-shadow:0 0 25px #62dfff9c,0 0 65px #4b9dff75,0 0 120px #806cff4a,inset -15px -15px 32px #02091e,inset 10px 8px 25px #b4ffff70;animation:coreFloat 5s ease-in-out infinite}
+.holo-core:before,.holo-core:after{content:"";position:absolute;border:1px solid #8ceeff8c;border-radius:50%;inset:-22px;transform:rotateX(68deg) rotateZ(-20deg);box-shadow:0 0 15px #65dfff44}
+.holo-core:after{inset:-43px;border-color:#a391ff88;transform:rotateX(72deg) rotateZ(52deg);animation:ringSpin 18s linear infinite}
+.core-mark{font-size:38px;color:#e9ffff;text-shadow:0 0 20px #fff,0 0 45px #5feaff;filter:drop-shadow(0 0 10px #70eaff)}
+.holo-orbit{position:absolute;width:220px;height:220px;border:1px solid #5fe5ff44;border-radius:50%;transform:rotateX(72deg) rotateZ(18deg);box-shadow:0 0 30px #4ddfff22;animation:ringSpin 24s linear infinite}
+.holo-orbit.two{width:270px;height:270px;border-color:#a08bff45;transform:rotateX(72deg) rotateZ(-38deg);animation-duration:32s;animation-direction:reverse}
+.holo-point{position:absolute;width:7px;height:7px;border-radius:50%;background:#c9ffff;box-shadow:0 0 15px 4px #5deaff;top:28px;right:23%}
+.holo-caption{position:absolute;bottom:2px;color:#8bb9df;font-size:9px;letter-spacing:2px;text-transform:uppercase}
+@keyframes coreFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes ringSpin{to{transform:rotateX(72deg) rotateZ(342deg)}}
+.dash-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:13px}
+.dash-widget{position:relative;min-width:0;grid-column:span 3;padding:17px;border:1px solid #77baff30;border-radius:18px;background:linear-gradient(145deg,#13294ccc,#0a1730e8);box-shadow:0 12px 30px #0004,inset 0 1px #ffffff0b;backdrop-filter:blur(15px);transition:transform .2s,border-color .2s,box-shadow .2s}
+.dash-widget.wide{grid-column:span 6}.dash-widget.full{grid-column:span 12}
+.dash-widget:hover{border-color:#70e4ff70;box-shadow:0 15px 34px #0005,0 0 22px #4bcfff15;transform:translateY(-2px)}
+.widget-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:13px}
+.widget-head span{font-size:10px;color:#88a6cc;letter-spacing:1.4px;text-transform:uppercase;font-weight:800}
+.widget-symbol{width:31px;height:31px;border:1px solid #70dfff44;border-radius:10px;display:grid;place-items:center;color:#83eaff;background:#39b9dc16}
+.widget-number{font-size:24px;font-weight:800;letter-spacing:-.7px;color:#effaff}
+.widget-desc{font-size:11px;color:#91a9c9;margin-top:4px}
+.widget-line{height:4px;border-radius:10px;background:#ffffff0d;overflow:hidden;margin-top:13px}
+.widget-line i{display:block;height:100%;width:68%;border-radius:10px;background:linear-gradient(90deg,#35bddd,#9d8aff);box-shadow:0 0 12px #61dfff}
+.widget-links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.widget-link{padding:10px 8px;text-align:center;border:1px solid #6cbbef30;border-radius:12px;background:#07162e88;color:#b9d8f3;text-decoration:none;font-size:11px;transition:.2s}
+.widget-link:hover{border-color:#69e4ff;color:#fff;background:#1a477366}
+.widget-link b{display:block;font-size:17px;color:#8beaff;margin-bottom:3px}
+.dash-widget[draggable="true"]{cursor:grab}
+.dash-widget.dragging{opacity:.42;border-style:dashed}
+.edit-mode .dash-widget{outline:1px dashed #7eeaff88;outline-offset:3px;cursor:grab}
+.edit-mode .dash-widget:after{content:"DÉPLACER";position:absolute;top:9px;right:10px;font-size:8px;letter-spacing:1px;color:#8beaff}
+.widget-hide{border:0;background:transparent;color:#7796bb;cursor:pointer;font-size:16px}
+.widget-hide:hover{color:#ffb6c8}
+.customize-note{display:none;padding:11px 14px;border:1px dashed #77dcff77;border-radius:13px;color:#a9d8ed;background:#0b274455;font-size:12px}
+.edit-mode .customize-note{display:block}
+.quick-access{display:flex;gap:9px;flex-wrap:wrap}
+.quick-access a{padding:10px 13px;border:1px solid #6db8ed33;border-radius:12px;background:#0c1e3c;color:#bad7ef;text-decoration:none;font-size:12px}
+.quick-access a:hover{border-color:#68e7ff;color:#fff}
+.control-shell~.nav{display:none}
+#presentation{display:none}
+#accueil{display:none}
+#applications .app{min-height:175px}
+.app-link{display:block}
+@media(max-width:980px){.control-shell{grid-template-columns:190px minmax(0,1fr)}.dash-widget{grid-column:span 6}.dash-widget.wide{grid-column:span 12}.command-hero{grid-template-columns:1fr .65fr;padding:24px}.holo-core{width:135px;height:135px}}
+@media(max-width:700px){.control-shell{grid-template-columns:1fr;min-height:0}.control-rail{padding:12px;border-radius:18px;gap:10px}.rail-brand,.rail-bottom,.rail-group-label{display:none}.rail-links{display:flex;overflow-x:auto;padding-bottom:3px}.rail-links a{white-space:nowrap;padding:9px 11px}.rail-links a span{width:auto}.command-hero{grid-template-columns:1fr;min-height:0;padding:24px 20px}.holo-stage{height:195px;grid-row:1}.hero-copy{grid-row:2}.holo-core{width:115px;height:115px}.holo-orbit{width:170px;height:170px}.holo-orbit.two{width:210px;height:210px}.hero-copy h1{font-size:32px}.command-bar{align-items:flex-start;flex-direction:column}.command-actions{width:100%;flex-wrap:wrap}.dash-widget{grid-column:span 6;padding:14px}.dash-widget.wide,.dash-widget.full{grid-column:span 12}}
+@media(max-width:420px){.dash-widget{grid-column:span 12}.widget-links{grid-template-columns:repeat(3,1fr)}.hero-kpi{min-width:calc(50% - 6px)}}
+@media(prefers-reduced-motion:reduce){.holo-core,.holo-orbit,.holo-core:after{animation:none!important}}
+\n</style>
 </head>
 <body>
 <main class="shell">
@@ -96,7 +182,45 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
   </div>
 </section>
 <div class="notice" style="margin:0 0 16px"><strong>À savoir :</strong> les formulaires de connexion et d’inscription sont encore des maquettes et ne créent pas de compte pour le moment. Le tableau de bord ci-dessous est conservé comme aperçu de l’espace personnel qui apparaîtra après la création de votre compte administrateur.</div>
-<nav class="nav" aria-label="Navigation principale">
+
+<section class="control-shell" id="cockpit">
+ <aside class="control-rail">
+  <div class="rail-brand"><span>Command interface / 01</span><strong>MON ADMINISTRATION</strong></div>
+  <div><div class="rail-group-label">Pilotage</div><nav class="rail-links" aria-label="Navigation du centre de contrôle">
+   <a class="active" href="#cockpit"><span>⌘</span>Vue générale</a>
+   <a href="#applications"><span>▦</span>Mes applications</a>
+   <a href="#comptes"><span>◉</span>Mes comptes</a>
+   <a href="#entreprises"><span>⌂</span>Entreprises</a>
+   <a href="#employes"><span>♙</span>Équipe & employés</a>
+   <a href="#autorisations"><span>⛨</span>Autorisations</a>
+   <a href="#securite"><span>⌁</span>Sécurité</a>
+  </nav></div>
+  <div class="rail-bottom"><small>Profil principal</small><strong>Rodolphe Torres Tirado</strong><p>Administrateur propriétaire · Espace personnel</p></div>
+ </aside>
+ <div class="control-main">
+  <div class="command-bar">
+   <div><small>Centre de contrôle / Tableau de bord</small><strong id="cockpit-clock">Système prêt · aperçu de l'interface</strong></div>
+   <div class="command-actions"><button class="cockpit-btn secondary" id="focus-toggle" type="button">Mode focus</button><button class="cockpit-btn" id="customize-toggle" type="button">✧ Personnaliser</button></div>
+  </div>
+  <section class="command-hero">
+   <div class="hero-copy"><div class="eyebrow">Interface de pilotage personnel</div><h1>Bienvenue dans<br>votre univers.</h1><p>Un poste de pilotage unique pour retrouver vos applications, organiser vos entreprises et configurer vos espaces de travail.</p>
+    <div class="hero-kpis"><div class="hero-kpi"><strong>06</strong><span>Espaces répertoriés</span></div><div class="hero-kpi"><strong>01</strong><span>Administrateur principal</span></div><div class="hero-kpi"><strong>∞</strong><span>Espaces à organiser</span></div></div>
+   </div>
+   <div class="holo-stage" aria-hidden="true"><div class="holo-orbit"></div><div class="holo-orbit two"></div><div class="holo-core"><span class="core-mark">⌘</span></div><i class="holo-point"></i><div class="holo-caption">Holographic command core</div></div>
+  </section>
+  <div class="customize-note" id="customize-note">Mode personnalisation activé : fais glisser les panneaux pour les réorganiser. Utilise × pour masquer un panneau. Tes préférences seront conservées sur cet appareil.</div>
+  <section class="dash-grid" id="dash-grid" aria-label="Widgets du tableau de bord personnalisable">
+   <article class="dash-widget wide" draggable="true" data-widget="apps"><div class="widget-head"><span>Vos univers numériques</span><div class="widget-symbol">▦</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">06 espaces</div><div class="widget-desc">Ma Musique · Mon Nuage · Ma Gestion Web · Espace Créatif · Guérisseur de l'Âme · BLEU PRO</div><div class="widget-line"><i></i></div></article>
+   <article class="dash-widget" draggable="true" data-widget="identity"><div class="widget-head"><span>Profil administrateur</span><div class="widget-symbol">◉</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">Rodolphe</div><div class="widget-desc">Administrateur principal · compte à activer</div></article>
+   <article class="dash-widget" draggable="true" data-widget="company"><div class="widget-head"><span>Espace entreprise</span><div class="widget-symbol">⌂</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">À configurer</div><div class="widget-desc">Nom, logo et coordonnées personnalisables après activation.</div></article>
+   <article class="dash-widget" draggable="true" data-widget="team"><div class="widget-head"><span>Équipe & collaborateurs</span><div class="widget-symbol">♙</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">En préparation</div><div class="widget-desc">Invitations, fiches employés et gestion des rôles.</div></article>
+   <article class="dash-widget" draggable="true" data-widget="security"><div class="widget-head"><span>Protection des espaces</span><div class="widget-symbol">⛨</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">Architecture prévue</div><div class="widget-desc">Séparation des entreprises et permissions contrôlées côté serveur.</div></article>
+   <article class="dash-widget full" draggable="true" data-widget="shortcuts"><div class="widget-head"><span>Accès rapides</span><div class="widget-symbol">⌁</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-links"><a class="widget-link" href="#applications"><b>▦</b>Applications</a><a class="widget-link" href="#comptes"><b>◉</b>Comptes</a><a class="widget-link" href="#entreprises"><b>⌂</b>Entreprises</a></div></article>
+  </section>
+  <div class="quick-access"><a href="#applications">Explorer mes espaces ↗</a><a href="#entreprises">Configurer mon entreprise ↗</a><a href="#employes">Organiser mon équipe ↗</a></div>
+ </div>
+</section>
+\n<nav class="nav" aria-label="Navigation principale">
   <a href="#accueil">Accueil</a><a href="#entreprises">Entreprises</a><a href="#applications">Mes sites</a><a href="#comptes">Mes comptes</a><a href="#employes">Mes employés</a><a href="#autorisations">Utilisateurs</a><a href="#securite">Sécurité</a>
 </nav>
 <section class="hero" id="accueil">
@@ -166,5 +290,50 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 </section>
 <footer class="footer">Mon Administration · Plateforme de gestion multi-entreprises</footer>
 </main>
-</body>
+
+<script>
+(()=>{
+ const grid=document.getElementById('dash-grid');
+ if(!grid)return;
+ const key='mon-administration-cockpit-v1';
+ let prefs={order:[],hidden:[]};
+ try{prefs=Object.assign(prefs,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){}
+ const widgets=[...grid.querySelectorAll('[data-widget]')];
+ const apply=()=>{
+  const map=new Map(widgets.map(w=>[w.dataset.widget,w]));
+  (prefs.order||[]).forEach(id=>{const el=map.get(id);if(el)grid.appendChild(el)});
+  widgets.forEach(w=>{w.hidden=(prefs.hidden||[]).includes(w.dataset.widget)});
+ };
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(prefs))}catch(e){}};
+ apply();
+ document.querySelectorAll('.widget-hide').forEach(btn=>btn.addEventListener('click',()=>{
+  const id=btn.closest('[data-widget]').dataset.widget;
+  prefs.hidden=[...new Set([...(prefs.hidden||[]),id])];save();apply();
+ }));
+ const customize=document.getElementById('customize-toggle');
+ customize?.addEventListener('click',()=>{
+  const active=document.body.classList.toggle('edit-mode');
+  customize.textContent=active?'✓ Terminer':'✧ Personnaliser';
+  document.getElementById('customize-note').style.display=active?'block':'none';
+  widgets.forEach(w=>w.draggable=active);
+ });
+ let dragged=null;
+ widgets.forEach(w=>{
+  w.addEventListener('dragstart',e=>{if(!document.body.classList.contains('edit-mode')){e.preventDefault();return}dragged=w;w.classList.add('dragging');e.dataTransfer.effectAllowed='move'});
+  w.addEventListener('dragend',()=>{w.classList.remove('dragging');dragged=null;prefs.order=[...grid.querySelectorAll('[data-widget]')].map(x=>x.dataset.widget);save()});
+  w.addEventListener('dragover',e=>{if(!dragged||dragged===w)return;e.preventDefault();const r=w.getBoundingClientRect();grid.insertBefore(dragged,e.clientY<r.top+r.height/2?w:w.nextSibling)});
+ });
+ document.getElementById('focus-toggle')?.addEventListener('click',e=>{
+  const active=document.body.classList.toggle('focus-mode');
+  document.querySelector('.control-rail').style.display=active?'none':'flex';
+  document.querySelector('.control-shell').style.gridTemplateColumns=active?'1fr':'224px minmax(0,1fr)';
+  e.currentTarget.textContent=active?'Quitter le focus':'Mode focus';
+ });
+ const clock=document.getElementById('cockpit-clock');
+ if(clock){const now=new Date();clock.textContent='Interface locale · '+now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
+ document.querySelectorAll('.rail-links a').forEach(a=>a.addEventListener('click',()=>{
+  document.querySelectorAll('.rail-links a').forEach(x=>x.classList.remove('active'));a.classList.add('active');
+ }));
+})();
+</script>\n</body>
 </html>
