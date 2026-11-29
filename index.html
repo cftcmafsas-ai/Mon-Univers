@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#edf3ff">
+<meta name="theme-color" content="#070d20">
 <title>Mon Administration — Rodolphe Torres Tirado</title>
 <style>
 :root{color-scheme:light;--bg:#edf3ff;--panel:#fff;--panel2:#f5f8ff;--line:#dce5f4;--text:#24324b;--muted:#64748b;--accent:#7188df;--mint:#378f83}
@@ -21,6 +21,46 @@
 @media(max-width:850px){.auth-layout{grid-template-columns:1fr}}
 @media(max-width:850px){.apps{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-two{grid-template-columns:1fr}}
 @media(max-width:540px){.shell{padding:18px 14px 36px}.top{margin-bottom:15px}.brand-logo{width:46px;height:46px}.brand strong{font-size:16px}.brand small{font-size:12px}.profile{font-size:11px;padding:8px 10px}.nav{gap:4px}.nav a{font-size:12px;padding:7px 9px}.apps{gap:10px}.app{padding:15px;min-height:175px}.hero{padding-top:20px}.hero p{font-size:14px}.employee-grid,.account-grid{grid-template-columns:1fr}.panel{padding:17px}}
+/* Direction artistique futuriste : centre de contrôle spatial */
+:root{color-scheme:dark;--bg:#070d20;--panel:rgba(13,24,49,.78);--panel2:rgba(17,31,61,.82);--line:rgba(112,164,255,.25);--text:#edf5ff;--muted:#a9bad5;--accent:#65d9ff;--mint:#9a8cff}
+html{background:#070d20}
+body{background:radial-gradient(ellipse at 50% -12%,rgba(54,91,185,.42),transparent 42%),radial-gradient(ellipse at 8% 32%,rgba(91,48,171,.2),transparent 38%),radial-gradient(ellipse at 95% 70%,rgba(0,177,220,.13),transparent 34%),linear-gradient(145deg,#060b19,#0a1430 48%,#070d20);color:var(--text);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.38;background-image:radial-gradient(1px 1px at 12% 18%,#d9f7ff 98%,transparent),radial-gradient(1px 1px at 74% 12%,#9fbfff 98%,transparent),radial-gradient(1.5px 1.5px at 88% 42%,#c9b8ff 98%,transparent),radial-gradient(1px 1px at 33% 67%,#9beaff 98%,transparent),radial-gradient(1px 1px at 61% 83%,#fff 98%,transparent),radial-gradient(1px 1px at 18% 91%,#9bbcff 98%,transparent);background-size:380px 320px}
+.shell{position:relative;z-index:1;max-width:1240px}
+.brand-logo{border:1px solid rgba(111,202,255,.3);background:#101a35;box-shadow:0 0 24px rgba(66,183,255,.18),inset 0 0 16px rgba(125,110,255,.12)}
+.brand strong{color:#f3f8ff;letter-spacing:.5px}.brand small{color:#a7c0e8}
+.profile{border:1px solid rgba(100,207,255,.4);background:linear-gradient(120deg,rgba(24,52,94,.8),rgba(55,43,105,.55));color:#c9f3ff;box-shadow:0 0 22px rgba(67,184,255,.12)}
+.nav{background:rgba(9,19,42,.78);border:1px solid rgba(101,176,255,.24);backdrop-filter:blur(18px);box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.nav a{color:#b9c9e6}.nav a:hover{background:linear-gradient(100deg,rgba(38,162,210,.2),rgba(133,102,255,.2));color:#e6fbff;box-shadow:inset 0 0 0 1px rgba(107,208,255,.2)}
+.hero{max-width:900px}.eyebrow{color:#7eeaff;text-shadow:0 0 18px rgba(75,215,255,.5)}
+.hero h1{color:#f5f8ff;text-shadow:0 0 28px rgba(80,151,255,.18)}.hero p{color:#b1c2df}
+#presentation{max-width:none;padding:34px 32px 38px!important;margin:10px 0 22px;border:1px solid rgba(107,182,255,.28);border-radius:26px;background:radial-gradient(ellipse at 82% 0%,rgba(78,109,219,.28),transparent 42%),linear-gradient(120deg,rgba(12,28,58,.92),rgba(17,25,57,.76));box-shadow:0 24px 70px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07);position:relative;overflow:hidden}
+#presentation:after{content:"";position:absolute;width:310px;height:310px;right:5%;top:-155px;border:1px solid rgba(101,218,255,.18);border-radius:50%;box-shadow:0 0 0 28px rgba(101,218,255,.025),0 0 0 58px rgba(144,112,255,.035),0 0 70px rgba(71,191,255,.16);pointer-events:none}
+#accueil{padding:22px 26px;margin:12px 0 8px;max-width:none;border-left:2px solid #6be4ff;background:linear-gradient(90deg,rgba(29,91,139,.18),transparent 80%)}
+.section-head h2,.panel h2{color:#eaf4ff}.section-head p,.panel>p{color:#a8bbd8}
+.apps{gap:16px}
+.app{position:relative;overflow:hidden;background:linear-gradient(155deg,rgba(21,39,76,.94),rgba(10,20,43,.9));border:1px solid rgba(100,170,255,.24);border-radius:20px;box-shadow:0 12px 34px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.055);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.app:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#63e4ff,#a18bff,transparent);opacity:.8}
+.app:hover{transform:translateY(-5px);border-color:rgba(106,218,255,.58);box-shadow:0 18px 42px rgba(0,0,0,.32),0 0 28px rgba(46,173,255,.13)}
+.app-icon,.app:nth-child(n) .app-icon{background:linear-gradient(140deg,rgba(28,173,220,.24),rgba(124,96,255,.28));border:1px solid rgba(115,210,255,.28);color:#9ceeff;box-shadow:inset 0 0 18px rgba(93,187,255,.12),0 0 20px rgba(75,157,255,.1)}
+.app h3{color:#f0f6ff}.app p,.status{color:#a9bbd8}.dot{background:#ffc978;box-shadow:0 0 10px rgba(255,201,120,.7)}
+.panel,.auth-card{background:linear-gradient(145deg,rgba(17,32,63,.88),rgba(9,19,41,.9));border:1px solid rgba(101,172,255,.25);box-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.055);backdrop-filter:blur(16px);border-radius:21px}
+.access-row{border-bottom-color:rgba(125,166,224,.16)}
+.access-row strong,.employee-item strong,.account strong{color:#e8f4ff}.access-row span,.employee-item span,.account small{color:#a9bbd7}
+.access-icon{background:linear-gradient(145deg,rgba(38,171,213,.2),rgba(124,94,255,.22));border:1px solid rgba(108,192,255,.22);color:#9ceaff}
+.notice{border:1px solid rgba(93,184,255,.26);background:linear-gradient(110deg,rgba(28,85,129,.25),rgba(67,53,122,.2));color:#c0d8f6}
+.admin-email{color:#82e7ff}
+.employee-item,.account{background:rgba(8,19,42,.72);border:1px solid rgba(105,164,239,.2);border-radius:15px;transition:border-color .2s ease,transform .2s ease}
+.employee-item:hover,.account:hover{border-color:rgba(101,215,255,.45);transform:translateY(-2px)}
+.employee-tag{background:rgba(255,193,101,.12);border:1px solid rgba(255,193,101,.28);color:#ffd99b}
+.auth-card h2{color:#f0f7ff}.auth-card p{color:#afc2df}.auth-fields label{color:#c4d5ef}
+.auth-fields input{color:#f3f8ff;background:rgba(4,13,31,.7);border:1px solid rgba(113,171,239,.3);outline:none}
+.auth-fields input:focus{border-color:#64dcff;box-shadow:0 0 0 3px rgba(82,206,255,.12)}.auth-fields input::placeholder{color:#7489a9}
+.auth-fields button{background:linear-gradient(100deg,#258dbb,#6660c7);color:white;opacity:.7}
+.pending{background:rgba(128,91,39,.14);border:1px solid rgba(255,199,112,.25);color:#f2d5a5}.footer{color:#7187aa}
+@media(max-width:540px){#presentation{padding:25px 19px!important}#presentation:after{right:-170px;opacity:.7}#accueil{padding:18px 16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -68,12 +108,11 @@
   <div class="section-head"><div><h2>Mes applications et mes sites</h2><p>Tous vos sites et applications, regroupés au même endroit.</p></div></div>
   <div class="apps">
     <article class="app"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace d’écoute et vos bibliothèques musicales.</p><div class="status"><i class="dot"></i>Adresse de connexion à raccorder</div></article>
-    <article class="app"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Vos fichiers et votre espace de stockage.</p><div class="status"><i class="dot"></i>Adresse de connexion à raccorder</div></article>
+    <article class="app"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Vos fichiers, votre espace de stockage et votre bibliothèque Mes Documents.</p><div class="status"><i class="dot"></i>Adresse de connexion à raccorder</div></article>
     <article class="app"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre outil de gestion et de suivi web.</p><div class="status"><i class="dot"></i>Adresse de connexion à raccorder</div></article>
     <article class="app"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre environnement de création.</p><div class="status"><i class="dot"></i>Adresse de connexion à raccorder</div></article>
     <article class="app"><div class="app-icon">✿</div><h3>Guérisseur de l’Âme</h3><p>Votre site et votre espace d’accompagnement.</p><div class="status"><i class="dot"></i>Adresse de connexion à raccorder</div></article>
     <article class="app"><div class="app-icon">◆</div><h3>BLEU PRO</h3><p>Votre espace professionnel.</p><div class="status"><i class="dot"></i>Adresse de connexion à raccorder</div></article>
-    <article class="app"><div class="app-icon">▤</div><h3>Mes Documents</h3><p>Votre espace documentaire et vos fichiers personnels.</p><div class="status"><i class="dot"></i>Application de base à conserver</div></article>
   </div>
 </section>
 <section class="panel" id="comptes" style="margin-top:18px">
@@ -85,7 +124,6 @@
     <div class="account"><strong>Ma Gestion Web</strong><small>Compte personnel administrateur à raccorder</small></div>
     <div class="account"><strong>Espace Créatif</strong><small>Compte personnel administrateur à raccorder</small></div>
     <div class="account"><strong>Mon Nuage</strong><small>Compte personnel administrateur à raccorder</small></div>
-    <div class="account"><strong>Mes Documents</strong><small>Compte personnel administrateur à raccorder</small></div>
     <div class="account"><strong>Ma Musique</strong><small>Compte personnel administrateur à raccorder · anciennement Mon Espace Musique</small></div>
   </div>
   <div class="notice">Les mots de passe ne seront pas affichés ni stockés dans cette page. La connexion centralisée devra passer par un mécanisme d’authentification sécurisé.</div>
@@ -96,7 +134,8 @@
   <div class="employee-grid">
     <div class="employee-item"><strong>Mon entreprise</strong><span>Après inscription, vous pourrez ajouter ou modifier le nom de votre société, son logo et ses coordonnées depuis votre espace.</span></div>
     <div class="employee-item"><strong>Mon profil administrateur</strong><span>Votre nom « Rodolphe Torres Tirado » restera affiché en haut de votre espace, avec le nom de votre entreprise juste en dessous.</span></div>
-    <div class="employee-item"><strong>Logo et présentation</strong><span>Vous pourrez ajouter, remplacer ou retirer le logo de votre entreprise et personnaliser la présentation du tableau de bord.</span></div>\n    <div class="employee-item"><strong>Applications de base</strong><span>Mes Documents et les modules communs sont proposés à chaque espace selon les droits activés.</span></div>
+    <div class="employee-item"><strong>Logo et présentation</strong><span>Vous pourrez ajouter, remplacer ou retirer le logo de votre entreprise et personnaliser la présentation du tableau de bord.</span></div>
+    <div class="employee-item"><strong>Applications de base</strong><span>Mes Documents et les modules communs sont proposés à chaque espace selon les droits activés.</span></div>
     <div class="employee-item"><strong>Isolation des données</strong><span>Les dossiers RH, documents et réglages restent privés à chaque entreprise.</span></div>
   </div>
 </section>
