@@ -17,7 +17,7 @@
 .employee-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:17px}.employee-item{padding:15px;border:1px solid #e3eaf5;background:#f9fbff;border-radius:15px}.employee-item strong{display:block;font-size:14px}.employee-item span{display:block;color:var(--muted);font-size:12px;margin-top:4px}.employee-tag{display:inline-block;margin-top:10px;padding:4px 8px;border-radius:999px;background:#fff0d9;color:#926b35;font-size:11px;font-weight:700}
 .account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.account{border:1px solid #e3eaf5;background:#f9fbff;border-radius:14px;padding:13px}.account strong{display:block;font-size:14px}.account small{color:var(--muted);font-size:12px}
 .footer{margin-top:26px;color:#8793a8;font-size:12px;text-align:center}
-.auth-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.auth-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 8px 26px #51658b0c}.auth-card h2{margin:0 0 6px;font-size:18px}.auth-card p{color:var(--muted);font-size:13px;margin:0 0 14px}.auth-fields{display:grid;gap:9px}.auth-fields label{font-size:12px;color:#52617d;font-weight:700}.auth-fields input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#f9fbff;font:inherit}.auth-fields button{padding:11px 14px;border:0;border-radius:11px;background:#7188df;color:white;font-weight:750;opacity:.65;cursor:not-allowed}.pending{font-size:11px;color:#936f3d;background:#fff7e8;border:1px solid #f1dfbd;padding:9px 11px;border-radius:10px;margin-top:12px}.tenant-note{margin-top:18px}.app-link{color:inherit;text-decoration:none}.app-link:hover{transform:translateY(-2px);transition:.15s}
+.auth-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.auth-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 8px 26px #51658b0c}.auth-card h2{margin:0 0 6px;font-size:18px}.auth-card p{color:var(--muted);font-size:13px;margin:0 0 14px}.auth-fields{display:grid;gap:9px}.auth-fields label{font-size:12px;color:#52617d;font-weight:700}.auth-fields input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#f9fbff;font:inherit}.auth-fields button{padding:11px 14px;border:0;border-radius:11px;background:linear-gradient(100deg,#258dbb,#6660c7);color:white;font-weight:750;cursor:pointer}.auth-fields button:disabled{opacity:.55;cursor:wait}.auth-fields .auth-secondary{background:transparent;border:1px solid rgba(113,171,239,.35);color:#b9d8f4}.pending{font-size:11px;color:#936f3d;background:#fff7e8;border:1px solid #f1dfbd;padding:9px 11px;border-radius:10px;margin-top:12px}.tenant-note{margin-top:18px}.app-link{color:inherit;text-decoration:none}.app-link:hover{transform:translateY(-2px);transition:.15s}
 @media(max-width:850px){.auth-layout{grid-template-columns:1fr}}
 @media(max-width:850px){.apps{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-two{grid-template-columns:1fr}}
 @media(max-width:540px){.shell{padding:18px 14px 36px}.top{margin-bottom:15px}.brand-logo{width:46px;height:46px}.brand strong{font-size:16px}.brand small{font-size:12px}.profile{font-size:11px;padding:8px 10px}.nav{gap:4px}.nav a{font-size:12px;padding:7px 9px}.apps{gap:10px}.app{padding:15px;min-height:175px}.hero{padding-top:20px}.hero p{font-size:14px}.employee-grid,.account-grid{grid-template-columns:1fr}.panel{padding:17px}}
@@ -56,7 +56,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 .auth-card h2{color:#f0f7ff}.auth-card p{color:#afc2df}.auth-fields label{color:#c4d5ef}
 .auth-fields input{color:#f3f8ff;background:rgba(4,13,31,.7);border:1px solid rgba(113,171,239,.3);outline:none}
 .auth-fields input:focus{border-color:#64dcff;box-shadow:0 0 0 3px rgba(82,206,255,.12)}.auth-fields input::placeholder{color:#7489a9}
-.auth-fields button{background:linear-gradient(100deg,#258dbb,#6660c7);color:white;opacity:.7}
+.auth-fields button{background:linear-gradient(100deg,#258dbb,#6660c7);color:white;opacity:1}
 .pending{background:rgba(128,91,39,.14);border:1px solid rgba(255,199,112,.25);color:#f2d5a5}.footer{color:#7187aa}
 @media(max-width:540px){#presentation{padding:25px 19px!important}#presentation:after{right:-170px;opacity:.7}#accueil{padding:18px 16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}\n@media(prefers-reduced-motion:reduce){.auth-card:after{animation:none;offset-distance:0%}}
@@ -399,11 +399,11 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
   <div class="auth-card">
     <h2>Se connecter</h2><p>Retrouver l’espace administrateur de votre entreprise.</p>
     <form class="auth-fields" id="login-form">
-      <label for="login-email">Adresse e-mail</label><input id="login-email" type="email" autocomplete="username" placeholder="vous@entreprise.fr" required>
+      <label for="login-email">Adresse e-mail</label><input id="login-email" type="email" autocomplete="username" value="rodolphetorres@outlook.fr" placeholder="vous@entreprise.fr" required>
       <label for="login-password">Mot de passe</label><input id="login-password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required>
-      <button type="submit" disabled>Connexion sécurisée bientôt disponible</button>
+      <button type="submit">Se connecter</button><button type="button" class="auth-secondary" id="reset-password">Mot de passe oublié ?</button>
     </form>
-    <div class="pending">Authentification à raccorder au serveur sécurisé. Aucun mot de passe ne sera enregistré dans cette page.</div>
+    <div class="pending">Connexion sécurisée par Supabase. Votre mot de passe n’est jamais enregistré dans cette page.</div>
   </div>
   <div class="auth-card">
     <h2>Créer mon compte administrateur</h2><p>Votre compte sera le compte principal qui vous permettra de créer et piloter votre espace. Il n’y aura pas de second compte personnel à créer.</p>
@@ -412,12 +412,12 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
       <label for="signup-company">Nom de votre entreprise (facultatif)</label><input id="signup-company" type="text" autocomplete="organization" placeholder="À renseigner ou modifier plus tard">
       <label for="signup-email">Adresse e-mail</label><input id="signup-email" type="email" autocomplete="email" placeholder="vous@entreprise.fr" required>
       <label for="signup-password">Créer un mot de passe</label><input id="signup-password" type="password" autocomplete="new-password" minlength="12" placeholder="12 caractères minimum" required>
-      <button type="submit" disabled>Créer mon espace (activation à venir)</button>
+      <button type="submit">Créer mon espace</button>
     </form>
-    <div class="pending">L’inscription devra vérifier l’adresse e-mail et créer automatiquement un espace privé pour l’entreprise.</div>
+    <div class="pending">Après inscription, vérifiez votre boîte e-mail si une confirmation vous est demandée. Votre profil et vos accès administrateur seront préparés automatiquement.</div>
   </div>
 </section>
-<div class="notice" style="margin:0 0 16px"><strong>À savoir :</strong> les formulaires de connexion et d’inscription sont encore des maquettes et ne créent pas de compte pour le moment. Le tableau de bord ci-dessous est conservé comme aperçu de l’espace personnel qui apparaîtra après la création de votre compte administrateur.</div>
+<div class="notice" id="auth-status" role="status" aria-live="polite" style="margin:0 0 16px"><strong>Compte administrateur :</strong> inscrivez-vous ou connectez-vous pour activer votre espace. Aucun compte n’est encore créé.</div>
 
 <section class="control-shell" id="cockpit">
  <aside class="control-rail">
@@ -620,5 +620,65 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
  }));
 })();
 </script>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const supabase = createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co', 'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM');
+const statusBox = document.getElementById('auth-status');
+const showStatus = (message, isError=false) => {
+  if (!statusBox) return;
+  statusBox.textContent = message;
+  statusBox.style.borderColor = isError ? 'rgba(255,120,140,.55)' : 'rgba(93,184,255,.35)';
+  statusBox.style.color = isError ? '#ffc0cb' : '#c0d8f6';
+};
+const setBusy = (form, busy, label) => {
+  const button = form.querySelector('button[type="submit"]');
+  if (!button) return;
+  if (busy) { button.dataset.originalLabel = button.textContent; button.textContent = label; }
+  else { button.textContent = button.dataset.originalLabel || label; }
+  button.disabled = busy;
+};
+const loginForm = document.getElementById('login-form');
+loginForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  setBusy(loginForm, true, 'Connexion…');
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  setBusy(loginForm, false);
+  if (error) return showStatus('Connexion impossible : ' + error.message, true);
+  showStatus('Connexion réussie. Votre session sécurisée est ouverte. Identifiant : ' + (data.user?.email || email));
+});
+document.getElementById('signup-form')?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  setBusy(form, true, 'Création du compte…');
+  const full_name = document.getElementById('signup-name').value.trim();
+  const company_name = document.getElementById('signup-company').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  const { data, error } = await supabase.auth.signUp({
+    email, password, options: { data: { full_name, company_name } }
+  });
+  setBusy(form, false);
+  if (error) return showStatus('Inscription impossible : ' + error.message, true);
+  if (data.session) {
+    showStatus('Compte créé et session ouverte. Le profil, l’espace entreprise et les accès administrateur ont été initialisés.');
+  } else {
+    showStatus('Demande d’inscription enregistrée. Consultez ' + email + ' pour confirmer votre adresse avant de vous connecter. Vérifiez aussi les courriers indésirables.');
+  }
+});
+document.getElementById('reset-password')?.addEventListener('click', async () => {
+  const email = document.getElementById('login-email').value.trim();
+  if (!email) return showStatus('Saisissez votre adresse e-mail dans le champ de connexion avant de demander la réinitialisation.', true);
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  if (error) return showStatus('Envoi impossible : ' + error.message, true);
+  showStatus('Si cette adresse correspond à un compte, un e-mail de réinitialisation vient d’être demandé. Consultez votre boîte de réception.');
+});
+supabase.auth.onAuthStateChange((_event, session) => {
+  if (session?.user) showStatus('Session active : ' + session.user.email + '. Vous êtes connecté à Mon Administration.');
+});
+</script>
+
 </body>
 </html>
