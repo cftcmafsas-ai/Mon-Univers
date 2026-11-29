@@ -28,10 +28,11 @@
 <header class="top">
   <div class="brand">
     <img class="brand-logo" src="https://raw.githubusercontent.com/cftcmafsas-ai/Ma-Gestion-Web/main/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado">
-    <div><strong>Mon Administration</strong><small>Rodolphe Torres Tirado</small></div>
+    <div><strong>Mon Administration</strong><small>Rodolphe Torres Tirado · Administrateur principal</small></div>
   </div>
-  <div class="profile">Espace administrateur</div>
+  <div class="profile">Aperçu du futur espace</div>
 </header>
+<section class="hero" id="presentation" style="padding-top:12px"><div class="eyebrow">Mon Administration · Votre espace de gestion</div><h1>Une seule porte d’entrée<br>pour tous vos espaces.</h1><p>Centralisez vos sites, vos comptes, vos entreprises et vos équipes. Chaque entreprise disposera de son espace privé, avec un tableau de bord personnalisable et des accès adaptés à chacun.</p></section>
 <section class="auth-layout" aria-label="Accès administrateur">
   <div class="auth-card">
     <h2>Se connecter</h2><p>Retrouver l’espace administrateur de votre entreprise.</p>
@@ -43,10 +44,10 @@
     <div class="pending">Authentification à raccorder au serveur sécurisé. Aucun mot de passe ne sera enregistré dans cette page.</div>
   </div>
   <div class="auth-card">
-    <h2>Créer un compte entreprise</h2><p>Chaque entreprise disposera de son propre espace administrateur personnalisable.</p>
+    <h2>Créer mon compte administrateur</h2><p>Votre compte sera le compte principal qui vous permettra de créer et piloter votre espace. Il n’y aura pas de second compte personnel à créer.</p>
     <form class="auth-fields" id="signup-form">
-      <label for="signup-name">Nom et prénom du responsable</label><input id="signup-name" type="text" autocomplete="name" placeholder="Nom du responsable" required>
-      <label for="signup-company">Nom de l’entreprise</label><input id="signup-company" type="text" autocomplete="organization" placeholder="Votre entreprise" required>
+      <label for="signup-name">Votre nom et prénom</label><input id="signup-name" type="text" autocomplete="name" value="Rodolphe Torres Tirado" required>
+      <label for="signup-company">Nom de votre entreprise (facultatif)</label><input id="signup-company" type="text" autocomplete="organization" placeholder="À renseigner ou modifier plus tard">
       <label for="signup-email">Adresse e-mail</label><input id="signup-email" type="email" autocomplete="email" placeholder="vous@entreprise.fr" required>
       <label for="signup-password">Créer un mot de passe</label><input id="signup-password" type="password" autocomplete="new-password" minlength="12" placeholder="12 caractères minimum" required>
       <button type="submit" disabled>Créer mon espace (activation à venir)</button>
@@ -54,6 +55,7 @@
     <div class="pending">L’inscription devra vérifier l’adresse e-mail et créer automatiquement un espace privé pour l’entreprise.</div>
   </div>
 </section>
+<div class="notice" style="margin:0 0 16px"><strong>À savoir :</strong> les formulaires de connexion et d’inscription sont encore des maquettes et ne créent pas de compte pour le moment. Le tableau de bord ci-dessous est conservé comme aperçu de l’espace personnel qui apparaîtra après la création de votre compte administrateur.</div>
 <nav class="nav" aria-label="Navigation principale">
   <a href="#accueil">Accueil</a><a href="#entreprises">Entreprises</a><a href="#applications">Mes sites</a><a href="#comptes">Mes comptes</a><a href="#employes">Mes employés</a><a href="#autorisations">Utilisateurs</a><a href="#securite">Sécurité</a>
 </nav>
@@ -75,7 +77,7 @@
   </div>
 </section>
 <section class="panel" id="comptes" style="margin-top:18px">
-  <h2>Mes comptes personnels</h2><p>Le suivi de vos propres comptes administrateur pour chacun de vos sites.</p>
+  <h2>Mes comptes personnels</h2><p>Vos comptes administrateur pour chacun de vos sites. Ils restent regroupés ici, sans créer un deuxième compte Mon Administration.</p>
   <div class="access-row"><div class="access-icon">♙</div><div><strong>Administrateur principal</strong><span>Identité administrateur de référence</span><div class="admin-email">rodolphetorres@outlook.fr</div></div></div>
   <div class="account-grid">
     <div class="account"><strong>Guérisseur de l’Âme</strong><small>Compte personnel administrateur à raccorder</small></div>
@@ -89,12 +91,12 @@
   <div class="notice">Les mots de passe ne seront pas affichés ni stockés dans cette page. La connexion centralisée devra passer par un mécanisme d’authentification sécurisé.</div>
 </section>
 <section class="panel tenant-note" id="entreprises" style="margin-top:18px">
-  <h2>Espaces entreprises</h2>
+  <h2>Mon entreprise et mes espaces entreprises</h2>
   <p>Une base commune, des espaces totalement séparés : chaque entreprise gère ses propres sites, utilisateurs, employés, documents et paramètres sans accéder aux données des autres entreprises.</p>
   <div class="employee-grid">
-    <div class="employee-item"><strong>Nouvelle entreprise</strong><span>Un tableau de bord vierge, personnalisable au nom et aux couleurs de l’entreprise.</span></div>
-    <div class="employee-item"><strong>Compte administrateur</strong><span>Le responsable est identifié par son nom, son e-mail vérifié et son mot de passe sécurisé.</span></div>
-    <div class="employee-item"><strong>Applications de base</strong><span>Mes Documents et les modules communs sont proposés à chaque espace selon les droits activés.</span></div>
+    <div class="employee-item"><strong>Mon entreprise</strong><span>Après inscription, vous pourrez ajouter ou modifier le nom de votre société, son logo et ses coordonnées depuis votre espace.</span></div>
+    <div class="employee-item"><strong>Mon profil administrateur</strong><span>Votre nom « Rodolphe Torres Tirado » restera affiché en haut de votre espace, avec le nom de votre entreprise juste en dessous.</span></div>
+    <div class="employee-item"><strong>Logo et présentation</strong><span>Vous pourrez ajouter, remplacer ou retirer le logo de votre entreprise et personnaliser la présentation du tableau de bord.</span></div>\n    <div class="employee-item"><strong>Applications de base</strong><span>Mes Documents et les modules communs sont proposés à chaque espace selon les droits activés.</span></div>
     <div class="employee-item"><strong>Isolation des données</strong><span>Les dossiers RH, documents et réglages restent privés à chaque entreprise.</span></div>
   </div>
 </section>
@@ -120,7 +122,7 @@
   <div class="panel" id="securite"><h2>Sécurité et centre de contrôle</h2><p>Une architecture indépendante pour chaque application.</p>
     <div class="access-row"><div class="access-icon">▦</div><div><strong>Bases de données séparées</strong><span>Chaque site conserve ses données et son fonctionnement.</span></div></div>
     <div class="access-row"><div class="access-icon">⌁</div><div><strong>Vérification côté serveur</strong><span>Les rôles et les autorisations devront être contrôlés de manière sécurisée.</span></div></div>
-    <div class="notice">Cette version met en place l’organisation et la présentation. La connexion protégée, les enregistrements, les invitations et les actions de gestion nécessitent encore le backend sécurisé dédié à Mon Administration.</div>
+    <div class="notice">Cette version présente l’organisation prévue. La connexion protégée, la création effective du compte, les enregistrements, les invitations et les actions de gestion ne sont pas encore activés : aucun compte n’a été créé et aucune donnée réelle n’est enregistrée ici.</div>
   </div>
 </section>
 <footer class="footer">Mon Administration · Plateforme de gestion multi-entreprises</footer>
