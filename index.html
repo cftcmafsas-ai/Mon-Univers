@@ -403,6 +403,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
       <label for="login-password">Mot de passe</label><input id="login-password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required>
       <button type="submit">Se connecter</button><button type="button" class="auth-secondary" id="reset-password">Mot de passe oublié ?</button>
     </form>
+    <div class="notice" id="auth-status" role="status" aria-live="polite" style="margin:0 0 16px"><strong>Compte administrateur :</strong> inscrivez-vous ou connectez-vous pour activer votre espace. Aucun compte n’est encore créé.</div>
     <div class="pending">Connexion sécurisée par Supabase. Votre mot de passe n’est jamais enregistré dans cette page.</div>
   </div>
   <div class="auth-card">
@@ -417,7 +418,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <div class="pending" id="signup-feedback" role="status" aria-live="polite" hidden></div>
   </div>
 </section>
-<div class="notice" id="auth-status" role="status" aria-live="polite" style="margin:0 0 16px"><strong>Compte administrateur :</strong> inscrivez-vous ou connectez-vous pour activer votre espace. Aucun compte n’est encore créé.</div>
+
 
 <section class="control-shell" id="cockpit">
  <aside class="control-rail">
@@ -581,8 +582,8 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
   e.currentTarget.textContent=active?'Quitter le mode concentré':'Mode focus';
  });
 
- // Transition visuelle avant l'ouverture d'un site ou d'un espace
- document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('click',e=>{
+ // Ouverture des applications avec transfert de la session centrale.
+ document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('click',async e=>{
   if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   e.preventDefault();
   if(link.classList.contains('launching'))return;
@@ -591,7 +592,34 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
   const label=link.querySelector('h3,strong')?.textContent?.trim()||'Votre espace';
   const caption=document.querySelector('#open-transition span');
   if(caption)caption.textContent='Ouverture · '+label;
-  window.setTimeout(()=>{window.location.assign(link.href)},680);
+  let destination=link.href;
+  try{
+   const target=new URL(link.href);
+   if(target.hostname==='mon-nuage.rodolphetorrestirado.com'){
+    const {data,error}=await supabase.auth.getSession();
+    if(error||!data?.session){
+     resetOpening();
+     showStatus('Vous n’êtes pas connecté à Mon Univers. Connectez-vous avant d’ouvrir Mon Nuage.',true);
+     statusBox?.scrollIntoView({behavior:'smooth',block:'center'});
+     return;
+    }
+    // Les jetons restent dans le fragment URL : ils ne sont pas transmis au serveur.
+    target.pathname='/home.html';
+    target.search='';
+    target.hash=new URLSearchParams({
+     mu_sso:'1',
+     mu_access_token:data.session.access_token,
+     mu_refresh_token:data.session.refresh_token
+    }).toString();
+    destination=target.toString();
+   }
+  }catch(err){
+   resetOpening();
+   showStatus('Ouverture impossible : '+(err?.message||'connexion centrale indisponible'),true);
+   statusBox?.scrollIntoView({behavior:'smooth',block:'center'});
+   return;
+  }
+  window.setTimeout(()=>{window.location.assign(destination)},220);
   window.setTimeout(()=>{if(document.visibilityState==='visible'&&document.body.classList.contains('is-opening'))resetOpening()},2200);
  }));
  // Les liens internes ouvrent la section avec un effet de mise en évidence.
@@ -699,9 +727,9 @@ document.getElementById('reset-password')?.addEventListener('click', async () =>
 });
 supabase.auth.onAuthStateChange((event, session) => {
   if (session?.user) {
-    const message = 'Adresse e-mail confirmée. Session active pour ' + session.user.email + '. Bienvenue dans Mon Administration.';
-    showStatus(message);
-    if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') showSignupFeedback(message);
+    showStatus('Connecté à Mon Univers · ' + session.user.email + '. Vos applications peuvent être ouvertes sans nouvelle connexion.');
+  } else if (event === 'SIGNED_OUT') {
+    showStatus('Vous êtes déconnecté de Mon Univers.');
   }
 });
 const authParams = new URLSearchParams(window.location.hash.slice(1));
