@@ -80,11 +80,33 @@ function setStatus(message, kind = "") {
   node.textContent = message;
   node.className = kind;
 }
+let naveUserId = null;
+let navePreferences = {};
+let naveSaveQueue = Promise.resolve();
 function readStore(key) {
-  try { return JSON.parse(localStorage.getItem("nave-" + key) || "[]"); } catch { return []; }
+  const value = navePreferences[key];
+  return Array.isArray(value) ? value : [];
+}
+function saveNavePreferences() {
+  if (!naveUserId) return Promise.resolve(false);
+  const snapshot = { ...navePreferences };
+  naveSaveQueue = naveSaveQueue.then(async () => {
+    const { error } = await supabase.from("mon_univers_settings").upsert({
+      user_id: naveUserId,
+      preferences: { ...(window.__monUniversCentralPreferences || {}), nave: snapshot },
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+    if (error) throw error;
+    return true;
+  }).catch(error => {
+    setStatus("Enregistrement des préférences NAVE impossible : " + error.message, "error");
+    return false;
+  });
+  return naveSaveQueue;
 }
 function writeStore(key, value) {
-  try { localStorage.setItem("nave-" + key, JSON.stringify(value)); } catch {}
+  navePreferences[key] = value;
+  saveNavePreferences();
 }
 function normalizeAddress(raw) {
   const value = String(raw || "").trim();
@@ -300,15 +322,16 @@ document.querySelectorAll(".menuitem").forEach(button => button.addEventListener
   if (target === $("searchbar")) $("query").focus();
   else target.scrollIntoView({ behavior: "smooth", block: "start" });
 }));
-const themeKey = "nave-theme";
 function setTheme(value) {
-  document.body.classList.toggle("light", value === "light");
-  $("theme").textContent = value === "light" ? "☾ Mode sombre" : "☀ Mode clair";
-  try { localStorage.setItem(themeKey, value); } catch {}
+  const selected = value === "light" ? "light" : "dark";
+  document.body.classList.toggle("light", selected === "light");
+  $("theme").textContent = selected === "light" ? "☾ Mode sombre" : "☀ Mode clair";
+  if (naveUserId && navePreferences.theme !== selected) {
+    navePreferences.theme = selected;
+    saveNavePreferences();
+  }
 }
-let theme = "dark";
-try { theme = localStorage.getItem(themeKey) || "dark"; } catch {}
-setTheme(theme);
+setTheme("dark");
 $("theme").addEventListener("click", () => setTheme(document.body.classList.contains("light") ? "dark" : "light"));
 renderLists();
 try {
@@ -326,6 +349,16 @@ try {
     $("screen-empty").querySelector("strong").textContent = "Connexion Mon Univers nécessaire";
     $("screen-empty").querySelector("span").textContent = "Votre session Mon Univers est nécessaire pour démarrer le navigateur distant.";
   } else {
+    naveUserId = data.session.user.id;
+    const { data: savedSettings, error: settingsError } = await supabase.from("mon_univers_settings").select("preferences").eq("user_id", naveUserId).maybeSingle();
+    if (settingsError) throw settingsError;
+    window.__monUniversCentralPreferences = savedSettings?.preferences || {};
+    navePreferences = { ...(window.__monUniversCentralPreferences.nave || {}) };
+    renderLists();
+    setTheme(navePreferences.theme || "dark");
+    supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") location.replace("https://mon-univers.rodolphetorrestirado.com/");
+    });
     setStatus("Vérification du service NAVE…");
     let health;
     try {
