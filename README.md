@@ -19,16 +19,20 @@ Migration `supabase/migrations/20261130111100_central_app_data_foundation.sql` :
 - RLS : accès limité à l'utilisateur authentifié et à ses autorisations `app_access`.
 - Buckets privés `mon-nuage-private` et `ma-gestion-web-private`, avec chemins de fichiers commençant par l'UUID du propriétaire.
 
-Cette migration est additive. Elle ne déplace ni ne supprime les anciennes données et ne désactive aucun ancien projet.
+Les migrations `20261130103301_ma_gestion_web_central_access_admin.sql` et `20261130103332_ma_gestion_web_current_user_access.sql` ajoutent les RPC sécurisées de contrôle des accès à Ma Gestion Web : vérification du niveau courant, liste des comptes autorisés et attribution/retrait des droits par l'administrateur.
+
+La première bascule de Ma Gestion Web est engagée : la connexion, la vérification des droits, les modules métier, les préférences et les fichiers nouveaux utilisent désormais le projet central Mon Univers. Les anciennes données locales peuvent être importées depuis le navigateur où elles se trouvent, après confirmation à la première connexion. Les fichiers locaux IndexedDB sont envoyés vers le bucket privé lors de leur synchronisation.
+
+Cette migration est additive. Elle ne déplace ni ne supprime les anciennes données et ne désactive aucun ancien projet. L'import des données locales dépend encore de l'ouverture de l'application sur chaque appareil concerné et de la confirmation de l'utilisateur.
 
 ## Étapes restant à réaliser
 
 1. Sauvegarder/exporter les bases et fichiers historiques.
 2. Relier et vérifier les comptes existants avant toute fusion.
-3. Migrer les données métier de Ma Gestion Web depuis les stockages locaux des appareils et les fichiers associés.
+3. Terminer et vérifier l’import des données métier locales de Ma Gestion Web sur chaque appareil concerné, y compris les pièces jointes historiques.
 4. Réactiver Mon Nuage au moment planifié pour exporter ses tables et ses objets Storage.
 5. Mettre en place et tester le SSO inter-domaines sécurisé.
-6. Basculer chaque frontend vers le projet central, tester les droits et la récupération des données, puis seulement retirer les dépendances historiques.
+6. Tester la synchronisation multi-appareils, les pièces jointes, les comptes secondaires et les droits avant de retirer l’ancien projet Supabase de Ma Gestion Web.
 
 ## Publication
 
