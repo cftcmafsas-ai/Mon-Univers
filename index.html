@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#070d20">
-<title>Mon Administration — Rodolphe Torres Tirado</title>
+<title>Mon Univers — Rodolphe Torres Tirado</title>
 <style>
 :root{color-scheme:light;--bg:#edf3ff;--panel:#fff;--panel2:#f5f8ff;--line:#dce5f4;--text:#24324b;--muted:#64748b;--accent:#7188df;--mint:#378f83}
 *{box-sizing:border-box;scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#dce8ff 0,transparent 42%),linear-gradient(145deg,#f7f9ff,#edf3ff 58%,#f4f7ff);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -382,24 +382,58 @@ body[data-theme="light"] .auth-fields input::placeholder{color:#8999ae}
 body[data-theme="light"] .auth-card .pending{background:#fff7e8;border-color:#f0d7a8;color:#806033}
 body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf7ff);border-color:#e8b6d6;color:#805078;box-shadow:0 0 0 3px #f4c7e522,0 0 20px #ed9dcc22}
 
+
+/* Accueil Mon Univers : accès flottant et fenêtre de connexion */
+.brand strong{font-size:20px;letter-spacing:.6px}
+.profile{display:none!important}
+.auth-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(2,7,20,.72);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+.auth-backdrop[hidden]{display:none}
+.auth-modal{position:relative;width:min(100%,560px);max-height:min(90vh,820px);overflow:auto;padding:30px;border:1px solid rgba(111,220,255,.38);border-radius:26px;background:radial-gradient(ellipse at 90% 0%,rgba(107,88,204,.24),transparent 42%),linear-gradient(145deg,rgba(15,31,62,.98),rgba(6,14,32,.99));box-shadow:0 28px 100px #000b,0 0 42px rgba(80,190,255,.14),inset 0 1px #ffffff18}
+.auth-close{position:absolute;right:17px;top:15px;width:38px;height:38px;border:1px solid #8ccfff44;border-radius:50%;background:#102546;color:#eafaff;font-size:25px;line-height:1;cursor:pointer}
+.auth-modal-heading{padding-right:35px}.auth-modal-heading h2{margin:8px 0;font-size:clamp(24px,5vw,34px);color:#f3f8ff}.auth-modal-heading p{margin:0;color:#aebfdd;font-size:14px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0 15px;padding:5px;border:1px solid #77bfff30;border-radius:14px;background:#07152d}
+.auth-tab{padding:11px 9px;border:1px solid transparent;border-radius:10px;background:transparent;color:#a9bfdf;font:inherit;font-weight:750;cursor:pointer}
+.auth-tab.active{background:linear-gradient(110deg,#167b9b,#6656b4);border-color:#85eaff55;color:#fff;box-shadow:0 4px 18px #3b9dd733}
+.auth-modal .auth-layout{display:block;margin:0}
+.auth-modal .auth-card{display:none;padding:18px 0 0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.auth-modal .auth-card.active{display:block}
+.auth-modal .auth-card:before,.auth-modal .auth-card:after{display:none}
+.auth-modal .auth-card h2{display:none}
+.auth-modal .auth-card p{margin:0 0 14px}
+.auth-modal .notice{margin:14px 0!important}
+.auth-modal .pending{margin-top:12px}
+.orbit-access{position:fixed;z-index:1100;left:18px;top:18px;min-height:48px;padding:0 20px;display:flex;align-items:center;gap:10px;border:1px solid rgba(121,230,255,.75);border-radius:999px;background:linear-gradient(110deg,rgba(13,111,145,.96),rgba(91,70,169,.96));color:#f4fdff;font:750 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.2px;box-shadow:0 8px 28px #0008,0 0 24px rgba(77,205,255,.32),inset 0 1px #ffffff55;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.orbit-access:before{content:"✦";font-size:17px;color:#a9f4ff;text-shadow:0 0 12px #80edff}
+.orbit-access:hover{filter:brightness(1.13);box-shadow:0 10px 34px #0009,0 0 32px rgba(77,205,255,.48)}
+@media(max-width:600px){.auth-modal{padding:24px 19px;border-radius:22px}.auth-backdrop{padding:12px}.orbit-access{min-height:44px;padding:0 15px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.orbit-access{transition:none!important}}
+
 </style>
 </head>
 <body>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
+<button class="orbit-access" id="orbit-access" type="button">Accéder à mon Univers</button>
 <main class="shell">
 <header class="top">
   <div class="brand">
     <img class="brand-logo animated-mark" src="https://raw.githubusercontent.com/cftcmafsas-ai/Ma-Gestion-Web/main/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado">
-    <div><strong>Mon Administration</strong><small>Rodolphe Torres Tirado · Administrateur principal</small></div>
+    <div><strong>Mon Univers</strong><small>Rodolphe Torres Tirado · Espace personnel</small></div>
   </div>
-  <div class="profile">Aperçu du futur espace</div>
 </header>
-<section class="hero" id="presentation" style="padding-top:12px"><div class="eyebrow">Mon Administration · Votre espace de gestion</div><h1>Une seule porte d’entrée<br>pour tous vos espaces.</h1><p>Centralisez vos sites, vos comptes, vos entreprises et vos équipes. Chaque entreprise disposera de son espace privé, avec un tableau de bord personnalisable et des accès adaptés à chacun.</p></section>
-<section class="auth-layout" aria-label="Accès administrateur">
+<section class="hero" id="presentation" style="padding-top:12px"><div class="eyebrow">Votre espace personnel</div><h1>Une seule porte d’entrée<br>pour tous vos espaces.</h1><p>Centralisez vos sites, vos comptes, vos entreprises et vos équipes. Chaque entreprise disposera de son espace privé, avec un tableau de bord personnalisable et des accès adaptés à chacun.</p></section>
+<div class="auth-backdrop" id="auth-backdrop">
+ <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+  <button class="auth-close" id="auth-close" type="button" aria-label="Fermer">×</button>
+  <div class="auth-modal-heading"><span class="eyebrow">Votre espace personnel</span><h2 id="auth-modal-title">Bienvenue dans Mon Univers</h2><p>Connectez-vous ou créez votre compte pour accéder à votre espace.</p></div>
+  <div class="auth-tabs" role="tablist" aria-label="Choisir un accès">
+   <button type="button" class="auth-tab active" id="tab-login" role="tab" aria-selected="true">Se connecter</button>
+   <button type="button" class="auth-tab" id="tab-signup" role="tab" aria-selected="false">Créer un compte</button>
+  </div>
+  <section class="auth-layout" aria-label="Accès à Mon Univers">
   <div class="auth-card">
-    <h2>Se connecter</h2><p>Retrouver l’espace administrateur de votre entreprise.</p>
+    <h2>Se connecter</h2><p>Retrouver votre espace personnel.</p>
     <form class="auth-fields" id="login-form">
-      <label for="login-email">Adresse e-mail</label><input id="login-email" type="email" autocomplete="username" value="rodolphetorres@outlook.fr" placeholder="vous@entreprise.fr" required>
+      <label for="login-email">Adresse e-mail</label><input id="login-email" type="email" autocomplete="username" placeholder="vous@exemple.fr" required>
       <label for="login-password">Mot de passe</label><input id="login-password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required>
       <button type="submit">Se connecter</button><button type="button" class="auth-secondary" id="reset-password">Mot de passe oublié ?</button>
     </form>
@@ -407,9 +441,9 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <div class="pending">Connexion sécurisée par Supabase. Votre mot de passe n’est jamais enregistré dans cette page.</div>
   </div>
   <div class="auth-card">
-    <h2>Créer mon compte administrateur</h2><p>Votre compte sera le compte principal qui vous permettra de créer et piloter votre espace. Il n’y aura pas de second compte personnel à créer.</p>
+    <h2>Créer mon compte</h2><p>Créez votre compte personnel pour accéder à votre Univers et retrouver vos espaces.</p>
     <form class="auth-fields" id="signup-form">
-      <label for="signup-name">Votre nom et prénom</label><input id="signup-name" type="text" autocomplete="name" value="Rodolphe Torres Tirado" required>
+      <label for="signup-name">Votre nom et prénom</label><input id="signup-name" type="text" autocomplete="name" placeholder="Votre nom et prénom" required>
       <label for="signup-company">Nom de votre entreprise (facultatif)</label><input id="signup-company" type="text" autocomplete="organization" placeholder="À renseigner ou modifier plus tard">
       <label for="signup-email">Adresse e-mail</label><input id="signup-email" type="email" autocomplete="email" placeholder="vous@entreprise.fr" required>
       <label for="signup-password">Créer un mot de passe</label><input id="signup-password" type="password" autocomplete="new-password" minlength="12" placeholder="12 caractères minimum" required>
@@ -418,11 +452,13 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <div class="pending" id="signup-feedback" role="status" aria-live="polite" hidden></div>
   </div>
 </section>
+ </section>
+</div>
 
 
 <section class="control-shell" id="cockpit">
  <aside class="control-rail">
-  <div class="rail-brand"><span>Interface de pilotage / 01</span><strong>MON ADMINISTRATION</strong></div>
+  <div class="rail-brand"><span>Interface de pilotage / 01</span><strong>MON UNIVERS</strong></div>
   <div><div class="rail-group-label">Pilotage</div><nav class="rail-links" aria-label="Navigation du centre de contrôle">
    <a class="active" href="#cockpit"><span>⌘</span>Vue générale</a>
    <a href="#applications"><span>▦</span>Mes applications</a>
@@ -527,7 +563,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
   </div>
 </section>
 
-<footer class="footer">Mon Administration · Plateforme de gestion multi-entreprises</footer>
+<footer class="footer">Mon Univers · Votre espace personnel</footer>
 </main>
 
 <script>
@@ -625,5 +661,35 @@ async function loadQueue(){const user=await getUser();const root=$('cloud-review
 $('load-cloud-queue').addEventListener('click',async()=>{status.textContent='Actualisation…';try{await loadQueue();status.textContent='Résultats actualisés.';}catch(e){status.textContent='Lecture impossible : '+e.message;}});
 try{await loadSettings();await loadQueue();}catch(e){status.textContent=e.message;}
 </script>
-\n</body>
+\n
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+const backdrop=$('auth-backdrop'),trigger=$('orbit-access'),close=$('auth-close');
+const loginCard=$('login-form').closest('.auth-card'),signupCard=$('signup-form').closest('.auth-card');
+const loginTab=$('tab-login'),signupTab=$('tab-signup');
+function showTab(which){const login=which==='login';loginCard.classList.toggle('active',login);signupCard.classList.toggle('active',!login);loginTab.classList.toggle('active',login);signupTab.classList.toggle('active',!login);loginTab.setAttribute('aria-selected',String(login));signupTab.setAttribute('aria-selected',String(!login));}
+function openAuth(which='login'){showTab(which);backdrop.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$(which==='login'?'login-email':'signup-name').focus(),80);}
+function closeAuth(){backdrop.hidden=true;document.body.style.overflow='';}
+loginTab.addEventListener('click',()=>showTab('login'));signupTab.addEventListener('click',()=>showTab('signup'));
+trigger.addEventListener('click',()=>{trigger.dataset.paused='true';openAuth('login')});
+close.addEventListener('click',closeAuth);
+backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeAuth()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!backdrop.hidden)closeAuth()});
+const status=$('auth-status');
+function message(text){status.textContent=text;status.setAttribute('role','status');}
+$('login-form').addEventListener('submit',async e=>{e.preventDefault();const button=$('login-form').querySelector('button[type=submit]');button.disabled=true;message('Connexion en cours…');try{const {data,error}=await supabase.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});if(error)throw error;message('Connexion réussie. Bienvenue dans Mon Univers.');closeAuth();location.reload();}catch(err){message('Connexion impossible : '+(err.message||'vérifiez vos identifiants.'));}finally{button.disabled=false;}});
+$('signup-form').addEventListener('submit',async e=>{e.preventDefault();const button=$('signup-form').querySelector('button[type=submit]');button.disabled=true;const feedback=$('signup-feedback');feedback.hidden=false;feedback.textContent='Création du compte en cours…';try{const {data,error}=await supabase.auth.signUp({email:$('signup-email').value.trim(),password:$('signup-password').value,options:{emailRedirectTo:location.origin+location.pathname,data:{full_name:$('signup-name').value.trim(),company:$('signup-company').value.trim()}}});if(error)throw error;if(data.session){feedback.textContent='Votre compte est créé. Bienvenue dans Mon Univers.';closeAuth();location.reload();}else{feedback.textContent='Votre demande de création est enregistrée. Consultez votre messagerie pour confirmer votre adresse e-mail, puis revenez vous connecter.';}}catch(err){feedback.textContent='Création impossible : '+(err.message||'veuillez réessayer.');}finally{button.disabled=false;}});
+$('reset-password').addEventListener('click',async()=>{const email=$('login-email').value.trim();if(!email){message('Saisissez votre adresse e-mail pour recevoir le lien de réinitialisation.');return;}message('Envoi du lien de réinitialisation…');const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});message(error?'Envoi impossible : '+error.message:'Si cette adresse correspond à un compte, un lien de réinitialisation vient de lui être envoyé.');});
+const {data:{session}}=await supabase.auth.getSession();
+if(session){backdrop.hidden=true;document.body.style.overflow='';}else{openAuth('login');}
+</script>
+
+
+<script>
+(()=>{const b=document.getElementById('orbit-access');if(!b)return;let paused=false,raf=0,start=performance.now();const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;function frame(now){if(!paused&&!reduce){const w=window.innerWidth,h=window.innerHeight,bw=b.offsetWidth,bh=b.offsetHeight,pad=12;const W=Math.max(1,w-bw-pad*2),H=Math.max(1,h-bh-pad*2),per=2*(W+H),d=((now-start)*.055)%per;let x=pad,y=pad;if(d<W)x+=d;else if(d<W+H){x+=W;y+=d-W;}else if(d<2*W+H){x+=W-(d-W-H);y+=H;}else{y+=H-(d-2*W-H);}b.style.left=x+'px';b.style.top=y+'px';}raf=requestAnimationFrame(frame);}raf=requestAnimationFrame(frame);b.addEventListener('click',()=>{paused=true;cancelAnimationFrame(raf);});window.addEventListener('resize',()=>{if(!paused){cancelAnimationFrame(raf);start=performance.now();raf=requestAnimationFrame(frame);}});})();
+</script>
+
+</body>
 </html>
