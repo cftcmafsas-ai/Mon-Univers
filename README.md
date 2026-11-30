@@ -73,3 +73,12 @@ L'analyse compare :
 - un nouveau chemin et une nouvelle empreinte : nouvelle entrée d'index.
 
 Après comparaison, les fichiers nouveaux sont copiés vers le bucket privé correspondant à l'application (mon-nuage-private ou ma-gestion-web-private). Pour Mon Nuage, les photos, vidéos, fichiers audio, documents et autres éléments sont classés dans leurs catégories dédiées, tout en conservant le chemin relatif du dossier d'origine à l'intérieur de la catégorie. Ma Gestion Web conserve l'arborescence d'origine. Chaque copie est téléchargée à nouveau pour vérification : empreinte SHA-256 pour les fichiers jusqu'à 64 Mo, taille pour les fichiers plus volumineux. Les copies vérifiées sont enregistrées dans storage_file_replicas. Les doublons déjà présents et vérifiés sont ignorés ; les conflits ne sont jamais écrasés automatiquement. Limite actuelle : 200 fichiers par analyse. Les originaux sur l'appareil ne sont jamais déplacés ni supprimés. Le boîtier SMB et la synchronisation SSD ↔ cloud restent à connecter via un agent local sécurisé.
+
+
+### Suivi de l'inventaire et des conflits
+
+La page `importation.html` affiche désormais les fichiers indexés récemment, leur application de destination, leur chemin d'origine, leur taille et l'état de leur copie cloud vérifiée. La recherche filtre cet inventaire côté navigateur.
+
+Les conflits en attente sont présentés séparément avec le chemin et les empreintes disponibles. L'action « Marquer comme examiné » ferme uniquement le signalement en le passant à `dismissed` ; elle ne supprime, ne déplace, ne renomme et n'écrase aucun fichier. Les décisions qui impliqueraient de remplacer une version ou de conserver deux copies nécessitent encore un véritable flux de résolution et de vérification des octets.
+
+Les historiques affichent le nombre de fichiers analysés, indexés, les doublons, les conflits, les octets transférés et les erreurs éventuelles. Les vues restent limitées aux données du compte connecté par les politiques RLS.
