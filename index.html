@@ -398,9 +398,13 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 .auth-modal .auth-card{display:none;padding:18px 0 0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .auth-modal .auth-card.active{display:block}
 .auth-modal .auth-card:before,.auth-modal .auth-card:after{display:none}
-.auth-modal .signup-auth-card.active{position:relative;padding:18px 12px 14px;border:1px solid rgba(255,132,207,.26);border-radius:16px;background:linear-gradient(145deg,rgba(255,119,201,.045),rgba(99,180,255,.035));overflow:hidden}
-.auth-modal .signup-auth-card.active:after{display:block;z-index:2;left:0;top:0;width:8px;height:8px;background:#ff9bd8;border-radius:50%;box-shadow:0 0 13px #ff8ed4,0 0 0 7px rgba(255,125,207,.14),0 0 22px rgba(255,105,197,.8);offset-path:inset(5px round 13px);offset-distance:0%;offset-rotate:0deg;animation:authSparkTravel 6s linear infinite}
-@media(prefers-reduced-motion:reduce){.auth-modal .signup-auth-card.active:after{animation:none;offset-distance:0%}}
+.auth-modal:before,.auth-modal:after{content:"";position:absolute;z-index:4;left:0;top:0;width:9px;height:9px;border-radius:50%;background:#ff9bd8;box-shadow:0 0 13px #ff8ed4,0 0 0 7px rgba(255,125,207,.14),0 0 24px rgba(255,105,197,.9);pointer-events:none;offset-path:inset(7px round 24px);offset-distance:0%;offset-rotate:0deg;animation:authSparkTravel 8s linear infinite}
+.auth-modal:after{width:7px;height:7px;background:#ffb4e4;box-shadow:0 0 12px #ff8ed4,0 0 0 6px rgba(255,125,207,.12),0 0 20px rgba(255,105,197,.8);animation-duration:8s;animation-delay:-4s}
+.auth-modal .login-auth-card.active,.auth-modal .signup-auth-card.active{position:relative;padding:18px 12px 14px;border:1px solid rgba(255,132,207,.26);border-radius:16px;background:linear-gradient(145deg,rgba(255,119,201,.045),rgba(99,180,255,.035));overflow:hidden}
+.auth-modal .login-auth-card.active:after,.auth-modal .signup-auth-card.active:after{display:block;z-index:2;left:0;top:0;width:8px;height:8px;background:#ff9bd8;border-radius:50%;box-shadow:0 0 13px #ff8ed4,0 0 0 7px rgba(255,125,207,.14),0 0 22px rgba(255,105,197,.8);offset-path:inset(5px round 13px);offset-distance:0%;offset-rotate:0deg;animation:authSparkTravel 6s linear infinite}
+.auth-modal .signup-auth-card.active:after{animation-delay:-3s}
+@media(prefers-reduced-motion:reduce){.auth-modal:before,.auth-modal:after,.auth-modal .login-auth-card.active:after,.auth-modal .signup-auth-card.active:after{animation:none;offset-distance:0%}}
+
 .auth-modal .auth-card h2{display:none}
 .auth-modal .auth-card p{margin:0 0 14px}
 .auth-modal .notice{margin:14px 0!important}
@@ -433,7 +437,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
    <button type="button" class="auth-tab" id="tab-signup" role="tab" aria-selected="false">Créer un compte</button>
   </div>
   <section class="auth-layout" aria-label="Accès à Mon Univers">
-  <div class="auth-card">
+  <div class="auth-card login-auth-card">
     <h2>Se connecter</h2><p>Retrouver votre espace personnel.</p>
     <form class="auth-fields" id="login-form">
       <label for="login-email">Adresse e-mail</label><input id="login-email" type="email" autocomplete="username" placeholder="vous@exemple.fr" required>
@@ -674,7 +678,7 @@ const loginCard=$('login-form').closest('.auth-card'),signupCard=$('signup-form'
 const loginTab=$('tab-login'),signupTab=$('tab-signup');let authenticated=false;
 function showTab(which){const login=which==='login';loginCard.classList.toggle('active',login);signupCard.classList.toggle('active',!login);loginTab.classList.toggle('active',login);signupTab.classList.toggle('active',!login);loginTab.setAttribute('aria-selected',String(login));signupTab.setAttribute('aria-selected',String(!login));}
 function openAuth(which='login'){showTab(which);backdrop.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$(which==='login'?'login-email':'signup-name').focus(),80);}
-function closeAuth(){backdrop.hidden=true;document.body.style.overflow='';}
+function closeAuth(){backdrop.hidden=true;document.body.style.overflow='';window.__resumeOrbitAccess?.();}
 loginTab.addEventListener('click',()=>showTab('login'));signupTab.addEventListener('click',()=>showTab('signup'));
 trigger.addEventListener('click',()=>{trigger.dataset.paused='true';if(authenticated){$('cockpit').scrollIntoView({behavior:'smooth',block:'start'});return;}openAuth('login')});
 close.addEventListener('click',closeAuth);
@@ -691,7 +695,7 @@ if(session){authenticated=true;trigger.textContent='Entrer dans mon Univers';}el
 
 
 <script>
-(()=>{const b=document.getElementById('orbit-access');if(!b)return;let paused=false,raf=0,start=performance.now();const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;function frame(now){if(!paused&&!reduce){const w=window.innerWidth,h=window.innerHeight,bw=b.offsetWidth,bh=b.offsetHeight,pad=12;const W=Math.max(1,w-bw-pad*2),H=Math.max(1,h-bh-pad*2),per=2*(W+H),d=((now-start)*.055)%per;let x=pad,y=pad;if(d<W)x+=d;else if(d<W+H){x+=W;y+=d-W;}else if(d<2*W+H){x+=W-(d-W-H);y+=H;}else{y+=H-(d-2*W-H);}b.style.left=x+'px';b.style.top=y+'px';}raf=requestAnimationFrame(frame);}raf=requestAnimationFrame(frame);b.addEventListener('click',()=>{paused=true;cancelAnimationFrame(raf);});window.addEventListener('resize',()=>{if(!paused){cancelAnimationFrame(raf);start=performance.now();raf=requestAnimationFrame(frame);}});})();
+(()=>{const b=document.getElementById('orbit-access');if(!b)return;let paused=false,raf=0,start=performance.now();const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;function frame(now){if(!paused&&!reduce){const w=window.innerWidth,h=window.innerHeight,bw=b.offsetWidth,bh=b.offsetHeight,pad=12;const W=Math.max(1,w-bw-pad*2),H=Math.max(1,h-bh-pad*2),per=2*(W+H),d=((now-start)*.055)%per;let x=pad,y=pad;if(d<W)x+=d;else if(d<W+H){x+=W;y+=d-W;}else if(d<2*W+H){x+=W-(d-W-H);y+=H;}else{y+=H-(d-2*W-H);}b.style.left=x+'px';b.style.top=y+'px';}raf=paused||reduce?0:requestAnimationFrame(frame);}function pause(){paused=true;if(raf)cancelAnimationFrame(raf);raf=0;}function resume(){if(reduce)return;paused=false;start=performance.now();if(!raf)raf=requestAnimationFrame(frame);}window.__resumeOrbitAccess=resume;raf=requestAnimationFrame(frame);b.addEventListener('click',pause);window.addEventListener('resize',()=>{if(!paused&&!reduce){if(raf)cancelAnimationFrame(raf);start=performance.now();raf=requestAnimationFrame(frame);}});})();
 </script>
 
 </body>
