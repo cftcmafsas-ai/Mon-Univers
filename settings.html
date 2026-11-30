@@ -43,14 +43,14 @@ body[data-theme=light] .settings-savebar{background:#f5f7ff;border-color:#d4def0
 <section class="panel" id="parametres" style="margin-top:18px"><div id="general-settings"></div><h2>Paramètres généraux de Mon Univers</h2><p>Choisissez l’ambiance visuelle de votre centre de contrôle. Les animations holographiques, les halos et les contours lumineux restent actifs dans les deux modes.</p><div class="theme-options" role="group" aria-label="Choisir le thème de l’interface"><button class="theme-choice" type="button" data-theme-choice="dark" aria-pressed="true">☾ Mode sombre</button><button class="theme-choice" type="button" data-theme-choice="light" aria-pressed="false">☀ Mode clair</button></div><div class="settings-savebar"><button class="cockpit-btn" id="save-cloud-settings" type="button">Enregistrer mes paramètres</button><p id="cloud-settings-status" class="save-status" role="status" aria-live="polite">Modifiez vos préférences puis enregistrez-les.</p></div><p class="theme-description" id="theme-description">Mode sombre sélectionné · ambiance spatiale, contrastes lumineux et reflets holographiques.</p>
  <section class="app-settings-card" id="settings-storage">
   <h2>Stockage central et NAS</h2>
-  <p>Les réglages du stockage central, des connexions réseau et du NAS auront leur rubrique générale ici, séparée des options propres aux applications.</p>
-  <p class="settings-coming">Les options détaillées du NAS seront ajoutées dans cette rubrique après raccordement du service de stockage.</p>
+  <p>Les préférences générales sont enregistrées dans la base centrale Mon Univers. Le raccordement du NAS et de ses connexions réseau sera ajouté dans cette rubrique, sans créer de stockage indépendant.</p>
+  <p class="settings-coming">État actuel : les espaces privés des quatre applications sont créés. Le connecteur matériel SMB et la synchronisation avec le boîtier SSD restent à finaliser.</p>
  </section>
  <section class="app-settings-card" id="settings-nave">
   <h2>Paramètres de NAVE</h2>
   <p>Les réglages propres au navigateur NAVE seront centralisés ici : affichage, onglets, confidentialité, démarrage et préférences de navigation.</p>
   <div class="access-row"><div><strong>Ouvrir NAVE</strong><span>Accéder au navigateur depuis Mon Univers.</span></div><a class="cockpit-btn secondary" href="navigateur.html">Ouvrir NAVE</a></div>
-  <p class="settings-coming">Les commandes détaillées de NAVE seront ajoutées dans cette rubrique, sans mélanger leurs réglages avec ceux de Mon Univers.</p>
+  <p class="settings-coming">Les préférences propres à NAVE seront enregistrées ici lorsqu’elles seront raccordées au navigateur. Les réglages de navigation ne sont pas encore synchronisés.</p>
  </section>
  <section class="app-settings-card" id="settings-cloud">
   <h2>Paramètres de Mon Nuage</h2>
@@ -72,14 +72,14 @@ body[data-theme=light] .settings-savebar{background:#f5f7ff;border-color:#d4def0
   <div id="cloud-review-queue" style="margin-top:16px"></div>
   </div>
  </section>
- <section class="app-settings-card" id="settings-management"><h2>Paramètres de Ma Gestion Web</h2><p>Les options de gestion, d’organisation et de suivi de Ma Gestion Web seront regroupées ici.</p><p class="settings-coming">Rubrique dédiée en préparation.</p><a class="cockpit-btn secondary" href="https://ma-gestion-web.rodolphetorrestirado.com/">Ouvrir Ma Gestion Web</a></section>
+ <section class="app-settings-card" id="settings-management"><h2>Paramètres de Ma Gestion Web</h2><p>Les options de gestion, d’organisation et de suivi de Ma Gestion Web seront regroupées ici.</p><p class="settings-coming">Les réglages spécifiques seront raccordés à cette rubrique sans créer de compte ni de base de données séparés.</p><a class="cockpit-btn secondary" href="https://ma-gestion-web.rodolphetorrestirado.com/">Ouvrir Ma Gestion Web</a></section>
  <section class="app-settings-card" id="settings-music"><h2>Paramètres de Ma Musique</h2><p>Préférences du lecteur, bibliothèque, playlists et affichage.</p><p class="settings-coming">Rubrique dédiée en préparation.</p><a class="cockpit-btn secondary" href="applications.html">Retrouver Ma Musique dans Mes applications</a></section>
  <section class="app-settings-card" id="settings-gopro"><h2>Paramètres de GoPro</h2><p>Préférences de l’espace professionnel et de ses outils.</p><p class="settings-coming">Rubrique dédiée en préparation.</p><a class="cockpit-btn secondary" href="https://go-pro.rodolphetorrestirado.com/">Ouvrir GoPro</a></section>
  <section class="app-settings-card" id="settings-healer"><h2>Paramètres de Guérisseur de l’Âme</h2><p>Préférences propres à votre espace spirituel.</p><p class="settings-coming">Rubrique dédiée en préparation.</p><a class="cockpit-btn secondary" href="https://guerisseur-de-lame.rodolphetorrestirado.com/">Ouvrir Guérisseur de l’Âme</a></section>
  <section class="app-settings-card" id="settings-creative"><h2>Paramètres d’Espace Créatif</h2><p>Préférences de création, de présentation et d’outils créatifs.</p><p class="settings-coming">Rubrique dédiée en préparation.</p><a class="cockpit-btn secondary" href="https://espace-creatif.rodolphetorrestirado.com/">Ouvrir Espace Créatif</a></section>
  </section><footer class="footer">Mon Univers · Paramètres centralisés</footer></main>
 <script>
-(()=>{const key='mon-univers-theme-v1';let selected='dark';let saved='dark';try{saved=localStorage.getItem(key)||localStorage.getItem('mon-administration-theme-v1')||'dark';localStorage.setItem(key,saved)}catch(e){}function setTheme(theme){selected=theme==='light'?'light':'dark';document.body.dataset.theme=selected;document.querySelectorAll('[data-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===selected)));const d=document.getElementById('theme-description');if(d)d.textContent=selected==='light'?'Aperçu du mode clair · fonds blancs, textes bleu profond et accents bleu-violet adoucis.':'Aperçu du mode sombre · fonds bleu nuit, textes clairs et accents cyan-violet lumineux.';}setTheme(saved);document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.themeChoice)));window.__monUniversTheme={get:()=>selected,save:()=>{try{localStorage.setItem(key,selected);return true}catch(e){return false}}};})();
+(()=>{const key='mon-univers-theme-v1';let selected='dark';let saved='dark';try{saved=localStorage.getItem(key)||localStorage.getItem('mon-administration-theme-v1')||'dark';localStorage.setItem(key,saved)}catch(e){}function setTheme(theme){selected=theme==='light'?'light':'dark';document.body.dataset.theme=selected;document.querySelectorAll('[data-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===selected)));const d=document.getElementById('theme-description');if(d)d.textContent=selected==='light'?'Aperçu du mode clair · fonds blancs, textes bleu profond et accents bleu-violet adoucis.':'Aperçu du mode sombre · fonds bleu nuit, textes clairs et accents cyan-violet lumineux.';}setTheme(saved);document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.themeChoice)));window.__monUniversTheme={get:()=>selected,set:setTheme,save:()=>{try{localStorage.setItem(key,selected);return true}catch(e){return false}}};})();
 </script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -87,6 +87,68 @@ const supabase = createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co', 'sb_pu
 const statusBox = document.getElementById('auth-status');
 const signupFeedback = document.getElementById('signup-feedback');
 const publicReturnUrl = 'https://mon-univers.rodolphetorrestirado.com/';
+const cloudSettingsStatus = document.getElementById('cloud-settings-status');
+const cloudSettingsButton = document.getElementById('save-cloud-settings');
+const setCloudSettingsStatus = (message, isError=false) => {
+  if (!cloudSettingsStatus) return;
+  cloudSettingsStatus.textContent = message;
+  cloudSettingsStatus.style.color = isError ? '#ffc0cb' : '';
+};
+let currentSettingsUser = null;
+async function loadCentralPreferences(user) {
+  currentSettingsUser = user || null;
+  if (!user) {
+    setCloudSettingsStatus('Connectez-vous à Mon Univers pour charger et enregistrer vos paramètres.');
+    return;
+  }
+  const { data, error } = await supabase.from('mon_univers_settings')
+    .select('preferences,updated_at').eq('user_id', user.id).maybeSingle();
+  if (error) {
+    setCloudSettingsStatus('Chargement des paramètres centraux impossible : ' + error.message, true);
+    return;
+  }
+  const preferences = data?.preferences || {};
+  if (preferences.theme && window.__monUniversTheme?.set) {
+    window.__monUniversTheme.set(preferences.theme);
+  }
+  setCloudSettingsStatus(data ? 'Paramètres centraux chargés · dernière mise à jour ' + new Date(data.updated_at).toLocaleString('fr-FR') : 'Aucun réglage central enregistré pour le moment. Vous pouvez enregistrer vos préférences.');
+}
+async function saveCentralPreferences() {
+  if (!cloudSettingsButton) return;
+  const { data: authData, error: authError } = await supabase.auth.getUser();
+  if (authError || !authData?.user) {
+    setCloudSettingsStatus('Connexion à Mon Univers requise avant l’enregistrement.', true);
+    return;
+  }
+  cloudSettingsButton.disabled = true;
+  setCloudSettingsStatus('Enregistrement dans Mon Univers…');
+  const preferences = { theme: window.__monUniversTheme?.get?.() || 'dark' };
+  const { error } = await supabase.from('mon_univers_settings').upsert({
+    user_id: authData.user.id,
+    preferences,
+    updated_at: new Date().toISOString()
+  }, { onConflict: 'user_id' });
+  cloudSettingsButton.disabled = false;
+  if (error) {
+    setCloudSettingsStatus('Enregistrement impossible : ' + error.message, true);
+    return;
+  }
+  window.__monUniversTheme?.save?.();
+  setCloudSettingsStatus('Paramètres généraux enregistrés dans le stockage central de Mon Univers.');
+}
+cloudSettingsButton?.addEventListener('click', saveCentralPreferences);
+supabase.auth.getUser().then(({data,error}) => {
+  if (error) setCloudSettingsStatus('Vérification de la session impossible : ' + error.message, true);
+  else loadCentralPreferences(data?.user || null);
+});
+supabase.auth.onAuthStateChange((_event, session) => {
+  if (session?.user) loadCentralPreferences(session.user);
+  else {
+    currentSettingsUser = null;
+    setCloudSettingsStatus('Vous êtes déconnecté. Connectez-vous à Mon Univers pour enregistrer vos paramètres.');
+  }
+});
+
 const showSignupFeedback = (message, isError=false) => {
   if (!signupFeedback) return;
   signupFeedback.hidden = false;
