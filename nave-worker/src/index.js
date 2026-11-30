@@ -59,7 +59,12 @@ async function authenticate(request) {
   return user && user.id ? user : null;
 }
 
-function pathOf(request) {\n  const pathname = new URL(request.url).pathname;\n  return pathname.startsWith("/nave-api/") ? pathname.slice("/nave-api".length) : pathname;\n}\n\nfunction sessionStub(env, userId) {
+function pathOf(request) {
+  const pathname = new URL(request.url).pathname;
+  return pathname.startsWith("/nave-api/") ? pathname.slice("/nave-api".length) : pathname;
+}
+
+function sessionStub(env, userId) {
   const id = env.SESSIONS.idFromName(userId);
   return env.SESSIONS.get(id);
 }
