@@ -127,6 +127,23 @@ async function withPage(env, state, callback) {
   }
 }
 
+function waitForEvent(socket, eventName, timeoutMs = 12000) {
+  return new Promise(resolve => {
+    const finish = value => {
+      clearTimeout(timer);
+      socket.removeEventListener("message", onMessage);
+      resolve(value);
+    };
+    const onMessage = event => {
+      let message;
+      try { message = JSON.parse(event.data); } catch { return; }
+      if (message.method === eventName) finish(true);
+    };
+    const timer = setTimeout(() => finish(false), timeoutMs);
+    socket.addEventListener("message", onMessage);
+  });
+}
+
 function cdp(socket, method, params = {}) {
   return new Promise((resolve, reject) => {
     const id = ++nextCommandId;
@@ -163,14 +180,17 @@ async function snapshot(env, state) {
     await cdp(socket, "Runtime.enable");
     await cdp(socket, "Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
     const evaluated = await cdp(socket, "Runtime.evaluate", {
-      expression: "({url: location.href, title: document.title})",
+      expression: "({url: location.href, title: document.title, readyState: document.readyState, bodyText: (document.body?.innerText || '').slice(0, 1200)})",
       returnByValue: true
     });
     const page = evaluated.result?.value || {};
+    const pageError = (String(page.url || "").startsWith("chrome-error://") || /ERR_[A-Z_]+/.test(page.bodyText || ""))
+      ? String(page.bodyText || "La page distante signale une erreur réseau.").slice(0, 500)
+      : "";
     const shot = await cdp(socket, "Page.captureScreenshot", {
       format: "jpeg", quality: 68, fromSurface: true, captureBeyondViewport: false
     });
-    return { url: page.url || "about:blank", title: page.title || "Nouvel onglet", screenshot: shot.data || "" };
+    return { url: page.url || "about:blank", title: page.title || "Nouvel onglet", readyState: page.readyState || "", pageError, screenshot: shot.data || "" };
   });
   const targets = await env.BROWSER.devtools.listTargets(state.sessionId);
   return {
@@ -211,8 +231,17 @@ async function handleApi(request, env, user) {
     const body = await request.json();
     const destination = validWebUrl(body.url);
     if (!destination) return json({ error: "Adresse invalide : seules les adresses HTTP et HTTPS sont autorisées." }, 400);
-    await withPage(env, state, socket => cdp(socket, "Page.navigate", { url: destination }));
-    await new Promise(resolve => setTimeout(resolve, 900));
+    const navigation = await withPage(env, state, async socket => {
+      await cdp(socket, "Page.enable");
+      const loaded = waitForEvent(socket, "Page.loadEventFired", 12000);
+      const result = await cdp(socket, "Page.navigate", { url: destination });
+      if (result.errorText) return { errorText: result.errorText };
+      await loaded;
+      return {};
+    });
+    if (navigation?.errorText) {
+      return json({ error: "Le navigateur n’a pas pu ouvrir " + new URL(destination).hostname + " : " + navigation.errorText }, 502);
+    }
     return json(await snapshot(env, state));
   }
 
