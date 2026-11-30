@@ -1,27 +1,321 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080e22"><title>NAVE — Navigateur de Mon Univers</title>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080e22">
+<title>NAVE — Navigateur de Mon Univers</title>
 <style>
-:root{color-scheme:dark;--bg:#070d20;--panel:rgba(15,29,59,.86);--line:rgba(119,185,255,.28);--text:#eff7ff;--muted:#a8bbd8;--cyan:#76e7ff;--violet:#a18cff}
+:root{color-scheme:dark;--bg:#070d20;--panel:rgba(15,29,59,.82);--line:rgba(119,185,255,.28);--text:#eff7ff;--muted:#a8bbd8;--cyan:#76e7ff;--violet:#a18cff;--glass:rgba(255,255,255,.09)}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0%,#3159a455,transparent 42%),radial-gradient(ellipse at 12% 70%,#a45baf22,transparent 35%),linear-gradient(145deg,#050a18,#0c1731 55%,#090f22)}
-.shell{max-width:1120px;margin:auto;padding:22px 18px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top a,.action{color:#d9efff;text-decoration:none;padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:#10203c}.menubar{display:flex;align-items:center;gap:18px;margin:18px 0 0;padding:10px 14px;border:1px solid #ffffff25;border-radius:22px;background:rgba(255,255,255,.045);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.menuitem{display:flex;align-items:center;gap:9px;border:0;background:transparent;color:var(--text);font:500 14px system-ui;cursor:pointer;padding:2px 4px}.bubble{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.12);box-shadow:inset 0 1px 5px #ffffff30,0 4px 14px #0002;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:15px;transition:background .2s,transform .2s}.menuitem:hover .bubble,.menuitem[aria-pressed=true] .bubble{background:rgba(255,255,255,.24);transform:translateY(-1px)}.menuitem span:last-child{letter-spacing:.01em}.menuhint{margin-left:auto;color:var(--muted);font-size:11px}.brand{font-weight:800;letter-spacing:.08em;color:var(--cyan);font-size:12px}.hero{text-align:center;padding:clamp(35px,8vw,82px) 10px 38px}.orb{width:116px;height:116px;margin:0 auto 20px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0,#a8f4ff 7%,#68a9ed 28%,#986bd1 58%,#e67cbd 80%,#25224e 100%);box-shadow:0 0 34px #72dcff99,0 0 95px #aa75e866,inset -15px -18px 28px #090e2b;animation:pulse 4s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.09);box-shadow:0 0 52px #72dcffcc,0 0 115px #aa75e899}}h1{font-size:clamp(30px,6vw,48px);line-height:1.08;margin:0 0 10px}.hero p{color:var(--muted);max-width:620px;margin:0 auto}.search{display:flex;gap:9px;max-width:850px;margin:22px auto 0;padding:9px;border:1px solid var(--line);border-radius:20px;background:#0d1b36;box-shadow:0 16px 55px #0005}.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:12px}.search button,.action{border:0;cursor:pointer;font:700 14px system-ui;background:linear-gradient(110deg,#3badd0,#8c72dc);color:white;border-radius:13px;padding:12px 19px}.section{margin-top:30px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.head h2{margin:0;font-size:19px}.head small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.tile{display:block;padding:17px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#172c52,#0b1831);color:var(--text);text-decoration:none;min-height:92px}.tile b{display:block;font-size:15px}.tile span{display:block;color:var(--muted);font-size:12px;margin-top:5px}.list{display:grid;gap:8px}.entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:#0d1b36}.entry a{color:#b9edff;text-decoration:none;overflow-wrap:anywhere}.entry button{border:1px solid var(--line);background:#172b4d;color:#dbeaff;border-radius:9px;padding:7px 10px}.empty{color:var(--muted);font-size:13px;padding:12px}.note{margin-top:28px;padding:14px 16px;border:1px solid #e5bd7255;border-radius:14px;background:#d99a3010;color:#e8d2a7;font-size:12px}
-body.light{color-scheme:light;--text:#293d60;--muted:#617693;--line:#c3d8ef;background:linear-gradient(145deg,#f8fbff,#edf3ff 55%,#fff4fa)}body.light .search,body.light .entry{background:#fff}body.light .tile{background:linear-gradient(145deg,#fff,#edf4ff)}body.light .search input{color:var(--text)}body.light .tile{color:var(--text)}body.light .top a{color:#405a7d;background:#fff}body.light .menubar{background:rgba(255,255,255,.34);border-color:#ffffffb8}body.light .bubble{background:rgba(255,255,255,.42);border-color:#ffffffc9;box-shadow:inset 0 1px 6px #fff,0 4px 14px #7896c322}
-@media(max-width:560px){.shell{padding:16px 12px 35px}.menubar{gap:12px;padding:8px 10px}.menuhint{display:none}.bubble{width:32px;height:32px}.search{flex-wrap:wrap}.search button{width:100%}.entry{align-items:flex-start}}
-</style></head>
-<body><main class="shell">
-<header class="top"><div><div class="brand">MON UNIVERS · NAVE</div><small style="color:var(--muted)">Votre navigateur propriétaire · intégré à votre écosystème</small></div><div style="display:flex;gap:8px"><button class="action" id="theme" type="button">☀ Mode clair</button><a href="outils.html">← Tous les outils</a></div></header><nav class="menubar" aria-label="Menus de NAVE"><button class="menuitem" type="button" data-menu="fichier" aria-pressed="false"><span class="bubble">▤</span><span>Fichier</span></button><button class="menuitem" type="button" data-menu="outils" aria-pressed="false"><span class="bubble">✧</span><span>Outils</span></button><button class="menuitem" type="button" data-menu="favoris" aria-pressed="false"><span class="bubble">☆</span><span>Favoris</span></button><span class="menuhint">Interface translucide · première version</span></nav>
-<section class="hero"><div class="orb" aria-hidden="true"></div><h1>NAVE</h1><p>Votre navigateur intégré à Mon Univers, Mon Nuage et Ma Gestion Web. Une interface légère, avec des commandes en bulles translucides.</p>
-<form class="search" id="search"><input id="query" type="text" autocomplete="url" placeholder="Saisir une adresse ou rechercher sur Internet…" aria-label="Adresse ou recherche" required><button type="submit">Rechercher ↗</button></form></section>
-<section class="section"><div class="head"><h2>Accès rapides</h2><small>Ouvrir un service</small></div><div class="grid">
-<a class="tile" href="https://www.google.com/" target="_blank" rel="noopener"><b>Google</b><span>Recherche Internet</span></a>
-<a class="tile" href="https://www.duckduckgo.com/" target="_blank" rel="noopener"><b>DuckDuckGo</b><span>Recherche privée</span></a>
-<a class="tile" href="https://www.youtube.com/" target="_blank" rel="noopener"><b>YouTube</b><span>Vidéos et musique</span></a>
-<a class="tile" href="https://www.google.com/maps/" target="_blank" rel="noopener"><b>Cartes</b><span>Plans et itinéraires</span></a>
-<a class="tile" href="https://www.deepl.com/translator" target="_blank" rel="noopener"><b>DeepL</b><span>Traduction</span></a>
-<a class="tile" href="https://www.wikipedia.org/" target="_blank" rel="noopener"><b>Wikipédia</b><span>Encyclopédie</span></a>
+button,input{font:inherit}button{cursor:pointer}.shell{max-width:1280px;margin:auto;padding:20px 18px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:850;letter-spacing:.1em;color:var(--cyan);font-size:13px}.top small{color:var(--muted)}.top-actions{display:flex;gap:8px;align-items:center}.soft-btn,.menuitem,.tool-btn{border:1px solid var(--line);color:var(--text);background:var(--glass);border-radius:13px;padding:9px 13px}.soft-btn:hover,.tool-btn:hover{background:#ffffff18}.menubar{display:flex;align-items:center;gap:18px;margin:17px 0 0;padding:10px 14px;border:1px solid #ffffff25;border-radius:22px;background:rgba(255,255,255,.045);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.menuitem{display:flex;align-items:center;gap:9px;border:0;background:transparent;padding:2px 4px;font-size:14px}.bubble{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff70;background:#ffffff1f;box-shadow:inset 0 1px 5px #ffffff30,0 4px 14px #0002;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:15px;transition:.2s}.menuitem:hover .bubble,.menuitem[aria-pressed=true] .bubble{background:#ffffff3d;transform:translateY(-1px)}.menuhint{margin-left:auto;color:var(--muted);font-size:11px}.hero{text-align:center;padding:clamp(22px,5vw,45px) 10px 25px}.orb{width:76px;height:76px;margin:0 auto 13px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0,#a8f4ff 7%,#68a9ed 28%,#986bd1 58%,#e67cbd 80%,#25224e 100%);box-shadow:0 0 28px #72dcff99,0 0 65px #aa75e866,inset -15px -18px 28px #090e2b;animation:pulse 4s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.07);box-shadow:0 0 45px #72dcffcc,0 0 95px #aa75e899}}h1{font-size:clamp(28px,5vw,42px);line-height:1.08;margin:0 0 8px}.hero p{color:var(--muted);max-width:680px;margin:0 auto}.browser{border:1px solid var(--line);border-radius:23px;background:linear-gradient(145deg,rgba(18,34,67,.94),rgba(8,17,37,.94));box-shadow:0 22px 65px #0006;overflow:hidden}.chrome{padding:13px;border-bottom:1px solid var(--line);background:#09162d99}.toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.navbtn{width:39px;height:39px;border-radius:12px;border:1px solid var(--line);background:#142747;color:var(--text);font-size:17px}.navbtn:disabled{opacity:.35;cursor:not-allowed}.address{display:flex;gap:8px;flex:1;min-width:190px}.address input,.page-input{width:100%;min-width:0;border:1px solid var(--line);border-radius:13px;background:#07142b;color:var(--text);padding:11px 14px;outline:none}.address input:focus,.page-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #76e7ff18}.go{border:0;border-radius:12px;padding:0 18px;background:linear-gradient(110deg,#3badd0,#8c72dc);color:white;font-weight:750}.tabs{display:flex;gap:7px;align-items:center;margin-top:11px;overflow-x:auto;padding-bottom:2px}.tab{max-width:230px;min-width:90px;display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--line);border-radius:12px;background:#0b1932;color:var(--muted);white-space:nowrap;overflow:hidden}.tab.active{background:#1b3860;color:white;border-color:#76e7ff88}.tab span{overflow:hidden;text-overflow:ellipsis}.tab-add{width:35px;height:35px;flex:none;border:1px solid var(--line);border-radius:11px;background:#142747;color:white;font-size:20px}.page-tools{display:flex;gap:8px;align-items:center;padding:10px 13px;border-bottom:1px solid var(--line);flex-wrap:wrap}.page-input{flex:1;min-width:170px;padding:9px 12px}.page-tools .tool-btn{padding:8px 12px}.screen-wrap{position:relative;background:#050914;min-height:300px;display:grid;place-items:center;overflow:hidden}.screen-wrap img{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;cursor:crosshair;user-select:none;-webkit-user-drag:none}.screen-empty{padding:55px 20px;text-align:center;color:var(--muted)}.screen-empty strong{display:block;color:var(--text);font-size:18px;margin-bottom:8px}.statusbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px;background:#09162d;color:var(--muted);font-size:12px}.statusbar span{overflow-wrap:anywhere}.section{margin-top:27px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.head h2{margin:0;font-size:18px}.head small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px}.tile{display:block;padding:15px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#172c52,#0b1831);color:var(--text);text-decoration:none;min-height:83px}.tile b{display:block;font-size:14px}.tile span{display:block;color:var(--muted);font-size:12px;margin-top:5px}.list{display:grid;gap:8px}.entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;border:1px solid var(--line);border-radius:13px;background:#0d1b36}.entry a{color:#b9edff;text-decoration:none;overflow-wrap:anywhere}.entry button{border:1px solid var(--line);background:#172b4d;color:#dbeaff;border-radius:9px;padding:7px 10px}.empty{color:var(--muted);font-size:13px;padding:12px}.notice{margin-top:20px;padding:13px 15px;border:1px solid #76e7ff44;border-radius:14px;background:#76e7ff0c;color:#c5dff2;font-size:12px}.error{color:#ffb6c0}.ok{color:#9fe9c0}.hidden{display:none!important}
+body.light{color-scheme:light;--text:#293d60;--muted:#617693;--line:#c3d8ef;background:linear-gradient(145deg,#f8fbff,#edf3ff 55%,#fff4fa)}body.light .browser{background:linear-gradient(145deg,#ffffffed,#f2f7ffed)}body.light .chrome,body.light .statusbar{background:#eaf2ffcc}body.light .navbtn,body.light .tab,body.light .tab-add{background:#e7f0ff;color:#405a7d}body.light .tab.active{background:#d6e8ff;color:#25466d}body.light .address input,body.light .page-input{background:#fff;color:#293d60}body.light .screen-wrap{background:#dce7f5}body.light .tile,body.light .entry{background:#fff;color:#293d60}body.light .entry a{color:#315d91}body.light .menubar{background:#ffffff70}body.light .bubble{background:#ffffff70;border-color:#ffffffd0;box-shadow:inset 0 1px 6px #fff,0 4px 14px #7896c322}
+@media(max-width:600px){.shell{padding:14px 10px 32px}.menubar{gap:10px;padding:8px}.menuhint{display:none}.bubble{width:31px;height:31px}.browser{border-radius:17px}.chrome{padding:9px}.toolbar{gap:5px}.navbtn{width:35px;height:35px}.address{order:2;flex-basis:100%}.go{min-height:40px}.page-tools{padding:8px}.screen-wrap{min-height:220px}.statusbar{align-items:flex-start;flex-direction:column}.hero{padding-top:22px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top">
+  <div><div class="brand">MON UNIVERS · NAVE</div><small>Votre navigateur propriétaire · un même outil dans votre écosystème</small></div>
+  <div class="top-actions"><button class="soft-btn" id="theme" type="button">☀ Mode clair</button><a class="soft-btn" href="outils.html" style="text-decoration:none">← Tous les outils</a></div>
+</header>
+<nav class="menubar" aria-label="Menus de NAVE">
+  <button class="menuitem" type="button" data-menu="fichier" aria-pressed="false"><span class="bubble">▤</span><span>Fichier</span></button>
+  <button class="menuitem" type="button" data-menu="outils" aria-pressed="false"><span class="bubble">✧</span><span>Outils</span></button>
+  <button class="menuitem" type="button" data-menu="favoris" aria-pressed="false"><span class="bubble">☆</span><span>Favoris</span></button>
+  <span class="menuhint">Bulles translucides · interface NAVE</span>
+</nav>
+<section class="hero"><div class="orb" aria-hidden="true"></div><h1>NAVE</h1><p>Un véritable navigateur distant, piloté depuis Mon Univers. Ouvrez des sites, naviguez dans les pages et gérez plusieurs onglets sans quitter NAVE.</p></section>
+
+<section class="browser" aria-label="Navigateur NAVE">
+  <div class="chrome">
+    <div class="toolbar">
+      <button class="navbtn" id="back" title="Page précédente" aria-label="Page précédente" disabled>‹</button>
+      <button class="navbtn" id="forward" title="Page suivante" aria-label="Page suivante" disabled>›</button>
+      <button class="navbtn" id="reload" title="Actualiser" aria-label="Actualiser" disabled>↻</button>
+      <form class="address" id="searchbar"><input id="query" type="text" autocomplete="url" placeholder="Saisir une adresse ou rechercher sur Internet…" aria-label="Adresse ou recherche" required><button class="go" type="submit">Aller ↗</button></form>
+    </div>
+    <div class="tabs" id="tabs"><span class="empty">Les onglets apparaîtront ici après la connexion.</span><button class="tab-add" id="newtab" type="button" title="Nouvel onglet" disabled>＋</button></div>
+  </div>
+  <div class="page-tools">
+    <input class="page-input" id="page-input" type="text" placeholder="Écrire dans la page sélectionnée…" aria-label="Texte à saisir dans la page">
+    <button class="tool-btn" id="send-text" type="button" disabled>Envoyer</button>
+    <button class="tool-btn" id="close-tab" type="button" disabled>Fermer l’onglet</button>
+    <button class="tool-btn" id="refresh-screen" type="button" disabled>Actualiser l’écran</button>
+  </div>
+  <div class="screen-wrap" id="screen-wrap" tabindex="0" aria-label="Écran du navigateur distant">
+    <div class="screen-empty" id="screen-empty"><strong>Connexion au navigateur NAVE</strong><span>La session sécurisée sera ouverte après vérification de votre connexion à Mon Univers.</span></div>
+    <img id="screen" class="hidden" alt="Affichage de la page web ouverte dans NAVE" draggable="false">
+  </div>
+  <div class="statusbar"><span id="status">En attente de connexion sécurisée…</span><span id="current-url">Aucune page ouverte</span></div>
+</section>
+
+<section class="section" id="quick-links"><div class="head"><h2>Accès rapides</h2><small>Ouvrir dans NAVE</small></div><div class="grid">
+  <a class="tile" href="https://www.google.com/"><b>Google</b><span>Recherche Internet</span></a>
+  <a class="tile" href="https://duckduckgo.com/"><b>DuckDuckGo</b><span>Recherche privée</span></a>
+  <a class="tile" href="https://www.youtube.com/"><b>YouTube</b><span>Vidéos et musique</span></a>
+  <a class="tile" href="https://www.google.com/maps/"><b>Cartes</b><span>Plans et itinéraires</span></a>
+  <a class="tile" href="https://www.deepl.com/translator"><b>DeepL</b><span>Traduction</span></a>
+  <a class="tile" href="https://www.wikipedia.org/"><b>Wikipédia</b><span>Encyclopédie</span></a>
 </div></section>
-<section class="section"><div class="head"><h2>Mes favoris</h2><button class="action" id="add" type="button">＋ Ajouter</button></div><div id="bookmarks" class="list"></div></section>
-<section class="section"><div class="head"><h2>Historique récent</h2><button class="action" id="clear" type="button">Effacer</button></div><div id="history" class="list"></div></section>
-<div class="note">Première apparence de NAVE. Pour devenir un navigateur complet, il reste à intégrer un moteur Web distant contrôlé par Mon Univers : affichage des pages dans l’interface, onglets internes, navigation privée, téléchargements et gestion des sessions. Aucun téléchargement ni application Android ne sont prévus.</div>
-</main><script>
-(()=>{'use strict';const $=id=>document.getElementById(id);document.querySelectorAll('.menuitem').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.menuitem').forEach(item=>item.setAttribute('aria-pressed','false'));button.setAttribute('aria-pressed','true');const menu=button.dataset.menu;if(menu==='favoris')document.getElementById('bookmarks').scrollIntoView({behavior:'smooth',block:'center'});else if(menu==='fichier')document.getElementById('search').scrollIntoView({behavior:'smooth',block:'center'});else document.querySelector('.section').scrollIntoView({behavior:'smooth',block:'start'});}));const read=k=>{try{return JSON.parse(localStorage.getItem('mu-browser-'+k)||'[]')}catch{return[]}};const write=(k,v)=>{try{localStorage.setItem('mu-browser-'+k,JSON.stringify(v))}catch{}};function normalize(raw){let s=raw.trim();if(!s)return'';if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)){if(/^[\w.-]+\.[a-z]{2,}([/:?#]|$)/i.test(s))s='https://'+s;else s='https://www.google.com/search?q='+encodeURIComponent(s)}return s}function open(raw){const url=normalize(raw);if(!url)return;try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))return}catch{return}const h=read('history').filter(x=>x.url!==url);h.unshift({url,date:Date.now()});write('history',h.slice(0,30));render();window.open(url,'_blank','noopener,noreferrer')}function renderList(id,items,kind){const root=$(id);root.innerHTML='';if(!items.length){root.innerHTML='<div class="empty">Aucun élément pour le moment.</div>';return}items.forEach((item,i)=>{const row=document.createElement('div');row.className='entry';const a=document.createElement('a');a.href=item.url;a.target='_blank';a.rel='noopener';a.textContent=item.label||item.url;a.addEventListener('click',()=>{if(kind==='history')open(item.url)});const b=document.createElement('button');b.type='button';b.textContent=kind==='history'?'Retirer':'Supprimer';b.addEventListener('click',()=>{const arr=read(kind).filter((_,n)=>n!==i);write(kind,arr);render()});row.append(a,b);root.append(row)})}function render(){renderList('bookmarks',read('bookmarks'),'bookmarks');renderList('history',read('history'),'history')}$('search').addEventListener('submit',e=>{e.preventDefault();open($('query').value)});$('add').addEventListener('click',()=>{const url=normalize(prompt('Adresse du site à ajouter aux favoris :')||'');if(!url)return;let label=prompt('Nom du favori :')||url;const arr=read('bookmarks').filter(x=>x.url!==url);arr.unshift({url,label});write('bookmarks',arr.slice(0,40));render()});$('clear').addEventListener('click',()=>{write('history',[]);render()});const key='mu-browser-theme';function theme(v){document.body.classList.toggle('light',v==='light');$('theme').textContent=v==='light'?'☾ Mode sombre':'☀ Mode clair';try{localStorage.setItem(key,v)}catch{}}let t='dark';try{t=localStorage.getItem(key)||'dark'}catch{}theme(t);$('theme').addEventListener('click',()=>theme(document.body.classList.contains('light')?'dark':'light'));render()})();
-</script></body></html>
+<section class="section" id="favorites"><div class="head"><h2>Mes favoris</h2><button class="soft-btn" id="add-favorite" type="button">＋ Ajouter</button></div><div id="bookmarks" class="list"></div></section>
+<section class="section" id="history"><div class="head"><h2>Historique récent</h2><button class="soft-btn" id="clear-history" type="button">Effacer</button></div><div id="history-list" class="list"></div></section>
+<div class="notice">NAVE utilise un navigateur Chromium distant fourni par Cloudflare Browser Run. Cette première version pilote l’affichage par captures d’écran et commandes de navigation. Les téléchargements, la navigation privée avancée, les permissions fines et l’optimisation du flux en direct seront ajoutés progressivement.</div>
+</main>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const SUPABASE_URL = "https://lsvfgknxxbhpsgptfxwt.supabase.co";
+const SUPABASE_KEY = "sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM";
+const API_BASE = "https://mon-univers.rodolphetorrestirado.com/nave-api";
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+const $ = id => document.getElementById(id);
+let browserReady = false;
+let busy = false;
+
+function setStatus(message, kind = "") {
+  const node = $("status");
+  node.textContent = message;
+  node.className = kind;
+}
+function readStore(key) {
+  try { return JSON.parse(localStorage.getItem("nave-" + key) || "[]"); } catch { return []; }
+}
+function writeStore(key, value) {
+  try { localStorage.setItem("nave-" + key, JSON.stringify(value)); } catch {}
+}
+function normalizeAddress(raw) {
+  const value = String(raw || "").trim();
+  if (!value) return "";
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) return value;
+  if (/^[\w.-]+\.[a-z]{2,}([/:?#]|$)/i.test(value)) return "https://" + value;
+  return "https://www.google.com/search?q=" + encodeURIComponent(value);
+}
+async function accessToken() {
+  const { data, error } = await supabase.auth.getSession();
+  if (error || !data.session?.access_token) throw new Error("Connectez-vous d’abord à Mon Univers pour utiliser NAVE.");
+  return data.session.access_token;
+}
+async function api(path, method = "GET", body) {
+  const token = await accessToken();
+  const response = await fetch(API_BASE + path, {
+    method,
+    headers: { authorization: "Bearer " + token, ...(body ? { "content-type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "Le navigateur NAVE a rencontré une erreur (" + response.status + ").");
+  return result;
+}
+function saveHistory(url, title) {
+  const items = readStore("history").filter(item => item.url !== url);
+  items.unshift({ url, label: title || url, date: Date.now() });
+  writeStore("history", items.slice(0, 35));
+  renderLists();
+}
+function renderTabs(tabs = []) {
+  const root = $("tabs");
+  root.replaceChildren();
+  tabs.forEach(tab => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "tab" + (tab.active ? " active" : "");
+    button.title = tab.url;
+    const label = document.createElement("span");
+    label.textContent = tab.title || "Nouvel onglet";
+    button.append(label);
+    button.addEventListener("click", () => runControl("switch-tab", { targetId: tab.id }));
+    root.append(button);
+  });
+  $("newtab").disabled = !browserReady || busy;
+  root.append($("newtab"));
+}
+function renderState(state) {
+  browserReady = true;
+  $("screen-empty").classList.add("hidden");
+  $("screen").classList.remove("hidden");
+  $("screen").src = "data:image/jpeg;base64," + state.screenshot;
+  $("current-url").textContent = state.url || "about:blank";
+  $("query").value = state.url === "about:blank" ? "" : state.url;
+  renderTabs(state.tabs || []);
+  ["back", "forward", "reload", "newtab", "close-tab", "refresh-screen", "send-text"].forEach(id => $(id).disabled = busy);
+  if (state.url && state.url !== "about:blank") saveHistory(state.url, state.title || state.url);
+  setStatus("Navigateur distant connecté", "ok");
+}
+function setBusy(value) {
+  busy = value;
+  ["back", "forward", "reload", "newtab", "close-tab", "refresh-screen", "send-text"].forEach(id => $(id).disabled = value || !browserReady);
+}
+async function runApi(path, method = "GET", body) {
+  if (busy) return;
+  setBusy(true);
+  setStatus("NAVE travaille…");
+  try {
+    const state = await api(path, method, body);
+    if (state?.screenshot) renderState(state);
+    else setStatus("Opération terminée.", "ok");
+  } catch (error) {
+    setStatus(error.message, "error");
+    if (/Connectez-vous/.test(error.message)) {
+      $("screen-empty").classList.remove("hidden");
+      $("screen-empty").querySelector("strong").textContent = "Connexion Mon Univers nécessaire";
+      $("screen-empty").querySelector("span").textContent = error.message;
+    }
+  } finally {
+    setBusy(false);
+    if (browserReady) renderTabsFromCurrent();
+  }
+}
+let lastTabs = [];
+function renderTabsFromCurrent() { renderTabs(lastTabs); }
+async function runControl(action, extra = {}) {
+  if (busy) return;
+  setBusy(true);
+  setStatus("Commande en cours…");
+  try {
+    const state = await api("/api/control", "POST", { action, ...extra });
+    lastTabs = state.tabs || [];
+    renderState(state);
+  } catch (error) {
+    setStatus(error.message, "error");
+  } finally {
+    setBusy(false);
+    renderTabs(lastTabs);
+  }
+}
+async function navigate(raw) {
+  const url = normalizeAddress(raw);
+  if (!url) return;
+  let parsed;
+  try { parsed = new URL(url); } catch { setStatus("Adresse ou recherche invalide.", "error"); return; }
+  if (!["http:", "https:"].includes(parsed.protocol)) { setStatus("Seules les adresses HTTP et HTTPS sont autorisées.", "error"); return; }
+  if (busy) return;
+  setBusy(true);
+  setStatus("Ouverture de " + parsed.hostname + "…");
+  try {
+    const state = await api("/api/navigate", "POST", { url: parsed.href });
+    lastTabs = state.tabs || [];
+    renderState(state);
+  } catch (error) {
+    setStatus(error.message, "error");
+  } finally {
+    setBusy(false);
+    renderTabs(lastTabs);
+  }
+}
+$("searchbar").addEventListener("submit", event => { event.preventDefault(); navigate($("query").value); });
+$("back").addEventListener("click", () => runControl("back"));
+$("forward").addEventListener("click", () => runControl("forward"));
+$("reload").addEventListener("click", () => runControl("reload"));
+$("newtab").addEventListener("click", () => runControl("new-tab"));
+$("close-tab").addEventListener("click", () => runControl("close-tab"));
+$("refresh-screen").addEventListener("click", () => runApi("/api/state"));
+$("send-text").addEventListener("click", async () => {
+  const value = $("page-input").value;
+  if (!value) return;
+  if (busy) return;
+  setBusy(true);
+  try {
+    await api("/api/control", "POST", { action: "type", text: value });
+    const state = await api("/api/control", "POST", { action: "key", key: "Enter" });
+    lastTabs = state.tabs || [];
+    renderState(state);
+    $("page-input").value = "";
+  } catch (error) { setStatus(error.message, "error"); }
+  finally { setBusy(false); renderTabs(lastTabs); }
+});
+$("page-input").addEventListener("keydown", event => {
+  if (event.key === "Enter") { event.preventDefault(); $("send-text").click(); }
+});
+$("screen").addEventListener("click", event => {
+  const rect = event.currentTarget.getBoundingClientRect();
+  const x = Math.round((event.clientX - rect.left) / rect.width * 1280);
+  const y = Math.round((event.clientY - rect.top) / rect.height * 720);
+  runControl("click", { x, y });
+});
+$("screen").addEventListener("wheel", event => {
+  event.preventDefault();
+  runControl("scroll", { deltaY: Math.round(event.deltaY) });
+}, { passive: false });
+document.querySelectorAll(".tile").forEach(tile => {
+  tile.addEventListener("click", event => { event.preventDefault(); navigate(tile.href); });
+});
+function renderList(id, items, key) {
+  const root = $(id);
+  root.replaceChildren();
+  if (!items.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "Aucun élément pour le moment.";
+    root.append(empty);
+    return;
+  }
+  items.forEach((item, index) => {
+    const row = document.createElement("div");
+    row.className = "entry";
+    const link = document.createElement("a");
+    link.href = item.url;
+    link.textContent = item.label || item.url;
+    link.addEventListener("click", event => { event.preventDefault(); navigate(item.url); });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Supprimer";
+    remove.addEventListener("click", () => {
+      const next = readStore(key).filter((_, i) => i !== index);
+      writeStore(key, next);
+      renderLists();
+    });
+    row.append(link, remove);
+    root.append(row);
+  });
+}
+function renderLists() {
+  renderList("bookmarks", readStore("bookmarks"), "bookmarks");
+  renderList("history-list", readStore("history"), "history");
+}
+$("add-favorite").addEventListener("click", () => {
+  const url = normalizeAddress($("query").value || $("current-url").textContent);
+  if (!url) { setStatus("Ouvrez d’abord un site à ajouter aux favoris."); return; }
+  const label = prompt("Nom du favori :") || url;
+  const items = readStore("bookmarks").filter(item => item.url !== url);
+  items.unshift({ url, label });
+  writeStore("bookmarks", items.slice(0, 40));
+  renderLists();
+  setStatus("Favori ajouté.", "ok");
+});
+$("clear-history").addEventListener("click", () => { writeStore("history", []); renderLists(); });
+document.querySelectorAll(".menuitem").forEach(button => button.addEventListener("click", () => {
+  document.querySelectorAll(".menuitem").forEach(item => item.setAttribute("aria-pressed", "false"));
+  button.setAttribute("aria-pressed", "true");
+  const target = button.dataset.menu === "favoris" ? $("favorites") : button.dataset.menu === "outils" ? $("quick-links") : $("searchbar");
+  if (target === $("searchbar")) $("query").focus();
+  else target.scrollIntoView({ behavior: "smooth", block: "start" });
+}));
+const themeKey = "nave-theme";
+function setTheme(value) {
+  document.body.classList.toggle("light", value === "light");
+  $("theme").textContent = value === "light" ? "☾ Mode sombre" : "☀ Mode clair";
+  try { localStorage.setItem(themeKey, value); } catch {}
+}
+let theme = "dark";
+try { theme = localStorage.getItem(themeKey) || "dark"; } catch {}
+setTheme(theme);
+$("theme").addEventListener("click", () => setTheme(document.body.classList.contains("light") ? "dark" : "light"));
+renderLists();
+try {
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) {
+    setStatus("Connectez-vous à Mon Univers pour ouvrir NAVE.", "error");
+    $("screen-empty").querySelector("strong").textContent = "Connexion Mon Univers nécessaire";
+    $("screen-empty").querySelector("span").textContent = "Votre session Mon Univers est nécessaire pour démarrer le navigateur distant.";
+  } else {
+    await runApi("/api/state");
+  }
+} catch (error) {
+  setStatus(error.message, "error");
+}
+</script>
+</body>
+</html>
