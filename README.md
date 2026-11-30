@@ -85,3 +85,6 @@ Les historiques affichent le nombre de fichiers analysés, indexés, les doublon
 
 
 Un contrôle manuel des copies cloud est également disponible depuis cette page : il vérifie la présence de l'objet dans son bucket privé et compare sa taille à celle enregistrée. Il peut marquer une réplique comme vérifiée, obsolète (taille différente) ou en erreur. Ce contrôle ne remplace pas encore une vérification SHA-256 périodique de tous les objets ; il ne modifie et ne supprime jamais les fichiers.
+
+
+Les fichiers de plus de 6 Mo utilisent désormais le protocole TUS de Supabase Storage avec reprise des transferts interrompus, blocs de 6 Mo et progression visible. Les petits fichiers utilisent l'envoi standard. Aucun mode d'écrasement n'est activé : si un objet existe déjà, il doit être vérifié avant d'être considéré comme une copie valide.
