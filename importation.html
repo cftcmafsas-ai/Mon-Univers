@@ -142,7 +142,7 @@ $("scan-form").addEventListener("submit",async e=>{
   if(error)throw error;
   const bucket=appSlug==="mon-nuage"?"mon-nuage-private":"ma-gestion-web-private";
   const fileByPath=new Map(selected.map(file=>[(file.webkitRelativePath||file.name).replaceAll("\\","/"),file]));
-  let uploadedCount=0,failedCount=0,conflictCount=Number(result.conflicts||0),bytesTransferred=0;
+  let uploadedCount=0,failedCount=Number(result.errors||0),conflictCount=Number(result.conflicts||0),bytesTransferred=0;
   const candidates=result.upload_candidates||[];
   for(let i=0;i<candidates.length;i++){
    const candidate=candidates[i],file=fileByPath.get(candidate.path);
