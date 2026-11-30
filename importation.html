@@ -92,6 +92,7 @@ main{width:min(1120px,100%);margin:0 auto}.top{display:flex;align-items:center;j
 </main>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import * as tus from 'https://esm.sh/tus-js-client@4.3.1';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 let indexedFiles=[];
@@ -124,6 +125,31 @@ async function load(){
  if(conflictError){$('conflict-list').innerHTML='<div class="empty error">Impossible de charger les conflits : '+escapeHtml(conflictError.message)+'</div>';}
  else if(!conflicts?.length){$('conflict-list').innerHTML='<div class="empty">Aucun conflit en attente. Tout est à jour.</div>';}
  else{$('conflict-list').innerHTML=conflicts.map(x=>'<article class="device"><div><strong>'+escapeHtml(x.canonical_path)+'</strong><small>'+escapeHtml(x.conflict_kind==='same_path_different_content'?'Même chemin, contenu différent':x.conflict_kind==='metadata_mismatch'?'Informations insuffisantes pour comparer':'Doublon documentaire possible')+' · '+new Date(x.created_at).toLocaleString('fr-FR')+'<br>Cloud : '+escapeHtml(x.cloud_sha256||'empreinte indisponible')+'<br>Appareil : '+escapeHtml(x.smb_sha256||'empreinte indisponible')+'</small></div><button class="btn secondary review-conflict" type="button" data-id="'+escapeHtml(x.id)+'">Marquer comme examiné</button></article>').join('');}
+}
+async function uploadSelectedFile(bucketName,objectPath,file,onProgress){
+ if(file.size<=6*1024*1024){
+  return await supabase.storage.from(bucketName).upload(objectPath,file,{contentType:file.type||'application/octet-stream',upsert:false});
+ }
+ const {data:{session},error:sessionError}=await supabase.auth.getSession();
+ if(sessionError||!session?.access_token)throw new Error('La session Mon Univers a expiré. Reconnecte-toi avant de reprendre le transfert.');
+ return await new Promise((resolve,reject)=>{
+  const upload=new tus.Upload(file,{
+   endpoint:'https://lsvfgknxxbhpsgptfxwt.storage.supabase.co/storage/v1/upload/resumable',
+   retryDelays:[0,3000,5000,10000,20000],
+   headers:{authorization:'Bearer '+session.access_token,apikey:'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM'},
+   metadata:{bucketName,objectName:objectPath,contentType:file.type||'application/octet-stream',cacheControl:'3600'},
+   chunkSize:6*1024*1024,
+   uploadDataDuringCreation:true,
+   removeFingerprintOnSuccess:true,
+   onError:error=>reject(error),
+   onProgress:(sent,total)=>onProgress(Math.round(sent/total*100)),
+   onSuccess:()=>resolve({data:{path:objectPath},error:null})
+  });
+  upload.findPreviousUploads().then(previous=>{
+   if(previous.length)upload.resumeFromPreviousUpload(previous[0]);
+   upload.start();
+  }).catch(reject);
+ });
 }
 function formatBytes(bytes){if(!Number.isFinite(Number(bytes))||Number(bytes)<=0)return '0 octet';const units=['octets','Ko','Mo','Go','To'];let n=Number(bytes),i=0;while(n>=1024&&i<units.length-1){n/=1024;i++;}return n.toLocaleString('fr-FR',{maximumFractionDigits:1})+' '+units[i];}
 function renderFileInventory(){
@@ -217,7 +243,7 @@ $("scan-form").addEventListener("submit",async e=>{
    setScanStatus("Classement "+(candidate.category||"du fichier")+" · transfert "+(i+1)+" / "+candidates.length+" — "+candidate.name);
    const objectPath=user.id+"/"+(candidate.storage_path||candidate.path);
    const storage=supabase.storage.from(bucket);
-   const upload=await storage.upload(objectPath,file,{contentType:file.type||"application/octet-stream",upsert:false});
+   const upload=await uploadSelectedFile(bucket,objectPath,file,percent=>setScanStatus("Transfert reprenable "+percent+" % · "+candidate.name));
    let verified=false;
    if(candidate.sha256){
     // Full integrity check: download and compare SHA-256 for files up to 64 MiB.
