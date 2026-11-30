@@ -3,6 +3,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const ORIGIN = "https://mon-univers.rodolphetorrestirado.com";
 const TARGETS: Record<string, string> = {
   "ma-gestion-web": "https://ma-gestion-web.rodolphetorrestirado.com",
+  "mon-nuage": "https://mon-nuage.rodolphetorrestirado.com",
+  "ma-musique": "https://mon-espace-musique.rodolphetorrestirado.com",
+  "espace-creatif": "https://espace-creatif.rodolphetorrestirado.com",
 };
 
 Deno.serve(async (req: Request) => {
@@ -61,6 +64,7 @@ Deno.serve(async (req: Request) => {
       target,
       token_hash: tokenHash,
       type: "email",
+      app,
     }, { headers: { ...cors, "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("create-app-session:", error);
