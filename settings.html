@@ -186,7 +186,7 @@ async function saveAppPreference(appSlug, key, value, statusId, buttonId) {
   const status = document.getElementById(statusId);
   const report = (message, isError=false) => { if(status){status.textContent=message;status.style.color=isError?'#ffc0cb':'';} };
   const { data, error } = await supabase.auth.getUser();
-  if (error || !data?.user) { report('Connectez-vous à Mon Univers pour enregistrer ces paramètres.',true); return; }
+  if (error || !data?.user) { report('Connectez-vous à Mon Univers pour enregistrer ces paramètres.',true); return false; }
   button.disabled = true;
   try {
     const result = await supabase.from('app_preferences').upsert({
@@ -196,8 +196,10 @@ async function saveAppPreference(appSlug, key, value, statusId, buttonId) {
     if (!centralAppPreferences[appSlug]) centralAppPreferences[appSlug] = Object.create(null);
     centralAppPreferences[appSlug][key] = value;
     report('Paramètres enregistrés dans Mon Univers.');
+    return true;
   } catch (error) {
     report('Enregistrement impossible : ' + error.message,true);
+    return false;
   } finally { button.disabled = false; }
 }
 document.getElementById('save-mg-central-settings')?.addEventListener('click', () =>
@@ -216,17 +218,11 @@ document.getElementById('save-music-central-settings')?.addEventListener('click'
     gate: document.getElementById('music-central-gate').checked,
     intensity: Number(document.getElementById('music-central-intensity').value)
   };
-  const button = document.getElementById('save-music-central-settings');
-  button.disabled = true;
   (async () => {
-    await saveAppPreference('ma-musique','language',document.getElementById('music-central-language').value,'music-central-status','save-music-central-settings');
-    if (!button.disabled) return;
-    await saveAppPreference('ma-musique','appearance',appearance,'music-central-status','save-music-central-settings');
-    if (!button.disabled) return;
+    if (!await saveAppPreference('ma-musique','language',document.getElementById('music-central-language').value,'music-central-status','save-music-central-settings')) return;
+    if (!await saveAppPreference('ma-musique','appearance',appearance,'music-central-status','save-music-central-settings')) return;
     await saveAppPreference('ma-musique','celestial',celestial,'music-central-status','save-music-central-settings');
-    button.disabled = false;
   })().catch(error => {
-    button.disabled = false;
     const status = document.getElementById('music-central-status');
     if (status) { status.textContent='Enregistrement impossible : '+error.message; status.style.color='#ffc0cb'; }
   });
