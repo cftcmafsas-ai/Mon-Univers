@@ -173,7 +173,11 @@ function renderState(state) {
   renderTabs(state.tabs || []);
   ["back", "forward", "reload", "newtab", "close-tab", "refresh-screen", "send-text"].forEach(id => $(id).disabled = busy);
   if (state.url && state.url !== "about:blank") saveHistory(state.url, state.title || state.url);
-  setStatus("Navigateur distant connecté", "ok");
+  if (state.pageError) {
+    setStatus("Échec d’accès au site : " + state.pageError, "error");
+  } else {
+    setStatus("Navigateur distant connecté" + (state.readyState === "complete" ? " · page chargée" : " · chargement en cours"), "ok");
+  }
 }
 function setBusy(value) {
   busy = value;
