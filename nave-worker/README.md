@@ -10,7 +10,9 @@ Ce dossier contient le Worker dédié au moteur distant de NAVE.
 - Origines autorisées : Mon Univers, Mon Nuage et Ma Gestion Web.
 
 ## Configuration Cloudflare
-Dans le projet Worker Cloudflare relié à ce dépôt, définir le **répertoire racine** sur `nave-worker` et le fichier de configuration Wrangler sur `wrangler.toml`. Le Worker doit être déployé depuis ce dossier, sans modifier la configuration du site Pages Mon Univers.
+Dans le projet Worker Cloudflare relié à ce dépôt, ouvrir **Settings > Builds** et définir le **Root directory** sur `nave-worker`. Conserver la commande de déploiement par défaut `npx wrangler deploy`. Le Worker doit être déployé depuis ce dossier, sans modifier la configuration du site Pages Mon Univers.
+
+La configuration ajoute une route limitée à `mon-univers.rodolphetorrestirado.com/nave-api/*` : les autres pages du site ne sont pas concernées. Cette route sert aussi de point d'accès central depuis Mon Nuage et Ma Gestion Web.
 
 Le fichier `wrangler.toml` déclare le binding Browser Run et le Durable Object. Aucun jeton Cloudflare n'est nécessaire dans le code : le binding Worker authentifie les appels à Browser Run.
 
