@@ -118,6 +118,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 #compose-modal:not([hidden]) .modal,#accounts-modal:not([hidden]) .modal,#mail-settings-modal:not([hidden]) .modal{animation:portalOpen .65s cubic-bezier(.16,1,.3,1) both}
 @keyframes portalOpen{0%{opacity:0;transform:translateY(38px) scale(.72);filter:blur(15px)}65%{opacity:1;transform:translateY(-5px) scale(1.025);filter:blur(0)}100%{opacity:1;transform:none}}
 @media(max-width:650px){.empty-orb{width:112px;height:112px}.top-actions{flex-wrap:wrap;justify-content:flex-end}}
+body.reduced-motion-mail:before,body.reduced-motion-mail .empty-orb,body.reduced-motion-mail .empty-orb:before,body.reduced-motion-mail .empty-orb:after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){body:before,.empty-orb,.empty-orb:before,.empty-orb:after{animation:none!important}#compose-modal .modal,#accounts-modal .modal,#mail-settings-modal .modal{animation:none!important}}
 
 </style>
@@ -184,7 +185,7 @@ document.querySelectorAll('.modal-backdrop').forEach(b=>b.addEventListener('clic
 $('manage-accounts').addEventListener('click',()=>open('accounts-modal'));$('empty-connect').addEventListener('click',()=>open('accounts-modal'));
 $('compose').addEventListener('click',()=>open('compose-modal'));
 $('open-nave').addEventListener('click',()=>{location.href='navigateur.html';});
-$('mail-settings').addEventListener('click',()=>open('mail-settings-modal'));
+$('mail-settings').addEventListener('click',()=>{open('mail-settings-modal');loadMailPreferences();});
 let mailPreferences={};
 async function loadMailPreferences(){
  const status=$('mail-settings-status');
