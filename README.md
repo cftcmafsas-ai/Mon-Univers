@@ -88,3 +88,10 @@ Un contrôle manuel des copies cloud est également disponible depuis cette page
 
 
 Les fichiers de plus de 6 Mo utilisent désormais le protocole TUS de Supabase Storage avec reprise des transferts interrompus, blocs de 6 Mo et progression visible. Les petits fichiers utilisent l'envoi standard. Aucun mode d'écrasement n'est activé : si un objet existe déjà, il doit être vérifié avant d'être considéré comme une copie valide.
+
+
+### Versions de sauvegarde immuables
+
+- La table `storage_file_versions` conserve un historique versionné par fichier, avec chemin d’objet séparé, taille, empreinte disponible et date de création.
+- La page Importation permet de créer manuellement un point de sauvegarde depuis une copie cloud existante. Chaque version est stockée sous `<utilisateur>/_versions/<fichier>/vN/` avec `upsert: false` : la copie courante n’est ni remplacée ni supprimée.
+- Les accès à l’historique sont protégés par RLS et limités au propriétaire authentifié. La restauration d’une version comme fichier courant n’est pas encore activée ; elle nécessitera une action explicite et une vérification d’intégrité.
