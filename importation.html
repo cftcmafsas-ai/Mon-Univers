@@ -79,6 +79,11 @@ main{width:min(1120px,100%);margin:0 auto}.top{display:flex;align-items:center;j
   <div id="file-inventory" class="list" style="margin-top:12px"><div class="empty">Chargement de l’inventaire…</div></div>
  </section>
  <section class="panel full">
+  <h2>Versions de sauvegarde</h2>
+  <p class="muted">Créer un point de restauration immuable d’un fichier déjà centralisé. La copie actuelle reste intacte ; chaque version est enregistrée séparément dans le stockage privé.</p>
+  <div id="version-list" class="list"><div class="empty">Chargement des versions…</div></div>
+ </section>
+ <section class="panel full">
   <h2>Doublons et conflits à examiner</h2>
   <p class="muted">Les éléments signalés restent en attente tant qu'aucune décision n'est prise. « Marquer comme examiné » ferme uniquement le signalement : aucun fichier n'est supprimé, déplacé ou écrasé.</p>
   <div id="conflict-list" class="list"><div class="empty">Chargement des vérifications…</div></div>
@@ -118,9 +123,11 @@ async function load(){
  else if(jobs?.length){$('jobs').innerHTML=jobs.map(j=>'<article class="device"><div><strong>'+escapeHtml(j.direction.replaceAll('_',' → '))+'</strong><small>'+escapeHtml(j.status==='needs_review'?'À vérifier':j.status==='completed'?'Terminé':j.status==='copying'?'Transfert en cours':j.status==='scanning'?'Analyse en cours':j.status)+' · '+j.files_scanned+' analysés · '+j.files_added+' indexés · '+j.duplicates_found+' doublons · '+j.conflicts_found+' conflits · '+formatBytes(j.bytes_transferred||0)+(j.error_message?' · '+escapeHtml(j.error_message):'')+'</small></div></article>').join('');}
  if(fileError||replicaError){$('file-inventory').innerHTML='<div class="empty error">Impossible de charger l’inventaire : '+escapeHtml((fileError||replicaError).message)+'</div>';indexedFiles=[];}
  else{
+  const cloudMap=new Map((replicas||[]).filter(r=>r.target==='cloud'&&r.bucket_id&&r.object_path).map(r=>[r.file_id,r]));
   const verified=new Set((replicas||[]).filter(r=>r.replica_status==='verified').map(r=>r.file_id));
-  indexedFiles=(files||[]).map(f=>({...f,cloudVerified:verified.has(f.id)}));
+  indexedFiles=(files||[]).map(f=>({...f,cloudVerified:verified.has(f.id),cloudReplica:cloudMap.get(f.id)||null}));
   renderFileInventory();
+  await loadVersions();
  }
  if(conflictError){$('conflict-list').innerHTML='<div class="empty error">Impossible de charger les conflits : '+escapeHtml(conflictError.message)+'</div>';}
  else if(!conflicts?.length){$('conflict-list').innerHTML='<div class="empty">Aucun conflit en attente. Tout est à jour.</div>';}
@@ -152,14 +159,47 @@ async function uploadSelectedFile(bucketName,objectPath,file,onProgress){
  });
 }
 function formatBytes(bytes){if(!Number.isFinite(Number(bytes))||Number(bytes)<=0)return '0 octet';const units=['octets','Ko','Mo','Go','To'];let n=Number(bytes),i=0;while(n>=1024&&i<units.length-1){n/=1024;i++;}return n.toLocaleString('fr-FR',{maximumFractionDigits:1})+' '+units[i];}
+async function loadVersions(){
+ const el=$('version-list');
+ const {data,error}=await supabase.from('storage_file_versions').select('id,file_id,version_number,bucket_id,object_path,size_bytes,sha256,version_reason,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}).limit(40);
+ if(error){el.innerHTML='<div class="empty error">Historique des versions indisponible : '+escapeHtml(error.message)+'</div>';return;}
+ if(!data?.length){el.innerHTML='<div class="empty">Aucun point de sauvegarde créé pour le moment.</div>';return;}
+ const names=new Map(indexedFiles.map(f=>[f.id,f.file_name]));
+ el.innerHTML=data.map(v=>'<article class="device"><div><strong>'+escapeHtml(names.get(v.file_id)||'Fichier archivé')+' · Version '+v.version_number+'</strong><small>'+escapeHtml(v.object_path)+'<br>'+formatBytes(v.size_bytes)+' · '+escapeHtml(v.sha256||'empreinte non disponible')+' · '+new Date(v.created_at).toLocaleString('fr-FR')+'</small></div><span class="status">Copie conservée</span></article>').join('');
+}
+async function createFileVersion(fileId,button){
+ const file=indexedFiles.find(f=>f.id===fileId);
+ if(!file?.cloudReplica){alert('Aucune copie cloud exploitable n’est associée à ce fichier.');return;}
+ button.disabled=true;const original=button.textContent;button.textContent='Sauvegarde…';
+ try{
+  const {data:versions,error:versionsError}=await supabase.from('storage_file_versions').select('version_number').eq('owner_id',user.id).eq('file_id',fileId).order('version_number',{ascending:false}).limit(1);
+  if(versionsError)throw versionsError;
+  const next=(versions?.[0]?.version_number||0)+1;
+  const replica=file.cloudReplica;
+  const {data:blob,error:downloadError}=await supabase.storage.from(replica.bucket_id).download(replica.object_path);
+  if(downloadError)throw downloadError;
+  const safeName=file.file_name.replace(/[^\p{L}\p{N}._-]+/gu,'_').slice(-120)||'fichier';
+  const versionPath=user.id+'/_versions/'+fileId+'/v'+next+'/'+safeName;
+  const {error:uploadError}=await supabase.storage.from(replica.bucket_id).upload(versionPath,blob,{contentType:file.mime_type||'application/octet-stream',upsert:false});
+  if(uploadError)throw uploadError;
+  const {error:insertError}=await supabase.from('storage_file_versions').insert({owner_id:user.id,file_id:fileId,version_number:next,bucket_id:replica.bucket_id,object_path:versionPath,size_bytes:blob.size,sha256:file.sha256,version_reason:'manual_checkpoint'});
+  if(insertError)throw insertError;
+  button.textContent='Version '+next+' créée';await loadVersions();
+ }catch(err){button.textContent='Échec — réessayer';alert('La sauvegarde n’a pas pu être créée : '+(err?.message||'erreur inconnue')+'. Le fichier d’origine n’a pas été modifié.');}
+ finally{button.disabled=false;if(button.textContent==='Sauvegarde…')button.textContent=original;}
+}
 function renderFileInventory(){
  const query=($('file-search')?.value||'').trim().toLowerCase();
  const filtered=indexedFiles.filter(f=>(f.canonical_path+' '+f.file_name+' '+f.app_slug).toLowerCase().includes(query));
  if(!filtered.length){$('file-inventory').innerHTML='<div class="empty">Aucun fichier ne correspond à cette recherche.</div>';return;}
- $('file-inventory').innerHTML=filtered.slice(0,40).map(f=>'<article class="device"><div><strong>'+escapeHtml(f.file_name)+'</strong><small>'+escapeHtml(f.app_slug==='mon-nuage'?'Mon Nuage':'Ma Gestion Web')+' · '+escapeHtml(f.canonical_path)+'<br>'+formatBytes(f.size_bytes)+' · '+(f.cloudVerified?'Copie cloud vérifiée':'Copie cloud à vérifier')+' · '+new Date(f.indexed_at).toLocaleString('fr-FR')+'</small></div><span class="status">'+(f.cloudVerified?'Sauvegardé':'À vérifier')+'</span></article>').join('');
+ $('file-inventory').innerHTML=filtered.slice(0,40).map(f=>'<article class="device"><div><strong>'+escapeHtml(f.file_name)+'</strong><small>'+escapeHtml(f.app_slug==='mon-nuage'?'Mon Nuage':'Ma Gestion Web')+' · '+escapeHtml(f.canonical_path)+'<br>'+formatBytes(f.size_bytes)+' · '+(f.cloudVerified?'Copie cloud vérifiée':'Copie cloud à vérifier')+' · '+new Date(f.indexed_at).toLocaleString('fr-FR')+'</small></div><div class="actions"><span class="status">'+(f.cloudVerified?'Sauvegardé':'À vérifier')+'</span><button class="btn secondary create-version" type="button" data-id="'+escapeHtml(f.id)+'" '+(!f.cloudReplica?'disabled':'')+'>Créer une version</button></div></article>').join('');
  if(filtered.length>40)$('file-inventory').insertAdjacentHTML('beforeend','<div class="fine">40 résultats affichés sur '+filtered.length+'. Affine ta recherche pour retrouver un fichier.</div>');
 }
 $('file-search').addEventListener('input',renderFileInventory);
+$('file-inventory').addEventListener('click',e=>{
+ const button=e.target.closest('.create-version');if(!button)return;
+ createFileVersion(button.dataset.id,button);
+});
 $('audit-button').addEventListener('click',async()=>{
  const button=$('audit-button');button.disabled=true;
  const statusEl=$('audit-status');let checked=0,ok=0,stale=0,errors=0;
