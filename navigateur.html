@@ -278,6 +278,8 @@ function renderState(state) {
   if (state.url && state.url !== "about:blank") saveHistory(state.url, state.title || state.url);
   if (state.pageError) {
     setStatus("Échec d’accès au site : " + state.pageError, "error");
+  } else if (state.loadTimedOut) {
+    setStatus("Page ouverte, mais le chargement prend plus de temps que prévu. Vous pouvez actualiser l’écran.", "error");
   } else {
     setStatus("Navigateur distant connecté" + (state.readyState === "complete" ? " · page chargée" : " · chargement en cours"), "ok");
   }
