@@ -309,7 +309,7 @@ export default {
       return new Response(null, { status: 204, headers: { ...cors, "access-control-max-age": "600" } });
     }
     if (pathname === "/health") {
-      return json({ service: "NAVE", status: "ready", browserBinding: Boolean(env.BROWSER) });
+      return json({ service: "NAVE", status: "ready", browserBinding: Boolean(env.BROWSER) }, 200, cors);
     }
     if (!pathname.startsWith("/api/")) return json({ error: "NAVE Browser API" }, 404);
     if (!cors["access-control-allow-origin"]) return json({ error: "Origine non autorisée." }, 403);
