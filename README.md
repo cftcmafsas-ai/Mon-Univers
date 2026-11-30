@@ -39,3 +39,24 @@ Cette migration est additive. Elle ne déplace ni ne supprime les anciennes donn
 ## Publication
 
 Le dépôt est destiné à une publication automatique via Cloudflare Pages. Le propriétaire gère la configuration Cloudflare.
+
+
+## Centre d'importation et de synchronisation
+
+La page `importation.html` est reliée au cockpit Mon Univers. Elle permet à l'utilisateur authentifié de déclarer les paramètres non secrets d'un futur stockage SMB et de consulter les équipements et travaux de synchronisation associés.
+
+Le socle Supabase central comprend désormais :
+
+- `storage_sync_devices` : équipements et paramètres de partage SMB (aucun mot de passe n'est enregistré dans cette table).
+- `storage_sync_jobs` : suivi des analyses et synchronisations.
+- `storage_file_index` : index des fichiers par chemin canonique, application et empreinte SHA-256.
+- `storage_file_replicas` : état de vérification des copies cloud et SSD.
+- `storage_sync_conflicts` : arbitrage des versions concurrentes et documents potentiellement identiques.
+
+Toutes ces tables ont RLS activé et des politiques d'accès par propriétaire. Le stockage cloud privé reste dans les buckets Mon Nuage et Ma Gestion Web, au sein du projet central Mon Univers.
+
+### Limite matérielle à ce stade
+
+Une page web hébergée ne peut pas ouvrir directement une connexion SMB vers un partage réseau. La page actuelle enregistre la configuration et prépare le suivi ; elle n'effectue pas encore de test SMB, de transfert de fichiers ni de synchronisation automatique. Ces opérations nécessitent un connecteur local sécurisé, installé sur un ordinateur ou fourni par le futur boîtier, qui communiquera avec Mon Univers après authentification.
+
+Aucune suppression de source ne sera autorisée avant vérification de l'intégrité de la copie cloud et de la copie SSD. Les conflits et versions différentes devront être conservés pour arbitrage.
