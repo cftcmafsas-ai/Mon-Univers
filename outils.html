@@ -25,7 +25,7 @@ body[data-theme="light"] .hero{background:radial-gradient(circle at 85% 45%,#e37
 <section class="hero"><div class="eyebrow">Un seul espace · Tous vos services</div><h1>Vos outils,<br>à portée de main.</h1><p>Retrouvez ici vos services Internet, votre agenda et vos outils du quotidien. Cet espace est conçu pour accueillir progressivement vos applications personnelles et professionnelles.</p><div class="orb" aria-hidden="true"></div></section>
 <div class="section-title"><div><h2>Outils Internet</h2><p>Recherche, navigation et services en ligne.</p></div></div>
 <section class="grid" aria-label="Outils Internet">
-<div class="tool featured disabled" aria-disabled="true"><div class="symbol">◉</div><h3>Navigateur Mon Univers</h3><p>Un navigateur indépendant avec onglets, favoris, historique, téléchargements, navigation privée et page d’accueil personnalisable. Connexion au compte Mon Univers et synchronisation des préférences.</p><span class="pill">Application Android autonome · développement à lancer</span><small>Projet navigateur · pas encore disponible</small></div>
+<a class="tool featured" href="navigateur.html"><div class="symbol">◉</div><h3>Navigateur Internet Mon Univers</h3><p>Rechercher sur le Web, ouvrir une adresse, retrouver vos favoris et consulter votre historique récent depuis une interface dédiée.</p><small>OUVRIR LE NAVIGATEUR ↗</small></a>
 <a class="tool" href="https://www.google.com/" target="_blank" rel="noopener noreferrer"><div class="symbol">⌕</div><h3>Recherche Internet</h3><p>Rechercher des informations et explorer le Web.</p><small>OUVRIR LA RECHERCHE ↗</small></a>
 <a class="tool" href="https://www.deepl.com/translator" target="_blank" rel="noopener noreferrer"><div class="symbol">文</div><h3>Traduction</h3><p>Traduire des textes et des pages dans plusieurs langues.</p><small>OUVRIR LE TRADUCTEUR ↗</small></a>
 <a class="tool" href="https://www.google.com/maps/" target="_blank" rel="noopener noreferrer"><div class="symbol">⌖</div><h3>Cartes et itinéraires</h3><p>Explorer les lieux, calculer un trajet et préparer un déplacement.</p><small>OUVRIR LES CARTES ↗</small></a>
@@ -39,7 +39,7 @@ body[data-theme="light"] .hero{background:radial-gradient(circle at 85% 45%,#e37
 <a class="tool" href="https://keep.google.com/" target="_blank" rel="noopener noreferrer"><div class="symbol">▤</div><h3>Notes et mémos</h3><p>Noter une idée, conserver un mémo ou une liste.</p><small>OUVRIR LES NOTES ↗</small></a>
 <a class="tool" href="https://drive.google.com/" target="_blank" rel="noopener noreferrer"><div class="symbol">☁</div><h3>Documents en ligne</h3><p>Accéder à vos documents et outils bureautiques en ligne.</p><small>OUVRIR LES DOCUMENTS ↗</small></a>
 </section>
-<footer class="footer">Mon Univers · Les services externes s’ouvrent dans un nouvel onglet. Le navigateur indépendant et les outils intégrés seront ajoutés progressivement.</footer>
+<footer class="footer">Mon Univers · Les services externes s’ouvrent dans un nouvel onglet. Le navigateur Internet est accessible. Les fonctions avancées du navigateur Android autonome restent à développer.</footer>
 </main>
 <script>
 (()=>{const key='mon-univers-theme-v1';let theme='dark';try{theme=localStorage.getItem(key)||'dark'}catch(e){}const b=document.body,btn=document.getElementById('theme');function set(v){theme=v==='light'?'light':'dark';b.dataset.theme=theme;btn.textContent=theme==='light'?'☾ Mode sombre':'☀ Mode clair';try{localStorage.setItem(key,theme)}catch(e){}}set(theme);btn.addEventListener('click',()=>set(theme==='dark'?'light':'dark'));})();
