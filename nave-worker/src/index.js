@@ -59,7 +59,7 @@ async function authenticate(request) {
   return user && user.id ? user : null;
 }
 
-function sessionStub(env, userId) {
+function pathOf(request) {\n  const pathname = new URL(request.url).pathname;\n  return pathname.startsWith("/nave-api/") ? pathname.slice("/nave-api".length) : pathname;\n}\n\nfunction sessionStub(env, userId) {
   const id = env.SESSIONS.idFromName(userId);
   return env.SESSIONS.get(id);
 }
@@ -180,7 +180,7 @@ async function handleApi(request, env, user) {
   const url = new URL(request.url);
   const stub = sessionStub(env, user.id);
 
-  if (request.method === "DELETE" && url.pathname === "/api/session") {
+  if (request.method === "DELETE" && pathname === "/api/session") {
     const state = await getState(stub);
     if (state?.sessionId) await env.BROWSER.closeSession(state.sessionId).catch(() => {});
     await clearState(stub);
@@ -189,11 +189,11 @@ async function handleApi(request, env, user) {
 
   const state = await ensureSession(env, stub);
 
-  if (request.method === "GET" && url.pathname === "/api/state") {
+  if (request.method === "GET" && pathname === "/api/state") {
     return json(await snapshot(env, state));
   }
 
-  if (request.method === "POST" && url.pathname === "/api/navigate") {
+  if (request.method === "POST" && pathname === "/api/navigate") {
     const body = await request.json();
     const destination = validWebUrl(body.url);
     if (!destination) return json({ error: "Adresse invalide : seules les adresses HTTP et HTTPS sont autorisées." }, 400);
@@ -202,7 +202,7 @@ async function handleApi(request, env, user) {
     return json(await snapshot(env, state));
   }
 
-  if (request.method === "POST" && url.pathname === "/api/control") {
+  if (request.method === "POST" && pathname === "/api/control") {
     const body = await request.json();
     const action = String(body.action || "");
     if (action === "new-tab") {
@@ -295,10 +295,10 @@ export default {
       if (!cors["access-control-allow-origin"]) return new Response(null, { status: 403 });
       return new Response(null, { status: 204, headers: { ...cors, "access-control-max-age": "600" } });
     }
-    if (url.pathname === "/health") {
+    if (pathname === "/health") {
       return json({ service: "NAVE", status: "ready", browserBinding: Boolean(env.BROWSER) });
     }
-    if (!url.pathname.startsWith("/api/")) return json({ error: "NAVE Browser API" }, 404);
+    if (!pathname.startsWith("/api/")) return json({ error: "NAVE Browser API" }, 404);
     if (!cors["access-control-allow-origin"]) return json({ error: "Origine non autorisée." }, 403);
     if (!env.BROWSER || !env.SESSIONS) return json({ error: "Le Worker NAVE n'est pas encore configuré avec Browser Run." }, 503);
 
