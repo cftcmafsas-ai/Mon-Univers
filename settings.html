@@ -265,8 +265,8 @@ if (authError) {
    window.location.assign(result.target+page+'#token_hash='+encodeURIComponent(result.token_hash)+'&type=email');
   }catch(error){
    link.classList.remove('launching');document.body.classList.remove('is-opening');
-   showStatus('Ouverture impossible : '+error.message,true);
-   statusBox?.scrollIntoView({behavior:'smooth',block:'center'});
+   setCloudSettingsStatus('Ouverture impossible : '+error.message,true);
+   document.getElementById('cloud-settings-status')?.scrollIntoView({behavior:'smooth',block:'center'});
   }
  }));
 </script>
