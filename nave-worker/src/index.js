@@ -98,7 +98,26 @@ async function ensureSession(env, stub) {
   let state = await getState(stub);
   if (state?.sessionId) {
     const existing = await env.BROWSER.getSession(state.sessionId).catch(() => null);
-    if (existing) return state;
+    if (existing) {
+      try {
+        const targets = await env.BROWSER.devtools.listTargets(state.sessionId);
+        let page = targets.find(target => target.type === "page" && target.id === state.targetId)
+          || targets.find(target => target.type === "page");
+        if (!page) {
+          const createdTarget = await env.BROWSER.devtools.newTarget(state.sessionId, "about:blank");
+          page = { id: targetIdFrom(createdTarget) };
+        }
+        if (page?.id) {
+          state.targetId = page.id;
+          await saveState(stub, state);
+          return state;
+        }
+      } catch {
+        // Une session ou un onglet peut avoir été fermé côté Browser Run.
+      }
+    }
+    await env.BROWSER.closeSession(state.sessionId).catch(() => {});
+    await clearState(stub);
   }
   const created = await env.BROWSER.acquire({ keepAlive: 600000, targets: true });
   const targets = await env.BROWSER.devtools.listTargets(created.sessionId);
@@ -106,6 +125,10 @@ async function ensureSession(env, stub) {
   if (!page) {
     const createdTarget = await env.BROWSER.devtools.newTarget(created.sessionId, "about:blank");
     page = { id: targetIdFrom(createdTarget) };
+  }
+  if (!page?.id) {
+    await env.BROWSER.closeSession(created.sessionId).catch(() => {});
+    throw new Error("Browser Run a démarré, mais aucun onglet de navigation n’a pu être créé.");
   }
   state = { sessionId: created.sessionId, targetId: page.id, createdAt: Date.now() };
   await saveState(stub, state);
