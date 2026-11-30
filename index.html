@@ -922,6 +922,8 @@ async function saveCentralPreference(key,value){
 }
 document.addEventListener('mon-univers-theme-change',event=>saveCentralPreference('theme',event.detail.theme).catch(error=>message('Thème non enregistré dans Mon Univers : '+error.message)));
 document.addEventListener('mon-univers-dashboard-change',event=>saveCentralPreference('dashboard',event.detail).catch(error=>message('Disposition du tableau de bord non enregistrée : '+error.message)));
+document.addEventListener('mon-univers-shortcuts-change',event=>saveCentralPreference('shortcuts',event.detail).catch(error=>message('Bulles de raccourcis non enregistrées : '+error.message)));
+window.__monUniversSavePreference=saveCentralPreference;
 function updateAccountState(currentSession){
  authenticated=Boolean(currentSession);
  document.querySelectorAll('[data-mon-univers-entry]').forEach(entry=>entry.setAttribute('aria-label',authenticated?'Mon Univers · Accéder au tableau de bord':'Mon Univers · Se connecter'));
