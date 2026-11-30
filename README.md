@@ -93,5 +93,5 @@ Les fichiers de plus de 6 Mo utilisent désormais le protocole TUS de Supabase S
 ### Versions de sauvegarde immuables
 
 - La table `storage_file_versions` conserve un historique versionné par fichier, avec chemin d’objet séparé, taille, empreinte disponible et date de création.
-- La page Importation permet de créer manuellement un point de sauvegarde depuis une copie cloud existante. Chaque version est stockée sous `<utilisateur>/_versions/<fichier>/vN/` avec `upsert: false` : la copie courante n’est ni remplacée ni supprimée.
+- La page Importation permet de créer manuellement un point de sauvegarde depuis une copie cloud existante. Chaque version est stockée sous `<utilisateur>/_versions/<fichier>/vN/` avec `upsert: false` : la copie courante n’est ni remplacée ni supprimée. Pour les fichiers jusqu’à 64 Mio, l’empreinte SHA-256 de la copie téléchargée est recalculée et comparée à celle de l’index lorsqu’elle existe.
 - Les accès à l’historique sont protégés par RLS et limités au propriétaire authentifié. La restauration d’une version comme fichier courant n’est pas encore activée ; elle nécessitera une action explicite et une vérification d’intégrité.
