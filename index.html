@@ -690,10 +690,10 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
     <div class="access-row"><div class="access-icon">✓</div><div><strong>Autorisations par application</strong><span>Définir ce que chaque compte peut consulter, modifier ou administrer.</span></div></div>
     <div class="access-row"><div class="access-icon">⊘</div><div><strong>Suspension et révocation</strong><span>Retirer un accès lorsque cela est nécessaire.</span></div></div>
   </div>
-  <div class="panel" id="securite"><h2>Sécurité et centre de contrôle</h2><p>Une architecture indépendante pour chaque application.</p>
-    <div class="access-row"><div class="access-icon">▦</div><div><strong>Bases de données séparées</strong><span>Chaque site conserve ses données et son fonctionnement.</span></div></div>
-    <div class="access-row"><div class="access-icon">⌁</div><div><strong>Vérification côté serveur</strong><span>Les rôles et les autorisations devront être contrôlés de manière sécurisée.</span></div></div>
-    <div class="notice">Cette version présente l’organisation prévue. La connexion protégée, la création effective du compte, les enregistrements, les invitations et les actions de gestion ne sont pas encore activés : aucun compte n’a été créé et aucune donnée réelle n’est enregistrée ici.</div>
+  <div class="panel" id="securite"><h2>Sécurité et centre de contrôle</h2><p>Mon Univers centralise les comptes, les autorisations, les données et les fichiers des quatre applications raccordées.</p>
+    <div class="access-row"><div class="access-icon">▦</div><div><strong>Un projet Supabase central</strong><span>Mon Nuage, Ma Gestion Web, Ma Musique et Espace Créatif utilisent le projet central Mon Univers, avec des espaces privés séparés.</span></div></div>
+    <div class="access-row"><div class="access-icon">⌁</div><div><strong>Vérification des accès</strong><span>Les accès aux applications sont contrôlés par les services centraux et les politiques de sécurité RLS.</span></div></div>
+    <div class="notice">Le projet central, les quatre applications déclarées et les fonctions de session et de stockage sont actifs. Les transferts complets, le matériel SSD et certaines fonctions de gestion restent à tester ou à terminer.</div>
   </div>
 </section>
 
@@ -714,6 +714,7 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
   if(d)d.textContent=selected==='light'?'Mode clair sélectionné · fond lumineux, cartes nacrées, accents bleu glacier et violet, effets holographiques conservés.':'Mode sombre sélectionné · ambiance spatiale, contrastes lumineux et reflets holographiques.';
   try{localStorage.setItem(themeKey,selected)}catch(e){}
  }
+ window.__monUniversTheme={get:()=>document.body.dataset.theme||'dark',set:setTheme};
  let savedTheme='dark';try{savedTheme=localStorage.getItem(themeKey)||'dark'}catch(e){}
  setTheme(savedTheme);
  document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.themeChoice)));
@@ -847,6 +848,11 @@ $('login-form')?.addEventListener('submit',async e=>{e.preventDefault();const fo
 $('signup-form')?.addEventListener('submit',async e=>{e.preventDefault();const form=$('signup-form'),button=form?.querySelector('button[type=submit]'),feedback=$('signup-feedback');if(!button||!feedback){message('Le formulaire de création est momentanément indisponible. Rechargez la page.');return;}button.disabled=true;feedback.hidden=false;feedback.textContent='Création du compte en cours…';try{const {data,error}=await supabase.auth.signUp({email:$('signup-email').value.trim(),password:$('signup-password').value,options:{emailRedirectTo:location.origin+location.pathname,data:{full_name:$('signup-name').value.trim(),company:$('signup-company').value.trim()}}});if(error)throw error;if(data.session){feedback.textContent='Votre compte est créé. Bienvenue dans Mon Univers.';closeAuth();location.reload();}else{feedback.textContent='Votre demande de création est enregistrée. Consultez votre messagerie pour confirmer votre adresse e-mail, puis revenez vous connecter.';}}catch(err){feedback.textContent='Création impossible : '+(err.message||'veuillez réessayer.');}finally{if(button.isConnected)button.disabled=false;}});
 $('reset-password').addEventListener('click',async()=>{const email=$('login-email').value.trim();if(!email){message('Saisissez votre adresse e-mail pour recevoir le lien de réinitialisation.');return;}message('Envoi du lien de réinitialisation…');const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});message(error?'Envoi impossible : '+error.message:'Si cette adresse correspond à un compte, un lien de réinitialisation vient de lui être envoyé.');});
 const {data:{session}}=await supabase.auth.getSession();
+async function loadCentralTheme(currentSession){
+ if(!currentSession?.user)return;
+ const {data,error}=await supabase.from('mon_univers_settings').select('preferences').eq('user_id',currentSession.user.id).maybeSingle();
+ if(!error&&data?.preferences?.theme&&window.__monUniversTheme?.set)window.__monUniversTheme.set(data.preferences.theme);
+}
 function updateAccountState(currentSession){
  authenticated=Boolean(currentSession);
  document.querySelectorAll('[data-mon-univers-entry]').forEach(entry=>entry.setAttribute('aria-label',authenticated?'Mon Univers · Accéder au tableau de bord':'Mon Univers · Se connecter'));
@@ -855,7 +861,8 @@ function updateAccountState(currentSession){
  if(profile)profile.textContent=authenticated?'◉ Profil principal · Administrateur propriétaire · Connecté':'◉ Profil principal · Administrateur propriétaire · Non connecté';
 }
 updateAccountState(session);
-supabase.auth.onAuthStateChange((_event,currentSession)=>updateAccountState(currentSession));
+loadCentralTheme(session);
+supabase.auth.onAuthStateChange((_event,currentSession)=>{updateAccountState(currentSession);loadCentralTheme(currentSession);});
 backdrop.hidden=true;document.body.style.overflow='';if(new URLSearchParams(location.search).get('connexion')==='1'){history.replaceState(null,'',location.pathname);openAuth('login');}
 document.addEventListener('click',async event=>{
  const link=event.target.closest('a.launch-link[href*="mon-nuage"],a.launch-link[href*="ma-gestion-web"],a.launch-link[href*="mon-espace-musique"],a.launch-link[href*="espace-creatif"]');
