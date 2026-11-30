@@ -415,7 +415,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 @media(max-width:600px){.auth-modal{padding:24px 19px;border-radius:22px}.auth-backdrop{padding:12px}.orbit-access{min-height:44px;padding:0 15px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.orbit-access{transition:none!important}}
 
-</style>
+.top-account-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.top-account-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #7ddfff66;border-radius:13px;background:linear-gradient(120deg,#142c50dd,#182344dd);color:#eaf7ff;text-decoration:none;font:inherit;font-size:13px;font-weight:750;cursor:pointer;box-shadow:0 5px 18px #0002;transition:.2s}.top-account-btn:hover{transform:translateY(-2px);border-color:#9af1ff;box-shadow:0 0 20px #5adfff35}.top-account-btn[hidden]{display:none!important}body[data-theme="light"] .top-account-btn{background:linear-gradient(120deg,#fff,#edf4ff);color:#385477;border-color:#b9d5f0}</style>
 <style>
 /* Bulles de raccourcis personnalisables */
 .bubble-custom-tools{margin-top:12px}
@@ -444,6 +444,10 @@ body[data-theme="light"] .shortcut-bubble{background:linear-gradient(125deg,#fff
   <div class="brand">
     <img class="brand-logo animated-mark" src="https://raw.githubusercontent.com/cftcmafsas-ai/Ma-Gestion-Web/main/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado">
     <div><strong>Mon Univers</strong><small>Rodolphe Torres Tirado · Espace personnel</small></div>
+  </div>
+  <div class="top-account-actions">
+    <a class="top-account-btn" href="navigateur.html" aria-label="Ouvrir NAVE">◉ NAVE</a>
+    <button class="top-account-btn" id="mon-univers-logout" type="button" hidden>↪ Déconnexion</button>
   </div>
 </header>
 <section class="hero" id="presentation" style="padding-top:12px"><div class="eyebrow">Votre espace personnel</div><h1>Une seule porte d’entrée<br>pour tous vos espaces.</h1><p>Centralisez vos sites, vos comptes, vos entreprises et vos équipes. Chaque entreprise disposera de son espace privé, avec un tableau de bord personnalisable et des accès adaptés à chacun.</p></section>
@@ -724,13 +728,25 @@ trigger.addEventListener('click',()=>{trigger.dataset.paused='true';if(authentic
 close.addEventListener('click',closeAuth);
 backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeAuth()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!backdrop.hidden)closeAuth()});
+const logoutButton=$('mon-univers-logout');
+logoutButton?.addEventListener('click',async()=>{
+ logoutButton.disabled=true;logoutButton.textContent='Déconnexion…';
+ try{
+  const {error}=await supabase.auth.signOut();
+  if(error)throw error;
+  window.location.replace('/?connexion=1');
+ }catch(error){
+  logoutButton.disabled=false;logoutButton.textContent='↪ Déconnexion';
+  const node=$('auth-status');if(node)node.textContent='Déconnexion impossible : '+error.message;
+ }
+});
 const status=$('auth-status');
 function message(text){status.textContent=text;status.setAttribute('role','status');}
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();const button=$('login-form').querySelector('button[type=submit]');button.disabled=true;message('Connexion en cours…');try{const {data,error}=await supabase.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});if(error)throw error;message('Connexion réussie. Bienvenue dans Mon Univers.');closeAuth();location.reload();}catch(err){message('Connexion impossible : '+(err.message||'vérifiez vos identifiants.'));}finally{button.disabled=false;}});
 $('signup-form').addEventListener('submit',async e=>{e.preventDefault();const button=$('signup-form').querySelector('button[type=submit]');button.disabled=true;const feedback=$('signup-feedback');feedback.hidden=false;feedback.textContent='Création du compte en cours…';try{const {data,error}=await supabase.auth.signUp({email:$('signup-email').value.trim(),password:$('signup-password').value,options:{emailRedirectTo:location.origin+location.pathname,data:{full_name:$('signup-name').value.trim(),company:$('signup-company').value.trim()}}});if(error)throw error;if(data.session){feedback.textContent='Votre compte est créé. Bienvenue dans Mon Univers.';closeAuth();location.reload();}else{feedback.textContent='Votre demande de création est enregistrée. Consultez votre messagerie pour confirmer votre adresse e-mail, puis revenez vous connecter.';}}catch(err){feedback.textContent='Création impossible : '+(err.message||'veuillez réessayer.');}finally{button.disabled=false;}});
 $('reset-password').addEventListener('click',async()=>{const email=$('login-email').value.trim();if(!email){message('Saisissez votre adresse e-mail pour recevoir le lien de réinitialisation.');return;}message('Envoi du lien de réinitialisation…');const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});message(error?'Envoi impossible : '+error.message:'Si cette adresse correspond à un compte, un lien de réinitialisation vient de lui être envoyé.');});
 const {data:{session}}=await supabase.auth.getSession();
-if(session){authenticated=true;trigger.textContent='Entrer dans mon Univers';}else{trigger.textContent='Accéder à mon Univers';}backdrop.hidden=true;document.body.style.overflow='';
+if(session){authenticated=true;trigger.textContent='Entrer dans mon Univers';if(logoutButton)logoutButton.hidden=false;}else{trigger.textContent='Accéder à mon Univers';if(logoutButton)logoutButton.hidden=true;}backdrop.hidden=true;document.body.style.overflow='';if(new URLSearchParams(location.search).get('connexion')==='1'){history.replaceState(null,'',location.pathname);openAuth('login');}
 document.querySelectorAll('a.launch-link[href*="mon-nuage"],a.launch-link[href*="ma-gestion-web"]').forEach(link=>{
  link.addEventListener('click',async event=>{
   event.preventDefault();
