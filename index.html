@@ -582,46 +582,6 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
   e.currentTarget.textContent=active?'Quitter le mode concentré':'Mode focus';
  });
 
- // Ouverture des applications avec transfert de la session centrale.
- document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('click',async e=>{
-  if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-  e.preventDefault();
-  if(link.classList.contains('launching'))return;
-  link.classList.add('launching');
-  document.body.classList.add('is-opening');
-  const label=link.querySelector('h3,strong')?.textContent?.trim()||'Votre espace';
-  const caption=document.querySelector('#open-transition span');
-  if(caption)caption.textContent='Ouverture · '+label;
-  let destination=link.href;
-  try{
-   const target=new URL(link.href);
-   if(target.hostname==='mon-nuage.rodolphetorrestirado.com'){
-    const {data,error}=await supabase.auth.getSession();
-    if(error||!data?.session){
-     resetOpening();
-     showStatus('Vous n’êtes pas connecté à Mon Univers. Connectez-vous avant d’ouvrir Mon Nuage.',true);
-     statusBox?.scrollIntoView({behavior:'smooth',block:'center'});
-     return;
-    }
-    // Les jetons restent dans le fragment URL : ils ne sont pas transmis au serveur.
-    target.pathname='/home.html';
-    target.search='';
-    target.hash=new URLSearchParams({
-     mu_sso:'1',
-     mu_access_token:data.session.access_token,
-     mu_refresh_token:data.session.refresh_token
-    }).toString();
-    destination=target.toString();
-   }
-  }catch(err){
-   resetOpening();
-   showStatus('Ouverture impossible : '+(err?.message||'connexion centrale indisponible'),true);
-   statusBox?.scrollIntoView({behavior:'smooth',block:'center'});
-   return;
-  }
-  window.setTimeout(()=>{window.location.assign(destination)},220);
-  window.setTimeout(()=>{if(document.visibilityState==='visible'&&document.body.classList.contains('is-opening'))resetOpening()},2200);
- }));
  // Les liens internes ouvrent la section avec un effet de mise en évidence.
  document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',()=>{
   const target=document.querySelector(link.getAttribute('href'));
@@ -740,6 +700,40 @@ if (authError) {
   showStatus('Lien de confirmation reçu. Vérification de votre session en cours…');
 }
 
+
+ // Ouverture SSO : ce code est dans le même module que le client Supabase.
+ document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('click',async event=>{
+  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  if(link.classList.contains('launching'))return;
+  link.classList.add('launching');
+  document.body.classList.add('is-opening');
+  const label=link.querySelector('h3,strong')?.textContent?.trim()||'Votre espace';
+  const caption=document.querySelector('#open-transition span');
+  if(caption)caption.textContent='Ouverture · '+label;
+  let destination=link.href;
+  try{
+   const target=new URL(link.href);
+   if(target.hostname==='mon-nuage.rodolphetorrestirado.com'){
+    const {data,error}=await supabase.auth.getSession();
+    if(error||!data?.session){
+     link.classList.remove('launching');document.body.classList.remove('is-opening');
+     showStatus('Vous n’êtes pas connecté à Mon Univers. Connectez-vous avant d’ouvrir Mon Nuage.',true);
+     statusBox?.scrollIntoView({behavior:'smooth',block:'center'});
+     return;
+    }
+    target.pathname='/home.html';target.search='';
+    target.hash=new URLSearchParams({mu_sso:'1',mu_access_token:data.session.access_token,mu_refresh_token:data.session.refresh_token}).toString();
+    destination=target.toString();
+   }
+  }catch(error){
+   link.classList.remove('launching');document.body.classList.remove('is-opening');
+   showStatus('Ouverture impossible : '+(error?.message||'connexion centrale indisponible'),true);
+   statusBox?.scrollIntoView({behavior:'smooth',block:'center'});
+   return;
+  }
+  window.location.assign(destination);
+ }));
 </script>
 
 </body>
