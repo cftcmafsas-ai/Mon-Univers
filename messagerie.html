@@ -405,6 +405,58 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(51,143,255,.30),transpare
 @keyframes trashGlow{0%,100%{opacity:0;transform:scale(.5)}45%{opacity:1;transform:scale(1.35)}}
 @media(prefers-reduced-motion:reduce){.trash-flight-layer.is-catching .trash-flight-bin,.trash-flight-layer.is-catching .trash-flight-bin svg,.message-row.is-moving-to-trash{animation:none!important;opacity:1;transform:none}}
 
+
+
+/* VERRE QUASI INVISIBLE — SANS FOND BLEU ELECTRIQUE */
+body{
+ color:#554767!important;
+ background:
+  radial-gradient(ellipse at 14% 10%,rgba(255,224,241,.52),transparent 38%),
+  radial-gradient(ellipse at 88% 18%,rgba(232,218,250,.48),transparent 39%),
+  radial-gradient(ellipse at 54% 96%,rgba(255,237,226,.40),transparent 38%),
+  linear-gradient(140deg,#fffafc 0%,#fbf7fc 52%,#fffaf7 100%)!important;
+ background-attachment:fixed!important;
+}
+body:before,body:after{opacity:.12!important}
+.layout,.empty,.empty-inner{background:transparent!important}
+.rail,.workspace{
+ background:rgba(255,255,255,.018)!important;
+ background-color:rgba(255,255,255,.018)!important;
+ border:1px solid rgba(255,255,255,.34)!important;
+ -webkit-backdrop-filter:blur(38px) saturate(135%)!important;
+ backdrop-filter:blur(38px) saturate(135%)!important;
+ box-shadow:0 12px 42px rgba(111,79,112,.035),inset 0 1px 0 rgba(255,255,255,.24)!important;
+}
+.search,.toolbar,.mailbox-choice,.folder.active,.add-folder,.rail-foot,
+.provider,.future,.soft,.top-btn,.setting-row,.signature-editor{
+ background:rgba(255,255,255,.018)!important;
+ background-color:rgba(255,255,255,.018)!important;
+ border:1px solid rgba(255,255,255,.28)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(130%)!important;
+ backdrop-filter:blur(28px) saturate(130%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+.folder,.folder:not(.active){background:transparent!important}
+.folder.active,.mailbox-choice.active{
+ background:rgba(226,190,224,.10)!important;
+ border-color:rgba(205,166,211,.25)!important;
+}
+.modal-backdrop{background:rgba(80,57,79,.035)!important;backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important}
+.modal{
+ color:#554767!important;
+ background:rgba(255,255,255,.075)!important;
+ border:1px solid rgba(255,255,255,.46)!important;
+ -webkit-backdrop-filter:blur(40px) saturate(140%)!important;
+ backdrop-filter:blur(40px) saturate(140%)!important;
+ box-shadow:0 18px 58px rgba(111,79,112,.07),inset 0 1px 0 rgba(255,255,255,.35)!important;
+}
+.form-grid input,.form-grid select,.form-grid textarea{
+ background:rgba(255,255,255,.035)!important;
+ border-color:rgba(205,183,208,.22)!important;
+ color:#554767!important;
+}
+@media(max-width:650px){.rail,.workspace{background:rgba(255,255,255,.018)!important}}
+
 </style>
 </head>
 <body>
