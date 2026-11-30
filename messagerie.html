@@ -343,18 +343,32 @@ body:after{opacity:.55!important;background:radial-gradient(ellipse at 25% 35%,r
 .modal-status,.toast{backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}
 @media(max-width:650px){.rail,.workspace{background:rgba(255,255,255,.105)!important}}
 
+
+/* ACTION PRINCIPALE : NOUVEAU MESSAGE DANS LA SPHERE */
+.compose-orb{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:116px;height:116px;margin:0 auto 15px!important;border-radius:50%!important}
+.compose-orb .orb-mail{position:static!important;inset:auto!important;font-size:31px!important;line-height:1!important}
+.compose-orb .orb-action-label{position:static!important;display:block!important;color:#fff!important;font-size:12px!important;font-weight:850!important;line-height:1.12!important;letter-spacing:.2px;text-align:center;text-shadow:0 1px 9px rgba(67,39,126,.65)!important}
+.compose-orb:hover{transform:translateY(-7px) scale(1.07)!important}
+#compose-modal:not([hidden]) .modal{animation:composeBloom .62s cubic-bezier(.16,1,.3,1) both}
+@media(max-width:650px){.compose-orb{width:108px;height:108px}}
+/* Animation de déplacement vers la corbeille, à déclencher lors de la suppression d'un message */
+@keyframes messageIntoTrash{0%{opacity:1;transform:translateX(0) scale(1);max-height:180px}55%{opacity:.82;transform:translateX(38px) scale(.86)}100%{opacity:0;transform:translateX(105px) scale(.18);max-height:0;margin-block:0;padding-block:0}}
+.message-row.is-moving-to-trash{transform-origin:right center;overflow:hidden;animation:messageIntoTrash .58s cubic-bezier(.55,.05,.8,.35) forwards}
+.trash-drop-indicator{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.trash-drop-indicator.is-active{animation:trashCatch .58s ease both}
+@keyframes trashCatch{0%,100%{transform:scale(1);filter:none}45%{transform:scale(1.24) rotate(-12deg);filter:drop-shadow(0 0 12px rgba(229,135,255,.85))}}
+
 </style>
 </head>
 <body>
 <main class="shell">
 <header class="top">
  <div class="brand"><div><strong>Messagerie</strong><small>Votre courrier, réuni dans Mon Univers</small></div></div>
- <div class="top-actions"><button class="top-btn" id="mail-settings" type="button">⚙ Paramètres</button><a class="top-btn nav-access" href="navigateur.html" aria-label="Ouvrir NAV et accéder à Internet"><span class="nav-access-orb">◉</span><span>NAV</span><small>Internet</small></a><a class="top-btn" href="index.html">← Mon Univers</a><button class="top-btn" id="logout" type="button">Déconnexion</button></div>
+ <div class="top-actions"><button class="top-btn" id="mail-settings" type="button">⚙ Paramètres</button><a class="top-btn" href="index.html">← Mon Univers</a><button class="top-btn" id="logout" type="button">Déconnexion</button></div>
 </header>
 <div class="layout">
  <aside class="rail">
-  <button class="compose" id="compose">＋ Nouveau message</button>
-  <div class="mailbox-switch" role="group" aria-label="Type de messagerie"><button type="button" class="mailbox-choice active" data-mailbox="all">Tout réunir</button><button type="button" class="mailbox-choice" data-mailbox="personal">Personnel</button><button type="button" class="mailbox-choice" data-mailbox="professional">Professionnel</button></div><div><div class="group-title">Boîte aux lettres</div><nav class="folder-list" id="folders" aria-label="Dossiers de messagerie">
+   <div class="mailbox-switch" role="group" aria-label="Type de messagerie"><button type="button" class="mailbox-choice active" data-mailbox="all">Tout réunir</button><button type="button" class="mailbox-choice" data-mailbox="personal">Personnel</button><button type="button" class="mailbox-choice" data-mailbox="professional">Professionnel</button></div><div><div class="group-title">Boîte aux lettres</div><nav class="folder-list" id="folders" aria-label="Dossiers de messagerie">
    <button class="folder active" data-folder="reception"><span class="ico">⌂</span>Boîte de réception</button>
    <button class="folder" data-folder="starred"><span class="ico">☆</span>Favoris</button>
    <button class="folder" data-folder="sent"><span class="ico">↗</span>Messages envoyés</button>
@@ -369,7 +383,7 @@ body:after{opacity:.55!important;background:radial-gradient(ellipse at 25% 35%,r
   <div class="heading"><div><div class="eyebrow">Espace de communication</div><h1 id="folder-title">Boîte de réception</h1><p id="folder-subtitle">Retrouvez les messages de vos différentes adresses dans un seul espace.</p></div><div class="actions"><button class="soft" id="manage-accounts">◎ Gérer mes comptes</button><button class="soft" id="refresh">↻ Actualiser</button></div></div>
   <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Rechercher un message, un expéditeur, un sujet…"><span>⌘ K</span></label>
   <div class="toolbar"><div class="toolbar-left"><label><input type="checkbox" id="select-all" disabled> Tout sélectionner</label><span id="message-count">Aucun message synchronisé</span></div><span id="sync-state">En attente de connexion</span></div>
-  <div class="empty"><div class="empty-inner"><button class="empty-orb nav-orb" id="open-nave" type="button" aria-label="Ouvrir NAVE"><span class="orb-mail">✉</span><span class="orb-nav">NAV</span></button><h2 id="empty-title">Votre boîte est prête à accueillir vos messages</h2><p id="empty-copy">Touchez la grande bulle pour ouvrir NAVE directement, ou connectez vos adresses pour réunir vos courriels ici.</p><button class="primary" id="empty-connect">＋ Connecter une adresse</button>
+  <div class="empty"><div class="empty-inner"><button class="empty-orb nav-orb compose-orb" id="compose-orb" type="button" aria-label="Nouveau message"><span class="orb-mail">✎</span><span class="orb-action-label">Nouveau<br>message</span></button><h2 id="empty-title">Votre boîte est prête à accueillir vos messages</h2><p id="empty-copy">Touchez la sphère pour rédiger un nouveau message, ou connectez vos adresses pour réunir vos courriels ici.</p><button class="primary" id="empty-connect">＋ Connecter une adresse</button>
    <div class="provider-grid">
     <div class="provider"><div class="provider-mark">G</div><b>Gmail / Google</b><span>Connexion OAuth à configurer</span></div>
     <div class="provider"><div class="provider-mark">M</div><b>Outlook / Microsoft</b><span>Connexion OAuth à configurer</span></div>
@@ -421,8 +435,7 @@ function close(id){$(id).hidden=true;}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(b){e.preventDefault();e.stopPropagation();close(b.dataset.close);}});
 document.querySelectorAll('.modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)close(b.id)}));
 $('manage-accounts').addEventListener('click',()=>open('accounts-modal'));$('empty-connect').addEventListener('click',()=>open('accounts-modal'));
-$('compose').addEventListener('click',()=>open('compose-modal'));
-$('open-nave').addEventListener('click',()=>{location.href='navigateur.html';});
+$('compose-orb').addEventListener('click',()=>open('compose-modal'));
 $('mail-settings').addEventListener('click',()=>{open('mail-settings-modal');loadMailPreferences();});
 let mailPreferences={},signatureProfiles={};
 async function currentMailUser(){const {data:{user},error}=await supabase.auth.getUser();if(error||!user)throw new Error('Connexion à Mon Univers requise.');return user;}
