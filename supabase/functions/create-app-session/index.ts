@@ -61,7 +61,7 @@ Deno.serve(async (req: Request) => {
     return Response.json({
       target,
       token_hash: tokenHash,
-      type: "magiclink",
+      type: "email",
       expires_in: 300,
     }, { headers: { ...cors, "Cache-Control": "no-store" } });
   } catch (error) {
