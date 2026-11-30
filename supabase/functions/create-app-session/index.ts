@@ -52,7 +52,6 @@ Deno.serve(async (req: Request) => {
     const { data: link, error: linkError } = await admin.auth.admin.generateLink({
       type: "magiclink",
       email: userData.user.email,
-      options: { redirectTo: target + "/login" },
     });
     if (linkError) throw linkError;
     const tokenHash = link?.properties?.hashed_token;
