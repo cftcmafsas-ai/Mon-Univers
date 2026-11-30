@@ -327,7 +327,7 @@ if (authError) {
    const result=await response.json().catch(()=>({}));
    if(!response.ok||!result.token_hash)throw new Error(result.error||'Connexion automatique indisponible.');
    const page=app==='mon-nuage'?'/home.html':app==='ma-gestion-web'?'/login.html':'/index.html';
-   window.location.assign(result.target+page+'#token_hash='+encodeURIComponent(result.token_hash)+'&type=email');
+   window.location.assign(result.target+page+'#token_hash='+encodeURIComponent(result.token_hash)+'&type=magiclink');
   }catch(error){
    link.classList.remove('launching');document.body.classList.remove('is-opening');
    setCloudSettingsStatus('Ouverture impossible : '+error.message,true);
