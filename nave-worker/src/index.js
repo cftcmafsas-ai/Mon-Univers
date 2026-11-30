@@ -183,7 +183,7 @@ function validWebUrl(value) {
 }
 
 async function handleApi(request, env, user) {
-  const url = new URL(request.url);
+  const pathname = pathOf(request);
   const stub = sessionStub(env, user.id);
 
   if (request.method === "DELETE" && pathname === "/api/session") {
