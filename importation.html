@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070d20">
+<title>Importation & synchronisation · Mon Univers</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px;background:radial-gradient(ellipse at 75% -5%,#273c78 0,transparent 42%),linear-gradient(145deg,#060b19,#0a1430 58%,#070d20);color:#edf5ff;font:15px/1.5 Inter,system-ui,sans-serif}
+main{width:min(1120px,100%);margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}.top h1{font-size:clamp(25px,4vw,36px);margin:0}.top p{margin:5px 0 0;color:#aebfdf}.top a,.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #6aaaff55;border-radius:13px;padding:10px 15px;background:linear-gradient(110deg,#176c88,#6252a9);color:#f4fbff;font:inherit;font-weight:700;cursor:pointer}.btn.secondary{background:#142342}.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.panel{padding:22px;border:1px solid #70a4ff35;border-radius:20px;background:linear-gradient(145deg,#0d1831f2,#111f3df2);box-shadow:0 18px 48px #0004}.panel.full{grid-column:1/-1}.panel h2{margin:0 0 7px;font-size:19px}.muted{color:#aec2e2;font-size:13px;margin:0 0 16px}.status{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:5px 10px;background:#59451d;color:#ffe1a3;font-size:12px;font-weight:750}.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#f3bd55}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:6px}.field.wide{grid-column:1/-1}label{font-size:13px;color:#c9d8f1;font-weight:650}input{width:100%;padding:12px;border-radius:11px;border:1px solid #6aaaff50;background:#09152b;color:#f4f8ff;font:inherit;min-width:0}input:focus{outline:2px solid #68dfff80;border-color:#68dfff}input::placeholder{color:#7285a7}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.notice{margin-top:14px;padding:13px 15px;border-radius:13px;border:1px solid #d6a64b55;background:#5a421b44;color:#ffe4ad;font-size:13px}.list{display:grid;gap:10px}.device{padding:15px;border:1px solid #6aaaff35;border-radius:14px;background:#0a1730;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.device strong,.device small{display:block}.device small{color:#aebfdf;margin-top:4px}.empty{padding:18px;border:1px dashed #6aaaff50;border-radius:14px;color:#aebfdf;text-align:center}.fine{font-size:12px;color:#8fa4c7;margin-top:12px}.error{color:#ffb6b6}.success{color:#a6f1ca}
+@media(max-width:720px){body{padding:15px}.grid{grid-template-columns:1fr}.panel.full{grid-column:auto}.field-grid{grid-template-columns:1fr}.field.wide{grid-column:auto}.device{flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div><h1>Importation & synchronisation</h1><p>Préparer la connexion du stockage et suivre les futures synchronisations.</p></div>
+ <a href="index.html#cockpit">← Retour à Mon Univers</a>
+</header>
+<div class="grid">
+ <section class="panel">
+  <h2>Stockage central</h2>
+  <p class="muted">Les fichiers restent gérés dans Mon Univers. Mon Nuage et Ma Gestion Web utilisent leurs espaces privés respectifs.</p>
+  <div class="status">Stockage cloud central configuré</div>
+  <div class="notice">La synchronisation bidirectionnelle avec un SSD SMB nécessite un connecteur local compatible. Cette page prépare sa configuration ; elle ne prétend pas encore communiquer avec un partage SMB.</div>
+ </section>
+ <section class="panel">
+  <h2>Règles de synchronisation</h2>
+  <p class="muted">Principes retenus pour chaque futur transfert.</p>
+  <div class="list">
+   <div>✓ Comparer le contenu et l'empreinte SHA-256, pas seulement le nom.</div>
+   <div>✓ Fusionner les dossiers en conservant leur arborescence.</div>
+   <div>✓ Garder les deux versions en cas de conflit.</div>
+   <div>✓ Vérifier chaque copie avant de considérer la sauvegarde terminée.</div>
+   <div>✓ Ne jamais supprimer automatiquement l'unique copie valide.</div>
+  </div>
+ </section>
+ <section class="panel">
+  <h2>Déclarer le futur boîtier SMB</h2>
+  <p class="muted">Tu pourras renseigner son adresse réseau lorsque tu auras choisi le boîtier. Aucun mot de passe SMB n'est demandé ni enregistré ici.</p>
+  <form id="device-form">
+   <div class="field-grid">
+    <div class="field wide"><label for="label">Nom du stockage</label><input id="label" required maxlength="120" placeholder="Ex. Boîtier SSD principal"></div>
+    <div class="field"><label for="host">Adresse réseau / nom d'hôte</label><input id="host" required placeholder="Ex. 192.168.1.50"></div>
+    <div class="field"><label for="share">Nom du partage SMB</label><input id="share" required placeholder="Ex. Sauvegardes"></div>
+    <div class="field"><label for="port">Port SMB</label><input id="port" type="number" min="1" max="65535" value="445" required></div>
+    <div class="field"><label for="root">Dossier racine (facultatif)</label><input id="root" value="/" placeholder="/"></div>
+   </div>
+   <div class="actions"><button class="btn" type="submit" id="save-device">Enregistrer la configuration</button></div>
+   <p class="fine">L'enregistrement mémorise les paramètres de connexion, mais ne teste pas le réseau. Les identifiants resteront à configurer dans le futur connecteur local sécurisé.</p>
+  </form>
+  <p id="form-status" role="status" aria-live="polite" class="fine"></p>
+ </section>
+ <section class="panel">
+  <h2>Mes stockages déclarés</h2>
+  <p class="muted">Les équipements apparaîtront ici après leur enregistrement.</p>
+  <div id="devices" class="list"><div class="empty">Chargement…</div></div>
+ </section>
+ <section class="panel full">
+  <h2>Historique des synchronisations</h2>
+  <p class="muted">Les opérations seront affichées ici lorsque le connecteur SMB sera installé et activé.</p>
+  <div id="jobs" class="empty">Aucune synchronisation n'a encore été exécutée.</div>
+ </section>
+</div>
+</main>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+let user=null;
+function status(message,kind=''){const el=$('form-status');el.textContent=message;el.className='fine '+kind;}
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function load(){
+ const {data,error}=await supabase.auth.getUser();
+ if(error||!data?.user){$('devices').innerHTML='<div class="empty">Connecte-toi d’abord à Mon Univers pour configurer ton stockage.</div>';$('device-form').querySelectorAll('input,button').forEach(x=>x.disabled=true);return;}
+ user=data.user;
+ const [{data:devices,error:deviceError},{data:jobs,error:jobError}]=await Promise.all([
+  supabase.from('storage_sync_devices').select('id,label,host,share_name,root_path,port,connection_status,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}),
+  supabase.from('storage_sync_jobs').select('id,direction,status,files_scanned,files_added,duplicates_found,conflicts_found,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}).limit(8)
+ ]);
+ if(deviceError){$('devices').innerHTML='<div class="empty error">Impossible de charger les stockages : '+escapeHtml(deviceError.message)+'</div>';}
+ else if(!devices?.length){$('devices').innerHTML='<div class="empty">Aucun boîtier SMB enregistré pour le moment.</div>';}
+ else{$('devices').innerHTML=devices.map(d=>'<article class="device"><div><strong>'+escapeHtml(d.label)+'</strong><small>'+escapeHtml(d.host)+' / '+escapeHtml(d.share_name)+' · Port '+d.port+' · '+escapeHtml(d.root_path)+'</small></div><span class="status">'+(d.connection_status==='online'?'Connecté':'À configurer')+'</span></article>').join('');}
+ if(jobError){$('jobs').textContent='Historique indisponible : '+jobError.message;}
+ else if(jobs?.length){$('jobs').innerHTML=jobs.map(j=>'<article class="device"><div><strong>'+escapeHtml(j.direction.replaceAll('_',' → '))+'</strong><small>'+escapeHtml(j.status)+' · '+j.files_scanned+' analysés · '+j.files_added+' ajoutés · '+j.duplicates_found+' doublons · '+j.conflicts_found+' conflits</small></div></article>').join('');}
+}
+$('device-form').addEventListener('submit',async e=>{
+ e.preventDefault();if(!user){status('Connecte-toi à Mon Univers avant de continuer.','error');return;}
+ const button=$('save-device');button.disabled=true;status('Enregistrement de la configuration…');
+ const payload={owner_id:user.id,label:$('label').value.trim(),device_type:'smb_storage',protocol:'smb',host:$('host').value.trim(),share_name:$('share').value.trim(),root_path:$('root').value.trim()||'/',port:Number($('port').value),connection_status:'unconfigured',enabled:true};
+ const {error}=await supabase.from('storage_sync_devices').insert(payload);
+ button.disabled=false;
+ if(error){status('Enregistrement impossible : '+error.message,'error');return;}
+ status('Configuration enregistrée. Le test SMB attendra le connecteur local.','success');$('device-form').reset();$('port').value='445';$('root').value='/';await load();
+});
+load();
+</script>
+</body></html>
