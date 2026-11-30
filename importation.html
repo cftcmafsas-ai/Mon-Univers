@@ -91,7 +91,8 @@ main{width:min(1120px,100%);margin:0 auto}.top{display:flex;align-items:center;j
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const $=id=>document.getElementById(id);\nlet indexedFiles=[];
+const $=id=>document.getElementById(id);
+let indexedFiles=[];
 const setScanStatus=(message,kind="")=>{const el=$("scan-status");el.textContent=message;el.className="fine "+kind;};
 let user=null;
 function status(message,kind=''){const el=$('form-status');el.textContent=message;el.className='fine '+kind;}
