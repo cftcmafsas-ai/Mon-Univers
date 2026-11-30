@@ -67,7 +67,7 @@ body.light{color-scheme:light;--text:#293d60;--muted:#617693;--line:#c3d8ef;back
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const SUPABASE_URL = "https://lsvfgknxxbhpsgptfxwt.supabase.co";
 const SUPABASE_KEY = "sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM";
-const API_BASE = "https://mon-univers.rodolphetorrestirado.com/nave-api";
+const API_BASE = location.origin + "/nave-api";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
