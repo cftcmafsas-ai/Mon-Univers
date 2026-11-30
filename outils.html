@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/jpeg" href="assets/logos/rodolphe-r-bleu.jpeg">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080e22">
 <title>Outils et NAVE — Mon Univers</title>
@@ -17,6 +18,7 @@ body[data-theme="light"] .hero{background:radial-gradient(circle at 85% 45%,#e37
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tool.featured{grid-column:span 2}.orb{right:-35px;opacity:.45}}
 @media(max-width:520px){.shell{padding:18px 14px 42px}.hero{padding:25px 20px}.hero p{max-width:100%}.orb{width:120px;height:120px;right:-30px;top:28px;transform:none;opacity:.3}.grid{gap:10px}.tool{padding:15px;min-height:195px}.tool.featured{min-height:220px}.tool h3{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.mu-page-brand{display:flex;align-items:center;gap:12px;min-width:0}.mu-page-brand>div{min-width:0}.mu-page-logo{width:42px;height:42px;flex:none;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(65,111,190,.28))}
 </style>
 <style>
 body[data-scope="personal"]{--scope:#ff8fce;--scope2:#a88bff}
@@ -30,7 +32,7 @@ body[data-scope="professional"] .tool:hover{border-color:#baff59aa;box-shadow:0 
 </style></head>
 <body data-theme="dark">
 <main class="shell">
-<header class="top"><div><div class="eyebrow">Mon Univers · Espace central</div><strong>Votre boîte à outils numérique</strong></div><div class="controls"><button class="theme" id="theme" type="button">☀ Mode clair</button><a class="back" href="index.html">← Mon Univers</a></div></header>
+<header class="top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><div class="eyebrow">Mon Univers · Espace central</div><strong>Votre boîte à outils numérique</strong></div></div><div class="controls"><button class="theme" id="theme" type="button">☀ Mode clair</button><a class="back" href="index.html">← Mon Univers</a></div></header>
 <section class="hero"><div class="eyebrow">Un seul espace · Tous vos services</div><h1>Vos outils,<br>à portée de main.</h1><p>Retrouvez ici vos services Internet, votre agenda et vos outils du quotidien. Cet espace est conçu pour accueillir progressivement vos applications personnelles et professionnelles.</p><div class="orb" aria-hidden="true"></div></section>
 <div class="section-title"><div><h2>Outils Internet</h2><p>Recherche, navigation et services en ligne.</p></div></div>
 <section class="grid" aria-label="Outils Internet">
