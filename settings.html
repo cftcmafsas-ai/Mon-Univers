@@ -113,6 +113,7 @@ async function loadCentralPreferences(user) {
     return;
   }
   await loadCentralIdentity(user);
+  await loadApplicationPreferences(user);
   const { data, error } = await supabase.from('mon_univers_settings')
     .select('preferences,updated_at').eq('user_id', user.id).maybeSingle();
   if (error) {
@@ -147,6 +148,89 @@ async function loadCentralIdentity(user) {
   document.getElementById('organization-logo-url').value = organizationResult.data?.logo_url || '';
   setIdentityStatus('Profil et entreprise chargés depuis Mon Univers.');
 }
+let centralAppPreferences = Object.create(null);
+async function loadApplicationPreferences(user) {
+  const statusMG = document.getElementById('mg-central-status');
+  const statusMusic = document.getElementById('music-central-status');
+  const { data, error } = await supabase.from('app_preferences')
+    .select('app_slug,preference_key,value').eq('owner_id', user.id)
+    .in('app_slug', ['ma-gestion-web','ma-musique']);
+  if (error) {
+    if (statusMG) statusMG.textContent = 'Chargement impossible : ' + error.message;
+    if (statusMusic) statusMusic.textContent = 'Chargement impossible : ' + error.message;
+    return;
+  }
+  centralAppPreferences = Object.create(null);
+  for (const row of data || []) {
+    if (!centralAppPreferences[row.app_slug]) centralAppPreferences[row.app_slug] = Object.create(null);
+    centralAppPreferences[row.app_slug][row.preference_key] = row.value;
+  }
+  const mgTheme = centralAppPreferences['ma-gestion-web']?.['mg-pastel-theme-v1'];
+  document.getElementById('mg-central-theme').value = ['mg-electric','mg-emerald','mg-mint','mg-lime','mg-forest'].includes(mgTheme) ? mgTheme : 'mg-electric';
+  const music = centralAppPreferences['ma-musique'] || {};
+  document.getElementById('music-central-language').value = ['fr','en','pt','es','de'].includes(music.language) ? music.language : 'fr';
+  const appearance = music.appearance && typeof music.appearance === 'object' ? music.appearance : {};
+  document.getElementById('music-central-mode').value = ['clair','sombre'].includes(appearance.mode) ? appearance.mode : 'clair';
+  const colors = ['#c5b4f3','#efb6cb','#acd9f1','#A9CBEF','#afe0ca','#f2c3a5','#eadb9b','#d9b8f2'];
+  document.getElementById('music-central-color').value = colors.includes(appearance.couleur) ? appearance.couleur : '#c5b4f3';
+  const celestial = music.celestial && typeof music.celestial === 'object' ? music.celestial : {};
+  document.getElementById('music-central-stars').checked = celestial.stars !== false;
+  document.getElementById('music-central-twinkle').checked = celestial.twinkle !== false;
+  document.getElementById('music-central-gate').checked = celestial.gate !== false;
+  document.getElementById('music-central-intensity').value = String(Number.isFinite(Number(celestial.intensity)) ? Math.max(0,Math.min(100,Number(celestial.intensity))) : 75);
+  if (statusMG) statusMG.textContent = 'Préférences centrales chargées.';
+  if (statusMusic) statusMusic.textContent = 'Préférences centrales chargées.';
+}
+async function saveAppPreference(appSlug, key, value, statusId, buttonId) {
+  const button = document.getElementById(buttonId);
+  const status = document.getElementById(statusId);
+  const report = (message, isError=false) => { if(status){status.textContent=message;status.style.color=isError?'#ffc0cb':'';} };
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data?.user) { report('Connectez-vous à Mon Univers pour enregistrer ces paramètres.',true); return; }
+  button.disabled = true;
+  try {
+    const result = await supabase.from('app_preferences').upsert({
+      owner_id: data.user.id, app_slug: appSlug, preference_key: key, value
+    }, { onConflict: 'owner_id,app_slug,preference_key' });
+    if (result.error) throw result.error;
+    if (!centralAppPreferences[appSlug]) centralAppPreferences[appSlug] = Object.create(null);
+    centralAppPreferences[appSlug][key] = value;
+    report('Paramètres enregistrés dans Mon Univers.');
+  } catch (error) {
+    report('Enregistrement impossible : ' + error.message,true);
+  } finally { button.disabled = false; }
+}
+document.getElementById('save-mg-central-settings')?.addEventListener('click', () =>
+  saveAppPreference('ma-gestion-web','mg-pastel-theme-v1',document.getElementById('mg-central-theme').value,'mg-central-status','save-mg-central-settings'));
+document.getElementById('save-music-central-settings')?.addEventListener('click', () => {
+  const music = centralAppPreferences['ma-musique'] || {};
+  const appearance = {
+    ...(music.appearance && typeof music.appearance === 'object' ? music.appearance : {}),
+    couleur: document.getElementById('music-central-color').value,
+    mode: document.getElementById('music-central-mode').value,
+    original: false
+  };
+  const celestial = {
+    stars: document.getElementById('music-central-stars').checked,
+    twinkle: document.getElementById('music-central-twinkle').checked,
+    gate: document.getElementById('music-central-gate').checked,
+    intensity: Number(document.getElementById('music-central-intensity').value)
+  };
+  const button = document.getElementById('save-music-central-settings');
+  button.disabled = true;
+  (async () => {
+    await saveAppPreference('ma-musique','language',document.getElementById('music-central-language').value,'music-central-status','save-music-central-settings');
+    if (!button.disabled) return;
+    await saveAppPreference('ma-musique','appearance',appearance,'music-central-status','save-music-central-settings');
+    if (!button.disabled) return;
+    await saveAppPreference('ma-musique','celestial',celestial,'music-central-status','save-music-central-settings');
+    button.disabled = false;
+  })().catch(error => {
+    button.disabled = false;
+    const status = document.getElementById('music-central-status');
+    if (status) { status.textContent='Enregistrement impossible : '+error.message; status.style.color='#ffc0cb'; }
+  });
+});
 async function saveCentralIdentity() {
   const button = document.getElementById('save-identity-settings');
   const status = document.getElementById('identity-settings-status');
