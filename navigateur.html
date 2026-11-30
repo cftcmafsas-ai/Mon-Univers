@@ -81,6 +81,7 @@ function setStatus(message, kind = "") {
   node.className = kind;
 }
 let naveUserId = null;
+let naveAccessToken = null;
 let navePreferences = {};
 let naveSaveQueue = Promise.resolve();
 function readStore(key) {
@@ -118,7 +119,8 @@ function normalizeAddress(raw) {
 async function accessToken() {
   const { data, error } = await supabase.auth.getSession();
   if (error || !data.session?.access_token) throw new Error("Connectez-vous d’abord à Mon Univers pour utiliser NAVE.");
-  return data.session.access_token;
+  naveAccessToken = data.session.access_token;
+  return naveAccessToken;
 }
 async function api(path, method = "GET", body) {
   const token = await accessToken();
@@ -383,8 +385,22 @@ try {
     }
     renderLists();
     setTheme(navePreferences.theme || "dark");
-    supabase.auth.onAuthStateChange((event) => {
+    naveAccessToken = data.session.access_token;
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (session?.access_token) naveAccessToken = session.access_token;
       if (event === "SIGNED_OUT") location.replace("https://mon-univers.rodolphetorrestirado.com/");
+    });
+    // Fermer la session distante lorsque l'utilisateur quitte NAVE.
+    // Les données et préférences restent exclusivement dans Mon Univers.
+    window.addEventListener("pagehide", () => {
+      const token = naveAccessToken;
+      if (!token) return;
+      fetch(API_BASE + "/api/session", {
+        method: "DELETE",
+        headers: { authorization: "Bearer " + token },
+        keepalive: true,
+        cache: "no-store"
+      }).catch(() => {});
     });
     setStatus("Vérification du service NAVE…");
     let health;
