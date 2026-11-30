@@ -660,3 +660,43 @@ document.addEventListener('click',event=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-backdrop').forEach(m=>m.hidden=true);});
 </script>
 </body></html>
+
+<style>
+/* Palette claire : verre presque invisible, sans surfaces sombres ni bleu électrique. */
+html,body{background:#fffafd!important;color:#65566d!important}
+body{
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(255,221,238,.34),transparent 42%),
+  radial-gradient(ellipse at 88% 14%,rgba(232,222,250,.30),transparent 42%),
+  radial-gradient(ellipse at 52% 100%,rgba(255,239,222,.32),transparent 45%),
+  linear-gradient(135deg,#fffdfd 0%,#fff9fc 48%,#fffdf9 100%)!important;
+ background-attachment:fixed!important;
+}
+.layout,.empty,.empty-inner{background:transparent!important}
+.rail,.workspace,.modal,.search,.toolbar,.mailbox-choice,.folder.active,
+.add-folder,.rail-foot,.provider,.future,.soft,.top-btn,.setting-row,
+.signature-editor,.compose-orb,.empty-inner>*,.message-row{
+ background-color:rgba(255,255,255,.035)!important;
+ color:#65566d!important;
+ border-color:rgba(219,195,218,.22)!important;
+ box-shadow:0 8px 30px rgba(173,139,169,.035),inset 0 1px 0 rgba(255,255,255,.55)!important;
+ -webkit-backdrop-filter:blur(34px) saturate(125%)!important;
+ backdrop-filter:blur(34px) saturate(125%)!important;
+}
+.rail,.workspace{background:rgba(255,255,255,.025)!important}
+.folder,.folder:not(.active){background:transparent!important;color:#786982!important}
+.folder.active,.mailbox-choice.active{background:rgba(244,220,239,.16)!important;color:#765d7e!important}
+button,.top-btn,.folder,.mailbox-choice{color:#765d7e}
+button:hover,.folder:hover,.mailbox-choice:hover{background-color:rgba(249,231,245,.22)!important}
+h1,h2,h3,.title,.section-title{color:#66536f!important}
+p,.subtitle,.muted,.hint,.empty p{color:#8b7b91!important}
+input,select,textarea,.form-grid input,.form-grid select,.form-grid textarea{
+ background:rgba(255,255,255,.22)!important;color:#65566d!important;
+ border-color:rgba(218,194,218,.28)!important;
+}
+input::placeholder,textarea::placeholder{color:#ad9eae!important}
+.modal-backdrop{background:rgba(255,249,253,.12)!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
+.modal{background:rgba(255,255,255,.16)!important}
+.trash-flight-layer{filter:saturate(.65)}
+@media(max-width:650px){.rail,.workspace{background:rgba(255,255,255,.025)!important}}
+</style>
