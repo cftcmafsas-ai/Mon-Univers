@@ -231,6 +231,79 @@ body:before{
 .nav-access-orb{background:radial-gradient(circle at 30% 25%,#fff,#d5c4ed 48%,#c88fc9 85%)!important;box-shadow:0 0 12px rgba(178,143,205,.35),inset 0 1px 3px #fff!important}
 @media(prefers-reduced-motion:reduce){body:before{animation:none!important}}
 
+
+/* PALETTE CLAIRE CONSERVEE — ACCENTS VIOLET/ROSE PLUS ELECTRIQUES — VERRE TRANSLUCIDE */
+:root{color-scheme:light!important;--ink:#25335b!important;--muted:#7582a4!important;--line:rgba(151,133,197,.25)!important;--glass:rgba(255,255,255,.20)!important;--shadow:0 18px 48px rgba(89,105,167,.10)!important}
+body{
+ color:#25335b!important;
+ background:
+  radial-gradient(ellipse at 9% 8%,rgba(190,239,250,.72),transparent 34%),
+  radial-gradient(ellipse at 91% 13%,rgba(225,201,255,.76),transparent 34%),
+  radial-gradient(ellipse at 70% 94%,rgba(255,210,237,.70),transparent 32%),
+  linear-gradient(145deg,#fbfdff 0%,#f2f5ff 52%,#fff8fd 100%)!important;
+ background-attachment:fixed!important;
+}
+body:before{
+ opacity:1!important;filter:none!important;animation:starDrift 24s ease-in-out infinite alternate!important;
+ background-image:
+  radial-gradient(circle at 8% 24%,rgba(255,255,255,.94) 0 25px,rgba(198,235,255,.48) 26px 34px,transparent 76px),
+  radial-gradient(circle at 23% 76%,rgba(244,207,255,.48) 0 35px,rgba(255,255,255,.66) 36px 45px,transparent 90px),
+  radial-gradient(circle at 43% 13%,rgba(255,255,255,.92) 0 18px,rgba(208,199,255,.42) 19px 27px,transparent 65px),
+  radial-gradient(circle at 68% 68%,rgba(255,213,239,.58) 0 30px,rgba(255,255,255,.64) 31px 40px,transparent 86px),
+  radial-gradient(circle at 91% 38%,rgba(255,255,255,.88) 0 26px,rgba(205,224,255,.46) 27px 37px,transparent 84px),
+  radial-gradient(circle at 83% 91%,rgba(232,207,255,.55) 0 20px,rgba(255,255,255,.65) 21px 30px,transparent 70px)!important;
+}
+body:after{opacity:.55!important;background:radial-gradient(ellipse at 25% 35%,rgba(191,155,255,.13),transparent 42%),radial-gradient(ellipse at 78% 55%,rgba(255,151,216,.14),transparent 45%)!important}
+.rail,.workspace,.panel{
+ background:rgba(255,255,255,.19)!important;
+ border:1px solid rgba(255,255,255,.78)!important;
+ backdrop-filter:blur(19px) saturate(155%)!important;-webkit-backdrop-filter:blur(19px) saturate(155%)!important;
+ box-shadow:0 18px 48px rgba(89,105,167,.10),inset 0 1px 0 rgba(255,255,255,.78),inset 0 -1px 0 rgba(188,157,221,.10)!important;
+}
+.search,.toolbar,.mailbox-choice,.folder.active,.add-folder,.rail-foot,.provider,.future,.soft,.top-btn{
+ background:rgba(255,255,255,.17)!important;border-color:rgba(255,255,255,.68)!important;
+ color:#5d668c!important;backdrop-filter:blur(15px) saturate(145%)!important;-webkit-backdrop-filter:blur(15px) saturate(145%)!important;
+}
+.mailbox-choice.active{background:linear-gradient(110deg,rgba(255,222,244,.58),rgba(226,213,255,.56))!important;border-color:rgba(198,130,213,.50)!important;color:#68477f!important;box-shadow:inset 0 1px rgba(255,255,255,.9),0 5px 16px rgba(177,111,193,.10)!important}
+.folder{color:#5d6a91!important}.folder.active{color:#654a86!important;background:linear-gradient(100deg,rgba(255,222,244,.54),rgba(225,215,255,.55))!important}
+.brand strong,.heading h1,.empty h2,.provider b,.rail-foot strong,.modal h2{color:#303c6d!important;text-shadow:none!important}
+.brand small,.heading p,.empty p,.provider span,.rail-foot p,.group-title,.modal p{color:#7582a4!important}
+.eyebrow,.folder .ico{color:#9472bd!important}
+.compose,.primary{
+ background:linear-gradient(108deg,#9b62df 0%,#a84fda 48%,#ed69bd 100%)!important;
+ color:#fff!important;border:1px solid rgba(255,255,255,.58)!important;
+ box-shadow:0 7px 22px rgba(167,82,199,.25),inset 0 1px rgba(255,255,255,.32)!important;
+}
+.compose:hover,.primary:hover{filter:brightness(1.08) saturate(1.12)!important;box-shadow:0 9px 28px rgba(187,75,190,.32)!important}
+.empty-orb{
+ background:radial-gradient(circle at 28% 20%,#fff 0 4%,rgba(214,246,255,.88) 10%,rgba(177,156,244,.68) 36%,rgba(204,107,225,.55) 66%,rgba(255,143,207,.28) 84%,rgba(255,255,255,.10))!important;
+ box-shadow:inset 0 4px 18px rgba(255,255,255,.78),inset -17px -20px 30px rgba(125,68,164,.16),0 0 30px rgba(195,145,230,.30),0 0 76px rgba(242,125,198,.16)!important;
+}
+.empty-orb:before{border-color:rgba(192,146,224,.35)!important}.empty-orb:after{border-color:rgba(245,143,205,.27)!important}
+.orb-nav{background:rgba(144,99,181,.48)!important}
+.future{background:linear-gradient(110deg,rgba(255,224,244,.24),rgba(229,218,255,.26))!important}
+.future strong{color:#9a55a7!important}.future p{color:#887e9f!important}
+.modal-backdrop{background:rgba(100,91,133,.14)!important;backdrop-filter:blur(7px)!important}
+.modal{
+ background:rgba(255,255,255,.43)!important;color:#34436c!important;
+ border:1px solid rgba(255,255,255,.86)!important;
+ backdrop-filter:blur(25px) saturate(160%)!important;-webkit-backdrop-filter:blur(25px) saturate(160%)!important;
+ box-shadow:0 26px 75px rgba(89,105,167,.17),inset 0 1px rgba(255,255,255,.82)!important;
+}
+.modal h2{color:#303c6d!important}.modal p,.form-grid label{color:#637097!important}
+.form-grid input,.form-grid select,.form-grid textarea{background:rgba(255,255,255,.36)!important;border-color:rgba(160,145,205,.28)!important;color:#34436c!important}
+.form-grid input::placeholder,.form-grid textarea::placeholder{color:#9aa6c1!important}
+.form-grid select option{background:#fff;color:#34436c}
+.setting-row{background:rgba(255,255,255,.23)!important;border-color:rgba(255,255,255,.65)!important}
+.setting-row b{color:#5e5685!important}.setting-row small{color:#7884a5!important}
+.close{background:rgba(239,232,250,.75)!important;color:#65719b!important}
+.modal-status{background:rgba(224,244,251,.58)!important;color:#55799a!important}
+.modal-status.warn,.toast{background:rgba(255,228,243,.68)!important;color:#94638c!important}
+.top-actions .nav-access{color:#71558f!important;text-shadow:none!important;background:linear-gradient(115deg,rgba(255,255,255,.38),rgba(234,220,255,.42),rgba(255,225,243,.38))!important;border-color:rgba(191,163,218,.46)!important;box-shadow:inset 0 1px rgba(255,255,255,.82),0 5px 16px rgba(145,119,184,.11)!important}
+.nav-access small{color:#9277a8!important;border-color:rgba(160,145,205,.3)!important}
+.nav-access-orb{background:radial-gradient(circle at 30% 25%,#fff,#d5c4ed 48%,#df9acb 85%)!important;box-shadow:0 0 12px rgba(178,143,205,.3),inset 0 1px 3px #fff!important}
+@media(prefers-reduced-motion:reduce){body:before{animation:none!important}}
+
 </style>
 </head>
 <body>
