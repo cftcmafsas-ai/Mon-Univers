@@ -436,6 +436,39 @@ body[data-theme="light"] .shortcut-bubble{background:linear-gradient(125deg,#fff
 body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-shadow:inset 0 0 13px #fff,0 0 17px #38cfff88}
 @media(max-width:600px){.shortcut-bubble{min-height:38px;padding-right:8px;font-size:10px}.shortcut-bubble .bubble-icon{width:28px;height:28px}}
 @media(max-width:600px){.shortcut-bubbles{gap:8px}.shortcut-bubble{min-height:48px;padding-right:11px}.shortcut-bubble .bubble-icon{width:34px;height:34px}}
+
+/* Correctifs mobile : cockpit plus présent et bulles réellement périphériques */
+.auth-backdrop{z-index:2200}
+.shortcut-bubbles{z-index:900;position:fixed;inset:0;width:100vw;height:100dvh;overflow:visible}
+.shortcut-bubble{max-width:min(44vw,160px);box-shadow:0 0 0 1px rgba(70,216,255,.35),0 0 13px rgba(48,207,255,.45),inset 0 1px #fff7}
+.shortcut-bubble .bubble-icon{flex:0 0 31px}
+@media(max-width:700px){
+ .control-shell{min-height:calc(100svh - 82px);gap:12px}
+ .control-main{gap:13px}
+ .command-hero{min-height:clamp(470px,72svh,620px);grid-template-columns:1fr;padding:20px 17px 24px;gap:8px}
+ .holo-stage{height:clamp(225px,34svh,285px);grid-row:1;overflow:visible}
+ .hero-copy{grid-row:2}
+ .holo-core{width:142px;height:142px}
+ .holo-stage:before{width:190px;height:190px}
+ .holo-stage:after{width:245px;height:245px}
+ .holo-orbit{width:205px;height:205px}
+ .holo-orbit.two{width:250px;height:250px}
+ .hero-copy h1{font-size:clamp(30px,8vw,38px)}
+ .hero-kpis{gap:7px;margin-top:15px}
+ .hero-kpi{min-width:calc(50% - 5px);padding:8px 10px}
+ .dash-grid{gap:10px}
+ #applications{margin-top:24px}
+ #applications .section-head{margin-top:22px}
+ #applications .app{min-height:155px}
+ .shortcut-bubble{min-height:38px;padding:4px 8px 4px 5px;font-size:9px;gap:5px}
+ .shortcut-bubble .bubble-icon{width:27px;height:27px;flex-basis:27px;font-size:13px}
+}
+@media(max-width:390px){
+ .shortcut-bubble{max-width:42vw;font-size:8px;padding-right:6px}
+ .command-hero{min-height:490px}
+}
+@media(prefers-reduced-motion:reduce){.shortcut-bubbles{display:none}}
+
 </style></head>
 <body>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
@@ -721,14 +754,14 @@ try{await loadSettings();await loadQueue();}catch(e){status.textContent=e.messag
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-const backdrop=$('auth-backdrop'),trigger=document.querySelector('[data-mon-univers-entry]'),close=$('auth-close');
+const backdrop=$('auth-backdrop'),close=$('auth-close');
 const loginCard=$('login-form').closest('.auth-card'),signupCard=$('signup-form').closest('.auth-card');
 const loginTab=$('tab-login'),signupTab=$('tab-signup');let authenticated=false;
 function showTab(which){const login=which==='login';loginCard.classList.toggle('active',login);signupCard.classList.toggle('active',!login);loginTab.classList.toggle('active',login);signupTab.classList.toggle('active',!login);loginTab.setAttribute('aria-selected',String(login));signupTab.setAttribute('aria-selected',String(!login));}
 function openAuth(which='login'){showTab(which);backdrop.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$(which==='login'?'login-email':'signup-name').focus(),80);}
 function closeAuth(){backdrop.hidden=true;document.body.style.overflow='';}
 loginTab.addEventListener('click',()=>showTab('login'));signupTab.addEventListener('click',()=>showTab('signup'));
-trigger.addEventListener('click',async()=>{try{const {data,error}=await supabase.auth.getSession();if(error)throw error;authenticated=Boolean(data.session);if(authenticated){$('cockpit').scrollIntoView({behavior:'smooth',block:'start'});return;}openAuth('login');}catch(error){openAuth('login');message('Vérification de la connexion impossible : '+error.message);}});
+document.addEventListener('click',async event=>{const entry=event.target.closest('[data-mon-univers-entry]');if(!entry)return;event.preventDefault();try{const {data,error}=await supabase.auth.getSession();if(error)throw error;authenticated=Boolean(data.session);if(authenticated){$('cockpit').scrollIntoView({behavior:'smooth',block:'start'});return;}openAuth('login');}catch(error){openAuth('login');message('Vérification de la connexion impossible : '+error.message);}});
 close.addEventListener('click',closeAuth);
 backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeAuth()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!backdrop.hidden)closeAuth()});
@@ -765,7 +798,7 @@ $('reset-password').addEventListener('click',async()=>{const email=$('login-emai
 const {data:{session}}=await supabase.auth.getSession();
 function updateAccountState(currentSession){
  authenticated=Boolean(currentSession);
- trigger.setAttribute('aria-label',authenticated?'Mon Univers · Accéder au tableau de bord':'Mon Univers · Se connecter');
+ document.querySelectorAll('[data-mon-univers-entry]').forEach(entry=>entry.setAttribute('aria-label',authenticated?'Mon Univers · Accéder au tableau de bord':'Mon Univers · Se connecter'));
  if(logoutButton)logoutButton.hidden=!authenticated;
  const profile=$('mon-univers-profile');
  if(profile)profile.textContent=authenticated?'◉ Profil principal · Administrateur propriétaire · Connecté':'◉ Profil principal · Administrateur propriétaire · Non connecté';
@@ -773,9 +806,10 @@ function updateAccountState(currentSession){
 updateAccountState(session);
 supabase.auth.onAuthStateChange((_event,currentSession)=>updateAccountState(currentSession));
 backdrop.hidden=true;document.body.style.overflow='';if(new URLSearchParams(location.search).get('connexion')==='1'){history.replaceState(null,'',location.pathname);openAuth('login');}
-document.querySelectorAll('a.launch-link[href*="mon-nuage"],a.launch-link[href*="ma-gestion-web"]').forEach(link=>{
- link.addEventListener('click',async event=>{
-  event.preventDefault();
+document.addEventListener('click',async event=>{
+ const link=event.target.closest('a.launch-link[href*="mon-nuage"],a.launch-link[href*="ma-gestion-web"]');
+ if(!link)return;
+ event.preventDefault();
   const {data:{session:current}}=await supabase.auth.getSession();
   if(!current){openAuth('login');return;}
   const app=link.href.includes('mon-nuage')?'mon-nuage':'ma-gestion-web';
@@ -820,6 +854,7 @@ document.querySelectorAll('a.launch-link[href*="mon-nuage"],a.launch-link[href*=
  const toggle=document.getElementById('bubble-editor-toggle');
  const status=document.getElementById('bubble-editor-status');
  if(!tray||!editor||!toggle)return;
+ if(tray.parentElement!==document.body)document.body.appendChild(tray);
  let selected=['mon-univers','nave','cloud','apps'];
  try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(Array.isArray(saved))selected=['mon-univers',...saved.filter(id=>id!=='mon-univers'&&definitions.some(item=>item.id===id))].slice(0,10);}catch{}
  const render=()=>{
@@ -841,8 +876,8 @@ document.querySelectorAll('a.launch-link[href*="mon-nuage"],a.launch-link[href*=
  function positionBubbles(now=performance.now()){
   const bubbles=[...tray.querySelectorAll('.shortcut-bubble')];if(!bubbles.length)return;
   const w=window.innerWidth,h=window.innerHeight;
-  const left=Math.min(84,Math.max(58,w*.19)),right=Math.max(left+30,w-left);
-  const top=Math.min(112,Math.max(78,h*.14)),bottom=Math.max(top+50,h-58);
+  const left=Math.min(76,Math.max(62,w*.18)),right=Math.max(left+36,w-left);
+  const top=Math.min(116,Math.max(92,h*.14)),bottom=Math.max(top+80,h-72);
   const width=right-left,height=bottom-top,perimeter=2*(width+height);
   const elapsed=reduceMotion?0:(now-orbitStart)*.022;
   bubbles.forEach((bubble,index)=>{
