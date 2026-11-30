@@ -430,7 +430,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
    <a href="#entreprises"><span>⌂</span>Entreprises</a>
    <a href="#employes"><span>♙</span>Équipe & employés</a>
    <a href="#autorisations"><span>⛨</span>Autorisations</a>
-   <a href="#securite"><span>⌁</span>Sécurité</a><a href="#parametres"><span>⚙</span>Paramètres</a>
+   <a href="#securite"><span>⌁</span>Sécurité</a><a href="settings.html"><span>⚙</span>Paramètres</a>
   </nav></div>
   <div class="rail-bottom"><small>Profil principal</small><strong>Rodolphe Torres Tirado</strong><p>Administrateur propriétaire · Espace personnel</p></div>
  </aside>
@@ -526,25 +526,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <div class="notice">Cette version présente l’organisation prévue. La connexion protégée, la création effective du compte, les enregistrements, les invitations et les actions de gestion ne sont pas encore activés : aucun compte n’a été créé et aucune donnée réelle n’est enregistrée ici.</div>
   </div>
 </section>
-<section class="panel" id="parametres" style="margin-top:18px"><h2>Paramètres de l’interface</h2><p>Choisissez l’ambiance visuelle de votre centre de contrôle. Les animations holographiques, les halos et les contours lumineux restent actifs dans les deux modes.</p><div class="theme-options" role="group" aria-label="Choisir le thème de l’interface"><button class="theme-choice" type="button" data-theme-choice="dark" aria-pressed="true">☾ Mode sombre</button><button class="theme-choice" type="button" data-theme-choice="light" aria-pressed="false">☀ Mode clair</button></div><p class="theme-description" id="theme-description">Mode sombre sélectionné · ambiance spatiale, contrastes lumineux et reflets holographiques.</p>
- <div style="margin-top:24px;padding-top:20px;border-top:1px solid #6aaaff30">
-  <h2>Analyses et doublons · Mon Nuage</h2>
-  <p>Les analyses sont pilotées depuis Mon Univers. Les résultats sont transmis à Mon Nuage pour consultation et validation.</p>
-  <div class="employee-grid" id="cloud-analysis-settings">
-   <label class="employee-item"><strong><input type="checkbox" id="scan-photos" checked> Doublons de photos</strong><span>Comparer le contenu exact des photos (empreinte SHA-256).</span></label>
-   <label class="employee-item"><strong><input type="checkbox" id="scan-contacts" checked> Doublons de contacts</strong><span>Comparer les fiches contacts et leurs informations.</span></label>
-   <label class="employee-item"><strong><input type="checkbox" id="scan-files" checked> Doublons de fichiers</strong><span>Comparer les fichiers par empreinte de contenu.</span></label>
-   <label class="employee-item"><strong><input type="checkbox" id="scan-orphans" checked> Fichiers orphelins</strong><span>Repérer les objets de stockage sans fiche correspondante.</span></label>
-   <label class="employee-item"><strong><input type="checkbox" id="auto-photos"> Analyse automatique des photos</strong><span>Autoriser le lancement automatique des contrôles photo.</span></label>
-   <label class="employee-item"><strong><input type="checkbox" id="auto-contacts"> Analyse automatique des contacts</strong><span>Autoriser le lancement automatique des contrôles contacts.</span></label>
-   <label class="employee-item"><strong><input type="checkbox" id="auto-files"> Analyse automatique des fichiers</strong><span>Autoriser le lancement automatique des contrôles fichiers.</span></label>
-  </div>
-  <div class="access-row"><div><strong>Fréquence des analyses automatiques</strong><span>Le lancement planifié sera activé lorsque le moteur serveur central sera raccordé.</span></div><select id="scan-frequency" style="padding:10px;border-radius:10px;background:#102344;color:#eaf8ff;border:1px solid #6aaaff55"><option value="manual">Manuelle</option><option value="daily">Quotidienne</option><option value="weekly">Hebdomadaire</option></select></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="cockpit-btn" id="save-cloud-settings" type="button">Enregistrer les paramètres</button><button class="cockpit-btn" id="run-cloud-analysis" type="button">Lancer les analyses</button><button class="cockpit-btn secondary" id="connect-google-drive" type="button">Connecter Google Drive</button><button class="cockpit-btn secondary" id="scan-google-drive" type="button" disabled>Analyser Google Drive</button><button class="cockpit-btn secondary" id="stop-cloud-analysis" type="button" hidden>Arrêter</button><button class="cockpit-btn secondary" id="load-cloud-queue" type="button">Actualiser les résultats</button><a class="cockpit-btn secondary" href="https://mon-nuage.rodolphetorrestorido.com/home.html">Ouvrir Mon Nuage</a></div>
-  <p id="cloud-settings-status" role="status" style="margin-top:10px">Chargement des paramètres…</p>
-  <div id="cloud-review-queue" style="margin-top:16px"></div>
- </div>
- </section>
+
 <footer class="footer">Mon Administration · Plateforme de gestion multi-entreprises</footer>
 </main>
 
@@ -627,132 +609,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 })();
 </script>
 
-<script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-const supabase = createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co', 'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM', { auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-const statusBox = document.getElementById('auth-status');
-const signupFeedback = document.getElementById('signup-feedback');
-const publicReturnUrl = 'https://mon-administration.rodolphetorrestirado.com/';
-const showSignupFeedback = (message, isError=false) => {
-  if (!signupFeedback) return;
-  signupFeedback.hidden = false;
-  signupFeedback.textContent = message;
-  signupFeedback.style.borderColor = isError ? 'rgba(255,120,140,.65)' : 'rgba(93,184,255,.55)';
-  signupFeedback.style.background = isError ? 'rgba(120,25,55,.25)' : 'rgba(20,100,150,.22)';
-  signupFeedback.style.color = isError ? '#ffc0cb' : '#d8f1ff';
-  signupFeedback.style.fontSize = '13px';
-  signupFeedback.style.padding = '14px';
-  signupFeedback.style.borderRadius = '12px';
-  signupFeedback.style.marginTop = '12px';
-  signupFeedback.scrollIntoView({behavior:'smooth', block:'center'});
-};
-const showStatus = (message, isError=false) => {
-  if (!statusBox) return;
-  statusBox.textContent = message;
-  statusBox.style.borderColor = isError ? 'rgba(255,120,140,.55)' : 'rgba(93,184,255,.35)';
-  statusBox.style.color = isError ? '#ffc0cb' : '#c0d8f6';
-};
-const setBusy = (form, busy, label) => {
-  const button = form.querySelector('button[type="submit"]');
-  if (!button) return;
-  if (busy) { button.dataset.originalLabel = button.textContent; button.textContent = label; }
-  else { button.textContent = button.dataset.originalLabel || label; }
-  button.disabled = busy;
-};
-const loginForm = document.getElementById('login-form');
-loginForm?.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  setBusy(loginForm, true, 'Connexion…');
-  const email = document.getElementById('login-email').value.trim();
-  const password = document.getElementById('login-password').value;
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  setBusy(loginForm, false);
-  if (error) return showStatus('Connexion impossible : ' + error.message, true);
-  showStatus('Connexion réussie. Votre session sécurisée est ouverte. Identifiant : ' + (data.user?.email || email));
-});
-document.getElementById('signup-form')?.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  setBusy(form, true, 'Création du compte…');
-  const full_name = document.getElementById('signup-name').value.trim();
-  const company_name = document.getElementById('signup-company').value.trim();
-  const email = document.getElementById('signup-email').value.trim();
-  const password = document.getElementById('signup-password').value;
-  const { data, error } = await supabase.auth.signUp({
-    email, password, options: { data: { full_name, company_name }, emailRedirectTo: publicReturnUrl }
-  });
-  setBusy(form, false);
-  if (error) {
-    showSignupFeedback('Échec de la création du compte : ' + error.message, true);
-    return showStatus('Inscription impossible : ' + error.message, true);
-  }
-  if (data.session) {
-    const message = 'Votre compte est créé et votre session est ouverte. Le profil, l’espace entreprise et les accès administrateur ont été initialisés.';
-    showSignupFeedback(message);
-    showStatus(message);
-  } else {
-    const message = 'E-mail de confirmation envoyé à ' + email + '. Ouvrez ce message et cliquez sur « Confirmer mon adresse e-mail ». Vous reviendrez ensuite automatiquement sur Mon Administration. Pensez à vérifier les courriers indésirables.';
-    showSignupFeedback(message);
-    showStatus(message);
-  }
-});
-document.getElementById('reset-password')?.addEventListener('click', async () => {
-  const email = document.getElementById('login-email').value.trim();
-  if (!email) return showStatus('Saisissez votre adresse e-mail dans le champ de connexion avant de demander la réinitialisation.', true);
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: publicReturnUrl });
-  if (error) return showStatus('Envoi impossible : ' + error.message, true);
-  showStatus('Si cette adresse correspond à un compte, un e-mail de réinitialisation vient d’être demandé. Consultez votre boîte de réception.');
-});
-supabase.auth.onAuthStateChange((event, session) => {
-  if (session?.user) {
-    showStatus('Connecté à Mon Univers · ' + session.user.email + '. Vos applications peuvent être ouvertes sans nouvelle connexion.');
-  } else if (event === 'SIGNED_OUT') {
-    showStatus('Vous êtes déconnecté de Mon Univers.');
-  }
-});
-const authParams = new URLSearchParams(window.location.hash.slice(1));
-const authError = authParams.get('error_description') || new URLSearchParams(window.location.search).get('error_description');
-if (authError) {
-  showStatus('Le retour de confirmation a signalé une erreur : ' + authError, true);
-} else if (window.location.hash.includes('access_token=')) {
-  showStatus('Lien de confirmation reçu. Vérification de votre session en cours…');
-}
 
-
- // Ouverture SSO : ce code est dans le même module que le client Supabase.
- document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('click',async event=>{
-  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-  event.preventDefault();
-  if(link.classList.contains('launching'))return;
-  link.classList.add('launching');
-  document.body.classList.add('is-opening');
-  const label=link.querySelector('h3,strong')?.textContent?.trim()||'Votre espace';
-  const caption=document.querySelector('#open-transition span');
-  if(caption)caption.textContent='Ouverture · '+label;
-  let destination=link.href;
-  try{
-   const target=new URL(link.href);
-   if(target.hostname==='mon-nuage.rodolphetorrestirado.com'){
-    const {data,error}=await supabase.auth.getSession();
-    if(error||!data?.session){
-     link.classList.remove('launching');document.body.classList.remove('is-opening');
-     showStatus('Vous n’êtes pas connecté à Mon Univers. Connectez-vous avant d’ouvrir Mon Nuage.',true);
-     statusBox?.scrollIntoView({behavior:'smooth',block:'center'});
-     return;
-    }
-    target.pathname='/home.html';target.search='';
-    target.hash=new URLSearchParams({mu_sso:'1',mu_access_token:data.session.access_token,mu_refresh_token:data.session.refresh_token}).toString();
-    destination=target.toString();
-   }
-  }catch(error){
-   link.classList.remove('launching');document.body.classList.remove('is-opening');
-   showStatus('Ouverture impossible : '+(error?.message||'connexion centrale indisponible'),true);
-   statusBox?.scrollIntoView({behavior:'smooth',block:'center'});
-   return;
-  }
-  window.location.assign(destination);
- }));
-</script>
 
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -768,5 +625,5 @@ async function loadQueue(){const user=await getUser();const root=$('cloud-review
 $('load-cloud-queue').addEventListener('click',async()=>{status.textContent='Actualisation…';try{await loadQueue();status.textContent='Résultats actualisés.';}catch(e){status.textContent='Lecture impossible : '+e.message;}});
 try{await loadSettings();await loadQueue();}catch(e){status.textContent=e.message;}
 </script>
-<script type="module" src="assets/mon-nuage-analysis.js?v=1"></script>\n</body>
+\n</body>
 </html>
