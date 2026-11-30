@@ -39,6 +39,7 @@ body.light{color-scheme:light;--text:#293d60;--muted:#617693;--line:#c3d8ef;back
   </div>
   <div class="page-tools">
     <input class="page-input" id="page-input" type="text" placeholder="Écrire dans la page sélectionnée…" aria-label="Texte à saisir dans la page">
+    <button class="tool-btn" id="test-internet" type="button" disabled>Tester Internet</button>
     <button class="tool-btn" id="send-text" type="button" disabled>Envoyer</button>
     <button class="tool-btn" id="close-tab" type="button" disabled>Fermer l’onglet</button>
     <button class="tool-btn" id="refresh-screen" type="button" disabled>Actualiser l’écran</button>
@@ -171,7 +172,7 @@ function renderState(state) {
   $("current-url").textContent = state.url || "about:blank";
   $("query").value = state.url === "about:blank" ? "" : state.url;
   renderTabs(state.tabs || []);
-  ["back", "forward", "reload", "newtab", "close-tab", "refresh-screen", "send-text"].forEach(id => $(id).disabled = busy);
+  ["back", "forward", "reload", "newtab", "close-tab", "refresh-screen", "send-text", "test-internet"].forEach(id => $(id).disabled = busy);
   if (state.url && state.url !== "about:blank") saveHistory(state.url, state.title || state.url);
   if (state.pageError) {
     setStatus("Échec d’accès au site : " + state.pageError, "error");
@@ -181,7 +182,7 @@ function renderState(state) {
 }
 function setBusy(value) {
   busy = value;
-  ["back", "forward", "reload", "newtab", "close-tab", "refresh-screen", "send-text"].forEach(id => $(id).disabled = value || !browserReady);
+  ["back", "forward", "reload", "newtab", "close-tab", "refresh-screen", "send-text", "test-internet"].forEach(id => $(id).disabled = value || !browserReady);
 }
 async function runApi(path, method = "GET", body) {
   if (busy) return;
@@ -247,6 +248,7 @@ $("reload").addEventListener("click", () => runControl("reload"));
 $("newtab").addEventListener("click", () => runControl("new-tab"));
 $("close-tab").addEventListener("click", () => runControl("close-tab"));
 $("refresh-screen").addEventListener("click", () => runApi("/api/state"));
+$("test-internet").addEventListener("click", () => navigate("https://example.com"));
 $("send-text").addEventListener("click", async () => {
   const value = $("page-input").value;
   if (!value) return;
