@@ -512,7 +512,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 <section id="applications">
   <div class="section-head"><div><h2>Mes applications et mes sites</h2><p>Tous vos sites et applications, regroupés au même endroit.</p></div></div>
   <div class="apps">
-    <a class="app app-link launch-link" href="https://mon-nuage.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Vos fichiers, votre espace de stockage et votre bibliothèque Mes Documents.</p><div class="status"><i class="dot"></i>Accéder à Mon Nuage</div></a>
+    <a class="app app-link launch-link" href="https://mon-nuage.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Vos fichiers, votre espace de stockage et votre bibliothèque de fichiers.</p><div class="status"><i class="dot"></i>Accéder à Mon Nuage</div></a>
     <a class="app app-link launch-link" href="https://ma-gestion-web.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre outil de gestion et de suivi web.</p><div class="status"><i class="dot"></i>Accéder à Ma Gestion Web</div></a>
     <a class="app app-link launch-link" href="https://cftcmafsas-ai.github.io/Go-Pro/" target="_blank" rel="noopener noreferrer"><div class="app-icon">◆</div><h3>GoPro</h3><p>Votre espace professionnel.</p><div class="status"><i class="dot"></i>Accéder à GoPro</div></a>
     <a class="app app-link launch-link" href="https://guerisseur-dame.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">✿</div><h3>Guérisseur de l’Âme</h3><p>Votre site et votre espace d’accompagnement.</p><div class="status"><i class="dot"></i>Accéder à Guérisseur de l’Âme</div></a>
@@ -691,6 +691,17 @@ $('signup-form').addEventListener('submit',async e=>{e.preventDefault();const bu
 $('reset-password').addEventListener('click',async()=>{const email=$('login-email').value.trim();if(!email){message('Saisissez votre adresse e-mail pour recevoir le lien de réinitialisation.');return;}message('Envoi du lien de réinitialisation…');const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});message(error?'Envoi impossible : '+error.message:'Si cette adresse correspond à un compte, un lien de réinitialisation vient de lui être envoyé.');});
 const {data:{session}}=await supabase.auth.getSession();
 if(session){authenticated=true;trigger.textContent='Entrer dans mon Univers';}else{trigger.textContent='Accéder à mon Univers';}backdrop.hidden=true;document.body.style.overflow='';
+document.querySelectorAll('a.launch-link[href*="mon-nuage"]').forEach(link=>{
+ link.addEventListener('click',async event=>{
+  event.preventDefault();
+  const {data:{session:current}}=await supabase.auth.getSession();
+  if(!current){openAuth('login');return;}
+  link.setAttribute('aria-busy','true');
+  const target=new URL(link.href).origin;
+  const fragment='mu_sso=1&mu_access_token='+encodeURIComponent(current.access_token)+'&mu_refresh_token='+encodeURIComponent(current.refresh_token);
+  location.href=target+'/home.html#'+fragment;
+ });
+});
 document.querySelectorAll('a.launch-link[href*="ma-gestion-web"]').forEach(link=>{
  link.addEventListener('click',async event=>{
   event.preventDefault();
