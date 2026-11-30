@@ -503,7 +503,6 @@ body[data-theme="light"] .shortcut-bubble{background:linear-gradient(125deg,#fff
    <a href="autorisations.html"><span>⛨</span>Autorisations</a>
    <a href="securite.html"><span>⌁</span>Sécurité</a><a href="settings.html"><span>⚙</span>Paramètres</a>
   </nav></div>
-  <div class="rail-bottom"><small>Profil principal</small><strong>Rodolphe Torres Tirado</strong><p>Administrateur propriétaire · Espace personnel</p></div>
  </aside>
  <div class="control-main">
   <div class="command-bar">
@@ -621,7 +620,9 @@ body[data-theme="light"] .shortcut-bubble{background:linear-gradient(125deg,#fff
 <script>
 (()=>{
  // Choix du thème, mémorisé sur cet appareil.
- const themeKey='mon-administration-theme-v1';
+ const themeKey='mon-univers-theme-v1';
+ let initialTheme=null;
+ try{initialTheme=localStorage.getItem(themeKey)||localStorage.getItem('mon-administration-theme-v1');if(initialTheme)localStorage.setItem(themeKey,initialTheme)}catch(e){}
  function setTheme(theme){
   const selected=theme==='light'?'light':'dark';
   document.body.dataset.theme=selected;
@@ -635,9 +636,9 @@ body[data-theme="light"] .shortcut-bubble{background:linear-gradient(125deg,#fff
  document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.themeChoice)));
  const grid=document.getElementById('dash-grid');
  if(!grid)return;
- const key='mon-administration-cockpit-v1';
+ const key='mon-univers-cockpit-v1';
  let prefs={order:[],hidden:[]};
- try{prefs=Object.assign(prefs,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){}
+ try{prefs=Object.assign(prefs,JSON.parse(localStorage.getItem(key)||localStorage.getItem('mon-administration-cockpit-v1')||'{}'))}catch(e){}
  const widgets=[...grid.querySelectorAll('[data-widget]')];
  const apply=()=>{
   const map=new Map(widgets.map(w=>[w.dataset.widget,w]));
