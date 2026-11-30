@@ -61,7 +61,6 @@ Deno.serve(async (req: Request) => {
       target,
       token_hash: tokenHash,
       type: "email",
-      expires_in: 300,
     }, { headers: { ...cors, "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("create-app-session:", error);
