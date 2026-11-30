@@ -71,6 +71,17 @@ main{width:min(1120px,100%);margin:0 auto}.top{display:flex;align-items:center;j
   <div id="devices" class="list"><div class="empty">Chargement…</div></div>
  </section>
  <section class="panel full">
+  <h2>Fichiers centralisés</h2>
+  <p class="muted">Retrouver les fichiers enregistrés dans le stockage privé de Mon Univers et vérifier leur état de copie.</p>
+  <div class="field"><label for="file-search">Rechercher un fichier ou un dossier</label><input id="file-search" type="search" placeholder="Nom, dossier, extension…"></div>
+  <div id="file-inventory" class="list" style="margin-top:12px"><div class="empty">Chargement de l’inventaire…</div></div>
+ </section>
+ <section class="panel full">
+  <h2>Doublons et conflits à examiner</h2>
+  <p class="muted">Les éléments signalés restent en attente tant qu'aucune décision n'est prise. « Marquer comme examiné » ferme uniquement le signalement : aucun fichier n'est supprimé, déplacé ou écrasé.</p>
+  <div id="conflict-list" class="list"><div class="empty">Chargement des vérifications…</div></div>
+ </section>
+ <section class="panel full">
   <h2>Historique des synchronisations</h2>
   <p class="muted">Les opérations seront affichées ici lorsque le connecteur SMB sera installé et activé.</p>
   <div id="jobs" class="empty">Aucune synchronisation n'a encore été exécutée.</div>
@@ -80,7 +91,7 @@ main{width:min(1120px,100%);margin:0 auto}.top{display:flex;align-items:center;j
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);\nlet indexedFiles=[];
 const setScanStatus=(message,kind="")=>{const el=$("scan-status");el.textContent=message;el.className="fine "+kind;};
 let user=null;
 function status(message,kind=''){const el=$('form-status');el.textContent=message;el.className='fine '+kind;}
@@ -89,16 +100,44 @@ async function load(){
  const {data,error}=await supabase.auth.getUser();
  if(error||!data?.user){$("devices").innerHTML='<div class="empty">Connecte-toi d’abord à Mon Univers pour configurer ton stockage.</div>';$("device-form").querySelectorAll("input,button").forEach(x=>x.disabled=true);$("scan-form").querySelectorAll("input,select,button").forEach(x=>x.disabled=true);return;}
  user=data.user;
- const [{data:devices,error:deviceError},{data:jobs,error:jobError}]=await Promise.all([
+ const [{data:devices,error:deviceError},{data:jobs,error:jobError},{data:files,error:fileError},{data:replicas,error:replicaError},{data:conflicts,error:conflictError}]=await Promise.all([
   supabase.from('storage_sync_devices').select('id,label,host,share_name,root_path,port,protocol,device_type,connection_status,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}),
-  supabase.from('storage_sync_jobs').select('id,direction,status,files_scanned,files_added,duplicates_found,conflicts_found,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}).limit(8)
+  supabase.from('storage_sync_jobs').select('id,direction,status,files_scanned,files_added,duplicates_found,conflicts_found,bytes_transferred,error_message,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}).limit(8),
+  supabase.from('storage_file_index').select('id,app_slug,canonical_path,file_name,mime_type,size_bytes,sha256,indexed_at,metadata').eq('owner_id',user.id).order('indexed_at',{ascending:false}).limit(60),
+  supabase.from('storage_file_replicas').select('file_id,target,replica_status,bucket_id,object_path,verified_at').eq('owner_id',user.id).eq('target','cloud').order('created_at',{ascending:false}),
+  supabase.from('storage_sync_conflicts').select('id,canonical_path,conflict_kind,cloud_sha256,smb_sha256,status,decision_note,created_at').eq('owner_id',user.id).eq('status','pending').order('created_at',{ascending:false}).limit(50)
  ]);
  if(deviceError){$('devices').innerHTML='<div class="empty error">Impossible de charger les stockages : '+escapeHtml(deviceError.message)+'</div>';}
  else if(!devices?.length){$('devices').innerHTML='<div class="empty">Aucun boîtier SMB enregistré pour le moment.</div>';}
  else{$('devices').innerHTML=devices.map(d=>'<article class="device"><div><strong>'+escapeHtml(d.label)+'</strong><small>'+escapeHtml(d.protocol==='smb'?(d.host+' / '+d.share_name+' · Port '+d.port):'Import depuis cet appareil')+' · '+escapeHtml(d.root_path)+'</small></div><span class="status">'+(d.connection_status==='online'?'Connecté':'À configurer')+'</span></article>').join('');}
  if(jobError){$('jobs').textContent='Historique indisponible : '+jobError.message;}
- else if(jobs?.length){$('jobs').innerHTML=jobs.map(j=>'<article class="device"><div><strong>'+escapeHtml(j.direction.replaceAll('_',' → '))+'</strong><small>'+escapeHtml(j.status==='needs_review'?'À vérifier':j.status==='completed'?'Terminé':j.status==='copying'?'Transfert en cours':j.status==='scanning'?'Analyse en cours':j.status)+' · '+j.files_scanned+' analysés · '+j.files_added+' indexés · '+j.duplicates_found+' doublons · '+j.conflicts_found+' conflits</small></div></article>').join('');}
+ else if(jobs?.length){$('jobs').innerHTML=jobs.map(j=>'<article class="device"><div><strong>'+escapeHtml(j.direction.replaceAll('_',' → '))+'</strong><small>'+escapeHtml(j.status==='needs_review'?'À vérifier':j.status==='completed'?'Terminé':j.status==='copying'?'Transfert en cours':j.status==='scanning'?'Analyse en cours':j.status)+' · '+j.files_scanned+' analysés · '+j.files_added+' indexés · '+j.duplicates_found+' doublons · '+j.conflicts_found+' conflits · '+formatBytes(j.bytes_transferred||0)+(j.error_message?' · '+escapeHtml(j.error_message):'')+'</small></div></article>').join('');}
+ if(fileError||replicaError){$('file-inventory').innerHTML='<div class="empty error">Impossible de charger l’inventaire : '+escapeHtml((fileError||replicaError).message)+'</div>';indexedFiles=[];}
+ else{
+  const verified=new Set((replicas||[]).filter(r=>r.replica_status==='verified').map(r=>r.file_id));
+  indexedFiles=(files||[]).map(f=>({...f,cloudVerified:verified.has(f.id)}));
+  renderFileInventory();
+ }
+ if(conflictError){$('conflict-list').innerHTML='<div class="empty error">Impossible de charger les conflits : '+escapeHtml(conflictError.message)+'</div>';}
+ else if(!conflicts?.length){$('conflict-list').innerHTML='<div class="empty">Aucun conflit en attente. Tout est à jour.</div>';}
+ else{$('conflict-list').innerHTML=conflicts.map(x=>'<article class="device"><div><strong>'+escapeHtml(x.canonical_path)+'</strong><small>'+escapeHtml(x.conflict_kind==='same_path_different_content'?'Même chemin, contenu différent':x.conflict_kind==='metadata_mismatch'?'Informations insuffisantes pour comparer':'Doublon documentaire possible')+' · '+new Date(x.created_at).toLocaleString('fr-FR')+'<br>Cloud : '+escapeHtml(x.cloud_sha256||'empreinte indisponible')+'<br>Appareil : '+escapeHtml(x.smb_sha256||'empreinte indisponible')+'</small></div><button class="btn secondary review-conflict" type="button" data-id="'+escapeHtml(x.id)+'">Marquer comme examiné</button></article>').join('');}
 }
+function formatBytes(bytes){if(!Number.isFinite(Number(bytes))||Number(bytes)<=0)return '0 octet';const units=['octets','Ko','Mo','Go','To'];let n=Number(bytes),i=0;while(n>=1024&&i<units.length-1){n/=1024;i++;}return n.toLocaleString('fr-FR',{maximumFractionDigits:1})+' '+units[i];}
+function renderFileInventory(){
+ const query=($('file-search')?.value||'').trim().toLowerCase();
+ const filtered=indexedFiles.filter(f=>(f.canonical_path+' '+f.file_name+' '+f.app_slug).toLowerCase().includes(query));
+ if(!filtered.length){$('file-inventory').innerHTML='<div class="empty">Aucun fichier ne correspond à cette recherche.</div>';return;}
+ $('file-inventory').innerHTML=filtered.slice(0,40).map(f=>'<article class="device"><div><strong>'+escapeHtml(f.file_name)+'</strong><small>'+escapeHtml(f.app_slug==='mon-nuage'?'Mon Nuage':'Ma Gestion Web')+' · '+escapeHtml(f.canonical_path)+'<br>'+formatBytes(f.size_bytes)+' · '+(f.cloudVerified?'Copie cloud vérifiée':'Copie cloud à vérifier')+' · '+new Date(f.indexed_at).toLocaleString('fr-FR')+'</small></div><span class="status">'+(f.cloudVerified?'Sauvegardé':'À vérifier')+'</span></article>').join('');
+ if(filtered.length>40)$('file-inventory').insertAdjacentHTML('beforeend','<div class="fine">40 résultats affichés sur '+filtered.length+'. Affine ta recherche pour retrouver un fichier.</div>');
+}
+$('file-search').addEventListener('input',renderFileInventory);
+$('conflict-list').addEventListener('click',async e=>{
+ const button=e.target.closest('.review-conflict');if(!button)return;
+ button.disabled=true;button.textContent='Enregistrement…';
+ const {error}=await supabase.from('storage_sync_conflicts').update({status:'dismissed',resolved_at:new Date().toISOString(),decision_note:'Signalement examiné par l’utilisateur. Aucun fichier source ou cloud n’a été modifié.'}).eq('id',button.dataset.id).eq('owner_id',user.id).eq('status','pending');
+ if(error){button.disabled=false;button.textContent='Réessayer';status('Impossible de mettre à jour le signalement : '+error.message,'error');return;}
+ await load();
+});
 $('device-form').addEventListener('submit',async e=>{
  e.preventDefault();if(!user){status('Connecte-toi à Mon Univers avant de continuer.','error');return;}
  const button=$('save-device');button.disabled=true;status('Enregistrement de la configuration…');
