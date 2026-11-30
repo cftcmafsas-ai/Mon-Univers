@@ -17,38 +17,44 @@ const settingFields=[
  ['auto-contacts','auto_scan_contacts'],
  ['auto-files','auto_scan_files']
 ];
+const localSettingsKey='mon-univers-analysis-settings-v1';
+function readLocalSettings(){try{return JSON.parse(localStorage.getItem(localSettingsKey)||'{}')}catch{return {};}}
+function applySettings(values){for(const [id,column] of settingFields){const input=$(id);if(input&&typeof values[column]==='boolean')input.checked=values[column];}if($('scan-frequency')&&values.scan_frequency)$('scan-frequency').value=values.scan_frequency;}
+function collectSettings(){const values={scan_frequency:$('scan-frequency')?.value||'manual'};for(const [id,column] of settingFields)values[column]=!!$(id)?.checked;return values;}
 async function loadSavedSettings(){
+ const local=readLocalSettings();applySettings(local);
  try{
   const {data:{session:active}}=await central.auth.getSession();
-  if(!active?.user){if(status)status.textContent='Connectez-vous pour charger et enregistrer vos paramètres personnels.';return;}
+  if(!active?.user){if(status)status.textContent='Préférences de cet appareil chargées. Connectez-vous pour les synchroniser entre vos espaces.';return;}
   const {data,error}=await central.from('mon_nuage_analysis_settings').select('*').eq('user_id',active.user.id).maybeSingle();
   if(error)throw error;
-  if(!data)return;
-  for(const [id,column] of settingFields){const input=$(id);if(input)input.checked=data[column]!==false;}
-  if($('scan-frequency'))$('scan-frequency').value=data.scan_frequency||'manual';
-  if(status)status.textContent='Vos paramètres enregistrés ont été chargés.';
- }catch(error){if(status)status.textContent='Chargement des paramètres impossible : '+error.message;}
+  if(data){applySettings(data);try{localStorage.setItem(localSettingsKey,JSON.stringify(collectSettings()));}catch{}}
+  if(status)status.textContent='Vos préférences ont été chargées.';
+ }catch(error){if(status)status.textContent='Préférences locales chargées. Synchronisation en ligne indisponible : '+error.message;}
 }
 async function saveAllSettings(){
  if(!saveButton)return;
  const original=saveButton.textContent;saveButton.disabled=true;saveButton.textContent='Enregistrement…';
  if(status)status.textContent='Enregistrement de vos préférences…';
+ const localValues=collectSettings();
+ try{
+  localStorage.setItem(localSettingsKey,JSON.stringify(localValues));
+  const themeSaved=window.__monUniversTheme?.save?.();
+  if(themeSaved===false)throw Error('Le navigateur refuse de conserver les préférences sur cet appareil.');
+ }catch(error){if(status)status.textContent='Enregistrement local impossible : '+error.message;saveButton.disabled=false;saveButton.textContent=original;return;}
  try{
   const {data:{session:active},error:sessionError}=await central.auth.getSession();
   if(sessionError)throw sessionError;
-  if(!active?.user)throw Error('Connectez-vous à Mon Univers pour enregistrer vos paramètres.');
-  const values={user_id:active.user.id,updated_at:new Date().toISOString(),scan_frequency:$('scan-frequency')?.value||'manual'};
-  for(const [id,column] of settingFields)values[column]=!!$(id)?.checked;
+  if(!active?.user){if(status)status.textContent='✓ Préférences enregistrées sur cet appareil. Connectez-vous à Mon Univers pour les synchroniser entre vos espaces.';return;}
+  const values={...localValues,user_id:active.user.id,updated_at:new Date().toISOString()};
   const {data:existing,error:readError}=await central.from('mon_nuage_analysis_settings').select('user_id').eq('user_id',active.user.id).maybeSingle();
   if(readError)throw readError;
   const result=existing
    ?await central.from('mon_nuage_analysis_settings').update(values).eq('user_id',active.user.id).select('user_id').maybeSingle()
    :await central.from('mon_nuage_analysis_settings').insert(values).select('user_id').single();
   if(result.error)throw result.error;
-  const themeSaved=window.__monUniversTheme?.save?.();
-  if(themeSaved===false)throw Error('Les préférences de thème ne peuvent pas être conservées sur cet appareil.');
-  if(status)status.textContent='✓ Tous vos paramètres ont bien été enregistrés. Vous pourrez les retrouver lors de votre prochaine visite.';
- }catch(error){if(status)status.textContent='Échec de l’enregistrement : '+error.message;}
+  if(status)status.textContent='✓ Préférences enregistrées sur cet appareil et synchronisées avec Mon Univers.';
+ }catch(error){if(status)status.textContent='✓ Préférences enregistrées sur cet appareil. Synchronisation en ligne impossible : '+error.message;}
  finally{saveButton.disabled=false;saveButton.textContent=original;}
 }
 const markSettingsDirty=()=>{if(status)status.textContent='Modifications en attente · cliquez sur « Enregistrer mes paramètres » pour les conserver.';};
