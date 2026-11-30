@@ -142,7 +142,7 @@ async function load(){
   renderFileInventory();
   await loadVersions();
  }
- if(conflictError){$('conflict-list').innerHTML='<div class="empty error">Impossible de charger les conflits : '+escapeHtml(conflictError.message)+'</div>';}
+ if(conflictError){$('conflict-list').innerHTML='<div class="empty error">Impossible de charger les conflits : '+escapeHtml(displayError(conflictError))+'</div>';}
  else if(!conflicts?.length){$('conflict-list').innerHTML='<div class="empty">Aucun conflit en attente. Tout est à jour.</div>';}
  else{$('conflict-list').innerHTML=conflicts.map(x=>'<article class="device"><div><strong>'+escapeHtml(x.canonical_path)+'</strong><small>'+escapeHtml(x.conflict_kind==='same_path_different_content'?'Même chemin, contenu différent':x.conflict_kind==='metadata_mismatch'?'Informations insuffisantes pour comparer':'Doublon documentaire possible')+' · '+new Date(x.created_at).toLocaleString('fr-FR')+'<br>Cloud : '+escapeHtml(x.cloud_sha256||'empreinte indisponible')+'<br>Appareil : '+escapeHtml(x.smb_sha256||'empreinte indisponible')+'</small></div><button class="btn secondary review-conflict" type="button" data-id="'+escapeHtml(x.id)+'">Marquer comme examiné</button></article>').join('');}
 }
