@@ -57,7 +57,7 @@ Toutes ces tables ont RLS activé et des politiques d'accès par propriétaire. 
 
 ### Limite matérielle à ce stade
 
-Une page web hébergée ne peut pas ouvrir directement une connexion SMB vers un partage réseau. La page actuelle enregistre la configuration et prépare le suivi ; elle n'effectue pas encore de test SMB, de transfert de fichiers ni de synchronisation automatique. Ces opérations nécessitent un connecteur local sécurisé, installé sur un ordinateur ou fourni par le futur boîtier, qui communiquera avec Mon Univers après authentification.
+Une page web hébergée ne peut pas ouvrir directement une connexion SMB vers un partage réseau. La déclaration du futur boîtier prépare ses paramètres, mais le test SMB et la synchronisation directe avec le SSD nécessiteront un connecteur local sécurisé, installé sur un ordinateur ou fourni par le boîtier. En attendant le boîtier, l'importation depuis un dossier sélectionné sur le téléphone, la tablette ou l'ordinateur peut déjà transférer les fichiers vers le stockage cloud privé.
 
 Aucune suppression de source ne sera autorisée avant vérification de l'intégrité de la copie cloud et de la copie SSD. Les conflits et versions différentes devront être conservés pour arbitrage.
 
@@ -72,4 +72,4 @@ L'analyse compare :
 - le même chemin avec un contenu différent : conflit à examiner, sans écrasement ;
 - un nouveau chemin et une nouvelle empreinte : nouvelle entrée d'index.
 
-Cette étape ne transfère pas encore les octets du fichier dans Storage et ne supprime, ne déplace ni ne modifie les fichiers sur l'appareil source. Elle prépare un inventaire sécurisé pour la prochaine étape de transfert vérifié. Limite de l'interface actuelle : 200 fichiers par analyse ; les fichiers de plus de 64 Mo sont indexés sans empreinte côté navigateur.
+Après comparaison, les fichiers nouveaux sont copiés vers le bucket privé correspondant à l'application (mon-nuage-private ou ma-gestion-web-private). Chaque copie est téléchargée à nouveau pour vérification : empreinte SHA-256 pour les fichiers jusqu'à 64 Mo, taille pour les fichiers plus volumineux. Les copies vérifiées sont enregistrées dans storage_file_replicas. Les doublons déjà présents et vérifiés sont ignorés ; les conflits ne sont jamais écrasés automatiquement. Limite actuelle : 200 fichiers par analyse. Les originaux sur l'appareil ne sont jamais déplacés ni supprimés. Le boîtier SMB et la synchronisation SSD ↔ cloud restent à connecter via un agent local sécurisé.
