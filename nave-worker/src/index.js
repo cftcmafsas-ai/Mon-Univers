@@ -293,7 +293,7 @@ async function handleApi(request, env, user) {
 
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
+    const pathname = pathOf(request);
     const origin = request.headers.get("origin") || "";
     const cors = corsHeaders(origin);
 
