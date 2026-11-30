@@ -700,46 +700,44 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
 <footer class="footer">Mon Univers · Votre espace personnel</footer>
 </main>
 
-<script>
-(()=>{
- // Choix du thème, mémorisé sur cet appareil.
- const themeKey='mon-univers-theme-v1';
- let initialTheme=null;
- try{initialTheme=localStorage.getItem(themeKey)||localStorage.getItem('mon-administration-theme-v1');if(initialTheme)localStorage.setItem(themeKey,initialTheme)}catch(e){}
- function setTheme(theme){
+<script>(()=>{
+ function setTheme(theme,persist=false){
   const selected=theme==='light'?'light':'dark';
   document.body.dataset.theme=selected;
   document.querySelectorAll('[data-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===selected)));
   const d=document.getElementById('theme-description');
   if(d)d.textContent=selected==='light'?'Mode clair sélectionné · fond lumineux, cartes nacrées, accents bleu glacier et violet, effets holographiques conservés.':'Mode sombre sélectionné · ambiance spatiale, contrastes lumineux et reflets holographiques.';
-  try{localStorage.setItem(themeKey,selected)}catch(e){}
+  if(persist)window.dispatchEvent(new CustomEvent('mon-univers-theme-change',{detail:{theme:selected}}));
  }
  window.__monUniversTheme={get:()=>document.body.dataset.theme||'dark',set:setTheme};
- let savedTheme='dark';try{savedTheme=localStorage.getItem(themeKey)||'dark'}catch(e){}
- setTheme(savedTheme);
- document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.themeChoice)));
+ setTheme('dark');
+ document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.themeChoice,true)));
  const grid=document.getElementById('dash-grid');
- if(!grid)return;
- const key='mon-univers-cockpit-v1';
+ const widgets=grid?[...grid.querySelectorAll('[data-widget]')]:[];
  let prefs={order:[],hidden:[]};
- try{prefs=Object.assign(prefs,JSON.parse(localStorage.getItem(key)||localStorage.getItem('mon-administration-cockpit-v1')||'{}'))}catch(e){}
- const widgets=[...grid.querySelectorAll('[data-widget]')];
  const apply=()=>{
+  if(!grid)return;
   const map=new Map(widgets.map(w=>[w.dataset.widget,w]));
   (prefs.order||[]).forEach(id=>{const el=map.get(id);if(el)grid.appendChild(el)});
   widgets.forEach(w=>{w.hidden=(prefs.hidden||[]).includes(w.dataset.widget)});
  };
- const save=()=>{try{localStorage.setItem(key,JSON.stringify(prefs))}catch(e){}};
+ const save=()=>window.dispatchEvent(new CustomEvent('mon-univers-dashboard-change',{detail:{order:[...(prefs.order||[])],hidden:[...(prefs.hidden||[])]}}));
+ const setDashboardPrefs=value=>{
+  prefs={order:Array.isArray(value?.order)?value.order:[],hidden:Array.isArray(value?.hidden)?value.hidden:[]};
+  apply();
+ };
+ window.__monUniversDashboardPrefs={get:()=>({order:[...prefs.order],hidden:[...prefs.hidden]}),set:setDashboardPrefs};
  apply();
  document.querySelectorAll('.widget-hide').forEach(btn=>btn.addEventListener('click',()=>{
-  const id=btn.closest('[data-widget]').dataset.widget;
+  const id=btn.closest('[data-widget]')?.dataset.widget;
+  if(!id)return;
   prefs.hidden=[...new Set([...(prefs.hidden||[]),id])];save();apply();
  }));
  const customize=document.getElementById('customize-toggle');
  customize?.addEventListener('click',()=>{
   const active=document.body.classList.toggle('edit-mode');
   customize.textContent=active?'✓ Terminer':'✧ Personnaliser';
-  document.getElementById('customize-note').style.display=active?'block':'none';
+  const note=document.getElementById('customize-note');if(note)note.style.display=active?'block':'none';
   const bubbleEditor=document.getElementById('bubble-editor');
   const bubbleToggle=document.getElementById('bubble-editor-toggle');
   if(bubbleEditor&&bubbleToggle){bubbleEditor.hidden=!active;bubbleToggle.setAttribute('aria-expanded',String(active));bubbleToggle.textContent=active?'− Fermer le choix des bulles':'＋ Choisir mes bulles';}
@@ -753,37 +751,27 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
  });
  document.getElementById('focus-toggle')?.addEventListener('click',e=>{
   const active=document.body.classList.toggle('focus-mode');
-  document.querySelector('.control-rail').style.display=active?'none':'flex';
-  document.querySelector('.control-shell').style.gridTemplateColumns=active?'1fr':'224px minmax(0,1fr)';
+  const rail=document.querySelector('.control-rail'),shell=document.querySelector('.control-shell');
+  if(rail)rail.style.display=active?'none':'flex';
+  if(shell)shell.style.gridTemplateColumns=active?'1fr':'224px minmax(0,1fr)';
   e.currentTarget.textContent=active?'Quitter le mode concentré':'Mode focus';
  });
-
- // Les liens internes ouvrent la section avec un effet de mise en évidence.
  document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',()=>{
   const target=document.querySelector(link.getAttribute('href'));
-  link.classList.remove('nav-clicked');
-  void link.offsetWidth;
-  link.classList.add('nav-clicked');
+  link.classList.remove('nav-clicked');void link.offsetWidth;link.classList.add('nav-clicked');
   window.setTimeout(()=>link.classList.remove('nav-clicked'),780);
   if(!target)return;
-  target.classList.remove('section-arrive');
-  void target.offsetWidth;
-  target.classList.add('section-arrive');
+  target.classList.remove('section-arrive');void target.offsetWidth;target.classList.add('section-arrive');
   window.setTimeout(()=>target.classList.remove('section-arrive'),950);
  }));
-
- // Nettoyage après retour arrière, y compris depuis le cache du navigateur.
  function resetOpening(){document.body.classList.remove('is-opening');document.querySelectorAll('.launch-link.launching').forEach(el=>el.classList.remove('launching'));}
- window.addEventListener('pageshow',resetOpening);
- window.addEventListener('pagehide',resetOpening);
-
+ window.addEventListener('pageshow',resetOpening);window.addEventListener('pagehide',resetOpening);
  const clock=document.getElementById('cockpit-clock');
  if(clock){const now=new Date();clock.textContent='Interface locale · '+now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
  document.querySelectorAll('.rail-links a').forEach(a=>a.addEventListener('click',()=>{
   document.querySelectorAll('.rail-links a').forEach(x=>x.classList.remove('active'));a.classList.add('active');
  }));
-})();
-</script>
+})();</script>
 
 
 
@@ -900,8 +888,24 @@ const {data:{session}}=await supabase.auth.getSession();
 async function loadCentralTheme(currentSession){
  if(!currentSession?.user)return;
  const {data,error}=await supabase.from('mon_univers_settings').select('preferences').eq('user_id',currentSession.user.id).maybeSingle();
- if(!error&&data?.preferences?.theme&&window.__monUniversTheme?.set)window.__monUniversTheme.set(data.preferences.theme);
+ if(error)return;
+ const preferences=data?.preferences||{};
+ window.__monUniversCentralPreferences=preferences;
+ if(preferences.theme&&window.__monUniversTheme?.set)window.__monUniversTheme.set(preferences.theme);
+ if(preferences.dashboard&&window.__monUniversDashboardPrefs?.set)window.__monUniversDashboardPrefs.set(preferences.dashboard);
 }
+async function saveCentralPreference(key,value){
+ const {data:authData,error:authError}=await supabase.auth.getUser();
+ if(authError||!authData?.user)return;
+ const {data:existing,error:readError}=await supabase.from('mon_univers_settings').select('preferences').eq('user_id',authData.user.id).maybeSingle();
+ if(readError)throw readError;
+ const preferences={...(existing?.preferences||{}),[key]:value};
+ const {error}=await supabase.from('mon_univers_settings').upsert({user_id:authData.user.id,preferences,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(error)throw error;
+ window.__monUniversCentralPreferences=preferences;
+}
+document.addEventListener('mon-univers-theme-change',event=>saveCentralPreference('theme',event.detail.theme).catch(error=>message('Thème non enregistré dans Mon Univers : '+error.message)));
+document.addEventListener('mon-univers-dashboard-change',event=>saveCentralPreference('dashboard',event.detail).catch(error=>message('Disposition du tableau de bord non enregistrée : '+error.message)));
 function updateAccountState(currentSession){
  authenticated=Boolean(currentSession);
  document.querySelectorAll('[data-mon-univers-entry]').forEach(entry=>entry.setAttribute('aria-label',authenticated?'Mon Univers · Accéder au tableau de bord':'Mon Univers · Se connecter'));
@@ -930,7 +934,7 @@ document.addEventListener('click',async event=>{
    const result=await response.json().catch(()=>({}));
    if(!response.ok||!result.token_hash)throw new Error(result.error||'Connexion automatique indisponible.');
    const page=app==='mon-nuage'?'/home.html':app==='ma-gestion-web'?'/login.html':'/index.html';
-   location.href=result.target+page+'#token_hash='+encodeURIComponent(result.token_hash)+'&type=email';
+   location.href=result.target+page+'#token_hash='+encodeURIComponent(result.token_hash)+'&type=magiclink';
   }catch(error){
    link.removeAttribute('aria-busy');
    message('Ouverture de '+({ 'mon-nuage':'Mon Nuage','ma-gestion-web':'Ma Gestion Web','ma-musique':'Ma Musique','espace-creatif':'Espace Créatif' }[app])+' impossible : '+error.message);
