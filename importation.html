@@ -165,7 +165,54 @@ async function loadVersions(){
  if(error){el.innerHTML='<div class="empty error">Historique des versions indisponible : '+escapeHtml(error.message)+'</div>';return;}
  if(!data?.length){el.innerHTML='<div class="empty">Aucun point de sauvegarde créé pour le moment.</div>';return;}
  const names=new Map(indexedFiles.map(f=>[f.id,f.file_name]));
- el.innerHTML=data.map(v=>'<article class="device"><div><strong>'+escapeHtml(names.get(v.file_id)||'Fichier archivé')+' · Version '+v.version_number+'</strong><small>'+escapeHtml(v.object_path)+'<br>'+formatBytes(v.size_bytes)+' · '+escapeHtml(v.sha256||'empreinte non disponible')+' · '+new Date(v.created_at).toLocaleString('fr-FR')+'</small></div><span class="status">Copie conservée</span></article>').join('');
+ el.innerHTML=data.map(v=>'<article class="device"><div><strong>'+escapeHtml(names.get(v.file_id)||'Fichier archivé')+' · Version '+v.version_number+'</strong><small>'+escapeHtml(v.object_path)+'<br>'+formatBytes(v.size_bytes)+' · '+escapeHtml(v.sha256||'empreinte non disponible')+' · '+new Date(v.created_at).toLocaleString('fr-FR')+'</small></div><div class="actions"><span class="status">Copie conservée</span><button class="btn secondary restore-version" type="button" data-id="'+escapeHtml(v.id)+'">Restaurer comme copie</button></div></article>').join('');
+}
+async function restoreFileVersion(versionId,button){
+ button.disabled=true;const original=button.textContent;button.textContent='Restauration…';
+ try{
+  const {data:version,error:versionError}=await supabase.from('storage_file_versions').select('id,file_id,version_number,bucket_id,object_path,size_bytes,sha256').eq('id',versionId).eq('owner_id',user.id).single();
+  if(versionError)throw versionError;
+  const {data:file,error:fileError}=await supabase.from('storage_file_index').select('app_slug,canonical_path,file_name,mime_type').eq('id',version.file_id).eq('owner_id',user.id).single();
+  if(fileError)throw fileError;
+  const {data:blob,error:downloadError}=await supabase.storage.from(version.bucket_id).download(version.object_path);
+  if(downloadError)throw downloadError;
+  if(Number(blob.size)!==Number(version.size_bytes))throw new Error('La taille de la version ne correspond pas à l’archive. La restauration est arrêtée.');
+  let restoredHash=version.sha256||null;
+  if(blob.size<=64*1024*1024){
+   const digest=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+   restoredHash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
+   if(version.sha256&&restoredHash!==version.sha256)throw new Error('L’empreinte SHA-256 de la version est différente. Aucune copie restaurée.');
+  }
+  const newFileId=crypto.randomUUID();
+  const extension=file.file_name.includes('.')?'.'+file.file_name.split('.').pop():'';
+  const stem=extension?file.file_name.slice(0,-extension.length):file.file_name;
+  const restoredName=(stem+' - restauration v'+version.version_number+extension).slice(0,240);
+  const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+  const objectPath=user.id+'/restaurations/'+newFileId+'/'+restoredName.replace(/[^a-zA-Z0-9._ -]+/g,'_');
+  const canonicalPath='Restaurations/'+file.canonical_path+' - restauration v'+version.version_number+' '+stamp;
+  const {error:indexError}=await supabase.from('storage_file_index').insert({
+   id:newFileId,owner_id:user.id,app_slug:file.app_slug,canonical_path:canonicalPath,file_name:restoredName,
+   mime_type:file.mime_type,size_bytes:blob.size,sha256:restoredHash,modified_at:new Date().toISOString(),
+   metadata:{restored_from_version:version.id,source_file_id:version.file_id,restore_status:'upload_pending'}
+  });
+  if(indexError)throw indexError;
+  const {error:uploadError}=await supabase.storage.from(version.bucket_id).upload(objectPath,blob,{contentType:file.mime_type||'application/octet-stream',upsert:false});
+  if(uploadError){
+   await supabase.from('storage_file_index').update({metadata:{restored_from_version:version.id,source_file_id:version.file_id,restore_status:'upload_failed',restore_error:uploadError.message}}).eq('id',newFileId).eq('owner_id',user.id);
+   throw uploadError;
+  }
+  const {error:replicaError}=await supabase.from('storage_file_replicas').insert({
+   owner_id:user.id,file_id:newFileId,target:'cloud',bucket_id:version.bucket_id,object_path:objectPath,
+   size_bytes:blob.size,sha256:restoredHash,replica_status:'verified',verified_at:new Date().toISOString(),last_checked_at:new Date().toISOString()
+  });
+  if(replicaError){
+   await supabase.from('storage_file_index').update({metadata:{restored_from_version:version.id,source_file_id:version.file_id,restore_status:'replica_pending',restore_error:replicaError.message}}).eq('id',newFileId).eq('owner_id',user.id);
+   throw new Error('La copie a été envoyée, mais son inscription dans l’inventaire est incomplète : '+replicaError.message);
+  }
+  await supabase.from('storage_file_index').update({metadata:{restored_from_version:version.id,source_file_id:version.file_id,restore_status:'complete'}}).eq('id',newFileId).eq('owner_id',user.id);
+  button.textContent='Copie restaurée';await load();
+ }catch(err){button.textContent='Échec — réessayer';alert('La restauration n’a pas abouti : '+(err?.message||'erreur inconnue')+'. La version sauvegardée et le fichier courant n’ont pas été supprimés ni remplacés.');}
+ finally{button.disabled=false;if(button.textContent==='Restauration…')button.textContent=original;}
 }
 async function createFileVersion(fileId,button){
  const file=indexedFiles.find(f=>f.id===fileId);
@@ -202,6 +249,11 @@ function renderFileInventory(){
  if(filtered.length>40)$('file-inventory').insertAdjacentHTML('beforeend','<div class="fine">40 résultats affichés sur '+filtered.length+'. Affine ta recherche pour retrouver un fichier.</div>');
 }
 $('file-search').addEventListener('input',renderFileInventory);
+$('version-list').addEventListener('click',e=>{
+ const button=e.target.closest('.restore-version');if(!button)return;
+ if(!confirm('Créer une nouvelle copie restaurée sans remplacer le fichier actuel ?'))return;
+ restoreFileVersion(button.dataset.id,button);
+});
 $('file-inventory').addEventListener('click',e=>{
  const button=e.target.closest('.create-version');if(!button)return;
  createFileVersion(button.dataset.id,button);
