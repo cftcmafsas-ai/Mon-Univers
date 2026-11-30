@@ -503,6 +503,24 @@ body:before,body:after{opacity:.12!important}
 <label class="setting-row"><span><b>Effets sonores</b><small>Petits sons d'interface lors des interactions.</small></span><input id="pref-sound" type="checkbox"></label>
 <label class="setting-row"><span><b>Confirmer avant suppression</b><small>Demander confirmation avant de déplacer un message vers la corbeille.</small></span><input id="pref-confirm-delete" type="checkbox" checked></label>
 </div>
+<section class="contact-manager" aria-labelledby="contacts-title">
+ <h3 class="signature-heading" id="contacts-title">Carnet de contacts partagé</h3>
+ <p>Ajoutez vos contacts une seule fois : ils seront disponibles dans Mon Univers et dans les espaces connectés au carnet central.</p>
+ <label class="contact-search-label">Rechercher un contact<input id="contact-search" type="search" placeholder="Nom, adresse e-mail ou téléphone…"></label>
+ <div id="contact-list" class="contact-list" aria-live="polite"><p class="contact-empty">Chargement du carnet de contacts…</p></div>
+ <div class="contact-editor"><h4 id="contact-editor-title">Ajouter un contact</h4><input id="contact-edit-id" type="hidden">
+  <div class="form-grid contact-fields">
+   <label>Nom et prénom<input id="contact-name" type="text" autocomplete="name" placeholder="Nom du contact" required></label>
+   <label>Adresse e-mail<input id="contact-email" type="email" autocomplete="email" placeholder="contact@exemple.fr"></label>
+   <label>Téléphone<input id="contact-phone" type="tel" autocomplete="tel" placeholder="+33 …"></label>
+   <label>Entreprise / activité<input id="contact-company" type="text" placeholder="Entreprise ou activité"></label>
+   <label>Adresse postale<input id="contact-address" type="text" autocomplete="street-address" placeholder="Adresse du contact"></label>
+   <label>Notes<textarea id="contact-notes" rows="2" placeholder="Informations utiles…"></textarea></label>
+  </div>
+  <div class="modal-actions"><button class="soft" id="cancel-contact-edit" type="button" hidden>Annuler la modification</button><button class="primary" id="save-contact" type="button">Enregistrer le contact</button></div>
+  <div class="modal-status" id="contacts-status">Les contacts sont enregistrés dans le carnet central de Mon Univers.</div>
+ </div>
+</section>
 <h3 class="signature-heading">Signature personnalisée</h3>
 <p>Créez une signature commune à toutes vos adresses ou une signature propre à chaque adresse.</p>
 <div class="form-grid signature-editor">
@@ -520,7 +538,7 @@ body:before,body:after{opacity:.12!important}
 <div class="modal-status" id="signature-status">La signature sera enregistrée dans votre espace Mon Univers.</div>
 <div class="modal-status" id="mail-settings-status">Chargement des préférences centrales…</div><div class="modal-actions"><button class="soft" data-close="mail-settings-modal">Fermer</button><button class="primary" id="save-mail-settings">Enregistrer les paramètres</button></div></section></div>
 <div class="modal-backdrop" id="accounts-modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="accounts-title"><div class="modal-head"><h2 id="accounts-title">Connecter une adresse</h2><button class="close" data-close="accounts-modal" aria-label="Fermer">×</button></div><p>Choisissez le fournisseur de votre adresse existante. Les connexions réelles seront activées après la configuration des autorisations officielles et du service sécurisé côté serveur.</p><div class="form-grid"><label>Fournisseur<select id="provider"><option value="gmail">Gmail / Google Workspace</option><option value="microsoft">Outlook / Hotmail / Microsoft 365</option><option value="yahoo">Yahoo Mail</option><option value="icloud">iCloud Mail</option><option value="imap">Autre fournisseur (IMAP / SMTP)</option></select></label><label>Adresse e-mail<input id="account-email" type="email" placeholder="vous@exemple.fr" autocomplete="email"></label><label>Classer cette adresse<select id="account-type"><option value="personal">Messagerie personnelle · rose / violet</option><option value="professional">Messagerie professionnelle · cyan / orange</option></select></label><div class="modal-status warn" id="connection-status">Le formulaire prépare le raccordement. Aucune connexion ne sera déclarée tant que le fournisseur n'aura pas validé son autorisation.</div></div><div class="modal-actions"><button class="soft" data-close="accounts-modal">Annuler</button><button class="primary" id="start-connect">Préparer la connexion</button></div></section></div>
-<div class="modal-backdrop" id="compose-modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="compose-title"><div class="modal-head"><h2 id="compose-title">Nouveau message</h2><button class="close" data-close="compose-modal" aria-label="Fermer">×</button></div><p>La rédaction et l'envoi seront reliés à une adresse connectée dès que les autorisations du fournisseur seront actives.</p><div class="form-grid"><label>De<select id="from-account"><option>Aucune adresse connectée</option></select></label><label>À<input type="email" placeholder="destinataire@exemple.fr"></label><label>Objet<input type="text" placeholder="Objet du message"></label><label>Message<textarea placeholder="Écrivez votre message…"></textarea></label><label>Pièce jointe<input type="file" id="attachment" disabled><small>Les pièces jointes seront activées avec le service d'envoi.</small></label><div class="modal-status warn">L'envoi est désactivé : aucune adresse n'est encore connectée. Votre texte ne sera pas envoyé ni sauvegardé.</div></div><div class="modal-actions"><button class="soft" data-close="compose-modal">Fermer</button><button class="primary disabled" disabled>Envoi indisponible</button></div></section></div>
+<div class="modal-backdrop" id="compose-modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="compose-title"><div class="modal-head"><h2 id="compose-title">Nouveau message</h2><button class="close" data-close="compose-modal" aria-label="Fermer">×</button></div><p>La rédaction et l'envoi seront reliés à une adresse connectée dès que les autorisations du fournisseur seront actives.</p><div class="form-grid"><label>De<select id="from-account"><option>Aucune adresse connectée</option></select></label><label>À<input id="compose-recipient" type="email" list="compose-contacts-list" placeholder="Choisir ou saisir une adresse e-mail" autocomplete="email"><datalist id="compose-contacts-list"></datalist></label><label>Objet<input type="text" placeholder="Objet du message"></label><label>Message<textarea placeholder="Écrivez votre message…"></textarea></label><label>Pièce jointe<input type="file" id="attachment" disabled><small>Les pièces jointes seront activées avec le service d'envoi.</small></label><div class="modal-status warn">L'envoi est désactivé : aucune adresse n'est encore connectée. Votre texte ne sera pas envoyé ni sauvegardé.</div></div><div class="modal-actions"><button class="soft" data-close="compose-modal">Fermer</button><button class="primary disabled" disabled>Envoi indisponible</button></div></section></div>
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -535,8 +553,8 @@ function close(id){$(id).hidden=true;}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(b){e.preventDefault();e.stopPropagation();close(b.dataset.close);}});
 document.querySelectorAll('.modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)close(b.id)}));
 $('manage-accounts').addEventListener('click',()=>open('accounts-modal'));$('empty-connect').addEventListener('click',()=>open('accounts-modal'));
-$('compose-orb').addEventListener('click',()=>open('compose-modal'));
-$('mail-settings').addEventListener('click',()=>{open('mail-settings-modal');loadMailPreferences();});
+$('compose-orb').addEventListener('click',()=>{open('compose-modal');loadContacts().catch(()=>{});});
+$('mail-settings').addEventListener('click',()=>{open('mail-settings-modal');loadMailPreferences();loadContacts();});
 let mailPreferences={},signatureProfiles={};
 async function currentMailUser(){const {data:{user},error}=await supabase.auth.getUser();if(error||!user)throw new Error('Connexion à Mon Univers requise.');return user;}
 async function loadMailPreferences(){
@@ -612,6 +630,55 @@ $('save-signature').addEventListener('click',async()=>{
  }catch(error){status.textContent='Enregistrement impossible : '+error.message;}
  finally{button.disabled=false;}
 });
+
+/* Carnet de contacts central partagé avec les applications Mon Univers. */
+let contactsCache=[],editingContact=null;
+function contactDetail(contact,key){return contact?.contact_details&&typeof contact.contact_details==='object'?(contact.contact_details[key]||''):'';}
+function contactStatus(message,isError=false){const el=$('contacts-status');el.textContent=message;el.classList.toggle('warn',isError);}
+function renderContacts(){
+ const list=$('contact-list'),term=$('contact-search').value.trim().toLocaleLowerCase('fr');list.replaceChildren();
+ const filtered=contactsCache.filter(contact=>[contact.name,contact.email,contact.phone,contactDetail(contact,'company')].some(v=>String(v||'').toLocaleLowerCase('fr').includes(term)));
+ if(!filtered.length){const empty=document.createElement('p');empty.className='contact-empty';empty.textContent=contactsCache.length?'Aucun contact ne correspond à cette recherche.':'Votre carnet est vide. Ajoutez votre premier contact ci-dessous.';list.append(empty);return;}
+ filtered.slice(0,100).forEach(contact=>{
+  const item=document.createElement('article');item.className='contact-entry';const info=document.createElement('div');info.className='contact-entry-info';
+  const name=document.createElement('strong');name.textContent=contact.name||'Contact sans nom';info.append(name);
+  const details=document.createElement('small');details.textContent=[contact.email,contact.phone,contactDetail(contact,'company')].filter(Boolean).join(' · ')||'Aucune coordonnée renseignée';info.append(details);
+  const actions=document.createElement('div');actions.className='contact-entry-actions';
+  const edit=document.createElement('button');edit.type='button';edit.className='soft';edit.textContent='Modifier';edit.addEventListener('click',()=>editContact(contact));
+  const remove=document.createElement('button');remove.type='button';remove.className='soft contact-delete';remove.textContent='Supprimer';remove.addEventListener('click',()=>deleteContact(contact));
+  actions.append(edit,remove);item.append(info,actions);list.append(item);
+ });
+ if(filtered.length>100){const note=document.createElement('p');note.className='contact-empty';note.textContent='Affichage des 100 premiers résultats. Affinez votre recherche.';list.append(note);}
+}
+async function loadContacts(){
+ const list=$('contact-list');if(!list)return;
+ try{const user=await currentMailUser();const {data,error}=await supabase.from('photo_contacts').select('id,name,email,phone,contact_details').eq('user_id',user.id).order('name',{ascending:true}).limit(2000);
+  if(error)throw error;contactsCache=data||[];renderContacts();fillComposeContacts();contactStatus(contactsCache.length+' contact(s) dans le carnet central.');
+ }catch(error){list.replaceChildren();const message=document.createElement('p');message.className='contact-empty';message.textContent='Impossible de charger les contacts : '+error.message;list.append(message);contactStatus('Lecture du carnet impossible : '+error.message,true);}
+}
+function resetContactEditor(){editingContact=null;$('contact-edit-id').value='';['contact-name','contact-email','contact-phone','contact-company','contact-address','contact-notes'].forEach(id=>$(id).value='');$('contact-editor-title').textContent='Ajouter un contact';$('save-contact').textContent='Enregistrer le contact';$('cancel-contact-edit').hidden=true;}
+function editContact(contact){editingContact=contact;$('contact-edit-id').value=contact.id;$('contact-name').value=contact.name||'';$('contact-email').value=contact.email||'';$('contact-phone').value=contact.phone||'';$('contact-company').value=contactDetail(contact,'company');$('contact-address').value=contactDetail(contact,'address');$('contact-notes').value=contactDetail(contact,'notes');$('contact-editor-title').textContent='Modifier le contact';$('save-contact').textContent='Enregistrer les modifications';$('cancel-contact-edit').hidden=false;$('contact-name').focus();}
+$('contact-search').addEventListener('input',renderContacts);
+$('cancel-contact-edit').addEventListener('click',resetContactEditor);
+$('save-contact').addEventListener('click',async()=>{
+ const button=$('save-contact'),name=$('contact-name').value.trim(),email=$('contact-email').value.trim(),phone=$('contact-phone').value.trim();
+ if(!name){contactStatus('Indiquez au minimum le nom du contact.',true);$('contact-name').focus();return;}
+ if(email&&!/^\S+@\S+\.\S+$/.test(email)){contactStatus('Vérifiez l’adresse e-mail du contact.',true);return;}
+ if(email&&contactsCache.some(item=>item.email?.toLowerCase()===email.toLowerCase()&&item.id!==editingContact?.id)){contactStatus('Cette adresse e-mail existe déjà dans le carnet. Modifiez le contact déjà enregistré.',true);return;}
+ button.disabled=true;contactStatus('Enregistrement du contact…');
+ try{const user=await currentMailUser(),details={...(editingContact?.contact_details||{}),company:$('contact-company').value.trim(),address:$('contact-address').value.trim(),notes:$('contact-notes').value.trim()};
+  const record={name,email:email||null,phone:phone||null,contact_details:details};let result;
+  if(editingContact)result=await supabase.from('photo_contacts').update(record).eq('id',editingContact.id).eq('user_id',user.id).select('id').maybeSingle();
+  else result=await supabase.from('photo_contacts').insert({...record,user_id:user.id}).select('id').single();
+  if(result.error)throw result.error;const wasEditing=!!editingContact;resetContactEditor();await loadContacts();contactStatus(wasEditing?'Contact modifié dans le carnet central.':'Contact ajouté au carnet central.');
+ }catch(error){contactStatus('Enregistrement impossible : '+error.message,true);}finally{button.disabled=false;}
+});
+async function deleteContact(contact){if(!confirm('Supprimer « '+contact.name+' » du carnet central ?'))return;
+ try{const user=await currentMailUser();const {error}=await supabase.from('photo_contacts').delete().eq('id',contact.id).eq('user_id',user.id);if(error)throw error;if(editingContact?.id===contact.id)resetContactEditor();await loadContacts();contactStatus('Contact supprimé du carnet central.');}
+ catch(error){contactStatus('Suppression impossible : '+error.message,true);}
+}
+function fillComposeContacts(){const datalist=$('compose-contacts-list');if(!datalist)return;datalist.replaceChildren();contactsCache.filter(contact=>contact.email).forEach(contact=>{const option=document.createElement('option');option.value=contact.email;option.label=contact.name||contact.email;datalist.append(option);});}
+
 $('save-mail-settings').addEventListener('click',saveMailPreferences);
 
 $('start-connect').addEventListener('click',()=>{
@@ -751,6 +818,37 @@ input::placeholder,textarea::placeholder{color:#9ba4bf!important}
 .modal input[type="file"]{color:#7540b8!important;background:rgba(250,246,255,.75)!important}
 .modal input[type="checkbox"]{accent-color:#913cff!important}
 .modal .modal-head .close{font-size:21px!important}
+</style>
+
+<style>
+/* Retour au fond pastel rose et bleu ciel, avec verre clair et typographie violette */
+html,body{background:#fff7fb!important;color:#7540b8!important}
+body{background:radial-gradient(ellipse at 8% 12%,rgba(255,190,220,.78) 0%,rgba(255,218,236,.46) 28%,transparent 55%),radial-gradient(ellipse at 92% 10%,rgba(173,207,255,.78) 0%,rgba(211,229,255,.48) 30%,transparent 56%),radial-gradient(ellipse at 52% 100%,rgba(220,204,255,.52) 0%,transparent 55%),linear-gradient(125deg,#fff1f8 0%,#edf5ff 52%,#fff5fb 100%)!important;background-attachment:fixed!important;color:#7540b8!important}
+body:before,body:after{opacity:.10!important;filter:blur(40px)!important}
+.shell,.layout{background:transparent!important}
+.rail,.workspace,.panel{background:rgba(255,255,255,.24)!important;border:1px solid rgba(255,255,255,.72)!important;box-shadow:0 12px 38px rgba(145,125,190,.09),inset 0 1px 0 rgba(255,255,255,.88)!important;backdrop-filter:blur(28px) saturate(155%)!important;-webkit-backdrop-filter:blur(28px) saturate(155%)!important}
+.brand strong,.heading h1,.empty h2,.provider b,.rail-foot strong,.modal h2,.signature-heading,.contact-editor h4,.eyebrow,.group-title{color:#7939bd!important;text-shadow:0 0 12px rgba(157,93,222,.10)!important}
+.brand small,.heading p,.empty p,.provider span,.rail-foot p,.future p,.toolbar,.modal p,.signature-editor small{color:#876ba8!important}
+button,.top-btn,.folder,.mailbox-choice,.add-folder,.soft,.modal label,.modal .setting-row b{color:#823bd0!important}
+.top-btn,.soft,.add-folder,.mailbox-choice,.folder.active,.rail-foot,.search,.toolbar,.provider,.future,.setting-row,.signature-editor{background:rgba(255,255,255,.32)!important;border-color:rgba(188,160,222,.34)!important;box-shadow:0 5px 20px rgba(145,125,190,.06),inset 0 1px 0 rgba(255,255,255,.88)!important}
+.folder,.folder:not(.active){background:transparent!important;color:#80659f!important}
+.folder.active,.mailbox-choice.active{color:#823bd0!important;background:linear-gradient(110deg,rgba(255,205,231,.60),rgba(203,222,255,.62))!important;border-color:rgba(170,132,215,.48)!important}
+button:hover,.folder:hover,.mailbox-choice:hover{color:#702fc0!important;background:linear-gradient(110deg,rgba(255,214,237,.70),rgba(211,228,255,.72))!important}
+.primary,.compose{background:linear-gradient(105deg,#a44ee0,#7a45d4 58%,#c05bbd)!important;color:#fff!important;box-shadow:0 7px 20px rgba(140,72,194,.20)!important}
+.empty-orb.nav-orb .orb-action-label{color:#7540b8!important}
+.modal-backdrop{background:rgba(240,232,250,.20)!important;backdrop-filter:blur(5px)!important;-webkit-backdrop-filter:blur(5px)!important}
+.modal{background:rgba(255,255,255,.74)!important;border:1px solid rgba(255,255,255,.88)!important;color:#7540b8!important;box-shadow:0 24px 70px rgba(130,100,170,.18)!important}
+.modal .modal-head h2,.modal .form-grid label,.modal label,.modal .setting-row b{color:#853cff!important}
+.modal .form-grid input,.modal .form-grid select,.modal .form-grid textarea,.modal input:not([type=checkbox]):not([type=file]),.modal select,.modal textarea{color:#49306f!important;background:rgba(255,255,255,.88)!important;border-color:rgba(139,65,255,.42)!important}
+.contact-manager{margin:24px 0;padding:17px;border-radius:20px;background:rgba(255,255,255,.36);border:1px solid rgba(185,157,221,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.contact-search-label{display:block;color:#853cff!important;font-weight:800;margin:12px 0}
+.contact-search-label input{display:block;width:100%;margin-top:6px;padding:11px 13px;border-radius:12px;border:1px solid rgba(139,65,255,.35);background:rgba(255,255,255,.82);color:#49306f}
+.contact-list{display:grid;gap:8px;max-height:270px;overflow:auto;margin:10px 0 16px}
+.contact-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid rgba(180,151,216,.25);border-radius:13px;background:rgba(255,255,255,.60)}
+.contact-entry-info{display:grid;gap:2px;min-width:0}.contact-entry-info strong{color:#7137b7}.contact-entry-info small,.contact-empty{color:#8972a7;overflow-wrap:anywhere}
+.contact-entry-actions{display:flex;gap:6px;flex-shrink:0}.contact-entry-actions button{padding:7px 10px;font-size:12px}.contact-entry-actions .contact-delete{color:#a64c91!important}
+.contact-editor{padding:14px;border-radius:16px;background:rgba(255,255,255,.48);border:1px solid rgba(190,164,225,.28)}.contact-editor h4{margin:0 0 12px;color:#7939bd}.contact-fields{margin-top:8px}.contact-empty{padding:10px}
+@media(max-width:650px){.rail,.workspace{background:rgba(255,255,255,.28)!important}.contact-entry{align-items:flex-start;flex-direction:column}.contact-entry-actions{width:100%}}
 </style>
 </body></html>
 
