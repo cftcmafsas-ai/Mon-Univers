@@ -42,6 +42,8 @@ Les espaces restent séparés logiquement et par autorisations : une application
 
 Les préférences générales de Mon Univers sont conservées dans `public.mon_univers_settings`, séparément des quatre espaces applicatifs. Une ligne par utilisateur contient un objet JSON `preferences` et un horodatage `updated_at`. La table est protégée par RLS : chaque utilisateur authentifié ne peut lire, créer, modifier ou supprimer que sa propre ligne. Le thème du centre de contrôle est le premier réglage raccordé à ce stockage ; les réglages détaillés du NAS, de NAVE et des applications restent à raccorder et ne doivent pas être présentés comme opérationnels avant leurs tests.
 
+Le transfert de session entre Mon Univers et les applications utilise un lien temporaire Supabase de type `magiclink`. La fonction `create-app-session` contrôle le jeton de l’utilisateur et son droit d’accès, puis génère le jeton temporaire ; chaque application le valide avec `verifyOtp` de type `magiclink`. Les interfaces utilisent `sessionStorage` afin que la session de l’application ne soit pas conservée comme une connexion persistante dans le stockage local du navigateur. Les ouvertures doivent être testées dans un navigateur réel après chaque évolution du flux.
+
 Les sources des fonctions Edge déployées doivent être versionnées dans `supabase/functions/` et rester synchronisées avec les versions actives du projet central :
 - `create-app-session` : ouverture de session inter-applications, vérification de l'utilisateur et de son droit d'accès ;
 - `storage-sync-manifest` : inventaire central des fichiers, détection des doublons et conflits avant transfert.
