@@ -24,6 +24,20 @@ main{width:min(1120px,100%);margin:0 auto}.top{display:flex;align-items:center;j
   <div class="status">Stockage cloud central configuré</div>
   <div class="notice">La synchronisation bidirectionnelle avec un SSD SMB nécessite un connecteur local compatible. Cette page prépare sa configuration ; elle ne prétend pas encore communiquer avec un partage SMB.</div>
  </section>
+ <section class="panel full">
+  <h2>Importer un dossier depuis cet appareil</h2>
+  <p class="muted">Sélectionne un dossier de ton téléphone, de ta tablette ou de ton ordinateur. Mon Univers enregistre son inventaire, conserve les chemins des dossiers et repère les fichiers identiques grâce à leur empreinte lorsque le calcul est possible.</p>
+  <form id="scan-form">
+   <div class="field-grid">
+    <div class="field"><label for="source-type">Type d'appareil</label><select id="source-type"><option value="phone">Téléphone</option><option value="tablet">Tablette</option><option value="computer" selected>Ordinateur</option></select></div>
+    <div class="field"><label for="target-app">Destination dans Mon Univers</label><select id="target-app"><option value="mon-nuage">Mon Nuage</option><option value="ma-gestion-web">Ma Gestion Web</option></select></div>
+    <div class="field wide"><label for="folder-files">Dossier ou fichiers à analyser</label><input id="folder-files" type="file" webkitdirectory directory multiple required></div>
+   </div>
+   <div class="actions"><button class="btn" type="submit" id="scan-button">Analyser et comparer</button></div>
+   <p id="scan-status" class="fine" role="status" aria-live="polite">Cette première étape envoie uniquement un inventaire de fichiers, jamais leur contenu. Aucun fichier source n'est déplacé ni supprimé.</p>
+  </form>
+  <div class="notice">Limite actuelle : 200 éléments par analyse. Les empreintes SHA-256 sont calculées dans le navigateur pour les fichiers jusqu'à 64 Mo. Les fichiers plus volumineux sont indexés sans empreinte et devront être comparés lors du transfert réel.</div>
+ </section>
  <section class="panel">
   <h2>Règles de synchronisation</h2>
   <p class="muted">Principes retenus pour chaque futur transfert.</p>
@@ -67,20 +81,21 @@ main{width:min(1120px,100%);margin:0 auto}.top{display:flex;align-items:center;j
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
+const setScanStatus=(message,kind="")=>{const el=$("scan-status");el.textContent=message;el.className="fine "+kind;};
 let user=null;
 function status(message,kind=''){const el=$('form-status');el.textContent=message;el.className='fine '+kind;}
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function load(){
  const {data,error}=await supabase.auth.getUser();
- if(error||!data?.user){$('devices').innerHTML='<div class="empty">Connecte-toi d’abord à Mon Univers pour configurer ton stockage.</div>';$('device-form').querySelectorAll('input,button').forEach(x=>x.disabled=true);return;}
+ if(error||!data?.user){$("devices").innerHTML='<div class="empty">Connecte-toi d’abord à Mon Univers pour configurer ton stockage.</div>';$("device-form").querySelectorAll("input,button").forEach(x=>x.disabled=true);$("scan-form").querySelectorAll("input,select,button").forEach(x=>x.disabled=true);return;}
  user=data.user;
  const [{data:devices,error:deviceError},{data:jobs,error:jobError}]=await Promise.all([
-  supabase.from('storage_sync_devices').select('id,label,host,share_name,root_path,port,connection_status,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}),
+  supabase.from('storage_sync_devices').select('id,label,host,share_name,root_path,port,protocol,device_type,connection_status,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}),
   supabase.from('storage_sync_jobs').select('id,direction,status,files_scanned,files_added,duplicates_found,conflicts_found,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}).limit(8)
  ]);
  if(deviceError){$('devices').innerHTML='<div class="empty error">Impossible de charger les stockages : '+escapeHtml(deviceError.message)+'</div>';}
  else if(!devices?.length){$('devices').innerHTML='<div class="empty">Aucun boîtier SMB enregistré pour le moment.</div>';}
- else{$('devices').innerHTML=devices.map(d=>'<article class="device"><div><strong>'+escapeHtml(d.label)+'</strong><small>'+escapeHtml(d.host)+' / '+escapeHtml(d.share_name)+' · Port '+d.port+' · '+escapeHtml(d.root_path)+'</small></div><span class="status">'+(d.connection_status==='online'?'Connecté':'À configurer')+'</span></article>').join('');}
+ else{$('devices').innerHTML=devices.map(d=>'<article class="device"><div><strong>'+escapeHtml(d.label)+'</strong><small>'+escapeHtml(d.protocol==='smb'?(d.host+' / '+d.share_name+' · Port '+d.port):'Import depuis cet appareil')+' · '+escapeHtml(d.root_path)+'</small></div><span class="status">'+(d.connection_status==='online'?'Connecté':'À configurer')+'</span></article>').join('');}
  if(jobError){$('jobs').textContent='Historique indisponible : '+jobError.message;}
  else if(jobs?.length){$('jobs').innerHTML=jobs.map(j=>'<article class="device"><div><strong>'+escapeHtml(j.direction.replaceAll('_',' → '))+'</strong><small>'+escapeHtml(j.status)+' · '+j.files_scanned+' analysés · '+j.files_added+' ajoutés · '+j.duplicates_found+' doublons · '+j.conflicts_found+' conflits</small></div></article>').join('');}
 }
@@ -93,6 +108,44 @@ $('device-form').addEventListener('submit',async e=>{
  if(error){status('Enregistrement impossible : '+error.message,'error');return;}
  status('Configuration enregistrée. Le test SMB attendra le connecteur local.','success');$('device-form').reset();$('port').value='445';$('root').value='/';await load();
 });
+$("scan-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!user){setScanStatus("Connecte-toi à Mon Univers avant de continuer.","error");return;}
+ const picker=$("folder-files"),selected=Array.from(picker.files||[]);
+ if(!selected.length){setScanStatus("Sélectionne d'abord un dossier ou des fichiers.","error");return;}
+ if(selected.length>200){setScanStatus("Cette analyse est limitée à 200 fichiers. Sélectionne un dossier plus petit.","error");return;}
+ const button=$("scan-button");button.disabled=true;
+ try{
+  setScanStatus("Préparation de l'inventaire…");
+  const sourceType=$("source-type").value;
+  const sourceLabel=sourceType==="phone"?"Import depuis le téléphone":sourceType==="tablet"?"Import depuis la tablette":"Import depuis l'ordinateur";
+  let {data:device,error:deviceError}=await supabase.from("storage_sync_devices").select("id").eq("owner_id",user.id).eq("protocol","https_agent").eq("device_type",sourceType).eq("label",sourceLabel).maybeSingle();
+  if(deviceError)throw deviceError;
+  if(!device){
+   const created=await supabase.from("storage_sync_devices").insert({owner_id:user.id,label:sourceLabel,device_type:sourceType,protocol:"https_agent",root_path:"/",connection_status:"online",enabled:true}).select("id").single();
+   if(created.error)throw created.error;device=created.data;
+  }
+  const manifest=[];
+  for(let i=0;i<selected.length;i++){
+   const file=selected[i];
+   const path=(file.webkitRelativePath||file.name).replaceAll("\\","/");
+   let sha256=null;
+   if(file.size<=64*1024*1024){
+    const digest=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
+    sha256=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+   }
+   manifest.push({path,name:file.name,size_bytes:file.size,mime_type:file.type||null,sha256,modified_at:file.lastModified?new Date(file.lastModified).toISOString():null});
+   if(i%10===0||i===selected.length-1)setScanStatus("Analyse des fichiers : "+(i+1)+" / "+selected.length+"…");
+  }
+  const {data:result,error}=await supabase.functions.invoke("storage-sync-manifest",{body:{device_id:device.id,app:$("target-app").value,direction:"device_to_cloud",files:manifest}});
+  if(error)throw error;
+  setScanStatus("Analyse terminée : "+result.scanned+" fichiers examinés, "+result.indexed+" indexés, "+result.duplicate_candidates+" doublons potentiels. Aucun fichier n'a été transféré ni supprimé.","success");
+  picker.value="";await load();
+ }catch(err){
+  setScanStatus("L'analyse n'a pas pu aboutir : "+(err?.message||"erreur inconnue"),"error");
+ }finally{button.disabled=false;}
+});
+
 load();
 </script>
 </body></html>
