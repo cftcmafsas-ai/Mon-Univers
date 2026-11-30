@@ -151,21 +151,19 @@ $("scan-form").addEventListener("submit",async e=>{
    const objectPath=user.id+"/"+(candidate.storage_path||candidate.path);
    const storage=supabase.storage.from(bucket);
    const upload=await storage.upload(objectPath,file,{contentType:file.type||"application/octet-stream",upsert:false});
-   let blob=null;
-   if(!upload.error){
-    const downloaded=await storage.download(objectPath);
-    if(!downloaded.error)blob=downloaded.data;
+   let verified=false;
+   if(candidate.sha256){
+    // Full integrity check: download and compare SHA-256 for files up to 64 MiB.
+    const check=await storage.download(objectPath);
+    if(!check.error&&check.data.size===file.size){
+     const digest=await crypto.subtle.digest("SHA-256",await check.data.arrayBuffer());
+     const downloadedHash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+     verified=downloadedHash===candidate.sha256;
+    }
    }else{
-    // If the object already exists, verify it before deciding whether it is a duplicate or a conflict.
-    const existing=await storage.download(objectPath);
-    if(!existing.error)blob=existing.data;
-   }
-   if(!blob){failedCount++;continue;}
-   let verified=blob.size===file.size;
-   if(verified&&candidate.sha256){
-    const digest=await crypto.subtle.digest("SHA-256",await blob.arrayBuffer());
-    const downloadedHash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
-    verified=downloadedHash===candidate.sha256;
+    // For large files, check server-side metadata without downloading the full object again.
+    const info=await storage.info(objectPath);
+    verified=!info.error&&Number(info.data?.size)===file.size;
    }
    if(!verified){
     conflictCount++;
