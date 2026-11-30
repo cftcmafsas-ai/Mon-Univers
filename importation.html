@@ -201,16 +201,20 @@ async function restoreFileVersion(versionId,button){
    await supabase.from('storage_file_index').update({metadata:{restored_from_version:version.id,source_file_id:version.file_id,restore_status:'upload_failed',restore_error:uploadError.message}}).eq('id',newFileId).eq('owner_id',user.id);
    throw uploadError;
   }
+  const {data:restoredInfo,error:infoError}=await supabase.storage.from(version.bucket_id).info(objectPath);
+  const isPresent=!infoError&&Number(restoredInfo?.size)===Number(blob.size);
+  const checkedAt=new Date().toISOString();
   const {error:replicaError}=await supabase.from('storage_file_replicas').insert({
    owner_id:user.id,file_id:newFileId,target:'cloud',bucket_id:version.bucket_id,object_path:objectPath,
-   size_bytes:blob.size,sha256:restoredHash,replica_status:'verified',verified_at:new Date().toISOString(),last_checked_at:new Date().toISOString()
+   size_bytes:blob.size,sha256:restoredHash,replica_status:isPresent?'verified':'pending',
+   verified_at:isPresent?checkedAt:null,last_checked_at:checkedAt
   });
   if(replicaError){
    await supabase.from('storage_file_index').update({metadata:{restored_from_version:version.id,source_file_id:version.file_id,restore_status:'replica_pending',restore_error:replicaError.message}}).eq('id',newFileId).eq('owner_id',user.id);
    throw new Error('La copie a été envoyée, mais son inscription dans l’inventaire est incomplète : '+replicaError.message);
   }
   await supabase.from('storage_file_index').update({metadata:{restored_from_version:version.id,source_file_id:version.file_id,restore_status:'complete'}}).eq('id',newFileId).eq('owner_id',user.id);
-  button.textContent='Copie restaurée';await load();
+  button.textContent=isPresent?'Copie restaurée et contrôlée':'Copie restaurée — contrôle à refaire';await load();
  }catch(err){button.textContent='Échec — réessayer';alert('La restauration n’a pas abouti : '+(err?.message||'erreur inconnue')+'. La version sauvegardée et le fichier courant n’ont pas été supprimés ni remplacés.');}
  finally{button.disabled=false;if(button.textContent==='Restauration…')button.textContent=original;}
 }
