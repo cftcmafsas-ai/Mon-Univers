@@ -120,6 +120,7 @@ async function loadCentralPreferences(user) {
     return;
   }
   const preferences = data?.preferences || {};
+  window.__monUniversCentralPreferences = preferences;
   if (preferences.theme && window.__monUniversTheme?.set) {
     window.__monUniversTheme.set(preferences.theme);
   }
@@ -187,7 +188,14 @@ async function saveCentralPreferences() {
   }
   cloudSettingsButton.disabled = true;
   setCloudSettingsStatus('Enregistrement dans Mon Univers…');
-  const preferences = { theme: window.__monUniversTheme?.get?.() || 'dark' };
+  const { data: existingSettings, error: readError } = await supabase.from('mon_univers_settings')
+    .select('preferences').eq('user_id', authData.user.id).maybeSingle();
+  if (readError) {
+    cloudSettingsButton.disabled = false;
+    setCloudSettingsStatus('Lecture des paramètres centraux impossible : ' + readError.message, true);
+    return;
+  }
+  const preferences = { ...(existingSettings?.preferences || {}), theme: window.__monUniversTheme?.get?.() || 'dark' };
   const { error } = await supabase.from('mon_univers_settings').upsert({
     user_id: authData.user.id,
     preferences,
