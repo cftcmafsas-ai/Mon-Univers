@@ -89,3 +89,8 @@ Cette directive prévaut sur toute ancienne consigne ambiguë.
 - GitHub + Cloudflare uniquement. Aucun déploiement Vercel ou Netlify.
 
 **État de préparation :** le projet Supabase central est actif et les quatre espaces privés sont créés. Leur inventaire récent indiquait zéro objet dans ces quatre buckets et zéro ligne dans app_records ; la centralisation complète des données et des envois n'est donc pas encore validée. Les vérifications matérielles attendront les disques et le boîtier.
+
+
+## Préférences centralisées complémentaires
+
+Le navigateur NAVE utilise la session Mon Univers. Son thème, ses favoris et son historique sont enregistrés dans `mon_univers_settings.preferences.nave` ; les anciennes valeurs locales sont importées vers ce stockage central avant suppression des copies locales lisibles. Les préférences de Ma Gestion Web (`mg-pastel-theme-v1`) et de Ma Musique (langue, apparence, ambiance céleste) utilisent `app_preferences` avec les droits de l’application correspondante. Les clés d’API de services externes ne doivent pas être enregistrées dans `app_preferences` : elles doivent être conservées côté serveur.
