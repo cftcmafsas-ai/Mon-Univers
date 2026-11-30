@@ -34,9 +34,9 @@ main{width:min(1120px,100%);margin:0 auto}.top{display:flex;align-items:center;j
     <div class="field wide"><label for="folder-files">Dossier ou fichiers à analyser</label><input id="folder-files" type="file" webkitdirectory directory multiple required></div>
    </div>
    <div class="actions"><button class="btn" type="submit" id="scan-button">Analyser et comparer</button></div>
-   <p id="scan-status" class="fine" role="status" aria-live="polite">Cette première étape envoie uniquement un inventaire de fichiers, jamais leur contenu. Aucun fichier source n'est déplacé ni supprimé.</p>
+   <p id="scan-status" class="fine" role="status" aria-live="polite">Les fichiers sélectionnés sont copiés vers le stockage privé central puis vérifiés. Les originaux ne sont jamais déplacés ni supprimés.</p>
   </form>
-  <div class="notice">Limite actuelle : 200 éléments par analyse. Les empreintes SHA-256 sont calculées dans le navigateur pour les fichiers jusqu'à 64 Mo. Les fichiers plus volumineux sont indexés sans empreinte et devront être comparés lors du transfert réel.</div>
+  <div class="notice">Limite actuelle : 200 éléments par analyse. Les empreintes SHA-256 sont calculées dans le navigateur pour les fichiers jusqu'à 64 Mo. Les fichiers plus volumineux sont vérifiés par leur taille après transfert ; leur empreinte complète sera calculée par le futur connecteur local.</div>
  </section>
  <section class="panel">
   <h2>Règles de synchronisation</h2>
@@ -137,9 +137,59 @@ $("scan-form").addEventListener("submit",async e=>{
    manifest.push({path,name:file.name,size_bytes:file.size,mime_type:file.type||null,sha256,modified_at:file.lastModified?new Date(file.lastModified).toISOString():null});
    if(i%10===0||i===selected.length-1)setScanStatus("Analyse des fichiers : "+(i+1)+" / "+selected.length+"…");
   }
-  const {data:result,error}=await supabase.functions.invoke("storage-sync-manifest",{body:{device_id:device.id,app:$("target-app").value,direction:"device_to_cloud",files:manifest}});
+  const appSlug=$("target-app").value;
+  const {data:result,error}=await supabase.functions.invoke("storage-sync-manifest",{body:{device_id:device.id,app:appSlug,direction:"device_to_cloud",files:manifest}});
   if(error)throw error;
-  setScanStatus("Analyse terminée : "+result.scanned+" fichiers examinés, "+result.indexed+" indexés, "+result.duplicate_candidates+" doublons potentiels. Aucun fichier n'a été transféré ni supprimé.","success");
+  const bucket=appSlug==="mon-nuage"?"mon-nuage-private":"ma-gestion-web-private";
+  const fileByPath=new Map(selected.map(file=>[(file.webkitRelativePath||file.name).replaceAll("\\\\","/"),file]));
+  let uploadedCount=0,failedCount=0,conflictCount=Number(result.conflicts||0),bytesTransferred=0;
+  const candidates=result.upload_candidates||[];
+  for(let i=0;i<candidates.length;i++){
+   const candidate=candidates[i],file=fileByPath.get(candidate.path);
+   if(!file){failedCount++;continue;}
+   setScanStatus("Transfert sécurisé : "+(i+1)+" / "+candidates.length+" — "+candidate.name);
+   const objectPath=user.id+"/"+candidate.path;
+   const storage=supabase.storage.from(bucket);
+   const upload=await storage.upload(objectPath,file,{contentType:file.type||"application/octet-stream",upsert:false});
+   let blob=null;
+   if(!upload.error){
+    const downloaded=await storage.download(objectPath);
+    if(!downloaded.error)blob=downloaded.data;
+   }else{
+    // If the object already exists, verify it before deciding whether it is a duplicate or a conflict.
+    const existing=await storage.download(objectPath);
+    if(!existing.error)blob=existing.data;
+   }
+   if(!blob){failedCount++;continue;}
+   let verified=blob.size===file.size;
+   if(verified&&candidate.sha256){
+    const digest=await crypto.subtle.digest("SHA-256",await blob.arrayBuffer());
+    const downloadedHash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+    verified=downloadedHash===candidate.sha256;
+   }
+   if(!verified){
+    conflictCount++;
+    await supabase.from("storage_sync_conflicts").insert({owner_id:user.id,job_id:result.job_id,file_id:candidate.file_id,canonical_path:candidate.path,conflict_kind:"same_path_different_content",cloud_sha256:null,smb_sha256:candidate.sha256,status:"pending",decision_note:"Un objet existe déjà à ce chemin ou la vérification après transfert a échoué. Aucun écrasement automatique."});
+    failedCount++;
+    continue;
+   }
+   const replicaPayload={owner_id:user.id,file_id:candidate.file_id,target:"cloud",bucket_id:bucket,object_path:objectPath,size_bytes:file.size,sha256:candidate.sha256,replica_status:"verified",verified_at:new Date().toISOString(),last_checked_at:new Date().toISOString()};
+   const existingReplica=await supabase.from("storage_file_replicas").select("id").eq("owner_id",user.id).eq("file_id",candidate.file_id).eq("target","cloud").eq("object_path",objectPath).limit(1).maybeSingle();
+   let replicaError=existingReplica.error;
+   if(!replicaError&&existingReplica.data){
+    const updated=await supabase.from("storage_file_replicas").update(replicaPayload).eq("id",existingReplica.data.id);
+    replicaError=updated.error;
+   }else if(!replicaError){
+    const createdReplica=await supabase.from("storage_file_replicas").insert(replicaPayload);
+    replicaError=createdReplica.error;
+   }
+   if(replicaError){failedCount++;continue;}
+   uploadedCount++;bytesTransferred+=file.size;
+  }
+  const finalStatus=failedCount||conflictCount?"needs_review":"completed";
+  const {error:jobUpdateError}=await supabase.from("storage_sync_jobs").update({status:finalStatus,bytes_transferred:bytesTransferred,completed_at:new Date().toISOString(),summary:{source:"local_browser_folder",app_slug:appSlug,uploaded_and_verified:uploadedCount,failed:failedCount,conflicts:conflictCount,duplicates:result.duplicate_candidates||0,verification:"SHA-256 pour les fichiers jusqu'à 64 Mo ; taille pour les fichiers plus volumineux."}}).eq("id",result.job_id).eq("owner_id",user.id);
+  if(jobUpdateError)throw jobUpdateError;
+  setScanStatus("Terminé : "+uploadedCount+" fichiers transférés et vérifiés, "+(result.duplicate_candidates||0)+" doublons évités, "+conflictCount+" conflits, "+failedCount+" transferts à contrôler. Les fichiers d'origine n'ont pas été supprimés.","success");
   picker.value="";await load();
  }catch(err){
   setScanStatus("L'analyse n'a pas pu aboutir : "+(err?.message||"erreur inconnue"),"error");
