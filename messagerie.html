@@ -660,46 +660,47 @@ document.addEventListener('click',event=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-backdrop').forEach(m=>m.hidden=true);});
 </script>
 <style>
-/* Palette claire rose-bleu : verre presque transparent */
-html,body{background:#fbfcff!important;color:#5d607d!important}
+/* Palette claire rose et bleu ciel, visibles mais douces */
+html,body{background:#f8faff!important;color:#555d7c!important}
 body{
  background:
-  radial-gradient(ellipse at 12% 9%,rgba(255,211,232,.38),transparent 43%),
-  radial-gradient(ellipse at 88% 12%,rgba(194,220,255,.42),transparent 45%),
-  radial-gradient(ellipse at 48% 96%,rgba(224,213,250,.34),transparent 46%),
-  linear-gradient(135deg,#fffafd 0%,#f7faff 52%,#fffaff 100%)!important;
+  radial-gradient(ellipse at 9% 12%,rgba(255,174,211,.62) 0%,rgba(255,207,229,.36) 24%,transparent 53%),
+  radial-gradient(ellipse at 91% 13%,rgba(147,193,255,.62) 0%,rgba(190,218,255,.36) 26%,transparent 55%),
+  radial-gradient(ellipse at 50% 100%,rgba(205,190,250,.40) 0%,transparent 52%),
+  linear-gradient(125deg,#fff5fa 0%,#f0f6ff 52%,#fff7fc 100%)!important;
  background-attachment:fixed!important;
 }
+body:before,body:after{opacity:.08!important}
 .layout,.empty,.empty-inner{background:transparent!important}
 .rail,.workspace,.modal,.search,.toolbar,.mailbox-choice,.folder.active,
 .add-folder,.rail-foot,.provider,.future,.soft,.top-btn,.setting-row,
 .signature-editor,.compose-orb,.empty-inner>*,.message-row{
- background-color:rgba(255,255,255,.028)!important;
- color:#5d607d!important;
- border-color:rgba(191,202,235,.24)!important;
- box-shadow:0 8px 30px rgba(125,143,190,.035),inset 0 1px 0 rgba(255,255,255,.62)!important;
- -webkit-backdrop-filter:blur(36px) saturate(135%)!important;
- backdrop-filter:blur(36px) saturate(135%)!important;
+ background-color:rgba(255,255,255,.035)!important;
+ color:#59617e!important;
+ border-color:rgba(177,190,229,.28)!important;
+ box-shadow:0 8px 30px rgba(113,132,185,.045),inset 0 1px 0 rgba(255,255,255,.72)!important;
+ -webkit-backdrop-filter:blur(36px) saturate(140%)!important;
+ backdrop-filter:blur(36px) saturate(140%)!important;
 }
-.rail,.workspace{background:rgba(255,255,255,.022)!important}
-.folder,.folder:not(.active){background:transparent!important;color:#747b9e!important}
+.rail,.workspace{background:rgba(255,255,255,.025)!important}
+.folder,.folder:not(.active){background:transparent!important;color:#70799a!important}
 .folder.active,.mailbox-choice.active{
- background:rgba(213,220,255,.17)!important;
- border-color:rgba(194,181,232,.27)!important;color:#686b91!important;
+ background:linear-gradient(110deg,rgba(255,196,224,.24),rgba(190,215,255,.24))!important;
+ border-color:rgba(185,184,229,.35)!important;color:#5f6688!important;
 }
-button,.top-btn,.folder,.mailbox-choice{color:#697398}
-button:hover,.folder:hover,.mailbox-choice:hover{background-color:rgba(222,224,255,.20)!important}
-h1,h2,h3,.title,.section-title{color:#5d607d!important}
-p,.subtitle,.muted,.hint,.empty p{color:#8589a5!important}
+button,.top-btn,.folder,.mailbox-choice{color:#626d93!important}
+button:hover,.folder:hover,.mailbox-choice:hover{background:linear-gradient(110deg,rgba(255,203,229,.30),rgba(197,221,255,.30))!important}
+h1,h2,h3,.title,.section-title{color:#555d7c!important}
+p,.subtitle,.muted,.hint,.empty p{color:#7d86a4!important}
 input,select,textarea,.form-grid input,.form-grid select,.form-grid textarea{
- background:rgba(255,255,255,.18)!important;color:#5d607d!important;
- border-color:rgba(190,201,232,.28)!important;
+ background:rgba(255,255,255,.26)!important;color:#59617e!important;
+ border-color:rgba(177,190,229,.34)!important;
 }
-input::placeholder,textarea::placeholder{color:#a1a5bd!important}
-.modal-backdrop{background:rgba(243,246,255,.10)!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
-.modal{background:rgba(255,255,255,.13)!important}
-.trash-flight-layer{filter:saturate(.82)}
-@media(max-width:650px){.rail,.workspace{background:rgba(255,255,255,.022)!important}}
+input::placeholder,textarea::placeholder{color:#9ba4bf!important}
+.modal-backdrop{background:rgba(239,244,255,.12)!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
+.modal{background:rgba(255,255,255,.18)!important}
+.trash-flight-layer{filter:saturate(.9)}
+@media(max-width:650px){.rail,.workspace{background:rgba(255,255,255,.025)!important}}
 </style>
 </body></html>
 
