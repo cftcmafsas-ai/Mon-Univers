@@ -22,15 +22,36 @@ body[data-theme=light] .access-row select{background:#fff!important;color:#2d416
 body[data-theme=light] .secondary{background:#fff!important;color:#405c83!important}
 body[data-theme=light] .save-status{color:#526789}
 body[data-theme=light] .footer{color:#71809b}
+.settings-nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.settings-nav a{padding:9px 12px;border:1px solid #6aaaff40;border-radius:11px;background:#102344;color:#cce7ff;text-decoration:none;font-size:12px;font-weight:700}
+.settings-nav a:hover{border-color:#68e7ff;background:#17365a}
+.app-settings-card{margin-top:18px;padding:20px;border:1px solid rgba(112,164,255,.25);border-radius:18px;background:linear-gradient(145deg,rgba(13,24,49,.78),rgba(17,31,61,.84))}
+.app-settings-card h2{margin:0 0 7px}.app-settings-card p{color:#b5c8e4}.settings-coming{padding:11px 13px;border:1px dashed #6aaaff44;border-radius:12px;font-size:13px}
+body[data-theme=light] .settings-nav a{background:#fff;color:#405c83;border-color:#c4d2e8}
+body[data-theme=light] .app-settings-card{background:#fff;border-color:#d0dced;color:#29385b}
+body[data-theme=light] .app-settings-card p{color:#586987}
 .settings-savebar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 8px;padding:14px;border:1px solid rgba(112,164,255,.2);border-radius:16px;background:rgba(30,58,98,.12)}
 .save-status{margin:0!important;font-size:13px;color:#b5c8e4}
 #save-cloud-settings{min-width:210px}
 #save-cloud-settings:disabled{opacity:.65;cursor:wait}
 body[data-theme=light] .settings-savebar{background:#f5f7ff;border-color:#d4def0}
 
-</style></head><body><main><header class="top"><div><p class="top-kicker">Centre de contrôle</p><h1>Paramètres de Mon Univers</h1></div><a href="index.html">← Retour au tableau de bord</a></header><section class="panel" id="parametres" style="margin-top:18px"><h2>Paramètres de l’interface</h2><p>Choisissez l’ambiance visuelle de votre centre de contrôle. Les animations holographiques, les halos et les contours lumineux restent actifs dans les deux modes.</p><div class="theme-options" role="group" aria-label="Choisir le thème de l’interface"><button class="theme-choice" type="button" data-theme-choice="dark" aria-pressed="true">☾ Mode sombre</button><button class="theme-choice" type="button" data-theme-choice="light" aria-pressed="false">☀ Mode clair</button></div><div class="settings-savebar"><button class="cockpit-btn" id="save-cloud-settings" type="button">Enregistrer mes paramètres</button><p id="cloud-settings-status" class="save-status" role="status" aria-live="polite">Modifiez vos préférences puis enregistrez-les.</p></div><p class="theme-description" id="theme-description">Mode sombre sélectionné · ambiance spatiale, contrastes lumineux et reflets holographiques.</p>
- <div style="margin-top:24px;padding-top:20px;border-top:1px solid #6aaaff30">
-  <h2>Analyses et doublons · Mon Nuage</h2>
+</style></head><body><main><header class="top"><div><p class="top-kicker">Centre de contrôle</p><h1>Paramètres généraux et par application</h1><p style="margin:6px 0 0;color:#b5c8e4">Un espace commun pour les réglages de Mon Univers et les options propres à chaque application.</p></div><a href="index.html">← Retour au tableau de bord</a></header>
+<nav class="settings-nav" aria-label="Catégories de paramètres">
+ <a href="#general-settings">Paramètres généraux</a><a href="#settings-nave">NAVE</a><a href="#settings-cloud">Mon Nuage</a><a href="#settings-management">Ma Gestion Web</a><a href="#settings-music">Ma Musique</a><a href="#settings-gopro">GoPro</a><a href="#settings-healer">Guérisseur de l’Âme</a><a href="#settings-creative">Espace Créatif</a>
+</nav>
+<section class="panel" id="parametres" style="margin-top:18px"><div id="general-settings"></div><h2>Paramètres généraux de Mon Univers</h2><p>Choisissez l’ambiance visuelle de votre centre de contrôle. Les animations holographiques, les halos et les contours lumineux restent actifs dans les deux modes.</p><div class="theme-options" role="group" aria-label="Choisir le thème de l’interface"><button class="theme-choice" type="button" data-theme-choice="dark" aria-pressed="true">☾ Mode sombre</button><button class="theme-choice" type="button" data-theme-choice="light" aria-pressed="false">☀ Mode clair</button></div><div class="settings-savebar"><button class="cockpit-btn" id="save-cloud-settings" type="button">Enregistrer mes paramètres</button><p id="cloud-settings-status" class="save-status" role="status" aria-live="polite">Modifiez vos préférences puis enregistrez-les.</p></div><p class="theme-description" id="theme-description">Mode sombre sélectionné · ambiance spatiale, contrastes lumineux et reflets holographiques.</p>
+ <section class="app-settings-card" id="settings-nave">
+  <h2>Paramètres de NAVE</h2>
+  <p>Les réglages propres au navigateur NAVE seront centralisés ici : affichage, onglets, confidentialité, démarrage et préférences de navigation.</p>
+  <div class="access-row"><div><strong>Ouvrir NAVE</strong><span>Accéder au navigateur depuis Mon Univers.</span></div><a class="cockpit-btn secondary" href="navigateur.html">Ouvrir NAVE</a></div>
+  <p class="settings-coming">Les commandes détaillées de NAVE seront ajoutées dans cette rubrique, sans mélanger leurs réglages avec ceux de Mon Univers.</p>
+ </section>
+ <section class="app-settings-card" id="settings-cloud">
+  <h2>Paramètres de Mon Nuage</h2>
+  <p>Stockage, synchronisation, analyses, doublons et préférences de fichiers seront regroupés dans cette rubrique.</p>
+  <div style="margin-top:18px;padding-top:18px;border-top:1px solid #6aaaff30">
+  <h3>Analyses et doublons</h3>
   <p>Les analyses sont pilotées depuis Mon Univers. Les résultats sont transmis à Mon Nuage pour consultation et validation.</p>
   <div class="employee-grid" id="cloud-analysis-settings">
    <label class="employee-item"><strong><input type="checkbox" id="scan-photos" checked> Doublons de photos</strong><span>Comparer le contenu exact des photos (empreinte SHA-256).</span></label>
@@ -42,9 +63,15 @@ body[data-theme=light] .settings-savebar{background:#f5f7ff;border-color:#d4def0
    <label class="employee-item"><strong><input type="checkbox" id="auto-files"> Analyse automatique des fichiers</strong><span>Autoriser le lancement automatique des contrôles fichiers.</span></label>
   </div>
   <div class="access-row"><div><strong>Fréquence des analyses automatiques</strong><span>Le lancement planifié sera activé lorsque le moteur serveur central sera raccordé.</span></div><select id="scan-frequency" style="padding:10px;border-radius:10px;background:#102344;color:#eaf8ff;border:1px solid #6aaaff55"><option value="manual">Manuelle</option><option value="daily">Quotidienne</option><option value="weekly">Hebdomadaire</option></select></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="cockpit-btn" id="run-cloud-analysis" type="button">Lancer les analyses</button><button class="cockpit-btn secondary" id="connect-google-drive" type="button">Connecter Google Drive</button><button class="cockpit-btn secondary" id="scan-google-drive" type="button" disabled>Analyser Google Drive</button><button class="cockpit-btn secondary" id="stop-cloud-analysis" type="button" hidden>Arrêter</button><button class="cockpit-btn secondary" id="load-cloud-queue" type="button">Actualiser les résultats</button><a class="cockpit-btn secondary" href="https://mon-nuage.rodolphetorrestorido.com/home.html">Ouvrir Mon Nuage</a></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="cockpit-btn" id="run-cloud-analysis" type="button">Lancer les analyses</button><button class="cockpit-btn secondary" id="connect-google-drive" type="button">Connecter Google Drive</button><button class="cockpit-btn secondary" id="scan-google-drive" type="button" disabled>Analyser Google Drive</button><button class="cockpit-btn secondary" id="stop-cloud-analysis" type="button" hidden>Arrêter</button><button class="cockpit-btn secondary" id="load-cloud-queue" type="button">Actualiser les résultats</button><a class="cockpit-btn secondary" href="https://mon-nuage.rodolphetorrestirado.com/home.html">Ouvrir Mon Nuage</a></div>
   <div id="cloud-review-queue" style="margin-top:16px"></div>
- </div>
+  </div>
+ </section>
+ <section class="app-settings-card" id="settings-management"><h2>Paramètres de Ma Gestion Web</h2><p>Les options de gestion, d’organisation et de suivi de Ma Gestion Web seront regroupées ici.</p><p class="settings-coming">Rubrique dédiée en préparation.</p><a class="cockpit-btn secondary" href="https://ma-gestion-web.rodolphetorrestirado.com/">Ouvrir Ma Gestion Web</a></section>
+ <section class="app-settings-card" id="settings-music"><h2>Paramètres de Ma Musique</h2><p>Préférences du lecteur, bibliothèque, playlists et affichage.</p><p class="settings-coming">Rubrique dédiée en préparation.</p><a class="cockpit-btn secondary" href="https://ma-musique.rodolphetorrestirado.com/">Ouvrir Ma Musique</a></section>
+ <section class="app-settings-card" id="settings-gopro"><h2>Paramètres de GoPro</h2><p>Préférences de l’espace professionnel et de ses outils.</p><p class="settings-coming">Rubrique dédiée en préparation.</p><a class="cockpit-btn secondary" href="https://go-pro.rodolphetorrestirado.com/">Ouvrir GoPro</a></section>
+ <section class="app-settings-card" id="settings-healer"><h2>Paramètres de Guérisseur de l’Âme</h2><p>Préférences propres à votre espace spirituel.</p><p class="settings-coming">Rubrique dédiée en préparation.</p><a class="cockpit-btn secondary" href="https://guerisseur-de-lame.rodolphetorrestirado.com/">Ouvrir Guérisseur de l’Âme</a></section>
+ <section class="app-settings-card" id="settings-creative"><h2>Paramètres d’Espace Créatif</h2><p>Préférences de création, de présentation et d’outils créatifs.</p><p class="settings-coming">Rubrique dédiée en préparation.</p><a class="cockpit-btn secondary" href="https://espace-creatif.rodolphetorrestirado.com/">Ouvrir Espace Créatif</a></section>
  </section><footer class="footer">Mon Univers · Paramètres centralisés</footer></main>
 <script>
 (()=>{const key='mon-administration-theme-v1';let selected='dark';function setTheme(theme){selected=theme==='light'?'light':'dark';document.body.dataset.theme=selected;document.querySelectorAll('[data-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===selected)));const d=document.getElementById('theme-description');if(d)d.textContent=selected==='light'?'Aperçu du mode clair · fonds blancs, textes bleu profond et accents bleu-violet adoucis.':'Aperçu du mode sombre · fonds bleu nuit, textes clairs et accents cyan-violet lumineux.';}let saved='dark';try{saved=localStorage.getItem(key)||'dark'}catch(e){}setTheme(saved);document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.themeChoice)));window.__monUniversTheme={get:()=>selected,save:()=>{try{localStorage.setItem(key,selected);return true}catch(e){return false}}};})();
@@ -54,7 +81,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase = createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co', 'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM', { auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 const statusBox = document.getElementById('auth-status');
 const signupFeedback = document.getElementById('signup-feedback');
-const publicReturnUrl = 'https://mon-administration.rodolphetorrestirado.com/';
+const publicReturnUrl = 'https://mon-univers.rodolphetorrestirado.com/';
 const showSignupFeedback = (message, isError=false) => {
   if (!signupFeedback) return;
   signupFeedback.hidden = false;
