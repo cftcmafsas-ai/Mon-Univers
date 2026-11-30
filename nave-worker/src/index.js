@@ -178,6 +178,7 @@ function cdp(socket, method, params = {}) {
       clearTimeout(timeout);
       socket.removeEventListener("message", onMessage);
       socket.removeEventListener("close", onClose);
+      socket.removeEventListener("error", onError);
     };
     const onClose = () => {
       cleanup();
@@ -191,9 +192,19 @@ function cdp(socket, method, params = {}) {
       if (message.error) reject(new Error(message.error.message || "Erreur du navigateur."));
       else resolve(message.result || {});
     };
+    const onError = () => {
+      cleanup();
+      reject(new Error("Une erreur de communication est survenue avec le navigateur distant."));
+    };
     socket.addEventListener("message", onMessage);
     socket.addEventListener("close", onClose);
-    socket.send(JSON.stringify({ id, method, params }));
+    socket.addEventListener("error", onError);
+    try {
+      socket.send(JSON.stringify({ id, method, params }));
+    } catch (error) {
+      cleanup();
+      reject(error);
+    }
   });
 }
 
@@ -259,13 +270,15 @@ async function handleApi(request, env, user) {
       const loaded = waitForEvent(socket, "Page.loadEventFired", 12000);
       const result = await cdp(socket, "Page.navigate", { url: destination });
       if (result.errorText) return { errorText: result.errorText };
-      await loaded;
-      return {};
+      const loadTimedOut = !(await loaded);
+      return { loadTimedOut };
     });
     if (navigation?.errorText) {
       return json({ error: "Le navigateur n’a pas pu ouvrir " + new URL(destination).hostname + " : " + navigation.errorText }, 502);
     }
-    return json(await snapshot(env, state));
+    const result = await snapshot(env, state);
+    result.loadTimedOut = Boolean(navigation?.loadTimedOut);
+    return json(result);
   }
 
   if (request.method === "POST" && pathname === "/api/control") {
