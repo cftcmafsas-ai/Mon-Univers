@@ -312,6 +312,14 @@ setTheme(theme);
 $("theme").addEventListener("click", () => setTheme(document.body.classList.contains("light") ? "dark" : "light"));
 renderLists();
 try {
+  const handoff = new URLSearchParams(location.hash.slice(1));
+  const handedAccess = handoff.get('mu_sso_access');
+  const handedRefresh = handoff.get('mu_sso_refresh');
+  if (handedAccess && handedRefresh) {
+    const { error: handoffError } = await supabase.auth.setSession({ access_token: handedAccess, refresh_token: handedRefresh });
+    history.replaceState(null, '', location.pathname + location.search);
+    if (handoffError) throw handoffError;
+  }
   const { data } = await supabase.auth.getSession();
   if (!data.session) {
     setStatus("Connectez-vous à Mon Univers pour ouvrir NAVE.", "error");
