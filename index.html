@@ -398,6 +398,9 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 .auth-modal .auth-card{display:none;padding:18px 0 0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .auth-modal .auth-card.active{display:block}
 .auth-modal .auth-card:before,.auth-modal .auth-card:after{display:none}
+.auth-modal .signup-auth-card.active{position:relative;padding:18px 12px 14px;border:1px solid rgba(255,132,207,.26);border-radius:16px;background:linear-gradient(145deg,rgba(255,119,201,.045),rgba(99,180,255,.035));overflow:hidden}
+.auth-modal .signup-auth-card.active:after{display:block;z-index:2;left:0;top:0;width:8px;height:8px;background:#ff9bd8;border-radius:50%;box-shadow:0 0 13px #ff8ed4,0 0 0 7px rgba(255,125,207,.14),0 0 22px rgba(255,105,197,.8);offset-path:inset(5px round 13px);offset-distance:0%;offset-rotate:0deg;animation:authSparkTravel 6s linear infinite}
+@media(prefers-reduced-motion:reduce){.auth-modal .signup-auth-card.active:after{animation:none;offset-distance:0%}}
 .auth-modal .auth-card h2{display:none}
 .auth-modal .auth-card p{margin:0 0 14px}
 .auth-modal .notice{margin:14px 0!important}
@@ -440,7 +443,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <div class="notice" id="auth-status" role="status" aria-live="polite" style="margin:0 0 16px">Connectez-vous avec votre adresse e-mail et votre mot de passe, ou créez votre compte.</div>
     <div class="pending">Connexion sécurisée par Supabase. Votre mot de passe n’est jamais enregistré dans cette page.</div>
   </div>
-  <div class="auth-card">
+  <div class="auth-card signup-auth-card">
     <h2>Créer mon compte</h2><p>Créez votre compte personnel pour accéder à votre Univers et retrouver vos espaces.</p>
     <form class="auth-fields" id="signup-form">
       <label for="signup-name">Votre nom et prénom</label><input id="signup-name" type="text" autocomplete="name" placeholder="Votre nom et prénom" required>
