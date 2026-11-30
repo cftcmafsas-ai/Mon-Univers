@@ -707,7 +707,7 @@ document.querySelectorAll('a.launch-link[href*="ma-gestion-web"]').forEach(link=
    });
    const result=await response.json().catch(()=>({}));
    if(!response.ok||!result.token_hash)throw new Error(result.error||'Connexion automatique indisponible.');
-   location.href=result.target+'/login#token_hash='+encodeURIComponent(result.token_hash)+'&type=magiclink';
+   location.href=result.target+'/login#token_hash='+encodeURIComponent(result.token_hash)+'&type=email';
   }catch(error){
    link.removeAttribute('aria-busy');
    message('Ouverture de Ma Gestion Web impossible : '+error.message);
