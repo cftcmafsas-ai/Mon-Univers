@@ -114,49 +114,6 @@ body.light .chrome,body.light .statusbar,body.light .page-tools{background:rgba(
 body.light .soft-btn,body.light .tool-btn,body.light .navbtn,body.light .tab,body.light .tab-add,body.light .address input,body.light .page-input,body.light .entry button{background:rgba(255,255,255,.48)!important;color:#293d60!important}
 
 
-/* NAVE — contours rose électrique sur toute l'interface */
-:root{
- --line:rgba(255,42,166,.92)!important;
- --cyan:#ff4fc3!important;
- --violet:#ff78d5!important;
-}
-.top,.menubar,.browser,.notice,.tile,.entry,
-.chrome,.page-tools,.statusbar,.tabs,.screen-wrap,
-.soft-btn,.menuitem,.tool-btn,.navbtn,.tab,.tab-add,
-.address input,.page-input,.go,.entry button,
-.bubble,.name-bubble,.orb{
- border-color:rgba(255,45,174,.92)!important;
-}
-.browser{
- border:2px solid #ff2daE!important;
- box-shadow:inset 0 0 0 1px rgba(255,133,211,.55),0 0 12px rgba(255,35,169,.62),0 0 34px rgba(255,35,169,.28),0 28px 85px rgba(0,0,0,.32)!important;
-}
-.chrome,.page-tools,.statusbar,.menubar,.top,.notice,.tile,.entry{
- box-shadow:inset 0 0 0 1px rgba(255,75,184,.20),0 0 13px rgba(255,45,174,.14)!important;
-}
-.address input,.page-input,.navbtn,.tool-btn,.soft-btn,.tab,.tab-add,.entry button,.menuitem{
- border:1.5px solid rgba(255,58,181,.94)!important;
- box-shadow:inset 0 0 0 1px rgba(255,169,224,.13),0 0 10px rgba(255,45,174,.24)!important;
-}
-.tab.active,.address input:focus,.page-input:focus,
-.navbtn:hover,.tool-btn:hover,.soft-btn:hover,.tab-add:hover{
- border-color:#ff8bd6!important;
- box-shadow:0 0 0 2px rgba(255,45,174,.18),0 0 18px rgba(255,45,174,.48)!important;
-}
-.bubble,.name-bubble{
- border:1.5px solid rgba(255,112,202,.98)!important;
- box-shadow:inset 0 1px 12px rgba(255,255,255,.52),0 0 14px rgba(255,45,174,.50),0 5px 20px rgba(0,0,0,.20)!important;
-}
-.orb{outline:1.5px solid rgba(255,70,185,.88);outline-offset:5px}
-body.light .top,body.light .menubar,body.light .browser,body.light .notice,
-body.light .tile,body.light .entry,body.light .chrome,body.light .page-tools,
-body.light .statusbar,body.light .tabs,body.light .screen-wrap,
-body.light .soft-btn,body.light .menuitem,body.light .tool-btn,
-body.light .navbtn,body.light .tab,body.light .tab-add,
-body.light .address input,body.light .page-input,body.light .entry button{
- border-color:rgba(235,24,148,.88)!important;
-}
-
 /* NAVE — verre dépoli réellement visible */
 body{
   position:relative;
@@ -240,6 +197,50 @@ body.light .top,body.light .menubar,body.light .browser,body.light .notice,body.
   body:before{left:-32vw;top:14vh}
   body:after{right:-26vw;bottom:10vh}
   .browser{border-radius:23px!important}
+}
+
+
+/* NAVE — contours rose électrique sur toute l'interface */
+:root{
+ --line:rgba(255,42,166,.92)!important;
+ --cyan:#ff4fc3!important;
+ --violet:#ff78d5!important;
+}
+.top,.menubar,.browser,.notice,.tile,.entry,
+.chrome,.page-tools,.statusbar,.tabs,.screen-wrap,
+.soft-btn,.menuitem,.tool-btn,.navbtn,.tab,.tab-add,
+.address input,.page-input,.go,.entry button,
+.bubble,.name-bubble,.orb{
+ border-color:rgba(255,45,174,.92)!important;
+}
+.browser{
+ border:2px solid #ff2daE!important;
+ box-shadow:inset 0 0 0 1px rgba(255,133,211,.55),0 0 12px rgba(255,35,169,.62),0 0 34px rgba(255,35,169,.28),0 28px 85px rgba(0,0,0,.32)!important;
+}
+.chrome,.page-tools,.statusbar,.menubar,.top,.notice,.tile,.entry{
+ box-shadow:inset 0 0 0 1px rgba(255,75,184,.20),0 0 13px rgba(255,45,174,.14)!important;
+}
+.address input,.page-input,.navbtn,.tool-btn,.soft-btn,.tab,.tab-add,.entry button,.menuitem{
+ border:1.5px solid rgba(255,58,181,.94)!important;
+ box-shadow:inset 0 0 0 1px rgba(255,169,224,.13),0 0 10px rgba(255,45,174,.24)!important;
+}
+.tab.active,.address input:focus,.page-input:focus,
+.navbtn:hover,.tool-btn:hover,.soft-btn:hover,.tab-add:hover{
+ border-color:#ff8bd6!important;
+ box-shadow:0 0 0 2px rgba(255,45,174,.18),0 0 18px rgba(255,45,174,.48)!important;
+}
+.bubble,.name-bubble{
+ border:1.5px solid rgba(255,112,202,.98)!important;
+ box-shadow:inset 0 1px 12px rgba(255,255,255,.52),0 0 14px rgba(255,45,174,.50),0 5px 20px rgba(0,0,0,.20)!important;
+}
+.orb{outline:1.5px solid rgba(255,70,185,.88);outline-offset:5px}
+body.light .top,body.light .menubar,body.light .browser,body.light .notice,
+body.light .tile,body.light .entry,body.light .chrome,body.light .page-tools,
+body.light .statusbar,body.light .tabs,body.light .screen-wrap,
+body.light .soft-btn,body.light .menuitem,body.light .tool-btn,
+body.light .navbtn,body.light .tab,body.light .tab-add,
+body.light .address input,body.light .page-input,body.light .entry button{
+ border-color:rgba(235,24,148,.88)!important;
 }
 </style>
 </head>
