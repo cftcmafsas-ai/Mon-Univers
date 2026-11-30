@@ -134,6 +134,7 @@ function renderTabs(tabs = []) {
 }
 function renderState(state) {
   browserReady = true;
+  lastTabs = state.tabs || [];
   $("screen-empty").classList.add("hidden");
   $("screen").classList.remove("hidden");
   $("screen").src = "data:image/jpeg;base64," + state.screenshot;
