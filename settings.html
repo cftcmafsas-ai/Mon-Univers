@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070d20"><title>Paramètres — Mon Univers</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;background:radial-gradient(ellipse at 50% -10%,rgba(54,91,185,.42),transparent 42%),linear-gradient(145deg,#060b19,#0a1430 55%,#070d20);color:#edf5ff;font:15px/1.5 Inter,system-ui,sans-serif}
+main{width:min(100%,980px);margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}.top h1{font-size:clamp(25px,4vw,36px);margin:0}.top a,.cockpit-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #6aaaff55;border-radius:13px;padding:10px 15px;background:linear-gradient(110deg,#176c88,#6252a9);color:#f4fbff;font-weight:700;cursor:pointer}.panel{padding:24px;border:1px solid rgba(112,164,255,.25);border-radius:22px;background:linear-gradient(145deg,rgba(13,24,49,.95),rgba(17,31,61,.94));box-shadow:0 18px 48px rgba(0,0,0,.28)}.panel h2{margin:0 0 8px}.panel p{color:#b5c8e4}.theme-options{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.theme-choice{min-width:140px;padding:12px 16px;border:1px solid #78bfff66;border-radius:14px;background:#142c50;color:#eaf7ff;font:inherit;font-weight:750;cursor:pointer}.theme-choice[aria-pressed=true]{background:linear-gradient(110deg,#176c88,#6252a9);border-color:#68e7ff}.theme-description{margin-top:12px}.employee-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}.employee-item{padding:15px;border:1px solid #6aaaff40;border-radius:14px;background:#122342}.employee-item strong,.employee-item span{display:block}.employee-item span{font-size:13px;color:#b5c8e4;margin-top:6px}.access-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 0;border-top:1px solid #6aaaff30}.access-row span{display:block;color:#b5c8e4;font-size:13px}.access-row select{padding:10px;border-radius:10px;background:#102344;color:#eaf8ff;border:1px solid #6aaaff55}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.secondary{background:#142444!important}.footer{margin-top:24px;text-align:center;color:#8da5c8;font-size:12px}
+body[data-theme=light]{background:linear-gradient(145deg,#f4f8ff,#e7efff);color:#24324b}body[data-theme=light] .panel{background:rgba(255,255,255,.94);color:#24324b}body[data-theme=light] .panel p,body[data-theme=light] .employee-item span,body[data-theme=light] .access-row span{color:#52617d}body[data-theme=light] .employee-item{background:#f3f7ff;border-color:#d5e2f5}
+@media(max-width:600px){body{padding:16px}.panel{padding:18px}.top{align-items:flex-start;flex-direction:column}}
+</style></head><body><main><header class="top"><div><p style="margin:0;color:#7eeaff;letter-spacing:2px;text-transform:uppercase;font-size:12px">Centre de contrôle</p><h1>Paramètres de Mon Univers</h1></div><a href="index.html">← Retour au tableau de bord</a></header><section class="panel" id="parametres" style="margin-top:18px"><h2>Paramètres de l’interface</h2><p>Choisissez l’ambiance visuelle de votre centre de contrôle. Les animations holographiques, les halos et les contours lumineux restent actifs dans les deux modes.</p><div class="theme-options" role="group" aria-label="Choisir le thème de l’interface"><button class="theme-choice" type="button" data-theme-choice="dark" aria-pressed="true">☾ Mode sombre</button><button class="theme-choice" type="button" data-theme-choice="light" aria-pressed="false">☀ Mode clair</button></div><p class="theme-description" id="theme-description">Mode sombre sélectionné · ambiance spatiale, contrastes lumineux et reflets holographiques.</p>
+ <div style="margin-top:24px;padding-top:20px;border-top:1px solid #6aaaff30">
+  <h2>Analyses et doublons · Mon Nuage</h2>
+  <p>Les analyses sont pilotées depuis Mon Univers. Les résultats sont transmis à Mon Nuage pour consultation et validation.</p>
+  <div class="employee-grid" id="cloud-analysis-settings">
+   <label class="employee-item"><strong><input type="checkbox" id="scan-photos" checked> Doublons de photos</strong><span>Comparer le contenu exact des photos (empreinte SHA-256).</span></label>
+   <label class="employee-item"><strong><input type="checkbox" id="scan-contacts" checked> Doublons de contacts</strong><span>Comparer les fiches contacts et leurs informations.</span></label>
+   <label class="employee-item"><strong><input type="checkbox" id="scan-files" checked> Doublons de fichiers</strong><span>Comparer les fichiers par empreinte de contenu.</span></label>
+   <label class="employee-item"><strong><input type="checkbox" id="scan-orphans" checked> Fichiers orphelins</strong><span>Repérer les objets de stockage sans fiche correspondante.</span></label>
+   <label class="employee-item"><strong><input type="checkbox" id="auto-photos"> Analyse automatique des photos</strong><span>Autoriser le lancement automatique des contrôles photo.</span></label>
+   <label class="employee-item"><strong><input type="checkbox" id="auto-contacts"> Analyse automatique des contacts</strong><span>Autoriser le lancement automatique des contrôles contacts.</span></label>
+   <label class="employee-item"><strong><input type="checkbox" id="auto-files"> Analyse automatique des fichiers</strong><span>Autoriser le lancement automatique des contrôles fichiers.</span></label>
+  </div>
+  <div class="access-row"><div><strong>Fréquence des analyses automatiques</strong><span>Le lancement planifié sera activé lorsque le moteur serveur central sera raccordé.</span></div><select id="scan-frequency" style="padding:10px;border-radius:10px;background:#102344;color:#eaf8ff;border:1px solid #6aaaff55"><option value="manual">Manuelle</option><option value="daily">Quotidienne</option><option value="weekly">Hebdomadaire</option></select></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="cockpit-btn" id="save-cloud-settings" type="button">Enregistrer les paramètres</button><button class="cockpit-btn" id="run-cloud-analysis" type="button">Lancer les analyses</button><button class="cockpit-btn secondary" id="connect-google-drive" type="button">Connecter Google Drive</button><button class="cockpit-btn secondary" id="scan-google-drive" type="button" disabled>Analyser Google Drive</button><button class="cockpit-btn secondary" id="stop-cloud-analysis" type="button" hidden>Arrêter</button><button class="cockpit-btn secondary" id="load-cloud-queue" type="button">Actualiser les résultats</button><a class="cockpit-btn secondary" href="https://mon-nuage.rodolphetorrestorido.com/home.html">Ouvrir Mon Nuage</a></div>
+  <p id="cloud-settings-status" role="status" style="margin-top:10px">Chargement des paramètres…</p>
+  <div id="cloud-review-queue" style="margin-top:16px"></div>
+ </div>
+ </section><footer class="footer">Mon Univers · Paramètres centralisés</footer></main>
+<script>
+(()=>{const key='mon-administration-theme-v1';function setTheme(theme){const selected=theme==='light'?'light':'dark';document.body.dataset.theme=selected;document.querySelectorAll('[data-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===selected)));const d=document.getElementById('theme-description');if(d)d.textContent=selected==='light'?'Mode clair sélectionné · fond lumineux, cartes nacrées, accents bleu glacier et violet.':'Mode sombre sélectionné · ambiance spatiale, contrastes lumineux et reflets holographiques.';try{localStorage.setItem(key,selected)}catch(e){}}let saved='dark';try{saved=localStorage.getItem(key)||'dark'}catch(e){}setTheme(saved);document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.themeChoice)));})();
+</script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const supabase = createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co', 'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM', { auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+const statusBox = document.getElementById('auth-status');
+const signupFeedback = document.getElementById('signup-feedback');
+const publicReturnUrl = 'https://mon-administration.rodolphetorrestirado.com/';
+const showSignupFeedback = (message, isError=false) => {
+  if (!signupFeedback) return;
+  signupFeedback.hidden = false;
+  signupFeedback.textContent = message;
+  signupFeedback.style.borderColor = isError ? 'rgba(255,120,140,.65)' : 'rgba(93,184,255,.55)';
+  signupFeedback.style.background = isError ? 'rgba(120,25,55,.25)' : 'rgba(20,100,150,.22)';
+  signupFeedback.style.color = isError ? '#ffc0cb' : '#d8f1ff';
+  signupFeedback.style.fontSize = '13px';
+  signupFeedback.style.padding = '14px';
+  signupFeedback.style.borderRadius = '12px';
+  signupFeedback.style.marginTop = '12px';
+  signupFeedback.scrollIntoView({behavior:'smooth', block:'center'});
+};
+const showStatus = (message, isError=false) => {
+  if (!statusBox) return;
+  statusBox.textContent = message;
+  statusBox.style.borderColor = isError ? 'rgba(255,120,140,.55)' : 'rgba(93,184,255,.35)';
+  statusBox.style.color = isError ? '#ffc0cb' : '#c0d8f6';
+};
+const setBusy = (form, busy, label) => {
+  const button = form.querySelector('button[type="submit"]');
+  if (!button) return;
+  if (busy) { button.dataset.originalLabel = button.textContent; button.textContent = label; }
+  else { button.textContent = button.dataset.originalLabel || label; }
+  button.disabled = busy;
+};
+const loginForm = document.getElementById('login-form');
+loginForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  setBusy(loginForm, true, 'Connexion…');
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  setBusy(loginForm, false);
+  if (error) return showStatus('Connexion impossible : ' + error.message, true);
+  showStatus('Connexion réussie. Votre session sécurisée est ouverte. Identifiant : ' + (data.user?.email || email));
+});
+document.getElementById('signup-form')?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  setBusy(form, true, 'Création du compte…');
+  const full_name = document.getElementById('signup-name').value.trim();
+  const company_name = document.getElementById('signup-company').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  const { data, error } = await supabase.auth.signUp({
+    email, password, options: { data: { full_name, company_name }, emailRedirectTo: publicReturnUrl }
+  });
+  setBusy(form, false);
+  if (error) {
+    showSignupFeedback('Échec de la création du compte : ' + error.message, true);
+    return showStatus('Inscription impossible : ' + error.message, true);
+  }
+  if (data.session) {
+    const message = 'Votre compte est créé et votre session est ouverte. Le profil, l’espace entreprise et les accès administrateur ont été initialisés.';
+    showSignupFeedback(message);
+    showStatus(message);
+  } else {
+    const message = 'E-mail de confirmation envoyé à ' + email + '. Ouvrez ce message et cliquez sur « Confirmer mon adresse e-mail ». Vous reviendrez ensuite automatiquement sur Mon Administration. Pensez à vérifier les courriers indésirables.';
+    showSignupFeedback(message);
+    showStatus(message);
+  }
+});
+document.getElementById('reset-password')?.addEventListener('click', async () => {
+  const email = document.getElementById('login-email').value.trim();
+  if (!email) return showStatus('Saisissez votre adresse e-mail dans le champ de connexion avant de demander la réinitialisation.', true);
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: publicReturnUrl });
+  if (error) return showStatus('Envoi impossible : ' + error.message, true);
+  showStatus('Si cette adresse correspond à un compte, un e-mail de réinitialisation vient d’être demandé. Consultez votre boîte de réception.');
+});
+supabase.auth.onAuthStateChange((event, session) => {
+  if (session?.user) {
+    showStatus('Connecté à Mon Univers · ' + session.user.email + '. Vos applications peuvent être ouvertes sans nouvelle connexion.');
+  } else if (event === 'SIGNED_OUT') {
+    showStatus('Vous êtes déconnecté de Mon Univers.');
+  }
+});
+const authParams = new URLSearchParams(window.location.hash.slice(1));
+const authError = authParams.get('error_description') || new URLSearchParams(window.location.search).get('error_description');
+if (authError) {
+  showStatus('Le retour de confirmation a signalé une erreur : ' + authError, true);
+} else if (window.location.hash.includes('access_token=')) {
+  showStatus('Lien de confirmation reçu. Vérification de votre session en cours…');
+}
+
+
+ // Ouverture SSO : ce code est dans le même module que le client Supabase.
+ document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('click',async event=>{
+  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  if(link.classList.contains('launching'))return;
+  link.classList.add('launching');
+  document.body.classList.add('is-opening');
+  const label=link.querySelector('h3,strong')?.textContent?.trim()||'Votre espace';
+  const caption=document.querySelector('#open-transition span');
+  if(caption)caption.textContent='Ouverture · '+label;
+  let destination=link.href;
+  try{
+   const target=new URL(link.href);
+   if(target.hostname==='mon-nuage.rodolphetorrestirado.com'){
+    const {data,error}=await supabase.auth.getSession();
+    if(error||!data?.session){
+     link.classList.remove('launching');document.body.classList.remove('is-opening');
+     showStatus('Vous n’êtes pas connecté à Mon Univers. Connectez-vous avant d’ouvrir Mon Nuage.',true);
+     statusBox?.scrollIntoView({behavior:'smooth',block:'center'});
+     return;
+    }
+    target.pathname='/home.html';target.search='';
+    target.hash=new URLSearchParams({mu_sso:'1',mu_access_token:data.session.access_token,mu_refresh_token:data.session.refresh_token}).toString();
+    destination=target.toString();
+   }
+  }catch(error){
+   link.classList.remove('launching');document.body.classList.remove('is-opening');
+   showStatus('Ouverture impossible : '+(error?.message||'connexion centrale indisponible'),true);
+   statusBox?.scrollIntoView({behavior:'smooth',block:'center'});
+   return;
+  }
+  window.location.assign(destination);
+ }));
+</script>
+<script type="module" src="assets/mon-nuage-analysis.js?v=1"></script>
+</body></html>
