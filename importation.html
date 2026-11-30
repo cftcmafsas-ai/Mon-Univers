@@ -147,8 +147,8 @@ $("scan-form").addEventListener("submit",async e=>{
   for(let i=0;i<candidates.length;i++){
    const candidate=candidates[i],file=fileByPath.get(candidate.path);
    if(!file){failedCount++;continue;}
-   setScanStatus("Transfert sécurisé : "+(i+1)+" / "+candidates.length+" — "+candidate.name);
-   const objectPath=user.id+"/"+candidate.path;
+   setScanStatus("Classement "+(candidate.category||"du fichier")+" · transfert "+(i+1)+" / "+candidates.length+" — "+candidate.name);
+   const objectPath=user.id+"/"+(candidate.storage_path||candidate.path);
    const storage=supabase.storage.from(bucket);
    const upload=await storage.upload(objectPath,file,{contentType:file.type||"application/octet-stream",upsert:false});
    let blob=null;
