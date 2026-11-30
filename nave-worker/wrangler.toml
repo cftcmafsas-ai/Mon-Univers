@@ -13,4 +13,7 @@ class_name = "BrowserSession"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["BrowserSession"]
-\n[[routes]]\npattern = "mon-univers.rodolphetorrestirado.com/nave-api/*"\nzone_name = "rodolphetorrestirado.com"\n
+
+[[routes]]
+pattern = "mon-univers.rodolphetorrestirado.com/nave-api/*"
+zone_name = "rodolphetorrestirado.com"
