@@ -153,6 +153,7 @@ async function snapshot(env, state) {
   const data = await withPage(env, state, async socket => {
     await cdp(socket, "Page.enable");
     await cdp(socket, "Runtime.enable");
+    await cdp(socket, "Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
     const evaluated = await cdp(socket, "Runtime.evaluate", {
       expression: "({url: location.href, title: document.title})",
       returnByValue: true
