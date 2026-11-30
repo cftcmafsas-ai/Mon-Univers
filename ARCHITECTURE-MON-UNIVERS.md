@@ -1,0 +1,65 @@
+# Charte fondamentale — Mon Univers
+
+> **INFRASTRUCTURE CENTRALE MON UNIVERS — NE PAS MODIFIER NI DUPLIQUER**
+
+## Mission
+
+Mon Univers est un véritable environnement numérique intelligent conçu pour centraliser, organiser, protéger et gérer l'ensemble de l'univers personnel et professionnel.
+
+Bien plus qu'un simple espace de gestion, Mon Univers dispose d'un cerveau central intelligent capable de comprendre la démarche de l'utilisateur, de reconnaître ses données, d'anticiper ses besoins et d'automatiser ses opérations.
+
+Grâce à son intelligence centrale, il coordonne les fichiers, les appareils, les documents, les applications et les espaces de stockage des quatre applications.
+
+Ses fonctions comprennent notamment :
+- importation intelligente et classement automatique ;
+- recherche universelle ;
+- mémoire visuelle et auditive ;
+- assistance vocale ;
+- sauvegarde synchronisée, automatique et personnalisée ;
+- protection des données ;
+- coordination des applications et des appareils ;
+- organisation et automatisation évolutives.
+
+**Un seul univers, une seule intelligence centrale, tous les outils réunis.**
+
+Mon Univers est l'environnement numérique personnel et professionnel qui évolue avec l'utilisateur et travaille intelligemment à ses côtés.
+
+## Architecture obligatoire
+
+Mon Univers est l'unique infrastructure centrale de données et de fonctionnement. Les quatre applications sont des interfaces/vitrines connectées à cette infrastructure. Elles permettent de consulter, saisir, modifier et utiliser les contenus, mais ne possèdent aucun stockage, aucune base de données, aucun programme métier ni aucun système de sauvegarde indépendant.
+
+| Interface | Domaine fonctionnel | Espace central exclusif |
+|---|---|---|
+| Mon Nuage | Vie personnelle et documents personnels | Mon Univers — espace `mon-nuage` |
+| Ma Gestion Web | Travail et activité professionnelle | Mon Univers — espace `ma-gestion-web` |
+| Ma Musique | Bibliothèque, titres, playlists et musique | Mon Univers — espace `ma-musique` |
+| Espace Créatif | Contenus et activités de l'espace créatif | Mon Univers — espace `espace-creatif` |
+
+Les espaces restent séparés logiquement et par autorisations : une application ne doit jamais accéder aux données d'une autre. Cette séparation logique ne crée pas quatre infrastructures autonomes : tout réside dans le projet central Mon Univers.
+
+## Règles non négociables
+
+1. Un seul projet Supabase central : `lsvfgknxxbhpsgptfxwt`.
+2. Tous les enregistrements, fichiers, programmes de gestion, paramètres, sauvegardes et autorisations sont centralisés dans Mon Univers.
+3. Les quatre applications ne doivent créer ni conserver de base de données, de stockage cloud, de sauvegarde, de compte ou de programme métier autonome.
+4. Toute lecture ou modification depuis une application passe par les services centraux Mon Univers et respecte son identifiant d'espace (`app_slug`).
+5. Les fichiers sont stockés dans les espaces privés centraux dédiés à chaque application. Aucun partage implicite entre espaces n'est permis.
+6. Le stockage navigateur (IndexedDB, Cache API, localStorage) ne doit jamais devenir une source persistante de fichiers, de données métier ou de sauvegardes. Un cache temporaire non autoritaire peut être utilisé uniquement si sa synchronisation centrale est garantie et documentée.
+7. L'authentification, les sessions, les permissions, les sauvegardes, l'indexation, la recherche universelle et les automatisations sont pilotés par Mon Univers.
+8. Ne jamais couper un ancien stockage ou une fonction locale avant d'avoir vérifié la migration, l'intégrité et l'accès aux données utiles.
+9. Ne jamais supprimer un projet, une table, un bucket ou un objet historique sans inventaire, vérification des dépendances et validation explicite.
+10. Toute évolution doit préserver le cloisonnement des quatre espaces et la capacité de consulter/travailler depuis Mon Univers comme depuis l'interface correspondante.
+
+## Contrôle avant toute modification
+
+Avant de modifier un dépôt :
+- lire cette charte et le fichier `AGENTS.md` ;
+- identifier où les données et fichiers sont actuellement lus et écrits ;
+- vérifier les appels Supabase, IndexedDB, localStorage, Cache API, API externes et éventuels anciens projets ;
+- vérifier les politiques RLS et Storage du projet central ;
+- ne jamais annoncer une connexion ou une sauvegarde centralisée sans test réel ;
+- documenter les fonctions non encore raccordées et les risques de migration.
+
+## Publication
+
+Les sources sont gérées dans GitHub. La publication se fait par le déploiement automatique Cloudflare Pages/Workers configuré pour le dépôt. Ne pas utiliser Vercel ni Netlify.
