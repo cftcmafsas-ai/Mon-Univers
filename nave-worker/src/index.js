@@ -2,6 +2,7 @@ const SUPABASE_URL = "https://lsvfgknxxbhpsgptfxwt.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM";
 const ALLOWED_ORIGINS = new Set([
   "https://mon-univers.rodolphetorrestirado.com",
+  "https://www.mon-univers.rodolphetorrestirado.com",
   "https://mon-nuage.rodolphetorrestirado.com",
   "https://ma-gestion-web.rodolphetorrestirado.com"
 ]);
@@ -312,17 +313,15 @@ export default {
     }
     if (!pathname.startsWith("/api/")) return json({ error: "NAVE Browser API" }, 404);
     if (!cors["access-control-allow-origin"]) return json({ error: "Origine non autorisée." }, 403);
-    if (!env.BROWSER || !env.SESSIONS) return json({ error: "Le Worker NAVE n'est pas encore configuré avec Browser Run." }, 503);
-
-    const user = await authenticate(request);
-    if (!user) return json({ error: "Connectez-vous à Mon Univers pour utiliser NAVE." }, 401, cors);
+    if (!env.BROWSER || !env.SESSIONS) return json({ error: "Le Worker NAVE n'est pas encore configuré avec Browser Run." }, 503, cors);
 
     try {
-      return await handleApi(request, env, user).then(response => {
-        const headers = new Headers(response.headers);
-        for (const [key, value] of Object.entries(cors)) headers.set(key, value);
-        return new Response(response.body, { status: response.status, headers });
-      });
+      const user = await authenticate(request);
+      if (!user) return json({ error: "La session Mon Univers est absente ou expirée. Reconnectez-vous puis ouvrez NAVE depuis Mon Univers." }, 401, cors);
+      const response = await handleApi(request, env, user);
+      const headers = new Headers(response.headers);
+      for (const [key, value] of Object.entries(cors)) headers.set(key, value);
+      return new Response(response.body, { status: response.status, headers });
     } catch (error) {
       return json({ error: error?.message || "Erreur du navigateur distant." }, 502, cors);
     }
