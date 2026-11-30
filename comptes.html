@@ -451,7 +451,7 @@ document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('c
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.token_hash)throw new Error(result.error||'Connexion automatique indisponible.');
   const page=app==='mon-nuage'?'/home.html':app==='ma-gestion-web'?'/login.html':'/index.html';
-  location.href=result.target+page+'#token_hash='+encodeURIComponent(result.token_hash)+'&type=email';
+  location.href=result.target+page+'#token_hash='+encodeURIComponent(result.token_hash)+'&type=magiclink';
  }catch(error){
   link.removeAttribute('aria-busy');
   if(status){status.hidden=false;status.textContent='Ouverture impossible : '+error.message;}
