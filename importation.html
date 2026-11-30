@@ -105,6 +105,19 @@ const setScanStatus=(message,kind="")=>{const el=$("scan-status");el.textContent
 let user=null;
 function status(message,kind=''){const el=$('form-status');el.textContent=message;el.className='fine '+kind;}
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function displayError(error,fallback='Une erreur technique est survenue. Vérifie ta connexion et tes autorisations, puis réessaie.'){
+ const raw=String(error?.message||error||'').trim();
+ if(!raw)return fallback;
+ if(/(taille de la version|empreinte SHA-256|aucune copie|session mon univers|connexion à mon univers)/i.test(raw))return raw;
+ const status=Number(error?.statusCode||error?.status||error?.originalResponse?.getStatus?.()||0);
+ if(status===401||status===403)return 'Accès refusé ou session expirée. Reconnecte-toi à Mon Univers.';
+ if(status===404)return 'Le fichier demandé est introuvable dans le stockage.';
+ if(status===409)return 'Un fichier portant déjà ce nom existe. Aucune copie n’a été écrasée.';
+ if(status===413)return 'Ce fichier dépasse la limite autorisée par le stockage.';
+ if(status===429)return 'Trop de demandes en même temps. Patiente un instant puis réessaie.';
+ if(/network|fetch|timeout|offline|connection|failed to fetch/i.test(raw))return 'La connexion a été interrompue. Tu peux relancer le transfert ; les gros envois peuvent reprendre.';
+ return fallback;
+}
 async function load(){
  const {data,error}=await supabase.auth.getUser();
  if(error||!data?.user){const prompt='<div class="empty">Connecte-toi d’abord à Mon Univers pour consulter tes fichiers et tes synchronisations.</div>';$("devices").innerHTML=prompt;$("file-inventory").innerHTML=prompt;$("version-list").innerHTML=prompt;$("conflict-list").innerHTML=prompt;$("jobs").textContent='Connexion nécessaire.';$("device-form").querySelectorAll("input,button").forEach(x=>x.disabled=true);$("scan-form").querySelectorAll("input,select,button").forEach(x=>x.disabled=true);$("audit-button").disabled=true;return;}
@@ -116,12 +129,12 @@ async function load(){
   supabase.from('storage_file_replicas').select('id,file_id,target,replica_status,bucket_id,object_path,size_bytes,verified_at').eq('owner_id',user.id).eq('target','cloud').order('created_at',{ascending:false}),
   supabase.from('storage_sync_conflicts').select('id,canonical_path,conflict_kind,cloud_sha256,smb_sha256,status,decision_note,created_at').eq('owner_id',user.id).eq('status','pending').order('created_at',{ascending:false}).limit(50)
  ]);
- if(deviceError){$('devices').innerHTML='<div class="empty error">Impossible de charger les stockages : '+escapeHtml(deviceError.message)+'</div>';}
+ if(deviceError){$('devices').innerHTML='<div class="empty error">Impossible de charger les stockages : '+escapeHtml(displayError(deviceError))+'</div>';}
  else if(!devices?.length){$('devices').innerHTML='<div class="empty">Aucun boîtier SMB enregistré pour le moment.</div>';}
  else{$('devices').innerHTML=devices.map(d=>'<article class="device"><div><strong>'+escapeHtml(d.label)+'</strong><small>'+escapeHtml(d.protocol==='smb'?(d.host+' / '+d.share_name+' · Port '+d.port):'Import depuis cet appareil')+' · '+escapeHtml(d.root_path)+'</small></div><span class="status">'+(d.connection_status==='online'?'Connecté':'À configurer')+'</span></article>').join('');}
- if(jobError){$('jobs').textContent='Historique indisponible : '+jobError.message;}
- else if(jobs?.length){$('jobs').innerHTML=jobs.map(j=>'<article class="device"><div><strong>'+escapeHtml(j.direction.replaceAll('_',' → '))+'</strong><small>'+escapeHtml(j.status==='needs_review'?'À vérifier':j.status==='completed'?'Terminé':j.status==='copying'?'Transfert en cours':j.status==='scanning'?'Analyse en cours':j.status)+' · '+j.files_scanned+' analysés · '+j.files_added+' indexés · '+j.duplicates_found+' doublons · '+j.conflicts_found+' conflits · '+formatBytes(j.bytes_transferred||0)+(j.error_message?' · '+escapeHtml(j.error_message):'')+'</small></div></article>').join('');}
- if(fileError||replicaError){$('file-inventory').innerHTML='<div class="empty error">Impossible de charger l’inventaire : '+escapeHtml((fileError||replicaError).message)+'</div>';indexedFiles=[];}
+ if(jobError){$('jobs').textContent='Historique indisponible : '+displayError(jobError);}
+ else if(jobs?.length){$('jobs').innerHTML=jobs.map(j=>'<article class="device"><div><strong>'+escapeHtml(j.direction.replaceAll('_',' → '))+'</strong><small>'+escapeHtml(j.status==='needs_review'?'À vérifier':j.status==='completed'?'Terminé':j.status==='copying'?'Transfert en cours':j.status==='scanning'?'Analyse en cours':j.status)+' · '+j.files_scanned+' analysés · '+j.files_added+' indexés · '+j.duplicates_found+' doublons · '+j.conflicts_found+' conflits · '+formatBytes(j.bytes_transferred||0)+(j.error_message?' · '+escapeHtml(displayError(j.error_message)):'')+'</small></div></article>').join('');}
+ if(fileError||replicaError){$('file-inventory').innerHTML='<div class="empty error">Impossible de charger l’inventaire : '+escapeHtml(displayError(fileError||replicaError))+'</div>';indexedFiles=[];}
  else{
   const cloudMap=new Map((replicas||[]).filter(r=>r.target==='cloud'&&r.bucket_id&&r.object_path).map(r=>[r.file_id,r]));
   const verified=new Set((replicas||[]).filter(r=>r.replica_status==='verified').map(r=>r.file_id));
@@ -162,7 +175,7 @@ function formatBytes(bytes){if(!Number.isFinite(Number(bytes))||Number(bytes)<=0
 async function loadVersions(){
  const el=$('version-list');
  const {data,error}=await supabase.from('storage_file_versions').select('id,file_id,version_number,bucket_id,object_path,size_bytes,sha256,version_reason,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}).limit(40);
- if(error){el.innerHTML='<div class="empty error">Historique des versions indisponible : '+escapeHtml(error.message)+'</div>';return;}
+ if(error){el.innerHTML='<div class="empty error">Historique des versions indisponible : '+escapeHtml(displayError(error))+'</div>';return;}
  if(!data?.length){el.innerHTML='<div class="empty">Aucun point de sauvegarde créé pour le moment.</div>';return;}
  const names=new Map(indexedFiles.map(f=>[f.id,f.file_name]));
  el.innerHTML=data.map(v=>'<article class="device"><div><strong>'+escapeHtml(names.get(v.file_id)||'Fichier archivé')+' · Version '+v.version_number+'</strong><small>'+escapeHtml(v.object_path)+'<br>'+formatBytes(v.size_bytes)+' · '+escapeHtml(v.sha256||'empreinte non disponible')+' · '+new Date(v.created_at).toLocaleString('fr-FR')+'</small></div><div class="actions"><span class="status">Copie conservée</span><button class="btn secondary restore-version" type="button" data-id="'+escapeHtml(v.id)+'">Restaurer comme copie</button></div></article>').join('');
@@ -196,13 +209,24 @@ async function restoreFileVersion(versionId,button){
    metadata:{restored_from_version:version.id,source_file_id:version.file_id,restore_status:'upload_pending'}
   });
   if(indexError)throw indexError;
-  const {error:uploadError}=await supabase.storage.from(version.bucket_id).upload(objectPath,blob,{contentType:file.mime_type||'application/octet-stream',upsert:false});
+  let uploadError=null;
+  try{await uploadSelectedFile(version.bucket_id,objectPath,blob,percent=>{button.textContent='Envoi de la copie restaurée '+percent+' %';});}catch(error){uploadError=error;}
   if(uploadError){
    await supabase.from('storage_file_index').update({metadata:{restored_from_version:version.id,source_file_id:version.file_id,restore_status:'upload_failed',restore_error:uploadError.message}}).eq('id',newFileId).eq('owner_id',user.id);
    throw uploadError;
   }
-  const {data:restoredInfo,error:infoError}=await supabase.storage.from(version.bucket_id).info(objectPath);
-  const isPresent=!infoError&&Number(restoredInfo?.size)===Number(blob.size);
+  let isPresent=false;
+  if(blob.size<=64*1024*1024){
+   const check=await supabase.storage.from(version.bucket_id).download(objectPath);
+   if(!check.error&&Number(check.data.size)===Number(blob.size)){
+    const digest=await crypto.subtle.digest('SHA-256',await check.data.arrayBuffer());
+    const checkedHash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
+    isPresent=checkedHash===restoredHash;
+   }
+  }else{
+   const {data:restoredInfo,error:infoError}=await supabase.storage.from(version.bucket_id).info(objectPath);
+   isPresent=!infoError&&Number(restoredInfo?.size)===Number(blob.size);
+  }
   const checkedAt=new Date().toISOString();
   const {error:replicaError}=await supabase.from('storage_file_replicas').insert({
    owner_id:user.id,file_id:newFileId,target:'cloud',bucket_id:version.bucket_id,object_path:objectPath,
@@ -215,7 +239,7 @@ async function restoreFileVersion(versionId,button){
   }
   await supabase.from('storage_file_index').update({metadata:{restored_from_version:version.id,source_file_id:version.file_id,restore_status:'complete'}}).eq('id',newFileId).eq('owner_id',user.id);
   button.textContent=isPresent?'Copie restaurée et contrôlée':'Copie restaurée — contrôle à refaire';await load();
- }catch(err){button.textContent='Échec — réessayer';alert('La restauration n’a pas abouti : '+(err?.message||'erreur inconnue')+'. La version sauvegardée et le fichier courant n’ont pas été supprimés ni remplacés.');}
+ }catch(err){button.textContent='Échec — réessayer';alert('La restauration n’a pas abouti : '+displayError(err)+'. La version sauvegardée et le fichier courant n’ont pas été supprimés ni remplacés.');}
  finally{button.disabled=false;if(button.textContent==='Restauration…')button.textContent=original;}
 }
 async function createFileVersion(fileId,button){
@@ -237,12 +261,21 @@ async function createFileVersion(fileId,button){
   }else if(file.sha256){snapshotHash=file.sha256;}
   const safeName=file.file_name.replace(/[^\p{L}\p{N}._-]+/gu,'_').slice(-120)||'fichier';
   const versionPath=user.id+'/_versions/'+fileId+'/v'+next+'/'+safeName;
-  const {error:uploadError}=await supabase.storage.from(replica.bucket_id).upload(versionPath,blob,{contentType:file.mime_type||'application/octet-stream',upsert:false});
-  if(uploadError)throw uploadError;
+  await uploadSelectedFile(replica.bucket_id,versionPath,blob,percent=>{button.textContent='Sauvegarde '+percent+' %';});
+  if(blob.size<=64*1024*1024){
+   const check=await supabase.storage.from(replica.bucket_id).download(versionPath);
+   if(check.error||Number(check.data?.size)!==Number(blob.size))throw new Error('La copie de sauvegarde n’a pas pu être relue correctement.');
+   const digest=await crypto.subtle.digest('SHA-256',await check.data.arrayBuffer());
+   const checkedHash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
+   if(checkedHash!==snapshotHash)throw new Error('La copie de sauvegarde ne correspond pas à son empreinte.');
+  }else{
+   const check=await supabase.storage.from(replica.bucket_id).info(versionPath);
+   if(check.error||Number(check.data?.size)!==Number(blob.size))throw new Error('La taille de la copie de sauvegarde ne correspond pas.');
+  }
   const {error:insertError}=await supabase.from('storage_file_versions').insert({owner_id:user.id,file_id:fileId,version_number:next,bucket_id:replica.bucket_id,object_path:versionPath,size_bytes:blob.size,sha256:snapshotHash,version_reason:'manual_checkpoint'});
   if(insertError)throw insertError;
   button.textContent='Version '+next+' créée';await loadVersions();
- }catch(err){button.textContent='Échec — réessayer';alert('La sauvegarde n’a pas pu être créée : '+(err?.message||'erreur inconnue')+'. Le fichier d’origine n’a pas été modifié.');}
+ }catch(err){button.textContent='Échec — réessayer';alert('La sauvegarde n’a pas pu être créée : '+displayError(err)+'. Le fichier d’origine n’a pas été modifié.');}
  finally{button.disabled=false;if(button.textContent==='Sauvegarde…')button.textContent=original;}
 }
 function renderFileInventory(){
@@ -283,7 +316,7 @@ $('audit-button').addEventListener('click',async()=>{
   }
   statusEl.textContent='Contrôle terminé : '+checked+' copies vérifiées, '+ok+' conformes en taille, '+stale+' tailles différentes, '+errors+' erreurs de contrôle. Aucun fichier n’a été supprimé ni modifié.';
   await load();
- }catch(err){statusEl.textContent='Contrôle interrompu : '+(err?.message||'erreur inconnue');}
+ }catch(err){statusEl.textContent='Contrôle interrompu : '+displayError(err);}
  finally{button.disabled=false;}
 });
 
@@ -291,7 +324,7 @@ $('conflict-list').addEventListener('click',async e=>{
  const button=e.target.closest('.review-conflict');if(!button)return;
  button.disabled=true;button.textContent='Enregistrement…';
  const {error}=await supabase.from('storage_sync_conflicts').update({status:'dismissed',resolved_at:new Date().toISOString(),decision_note:'Signalement examiné par l’utilisateur. Aucun fichier source ou cloud n’a été modifié.'}).eq('id',button.dataset.id).eq('owner_id',user.id).eq('status','pending');
- if(error){button.disabled=false;button.textContent='Réessayer';status('Impossible de mettre à jour le signalement : '+error.message,'error');return;}
+ if(error){button.disabled=false;button.textContent='Réessayer';status('Impossible de mettre à jour le signalement : '+displayError(error),'error');return;}
  await load();
 });
 $('device-form').addEventListener('submit',async e=>{
@@ -300,7 +333,7 @@ $('device-form').addEventListener('submit',async e=>{
  const payload={owner_id:user.id,label:$('label').value.trim(),device_type:'smb_storage',protocol:'smb',host:$('host').value.trim(),share_name:$('share').value.trim(),root_path:$('root').value.trim()||'/',port:Number($('port').value),connection_status:'unconfigured',enabled:true};
  const {error}=await supabase.from('storage_sync_devices').insert(payload);
  button.disabled=false;
- if(error){status('Enregistrement impossible : '+error.message,'error');return;}
+ if(error){status('Enregistrement impossible : '+displayError(error),'error');return;}
  status('Configuration enregistrée. Le test SMB attendra le connecteur local.','success');$('device-form').reset();$('port').value='445';$('root').value='/';await load();
 });
 $("scan-form").addEventListener("submit",async e=>{
@@ -398,7 +431,7 @@ $("scan-form").addEventListener("submit",async e=>{
   setScanStatus("Terminé : "+uploadedCount+" copies cloud vérifiées, "+(result.duplicate_candidates||0)+" doublons évités, "+conflictCount+" conflits, "+failedCount+" transferts à contrôler. Les fichiers d'origine n'ont pas été supprimés.","success");
   picker.value="";await load();
  }catch(err){
-  setScanStatus("L'analyse n'a pas pu aboutir : "+(err?.message||"erreur inconnue"),"error");
+  setScanStatus("L'analyse n'a pas pu aboutir : "+displayError(err),"error");
  }finally{button.disabled=false;}
 });
 
