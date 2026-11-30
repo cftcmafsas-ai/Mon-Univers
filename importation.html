@@ -74,6 +74,8 @@ main{width:min(1120px,100%);margin:0 auto}.top{display:flex;align-items:center;j
   <h2>Fichiers centralisés</h2>
   <p class="muted">Retrouver les fichiers enregistrés dans le stockage privé de Mon Univers et vérifier leur état de copie.</p>
   <div class="field"><label for="file-search">Rechercher un fichier ou un dossier</label><input id="file-search" type="search" placeholder="Nom, dossier, extension…"></div>
+  <div class="actions"><button class="btn secondary" id="audit-button" type="button">Vérifier les copies cloud</button></div>
+  <p id="audit-status" class="fine" role="status" aria-live="polite">Contrôle manuel de la présence et de la taille des copies sauvegardées.</p>
   <div id="file-inventory" class="list" style="margin-top:12px"><div class="empty">Chargement de l’inventaire…</div></div>
  </section>
  <section class="panel full">
@@ -105,7 +107,7 @@ async function load(){
   supabase.from('storage_sync_devices').select('id,label,host,share_name,root_path,port,protocol,device_type,connection_status,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}),
   supabase.from('storage_sync_jobs').select('id,direction,status,files_scanned,files_added,duplicates_found,conflicts_found,bytes_transferred,error_message,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}).limit(8),
   supabase.from('storage_file_index').select('id,app_slug,canonical_path,file_name,mime_type,size_bytes,sha256,indexed_at,metadata').eq('owner_id',user.id).order('indexed_at',{ascending:false}).limit(60),
-  supabase.from('storage_file_replicas').select('file_id,target,replica_status,bucket_id,object_path,verified_at').eq('owner_id',user.id).eq('target','cloud').order('created_at',{ascending:false}),
+  supabase.from('storage_file_replicas').select('id,file_id,target,replica_status,bucket_id,object_path,size_bytes,verified_at').eq('owner_id',user.id).eq('target','cloud').order('created_at',{ascending:false}),
   supabase.from('storage_sync_conflicts').select('id,canonical_path,conflict_kind,cloud_sha256,smb_sha256,status,decision_note,created_at').eq('owner_id',user.id).eq('status','pending').order('created_at',{ascending:false}).limit(50)
  ]);
  if(deviceError){$('devices').innerHTML='<div class="empty error">Impossible de charger les stockages : '+escapeHtml(deviceError.message)+'</div>';}
@@ -132,6 +134,31 @@ function renderFileInventory(){
  if(filtered.length>40)$('file-inventory').insertAdjacentHTML('beforeend','<div class="fine">40 résultats affichés sur '+filtered.length+'. Affine ta recherche pour retrouver un fichier.</div>');
 }
 $('file-search').addEventListener('input',renderFileInventory);
+$('audit-button').addEventListener('click',async()=>{
+ const button=$('audit-button');button.disabled=true;
+ const statusEl=$('audit-status');let checked=0,ok=0,stale=0,errors=0;
+ try{
+  const {data:replicas,error}=await supabase.from('storage_file_replicas').select('id,file_id,bucket_id,object_path,size_bytes').eq('owner_id',user.id).eq('target','cloud').eq('replica_status','verified').order('created_at',{ascending:true}).limit(100);
+  if(error)throw error;
+  if(!replicas?.length){statusEl.textContent='Aucune copie cloud vérifiée à contrôler pour le moment.';return;}
+  for(let i=0;i<replicas.length;i++){
+   const replica=replicas[i];
+   statusEl.textContent='Contrôle des sauvegardes : '+(i+1)+' / '+replicas.length+'…';
+   const {data:info,error:infoError}=await supabase.storage.from(replica.bucket_id).info(replica.object_path);
+   let nextStatus='error',verifiedAt=null;
+   if(!infoError&&Number(info?.size)===Number(replica.size_bytes)){nextStatus='verified';verifiedAt=new Date().toISOString();ok++;}
+   else if(!infoError){nextStatus='stale';stale++;}
+   else{errors++;}
+   const {error:updateError}=await supabase.from('storage_file_replicas').update({replica_status:nextStatus,last_checked_at:new Date().toISOString(),verified_at:verifiedAt}).eq('id',replica.id).eq('owner_id',user.id);
+   if(updateError)errors++;
+   checked++;
+  }
+  statusEl.textContent='Contrôle terminé : '+checked+' copies vérifiées, '+ok+' conformes en taille, '+stale+' tailles différentes, '+errors+' erreurs de contrôle. Aucun fichier n’a été supprimé ni modifié.';
+  await load();
+ }catch(err){statusEl.textContent='Contrôle interrompu : '+(err?.message||'erreur inconnue');}
+ finally{button.disabled=false;}
+});
+
 $('conflict-list').addEventListener('click',async e=>{
  const button=e.target.closest('.review-conflict');if(!button)return;
  button.disabled=true;button.textContent='Enregistrement…';
