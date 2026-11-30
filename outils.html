@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080e22">
-<title>Outils — Mon Univers</title>
+<title>Outils et NAVE — Mon Univers</title>
 <style>
 :root{color-scheme:dark;--bg:#070d20;--panel:rgba(15,29,59,.82);--line:rgba(119,185,255,.25);--text:#eff7ff;--muted:#a8bbd8;--cyan:#76e7ff;--violet:#a18cff}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font:15px/1.55 Inter,system-ui,sans-serif;background:radial-gradient(ellipse at 75% 0%,#4a68b044,transparent 38%),radial-gradient(ellipse at 12% 65%,#a45baf20,transparent 35%),linear-gradient(145deg,#050a18,#0c1731 55%,#090f22)}
@@ -34,7 +34,7 @@ body[data-scope="professional"] .tool:hover{border-color:#baff59aa;box-shadow:0 
 <section class="hero"><div class="eyebrow">Un seul espace · Tous vos services</div><h1>Vos outils,<br>à portée de main.</h1><p>Retrouvez ici vos services Internet, votre agenda et vos outils du quotidien. Cet espace est conçu pour accueillir progressivement vos applications personnelles et professionnelles.</p><div class="orb" aria-hidden="true"></div></section>
 <div class="section-title"><div><h2>Outils Internet</h2><p>Recherche, navigation et services en ligne.</p></div></div>
 <section class="grid" aria-label="Outils Internet">
-<a class="tool featured" href="navigateur.html"><div class="symbol">◉</div><h3>Navigateur Internet Mon Univers</h3><p>Rechercher sur le Web, ouvrir une adresse, retrouver vos favoris et consulter votre historique récent depuis une interface dédiée.</p><small>OUVRIR LE NAVIGATEUR ↗</small></a>
+<a class="tool featured" href="navigateur.html"><div class="symbol">◉</div><h3>NAVE · Navigateur Mon Univers</h3><p>Votre navigateur intégré à Mon Univers, Mon Nuage et Ma Gestion Web. Une interface dédiée avec commandes en bulles translucides.</p><small>OUVRIR NAVE ↗</small></a>
 <a class="tool" href="https://www.google.com/" target="_blank" rel="noopener noreferrer"><div class="symbol">⌕</div><h3>Recherche Internet</h3><p>Rechercher des informations et explorer le Web.</p><small>OUVRIR LA RECHERCHE ↗</small></a>
 <a class="tool" href="https://www.deepl.com/translator" target="_blank" rel="noopener noreferrer"><div class="symbol">文</div><h3>Traduction</h3><p>Traduire des textes et des pages dans plusieurs langues.</p><small>OUVRIR LE TRADUCTEUR ↗</small></a>
 <a class="tool" href="https://www.google.com/maps/" target="_blank" rel="noopener noreferrer"><div class="symbol">⌖</div><h3>Cartes et itinéraires</h3><p>Explorer les lieux, calculer un trajet et préparer un déplacement.</p><small>OUVRIR LES CARTES ↗</small></a>
@@ -48,7 +48,7 @@ body[data-scope="professional"] .tool:hover{border-color:#baff59aa;box-shadow:0 
 <a class="tool" href="https://keep.google.com/" target="_blank" rel="noopener noreferrer"><div class="symbol">▤</div><h3>Notes et mémos</h3><p>Noter une idée, conserver un mémo ou une liste.</p><small>OUVRIR LES NOTES ↗</small></a>
 <a class="tool" href="https://drive.google.com/" target="_blank" rel="noopener noreferrer"><div class="symbol">☁</div><h3>Documents en ligne</h3><p>Accéder à vos documents et outils bureautiques en ligne.</p><small>OUVRIR LES DOCUMENTS ↗</small></a>
 </section>
-<footer class="footer">Mon Univers · Les services externes s’ouvrent dans un nouvel onglet. Le navigateur Internet est accessible. Le moteur de navigation intégré et ses fonctions avancées restent à développer.</footer>
+<footer class="footer">Mon Univers · Les services externes s’ouvrent dans un nouvel onglet. NAVE est accessible. Son moteur Web distant et ses fonctions avancées restent à intégrer.</footer>
 </main>
 <script>
 (()=>{const scope=new URLSearchParams(location.search).get('espace');if(scope==='personnel'||scope==='professionnel'){document.body.dataset.scope=scope==='personnel'?'personal':'professional';const eyebrow=document.querySelector('.top .eyebrow');if(eyebrow)eyebrow.textContent=scope==='personnel'?'Mon Nuage · Espace personnel':'Ma Gestion Web · Espace professionnel';const title=document.querySelector('.hero h1');if(title)title.textContent=scope==='personnel'?'Vos outils personnels':'Vos outils professionnels';}const key='mon-univers-theme-v1';let theme='dark';try{theme=localStorage.getItem(key)||'dark'}catch(e){}const b=document.body,btn=document.getElementById('theme');function set(v){theme=v==='light'?'light':'dark';b.dataset.theme=theme;btn.textContent=theme==='light'?'☾ Mode sombre':'☀ Mode clair';try{localStorage.setItem(key,theme)}catch(e){}}set(theme);btn.addEventListener('click',()=>set(theme==='dark'?'light':'dark'));})();
