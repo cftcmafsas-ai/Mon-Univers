@@ -656,6 +656,9 @@ body[data-theme="light"] .shortcut-bubble{background:linear-gradient(125deg,#fff
   const active=document.body.classList.toggle('edit-mode');
   customize.textContent=active?'✓ Terminer':'✧ Personnaliser';
   document.getElementById('customize-note').style.display=active?'block':'none';
+  const bubbleEditor=document.getElementById('bubble-editor');
+  const bubbleToggle=document.getElementById('bubble-editor-toggle');
+  if(bubbleEditor&&bubbleToggle){bubbleEditor.hidden=!active;bubbleToggle.setAttribute('aria-expanded',String(active));bubbleToggle.textContent=active?'− Fermer le choix des bulles':'＋ Choisir mes bulles';}
   widgets.forEach(w=>w.draggable=active);
  });
  let dragged=null;
@@ -746,7 +749,7 @@ const status=$('auth-status');
 function message(text){status.textContent=text;status.setAttribute('role','status');}
 document.addEventListener('click',async event=>{
  const link=event.target.closest('a[href="navigateur.html"]');
- if(!link)return;
+ if(!link||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  event.preventDefault();
  try{
   const {data,error}=await supabase.auth.getSession();
