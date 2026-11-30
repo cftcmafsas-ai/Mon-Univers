@@ -416,7 +416,26 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 @media(prefers-reduced-motion:reduce){.orbit-access{transition:none!important}}
 
 </style>
-</head>
+<style>
+/* Bulles de raccourcis personnalisables */
+.bubble-custom-tools{margin-top:12px}
+.bubble-editor{margin-top:12px;padding:14px;border:1px solid #70dfff44;border-radius:15px;background:#07172caa}
+.bubble-editor[hidden],.shortcut-bubbles[hidden]{display:none!important}
+.bubble-editor p{margin:0 0 10px;color:#b9d1ed;font-size:12px}
+.bubble-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.bubble-options label{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid #78bfff30;border-radius:10px;background:#102441;color:#d9ecff;font-size:12px;cursor:pointer}
+.bubble-options input{accent-color:#69dfff}
+.bubble-editor-status{margin:10px 0 0!important;color:#8ceaff!important}
+.shortcut-bubbles{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 2px 2px}
+.shortcut-bubble{display:flex;align-items:center;gap:9px;min-height:54px;padding:7px 14px 7px 8px;border:1px solid #8adfff55;border-radius:999px;background:linear-gradient(125deg,#d9f8ff24,#a998ff20);backdrop-filter:blur(16px);box-shadow:0 8px 24px #0003,inset 0 1px #fff2;color:#e9f8ff;text-decoration:none;font-size:12px;font-weight:700;transition:transform .2s,border-color .2s,box-shadow .2s}
+.shortcut-bubble:hover{transform:translateY(-3px);border-color:#9af1ff;box-shadow:0 10px 26px #4ccfff30}
+.shortcut-bubble .bubble-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid #a1eaff88;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff8,#71dfff44 48%,#8c7dff55);box-shadow:inset 0 0 13px #fff3,0 0 16px #68dfff35;font-size:17px}
+body[data-theme="light"] .bubble-editor{background:#ffffffed;border-color:#c3d8ef}
+body[data-theme="light"] .bubble-editor p{color:#586987}
+body[data-theme="light"] .bubble-options label{background:#f5f8ff;border-color:#cbd9ed;color:#405777}
+body[data-theme="light"] .shortcut-bubble{background:linear-gradient(125deg,#fff,#edf4ff);border-color:#b9d5f0;color:#3b5277;box-shadow:0 8px 24px #718fb51c,inset 0 1px #fff}
+@media(max-width:600px){.shortcut-bubbles{gap:8px}.shortcut-bubble{min-height:48px;padding-right:11px}.shortcut-bubble .bubble-icon{width:34px;height:34px}}
+</style></head>
 <body>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
 <button class="orbit-access" id="orbit-access" type="button">Accéder à mon Univers</button>
@@ -483,13 +502,33 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
    <div><small>Centre de contrôle / Tableau de bord</small><strong id="cockpit-clock">Système prêt · aperçu de l'interface</strong></div>
    <div class="command-actions"><button class="cockpit-btn secondary" id="focus-toggle" type="button">Mode concentré</button><button class="cockpit-btn" id="customize-toggle" type="button">✧ Personnaliser</button></div>
   </div>
+  <nav class="shortcut-bubbles" id="shortcut-bubbles" aria-label="Bulles de raccourcis" hidden></nav>
   <section class="command-hero">
    <div class="hero-copy"><div class="eyebrow">Interface de pilotage personnel</div><h1>Bienvenue dans<br>votre univers.</h1><p>Un poste de pilotage unique pour retrouver vos applications, organiser vos entreprises et configurer vos espaces de travail.</p>
     <div class="hero-kpis"><div class="hero-kpi"><strong>06</strong><span>Espaces répertoriés</span></div><div class="hero-kpi"><strong>01</strong><span>Administrateur principal</span></div><div class="hero-kpi"><strong>∞</strong><span>Espaces à organiser</span></div></div>
    </div>
    <div class="holo-stage" aria-hidden="true"><div class="holo-orbit"></div><div class="holo-orbit two"></div><div class="holo-core"><span class="core-mark">⌘</span></div><i class="holo-point"></i><div class="holo-caption">Noyau holographique</div></div>
   </section>
-  <div class="customize-note" id="customize-note">Mode personnalisation activé : fais glisser les panneaux pour les réorganiser. Utilise × pour masquer un panneau. Tes préférences seront conservées sur cet appareil.</div>
+  <div class="customize-note" id="customize-note">Mode personnalisation activé : fais glisser les panneaux pour les réorganiser. Utilise × pour masquer un panneau. Tes préférences seront conservées sur cet appareil.
+   <div class="bubble-custom-tools"><button class="cockpit-btn secondary" id="bubble-editor-toggle" type="button" aria-expanded="false">＋ Ajouter des bulles à l’écran</button>
+    <div id="bubble-editor" class="bubble-editor" hidden>
+     <p>Choisis les raccourcis qui resteront visibles en haut de ton tableau de bord (10 maximum).</p>
+     <div class="bubble-options">
+      <label><input type="checkbox" data-bubble-choice="nave"> NAVE</label>
+      <label><input type="checkbox" data-bubble-choice="cloud"> Mon Nuage</label>
+      <label><input type="checkbox" data-bubble-choice="apps"> Mes applications</label>
+      <label><input type="checkbox" data-bubble-choice="tools"> Mes outils</label>
+      <label><input type="checkbox" data-bubble-choice="account"> Mon compte</label>
+      <label><input type="checkbox" data-bubble-choice="management"> Ma Gestion Web</label>
+      <label><input type="checkbox" data-bubble-choice="music"> Ma Musique</label>
+      <label><input type="checkbox" data-bubble-choice="gopro"> GoPro</label>
+      <label><input type="checkbox" data-bubble-choice="healer"> Guérisseur de l’Âme</label>
+      <label><input type="checkbox" data-bubble-choice="creative"> Espace Créatif</label>
+     </div>
+     <p class="bubble-editor-status" id="bubble-editor-status" role="status">Tes choix sont enregistrés automatiquement sur cet appareil.</p>
+    </div>
+   </div>
+  </div>
   <section class="dash-grid" id="dash-grid" aria-label="Widgets du tableau de bord personnalisable">
    <article class="dash-widget wide" draggable="true" data-widget="apps"><div class="widget-head"><span>Vos univers numériques</span><div class="widget-symbol">▦</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">06 espaces</div><div class="widget-desc">Ma Musique · Mon Nuage · Ma Gestion Web · Espace Créatif · Guérisseur de l'Âme · GoPro</div><div class="widget-line"><i></i></div></article>
    <article class="dash-widget" draggable="true" data-widget="identity"><div class="widget-head"><span>Profil administrateur</span><div class="widget-symbol">◉</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">Rodolphe</div><div class="widget-desc">Administrateur principal · compte à activer</div></article>
@@ -722,5 +761,49 @@ document.querySelectorAll('a.launch-link[href*="mon-nuage"],a.launch-link[href*=
 (()=>{const b=document.getElementById('orbit-access');if(!b)return;let paused=false,raf=0,start=performance.now();const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;function frame(now){if(!paused&&!reduce){const w=window.innerWidth,h=window.innerHeight,bw=b.offsetWidth,bh=b.offsetHeight,pad=12;const W=Math.max(1,w-bw-pad*2),H=Math.max(1,h-bh-pad*2),per=2*(W+H),d=((now-start)*.055)%per;let x=pad,y=pad;if(d<W)x+=d;else if(d<W+H){x+=W;y+=d-W;}else if(d<2*W+H){x+=W-(d-W-H);y+=H;}else{y+=H-(d-2*W-H);}b.style.left=x+'px';b.style.top=y+'px';}raf=paused||reduce?0:requestAnimationFrame(frame);}function pause(){paused=true;if(raf)cancelAnimationFrame(raf);raf=0;}function resume(){if(reduce)return;paused=false;start=performance.now();if(!raf)raf=requestAnimationFrame(frame);}window.__resumeOrbitAccess=resume;raf=requestAnimationFrame(frame);b.addEventListener('click',pause);window.addEventListener('resize',()=>{if(!paused&&!reduce){if(raf)cancelAnimationFrame(raf);start=performance.now();raf=requestAnimationFrame(frame);}});})();
 </script>
 
-</body>
+<script>
+(()=>{
+ const storageKey='mon-univers-shortcut-bubbles-v1';
+ const definitions=[
+  {id:'nave',label:'NAVE',icon:'◉',href:'navigateur.html'},
+  {id:'cloud',label:'Mon Nuage',icon:'☁',href:'https://mon-nuage.rodolphetorrestirado.com/',launch:true},
+  {id:'apps',label:'Mes applications',icon:'▦',href:'applications.html'},
+  {id:'tools',label:'Mes outils',icon:'✧',href:'outils.html'},
+  {id:'account',label:'Mon compte',icon:'◉',href:'comptes.html'},
+  {id:'management',label:'Ma Gestion Web',icon:'⌘',href:'https://ma-gestion-web.rodolphetorrestirado.com/',launch:true},
+  {id:'music',label:'Ma Musique',icon:'♫',href:'applications.html'},
+  {id:'gopro',label:'GoPro',icon:'➤',href:'https://go-pro.rodolphetorrestirado.com/'},
+  {id:'healer',label:'Guérisseur de l’Âme',icon:'✿',href:'https://guerisseur-de-lame.rodolphetorrestirado.com/'},
+  {id:'creative',label:'Espace Créatif',icon:'✧',href:'https://espace-creatif.rodolphetorrestirado.com/'}
+ ];
+ const tray=document.getElementById('shortcut-bubbles');
+ const editor=document.getElementById('bubble-editor');
+ const toggle=document.getElementById('bubble-editor-toggle');
+ const status=document.getElementById('bubble-editor-status');
+ if(!tray||!editor||!toggle)return;
+ let selected=['nave','cloud','apps'];
+ try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(Array.isArray(saved))selected=saved.filter(id=>definitions.some(item=>item.id===id)).slice(0,10);}catch{}
+ const render=()=>{
+  tray.replaceChildren();
+  definitions.filter(item=>selected.includes(item.id)).forEach(item=>{
+   const link=document.createElement('a');link.className='shortcut-bubble'+(item.launch?' launch-link':'');link.href=item.href;
+   if(item.launch){link.target='_blank';link.rel='noopener noreferrer';}
+   const icon=document.createElement('span');icon.className='bubble-icon';icon.textContent=item.icon;
+   const label=document.createElement('span');label.textContent=item.label;
+   link.append(icon,label);tray.append(link);
+  });
+  tray.hidden=selected.length===0;
+  document.querySelectorAll('[data-bubble-choice]').forEach(input=>input.checked=selected.includes(input.dataset.bubbleChoice));
+ };
+ const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify(selected));if(status)status.textContent='✓ Tes bulles sont enregistrées.';}catch{if(status)status.textContent='Enregistrement impossible sur cet appareil.';}render();};
+ toggle.addEventListener('click',()=>{const open=editor.hidden;editor.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'− Fermer les bulles':'＋ Ajouter des bulles à l’écran';});
+ document.querySelectorAll('[data-bubble-choice]').forEach(input=>input.addEventListener('change',()=>{
+  const id=input.dataset.bubbleChoice;
+  if(input.checked){if(selected.length>=10){input.checked=false;if(status)status.textContent='Tu peux afficher jusqu’à 10 bulles.';return;}if(!selected.includes(id))selected.push(id);}
+  else selected=selected.filter(value=>value!==id);
+  persist();
+ }));
+ render();
+})();
+</script></body>
 </html>
