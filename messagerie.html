@@ -304,7 +304,46 @@ body:after{opacity:.55!important;background:radial-gradient(ellipse at 25% 35%,r
 .nav-access-orb{background:radial-gradient(circle at 30% 25%,#fff,#d5c4ed 48%,#df9acb 85%)!important;box-shadow:0 0 12px rgba(178,143,205,.3),inset 0 1px 3px #fff!important}
 @media(prefers-reduced-motion:reduce){body:before{animation:none!important}}
 
-.signature-heading{margin:22px 0 4px;color:#6d5790;font-size:15px}.signature-editor{padding:14px;border:1px solid rgba(190,165,215,.25);border-radius:16px;background:rgba(255,255,255,.16)}.signature-editor #save-signature{justify-self:start}.signature-editor img[hidden]{display:none}@media(max-width:650px){.signature-editor{padding:10px}}\n</style>
+.signature-heading{margin:22px 0 4px;color:#6d5790;font-size:15px}.signature-editor{padding:14px;border:1px solid rgba(190,165,215,.25);border-radius:16px;background:rgba(255,255,255,.16)}.signature-editor #save-signature{justify-self:start}.signature-editor img[hidden]{display:none}@media(max-width:650px){.signature-editor{padding:10px}}\n
+/* VERRE TRANSLUCIDE — SURFACES INTERNES DE LA MESSAGERIE */
+.layout,.rail,.workspace,.empty,.empty-inner{background-color:transparent!important}
+.rail,.workspace{
+ background:rgba(255,255,255,.105)!important;
+ border:1px solid rgba(255,255,255,.66)!important;
+ -webkit-backdrop-filter:blur(30px) saturate(175%)!important;
+ backdrop-filter:blur(30px) saturate(175%)!important;
+ box-shadow:0 20px 58px rgba(104,91,157,.12),inset 0 1px 0 rgba(255,255,255,.62),inset 0 -1px 0 rgba(194,157,225,.12)!important;
+}
+.search,.toolbar,.mailbox-choice,.folder.active,.add-folder,.rail-foot,
+.provider,.future,.soft,.top-btn,.setting-row,.signature-editor{
+ background:rgba(255,255,255,.075)!important;
+ border-color:rgba(255,255,255,.48)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(175%)!important;
+ backdrop-filter:blur(22px) saturate(175%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.32)!important;
+}
+.folder{background:transparent!important}
+.folder.active,.mailbox-choice.active{
+ background:linear-gradient(110deg,rgba(255,220,244,.23),rgba(213,211,255,.23))!important;
+ border-color:rgba(203,157,225,.58)!important;
+}
+.modal-backdrop{background:rgba(74,62,111,.10)!important;backdrop-filter:blur(5px)!important}
+.modal{
+ background:rgba(255,255,255,.24)!important;
+ border:1px solid rgba(255,255,255,.72)!important;
+ -webkit-backdrop-filter:blur(34px) saturate(185%)!important;
+ backdrop-filter:blur(34px) saturate(185%)!important;
+ box-shadow:0 28px 90px rgba(73,61,119,.18),inset 0 1px 0 rgba(255,255,255,.58)!important;
+}
+.form-grid input,.form-grid select,.form-grid textarea{
+ background:rgba(255,255,255,.16)!important;
+ border-color:rgba(255,255,255,.52)!important;
+ -webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;
+}
+.modal-status,.toast{backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}
+@media(max-width:650px){.rail,.workspace{background:rgba(255,255,255,.105)!important}}
+
+</style>
 </head>
 <body>
 <main class="shell">
