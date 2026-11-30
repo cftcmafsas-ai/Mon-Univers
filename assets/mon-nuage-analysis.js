@@ -51,6 +51,10 @@ async function saveAllSettings(){
  }catch(error){if(status)status.textContent='Échec de l’enregistrement : '+error.message;}
  finally{saveButton.disabled=false;saveButton.textContent=original;}
 }
+const markSettingsDirty=()=>{if(status)status.textContent='Modifications en attente · cliquez sur « Enregistrer mes paramètres » pour les conserver.';};
+settingFields.forEach(([id])=>$(id)?.addEventListener('change',markSettingsDirty));
+$('scan-frequency')?.addEventListener('change',markSettingsDirty);
+document.querySelectorAll('[data-theme-choice]').forEach(button=>button.addEventListener('click',markSettingsDirty));
 saveButton?.addEventListener('click',saveAllSettings);
 void loadSavedSettings();
 
