@@ -133,7 +133,7 @@ async function load(){
  else if(!devices?.length){$('devices').innerHTML='<div class="empty">Aucun boîtier SMB enregistré pour le moment.</div>';}
  else{$('devices').innerHTML=devices.map(d=>'<article class="device"><div><strong>'+escapeHtml(d.label)+'</strong><small>'+escapeHtml(d.protocol==='smb'?(d.host+' / '+d.share_name+' · Port '+d.port):'Import depuis cet appareil')+' · '+escapeHtml(d.root_path)+'</small></div><span class="status">'+(d.connection_status==='online'?'Connecté':'À configurer')+'</span></article>').join('');}
  if(jobError){$('jobs').textContent='Historique indisponible : '+displayError(jobError);}
- else if(jobs?.length){$('jobs').innerHTML=jobs.map(j=>'<article class="device"><div><strong>'+escapeHtml(j.direction.replaceAll('_',' → '))+'</strong><small>'+escapeHtml(j.status==='needs_review'?'À vérifier':j.status==='completed'?'Terminé':j.status==='copying'?'Transfert en cours':j.status==='scanning'?'Analyse en cours':j.status)+' · '+j.files_scanned+' analysés · '+j.files_added+' indexés · '+j.duplicates_found+' doublons · '+j.conflicts_found+' conflits · '+formatBytes(j.bytes_transferred||0)+(j.error_message?' · '+escapeHtml(displayError(j.error_message)):'')+'</small></div></article>').join('');}
+ else if(jobs?.length){$('jobs').innerHTML=jobs.map(j=>'<article class="device"><div><strong>'+escapeHtml(formatJobDirection(j.direction))+'</strong><small>'+escapeHtml(formatJobStatus(j.status))+' · '+j.files_scanned+' analysés · '+j.files_added+' indexés · '+j.duplicates_found+' doublons · '+j.conflicts_found+' conflits · '+formatBytes(j.bytes_transferred||0)+(j.error_message?' · '+escapeHtml(displayError(j.error_message)):'')+'</small></div></article>').join('');}
  if(fileError||replicaError){$('file-inventory').innerHTML='<div class="empty error">Impossible de charger l’inventaire : '+escapeHtml(displayError(fileError||replicaError))+'</div>';indexedFiles=[];}
  else{
   const cloudMap=new Map((replicas||[]).filter(r=>r.target==='cloud'&&r.bucket_id&&r.object_path).map(r=>[r.file_id,r]));
@@ -171,6 +171,8 @@ async function uploadSelectedFile(bucketName,objectPath,file,onProgress){
   }).catch(reject);
  });
 }
+function formatJobDirection(value){const labels={device_to_cloud:'Appareil vers stockage central',cloud_to_device:'Stockage central vers appareil',smb_to_cloud:'Boîtier SSD vers stockage central',cloud_to_smb:'Stockage central vers boîtier SSD'};return labels[value]||'Synchronisation';}
+function formatJobStatus(value){const labels={needs_review:'À vérifier',completed:'Terminé',copying:'Transfert en cours',scanning:'Analyse en cours',queued:'En attente',pending:'En attente',running:'En cours',failed:'Échec',cancelled:'Interrompu'};return labels[value]||'État à vérifier';}
 function formatBytes(bytes){if(!Number.isFinite(Number(bytes))||Number(bytes)<=0)return '0 octet';const units=['octets','Ko','Mo','Go','To'];let n=Number(bytes),i=0;while(n>=1024&&i<units.length-1){n/=1024;i++;}return n.toLocaleString('fr-FR',{maximumFractionDigits:1})+' '+units[i];}
 async function loadVersions(){
  const el=$('version-list');
