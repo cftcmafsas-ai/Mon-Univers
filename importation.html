@@ -236,6 +236,7 @@ $("scan-form").addEventListener("submit",async e=>{
   const bucket=appSlug==="mon-nuage"?"mon-nuage-private":"ma-gestion-web-private";
   const fileByPath=new Map(selected.map(file=>[(file.webkitRelativePath||file.name).replaceAll("\\","/"),file]));
   let uploadedCount=0,failedCount=Number(result.errors||0),conflictCount=Number(result.conflicts||0),bytesTransferred=0;
+  const uploadErrors=[];
   const candidates=result.upload_candidates||[];
   for(let i=0;i<candidates.length;i++){
    const candidate=candidates[i],file=fileByPath.get(candidate.path);
@@ -243,7 +244,9 @@ $("scan-form").addEventListener("submit",async e=>{
    setScanStatus("Classement "+(candidate.category||"du fichier")+" · transfert "+(i+1)+" / "+candidates.length+" — "+candidate.name);
    const objectPath=user.id+"/"+(candidate.storage_path||candidate.path);
    const storage=supabase.storage.from(bucket);
-   const upload=await uploadSelectedFile(bucket,objectPath,file,percent=>setScanStatus("Transfert reprenable "+percent+" % · "+candidate.name));
+   let upload;
+   try{upload=await uploadSelectedFile(bucket,objectPath,file,percent=>setScanStatus("Transfert reprenable "+percent+" % · "+candidate.name));}
+   catch(uploadError){failedCount++;uploadErrors.push(candidate.name+": "+(uploadError?.message||"transfert interrompu"));continue;}
    let verified=false;
    if(candidate.sha256){
     // Full integrity check: download and compare SHA-256 for files up to 64 MiB.
@@ -278,7 +281,7 @@ $("scan-form").addEventListener("submit",async e=>{
    uploadedCount++;bytesTransferred+=file.size;
   }
   const finalStatus=failedCount||conflictCount?"needs_review":"completed";
-  const {error:jobUpdateError}=await supabase.from("storage_sync_jobs").update({status:finalStatus,bytes_transferred:bytesTransferred,completed_at:new Date().toISOString(),summary:{source:"local_browser_folder",app_slug:appSlug,uploaded_and_verified:uploadedCount,failed:failedCount,conflicts:conflictCount,duplicates:result.duplicate_candidates||0,verification:"SHA-256 pour les fichiers jusqu'à 64 Mo ; taille pour les fichiers plus volumineux."}}).eq("id",result.job_id).eq("owner_id",user.id);
+  const {error:jobUpdateError}=await supabase.from("storage_sync_jobs").update({status:finalStatus,bytes_transferred:bytesTransferred,completed_at:new Date().toISOString(),summary:{source:"local_browser_folder",app_slug:appSlug,uploaded_and_verified:uploadedCount,failed:failedCount,conflicts:conflictCount,duplicates:result.duplicate_candidates||0,verification:"SHA-256 pour les fichiers jusqu'à 64 Mo ; taille pour les fichiers plus volumineux.",upload_errors:uploadErrors}}).eq("id",result.job_id).eq("owner_id",user.id);
   if(jobUpdateError)throw jobUpdateError;
   setScanStatus("Terminé : "+uploadedCount+" fichiers transférés et vérifiés, "+(result.duplicate_candidates||0)+" doublons évités, "+conflictCount+" conflits, "+failedCount+" transferts à contrôler. Les fichiers d'origine n'ont pas été supprimés.","success");
   picker.value="";await load();
