@@ -97,7 +97,7 @@ async function load(){
  else if(!devices?.length){$('devices').innerHTML='<div class="empty">Aucun boîtier SMB enregistré pour le moment.</div>';}
  else{$('devices').innerHTML=devices.map(d=>'<article class="device"><div><strong>'+escapeHtml(d.label)+'</strong><small>'+escapeHtml(d.protocol==='smb'?(d.host+' / '+d.share_name+' · Port '+d.port):'Import depuis cet appareil')+' · '+escapeHtml(d.root_path)+'</small></div><span class="status">'+(d.connection_status==='online'?'Connecté':'À configurer')+'</span></article>').join('');}
  if(jobError){$('jobs').textContent='Historique indisponible : '+jobError.message;}
- else if(jobs?.length){$('jobs').innerHTML=jobs.map(j=>'<article class="device"><div><strong>'+escapeHtml(j.direction.replaceAll('_',' → '))+'</strong><small>'+escapeHtml(j.status==='needs_review'?'À vérifier':j.status==='completed'?'Terminé':j.status)+' · '+j.files_scanned+' analysés · '+j.files_added+' indexés · '+j.duplicates_found+' doublons · '+j.conflicts_found+' conflits</small></div></article>').join('');}
+ else if(jobs?.length){$('jobs').innerHTML=jobs.map(j=>'<article class="device"><div><strong>'+escapeHtml(j.direction.replaceAll('_',' → '))+'</strong><small>'+escapeHtml(j.status==='needs_review'?'À vérifier':j.status==='completed'?'Terminé':j.status==='copying'?'Transfert en cours':j.status==='scanning'?'Analyse en cours':j.status)+' · '+j.files_scanned+' analysés · '+j.files_added+' indexés · '+j.duplicates_found+' doublons · '+j.conflicts_found+' conflits</small></div></article>').join('');}
 }
 $('device-form').addEventListener('submit',async e=>{
  e.preventDefault();if(!user){status('Connecte-toi à Mon Univers avant de continuer.','error');return;}
@@ -141,7 +141,7 @@ $("scan-form").addEventListener("submit",async e=>{
   const {data:result,error}=await supabase.functions.invoke("storage-sync-manifest",{body:{device_id:device.id,app:appSlug,direction:"device_to_cloud",files:manifest}});
   if(error)throw error;
   const bucket=appSlug==="mon-nuage"?"mon-nuage-private":"ma-gestion-web-private";
-  const fileByPath=new Map(selected.map(file=>[(file.webkitRelativePath||file.name).replaceAll("\\\\","/"),file]));
+  const fileByPath=new Map(selected.map(file=>[(file.webkitRelativePath||file.name).replaceAll("\\","/"),file]));
   let uploadedCount=0,failedCount=0,conflictCount=Number(result.conflicts||0),bytesTransferred=0;
   const candidates=result.upload_candidates||[];
   for(let i=0;i<candidates.length;i++){
