@@ -411,15 +411,45 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 
 
 .page-shell{max-width:1180px;margin:0 auto;padding:28px 22px 60px}.page-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.page-top a{display:inline-flex;align-items:center;gap:9px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:11px 16px;color:var(--text);background:var(--surface)}.page-top small{display:block;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.page-top h1{margin:5px 0 0;font-size:clamp(25px,4vw,38px)}.page-intro{color:var(--muted);margin:0 0 24px}.page-shell #applications,.page-shell #comptes{margin-top:0!important}.page-shell .apps,.page-shell .account-grid{margin-top:18px}
-</style></head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div><small>Mon Univers · Espace personnel</small><h1>Mes applications et mes sites</h1></div><a href="index.html">← Retour à Mon Univers</a></header><p class="page-intro">Retrouvez vos six espaces numériques. Chaque espace s’ouvre dans un nouvel onglet pour vous permettre de revenir ici facilement.</p><section id="applications">
+</style></head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div><small>Mon Univers · Espace personnel</small><h1>Mes applications et mes sites</h1></div><a href="index.html">← Retour à Mon Univers</a></header><p class="page-intro">Retrouvez vos six espaces numériques. Les quatre applications centrales s’ouvrent avec votre session Mon Univers, sans seconde connexion.</p><section id="applications">
   <div class="section-head"><div><h2>Mes applications et mes sites</h2><p>Tous vos sites et applications, regroupés au même endroit.</p></div></div>
   <div class="apps">
-    <a class="app app-link launch-link" href="https://mon-nuage.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Vos fichiers, votre espace de stockage et votre bibliothèque Mes Documents.</p><div class="status"><i class="dot"></i>Accéder à Mon Nuage</div></a>
-    <a class="app app-link launch-link" href="https://ma-gestion-web.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre outil de gestion et de suivi web.</p><div class="status"><i class="dot"></i>Accéder à Ma Gestion Web</div></a>
-    <a class="app app-link launch-link" href="https://cftcmafsas-ai.github.io/Go-Pro/" target="_blank" rel="noopener noreferrer"><div class="app-icon">◆</div><h3>GoPro</h3><p>Votre espace professionnel.</p><div class="status"><i class="dot"></i>Accéder à GoPro</div></a>
-    <a class="app app-link launch-link" href="https://guerisseur-dame.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">✿</div><h3>Guérisseur de l’Âme</h3><p>Votre site et votre espace d’accompagnement.</p><div class="status"><i class="dot"></i>Accéder à Guérisseur de l’Âme</div></a>
-    <a class="app app-link launch-link" href="https://espace-creatif.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre environnement de création.</p><div class="status"><i class="dot"></i>Accéder à Espace Créatif</div></a>
-    <a class="app app-link launch-link" href="https://mon-espace-musique.rodolphetorres.workers.dev/" target="_blank" rel="noopener noreferrer" target="_blank" rel="noopener noreferrer"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace d’écoute et vos bibliothèques musicales.</p><div class="status"><i class="dot"></i>Accéder directement à Ma Musique</div></a>
+    <a class="app app-link launch-link" href="https://mon-nuage.rodolphetorrestirado.com/home.html" data-central-app="mon-nuage" target="_blank" rel="noopener noreferrer"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Votre espace personnel, vos fichiers et vos documents.</p><div class="status"><i class="dot"></i>Accéder à Mon Nuage</div></a>
+    <a class="app app-link launch-link" href="https://ma-gestion-web.rodolphetorrestirado.com/login.html" data-central-app="ma-gestion-web" target="_blank" rel="noopener noreferrer"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre outil de gestion et de suivi web.</p><div class="status"><i class="dot"></i>Accéder à Ma Gestion Web</div></a>
+    <a class="app app-link launch-link" href="https://go-pro.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">◆</div><h3>GoPro</h3><p>Votre espace professionnel.</p><div class="status"><i class="dot"></i>Accéder à GoPro</div></a>
+    <a class="app app-link launch-link" href="https://guerisseur-de-lame.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">✿</div><h3>Guérisseur de l’Âme</h3><p>Votre site et votre espace d’accompagnement.</p><div class="status"><i class="dot"></i>Accéder à Guérisseur de l’Âme</div></a>
+    <a class="app app-link launch-link" href="https://espace-creatif.rodolphetorrestirado.com/index.html" data-central-app="espace-creatif" target="_blank" rel="noopener noreferrer"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre environnement de création.</p><div class="status"><i class="dot"></i>Accéder à Espace Créatif</div></a>
+    <a class="app app-link launch-link" href="https://mon-espace-musique.rodolphetorrestirado.com/index.html" data-central-app="ma-musique" target="_blank" rel="noopener noreferrer"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace d’écoute et vos bibliothèques musicales.</p><div class="status"><i class="dot"></i>Accéder directement à Ma Musique</div></a>
   </div>
 </section>
-</main><script>try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v1')||'dark'}catch(e){}</script></body></html>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v1')||'dark'}catch(e){}
+(()=>{
+ const client=window.supabase.createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const paths={'mon-nuage':'/home.html','ma-gestion-web':'/login.html','ma-musique':'/index.html','espace-creatif':'/index.html'};
+ document.querySelectorAll('[data-central-app]').forEach(link=>{
+  link.addEventListener('click',async event=>{
+   event.preventDefault();
+   const app=link.dataset.centralApp,targetPath=paths[app];
+   const tab=window.open('about:blank','_blank');
+   if(!tab){alert('Autorise les fenêtres contextuelles pour ouvrir cette application.');return;}
+   try{
+    tab.document.title='Connexion sécurisée à Mon Univers';
+    tab.document.body.innerHTML='<p style="font:16px system-ui;padding:24px">Connexion sécurisée à Mon Univers…</p>';
+    const {data:sessionData,error:sessionError}=await client.auth.getSession();
+    if(sessionError||!sessionData.session)throw sessionError||new Error('Ta session Mon Univers a expiré. Reconnecte-toi.');
+    const {data,error}=await client.functions.invoke('create-app-session',{body:{app}});
+    if(error)throw error;
+    if(!data?.target||!data?.token_hash)throw new Error('Le transfert sécurisé n’a pas été confirmé.');
+    const destination=data.target+targetPath+'#token_hash='+encodeURIComponent(data.token_hash)+'&type=email';
+    tab.location.replace(destination);
+   }catch(error){
+    tab.close();
+    alert('Ouverture impossible : '+(error.message||'réessaie depuis Mon Univers.'));
+   }
+  });
+ });
+})();
+</script></body></html>
