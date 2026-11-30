@@ -82,3 +82,6 @@ La page `importation.html` affiche désormais les fichiers indexés récemment, 
 Les conflits en attente sont présentés séparément avec le chemin et les empreintes disponibles. L'action « Marquer comme examiné » ferme uniquement le signalement en le passant à `dismissed` ; elle ne supprime, ne déplace, ne renomme et n'écrase aucun fichier. Les décisions qui impliqueraient de remplacer une version ou de conserver deux copies nécessitent encore un véritable flux de résolution et de vérification des octets.
 
 Les historiques affichent le nombre de fichiers analysés, indexés, les doublons, les conflits, les octets transférés et les erreurs éventuelles. Les vues restent limitées aux données du compte connecté par les politiques RLS.
+
+
+Un contrôle manuel des copies cloud est également disponible depuis cette page : il vérifie la présence de l'objet dans son bucket privé et compare sa taille à celle enregistrée. Il peut marquer une réplique comme vérifiée, obsolète (taille différente) ou en erreur. Ce contrôle ne remplace pas encore une vérification SHA-256 périodique de tous les objets ; il ne modifie et ne supprime jamais les fichiers.
