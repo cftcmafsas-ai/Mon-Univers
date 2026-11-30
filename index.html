@@ -470,7 +470,7 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
  .shortcut-bubble{max-width:42vw;font-size:8px;padding-right:6px}
  .command-hero{min-height:490px}
 }
-@media(prefers-reduced-motion:reduce){.shortcut-bubbles{display:none}}
+/* Les bulles restent visibles même si le téléphone limite les animations système. */
 
 /* V10 — alignement strict du cockpit sur la largeur réelle des mobiles */
 @media(max-width:700px){
@@ -493,6 +493,18 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
  .hero-copy h1{font-size:27px}
  .dash-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+ /* V11 — animations immersives actives même si Android réduit les mouvements système */
+ @media(prefers-reduced-motion:reduce){
+  .shortcut-bubbles{display:block!important}
+  #cockpit .command-hero .holo-stage .holo-core{animation:coreFloat 3.5s ease-in-out infinite,coreRadiance 2.4s ease-in-out infinite!important}
+  #cockpit .command-hero .holo-stage .holo-core:before{animation:coreRing 10s linear infinite!important}
+  #cockpit .command-hero .holo-stage .holo-core:after{animation:ringSpin 12s linear infinite!important}
+  #cockpit .command-hero .holo-stage .holo-orbit{animation:ringSpin 14s linear infinite!important}
+  #cockpit .command-hero .holo-stage:before,#cockpit .command-hero .holo-stage:after{animation:holoPulse 3.2s ease-in-out infinite!important}
+  #cockpit .command-hero .holo-stage .holo-point{animation:pointBlink 1.8s ease-in-out infinite!important}
+ }
+
 </style></head>
 <body>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
@@ -894,7 +906,7 @@ document.addEventListener('click',async event=>{
   startOrbit();
  };
  const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify(selected));if(status)status.textContent='✓ Vos bulles sont enregistrées.';}catch{if(status)status.textContent='Enregistrement impossible sur cet appareil.';}render();};
- const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const reduceMotion=false; // Mon Univers conserve ses animations immersives sur mobile.
  let orbitStart=performance.now(),orbitFrame=0;
  function positionBubbles(now=performance.now()){
   const bubbles=[...tray.querySelectorAll('.shortcut-bubble')];if(!bubbles.length)return;
