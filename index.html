@@ -472,6 +472,27 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
 }
 @media(prefers-reduced-motion:reduce){.shortcut-bubbles{display:none}}
 
+/* V10 — alignement strict du cockpit sur la largeur réelle des mobiles */
+@media(max-width:700px){
+ html,body{width:100%;max-width:100%;overflow-x:clip}
+ .shell{width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding-left:12px;padding-right:12px}
+ #cockpit,.control-shell,.control-main,.command-hero,.command-bar,.dash-grid{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+ .control-shell{grid-template-columns:minmax(0,1fr)}
+ .control-main{grid-column:1;overflow:visible}
+ .command-hero{grid-template-columns:minmax(0,1fr);padding-left:16px;padding-right:16px;gap:8px}
+ .hero-copy,.hero-copy h1,.hero-copy p,.hero-kpis{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .hero-copy h1{font-size:clamp(27px,7.2vw,34px);letter-spacing:-.8px;line-height:1.12}
+ .hero-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero-kpi{min-width:0;width:100%;box-sizing:border-box}
+ .holo-stage{width:100%;min-width:0}
+ .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:390px){
+ .shell{padding-left:9px;padding-right:9px}
+ .command-hero{padding-left:13px;padding-right:13px}
+ .hero-copy h1{font-size:27px}
+ .dash-grid{grid-template-columns:minmax(0,1fr)}
+}
 </style></head>
 <body>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
