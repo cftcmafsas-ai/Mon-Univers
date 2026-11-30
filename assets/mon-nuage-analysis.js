@@ -6,6 +6,54 @@ const LEGACY_KEY='sb_publishable_MNA_y086hJoleBjry7sm1Q_Mt0yNAnv';
 const central=createClient(CENTRAL_URL,CENTRAL_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 const status=$('cloud-settings-status');
+
+const saveButton=$('save-cloud-settings');
+const settingFields=[
+ ['scan-photos','photo_duplicates_enabled'],
+ ['scan-contacts','contact_duplicates_enabled'],
+ ['scan-files','file_duplicates_enabled'],
+ ['scan-orphans','orphaned_storage_enabled'],
+ ['auto-photos','auto_scan_photos'],
+ ['auto-contacts','auto_scan_contacts'],
+ ['auto-files','auto_scan_files']
+];
+async function loadSavedSettings(){
+ try{
+  const {data:{session:active}}=await central.auth.getSession();
+  if(!active?.user){if(status)status.textContent='Connectez-vous pour charger et enregistrer vos paramètres personnels.';return;}
+  const {data,error}=await central.from('mon_nuage_analysis_settings').select('*').eq('user_id',active.user.id).maybeSingle();
+  if(error)throw error;
+  if(!data)return;
+  for(const [id,column] of settingFields){const input=$(id);if(input)input.checked=data[column]!==false;}
+  if($('scan-frequency'))$('scan-frequency').value=data.scan_frequency||'manual';
+  if(status)status.textContent='Vos paramètres enregistrés ont été chargés.';
+ }catch(error){if(status)status.textContent='Chargement des paramètres impossible : '+error.message;}
+}
+async function saveAllSettings(){
+ if(!saveButton)return;
+ const original=saveButton.textContent;saveButton.disabled=true;saveButton.textContent='Enregistrement…';
+ if(status)status.textContent='Enregistrement de vos préférences…';
+ try{
+  const {data:{session:active},error:sessionError}=await central.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!active?.user)throw Error('Connectez-vous à Mon Univers pour enregistrer vos paramètres.');
+  const values={user_id:active.user.id,updated_at:new Date().toISOString(),scan_frequency:$('scan-frequency')?.value||'manual'};
+  for(const [id,column] of settingFields)values[column]=!!$(id)?.checked;
+  const {data:existing,error:readError}=await central.from('mon_nuage_analysis_settings').select('user_id').eq('user_id',active.user.id).maybeSingle();
+  if(readError)throw readError;
+  const result=existing
+   ?await central.from('mon_nuage_analysis_settings').update(values).eq('user_id',active.user.id).select('user_id').maybeSingle()
+   :await central.from('mon_nuage_analysis_settings').insert(values).select('user_id').single();
+  if(result.error)throw result.error;
+  const themeSaved=window.__monUniversTheme?.save?.();
+  if(themeSaved===false)throw Error('Les préférences de thème ne peuvent pas être conservées sur cet appareil.');
+  if(status)status.textContent='✓ Tous vos paramètres ont bien été enregistrés. Vous pourrez les retrouver lors de votre prochaine visite.';
+ }catch(error){if(status)status.textContent='Échec de l’enregistrement : '+error.message;}
+ finally{saveButton.disabled=false;saveButton.textContent=original;}
+}
+saveButton?.addEventListener('click',saveAllSettings);
+void loadSavedSettings();
+
 const bridgeUrl=LEGACY_URL+'/functions/v1/mon-nuage-bridge';
 let stopped=false;
 async function session(){const {data,error}=await central.auth.getSession();if(error||!data.session?.user)throw Error('Connecte-toi à Mon Univers pour lancer les analyses.');return data.session;}
