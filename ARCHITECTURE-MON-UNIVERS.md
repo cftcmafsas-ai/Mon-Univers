@@ -37,6 +37,15 @@ Mon Univers est l'unique infrastructure centrale de données et de fonctionnemen
 
 Les espaces restent séparés logiquement et par autorisations : une application ne doit jamais accéder aux données d'une autre. Cette séparation logique ne crée pas quatre infrastructures autonomes : tout réside dans le projet central Mon Univers.
 
+
+## Paramètres centraux Mon Univers
+
+Les préférences générales de Mon Univers sont conservées dans `public.mon_univers_settings`, séparément des quatre espaces applicatifs. Une ligne par utilisateur contient un objet JSON `preferences` et un horodatage `updated_at`. La table est protégée par RLS : chaque utilisateur authentifié ne peut lire, créer, modifier ou supprimer que sa propre ligne. Le thème du centre de contrôle est le premier réglage raccordé à ce stockage ; les réglages détaillés du NAS, de NAVE et des applications restent à raccorder et ne doivent pas être présentés comme opérationnels avant leurs tests.
+
+Les sources des fonctions Edge déployées doivent être versionnées dans `supabase/functions/` et rester synchronisées avec les versions actives du projet central :
+- `create-app-session` : ouverture de session inter-applications, vérification de l'utilisateur et de son droit d'accès ;
+- `storage-sync-manifest` : inventaire central des fichiers, détection des doublons et conflits avant transfert.
+
 ## Règles non négociables
 
 1. Un seul projet Supabase central : `lsvfgknxxbhpsgptfxwt`.
