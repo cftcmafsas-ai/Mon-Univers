@@ -18,7 +18,16 @@ body[data-theme="light"] .hero{background:radial-gradient(circle at 85% 45%,#e37
 @media(max-width:520px){.shell{padding:18px 14px 42px}.hero{padding:25px 20px}.hero p{max-width:100%}.orb{width:120px;height:120px;right:-30px;top:28px;transform:none;opacity:.3}.grid{gap:10px}.tool{padding:15px;min-height:195px}.tool.featured{min-height:220px}.tool h3{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
-</head>
+<style>
+body[data-scope="personal"]{--scope:#ff8fce;--scope2:#a88bff}
+body[data-scope="personal"] .hero{border-color:#f58bd766;background:radial-gradient(circle at 85% 45%,#ef80c936,transparent 28%),linear-gradient(120deg,#321b46,#261b4a 70%,#3b1d50)}
+body[data-scope="personal"] .tool:before{background:linear-gradient(90deg,transparent,#ff8fce,#a88bff,transparent)}
+body[data-scope="personal"] .tool:hover{border-color:#ff8fce99;box-shadow:0 18px 42px #0006,0 0 25px #f27bc522}
+body[data-scope="professional"]{--scope:#baff59;--scope2:#00f58a}
+body[data-scope="professional"] .hero{border-color:#62a87988;background:radial-gradient(circle at 85% 45%,#baff5930,transparent 28%),linear-gradient(120deg,#102c20,#123d2b 70%,#173b28)}
+body[data-scope="professional"] .tool:before{background:linear-gradient(90deg,transparent,#baff59,#00f58a,transparent)}
+body[data-scope="professional"] .tool:hover{border-color:#baff59aa;box-shadow:0 18px 42px #0006,0 0 25px #baff5922}
+</style></head>
 <body data-theme="dark">
 <main class="shell">
 <header class="top"><div><div class="eyebrow">Mon Univers · Espace central</div><strong>Votre boîte à outils numérique</strong></div><div class="controls"><button class="theme" id="theme" type="button">☀ Mode clair</button><a class="back" href="index.html">← Mon Univers</a></div></header>
@@ -42,6 +51,6 @@ body[data-theme="light"] .hero{background:radial-gradient(circle at 85% 45%,#e37
 <footer class="footer">Mon Univers · Les services externes s’ouvrent dans un nouvel onglet. Le navigateur Internet est accessible. Les fonctions avancées du navigateur Android autonome restent à développer.</footer>
 </main>
 <script>
-(()=>{const key='mon-univers-theme-v1';let theme='dark';try{theme=localStorage.getItem(key)||'dark'}catch(e){}const b=document.body,btn=document.getElementById('theme');function set(v){theme=v==='light'?'light':'dark';b.dataset.theme=theme;btn.textContent=theme==='light'?'☾ Mode sombre':'☀ Mode clair';try{localStorage.setItem(key,theme)}catch(e){}}set(theme);btn.addEventListener('click',()=>set(theme==='dark'?'light':'dark'));})();
+(()=>{const scope=new URLSearchParams(location.search).get('espace');if(scope==='personnel'||scope==='professionnel'){document.body.dataset.scope=scope==='personnel'?'personal':'professional';const eyebrow=document.querySelector('.top .eyebrow');if(eyebrow)eyebrow.textContent=scope==='personnel'?'Mon Nuage · Espace personnel':'Ma Gestion Web · Espace professionnel';const title=document.querySelector('.hero h1');if(title)title.textContent=scope==='personnel'?'Vos outils personnels':'Vos outils professionnels';}const key='mon-univers-theme-v1';let theme='dark';try{theme=localStorage.getItem(key)||'dark'}catch(e){}const b=document.body,btn=document.getElementById('theme');function set(v){theme=v==='light'?'light':'dark';b.dataset.theme=theme;btn.textContent=theme==='light'?'☾ Mode sombre':'☀ Mode clair';try{localStorage.setItem(key,theme)}catch(e){}}set(theme);btn.addEventListener('click',()=>set(theme==='dark'?'light':'dark'));})();
 </script>
 </body></html>
