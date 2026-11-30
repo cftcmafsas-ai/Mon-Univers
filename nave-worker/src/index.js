@@ -4,7 +4,9 @@ const ALLOWED_ORIGINS = new Set([
   "https://mon-univers.rodolphetorrestirado.com",
   "https://www.mon-univers.rodolphetorrestirado.com",
   "https://mon-nuage.rodolphetorrestirado.com",
-  "https://ma-gestion-web.rodolphetorrestirado.com"
+  "https://ma-gestion-web.rodolphetorrestirado.com",
+  "https://mon-espace-musique.rodolphetorrestirado.com",
+  "https://espace-creatif.rodolphetorrestirado.com"
 ]);
 
 let nextCommandId = 0;
