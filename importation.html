@@ -99,7 +99,7 @@ function status(message,kind=''){const el=$('form-status');el.textContent=messag
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function load(){
  const {data,error}=await supabase.auth.getUser();
- if(error||!data?.user){$("devices").innerHTML='<div class="empty">Connecte-toi d’abord à Mon Univers pour configurer ton stockage.</div>';$("device-form").querySelectorAll("input,button").forEach(x=>x.disabled=true);$("scan-form").querySelectorAll("input,select,button").forEach(x=>x.disabled=true);return;}
+ if(error||!data?.user){const prompt='<div class="empty">Connecte-toi d’abord à Mon Univers pour consulter tes fichiers et tes synchronisations.</div>';$("devices").innerHTML=prompt;$("file-inventory").innerHTML=prompt;$("conflict-list").innerHTML=prompt;$("jobs").textContent='Connexion nécessaire.';$("device-form").querySelectorAll("input,button").forEach(x=>x.disabled=true);$("scan-form").querySelectorAll("input,select,button").forEach(x=>x.disabled=true);return;}
  user=data.user;
  const [{data:devices,error:deviceError},{data:jobs,error:jobError},{data:files,error:fileError},{data:replicas,error:replicaError},{data:conflicts,error:conflictError}]=await Promise.all([
   supabase.from('storage_sync_devices').select('id,label,host,share_name,root_path,port,protocol,device_type,connection_status,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}),
@@ -200,8 +200,8 @@ $("scan-form").addEventListener("submit",async e=>{
      const downloadedHash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
      verified=downloadedHash===candidate.sha256;
     }
-   }else{
-    // For large files, check server-side metadata without downloading the full object again.
+   }else if(!upload.error){
+    // For large files, confirm the newly uploaded object exists and has the expected size.
     const info=await storage.info(objectPath);
     verified=!info.error&&Number(info.data?.size)===file.size;
    }
