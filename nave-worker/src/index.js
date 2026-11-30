@@ -64,6 +64,11 @@ function pathOf(request) {
   return pathname.startsWith("/nave-api/") ? pathname.slice("/nave-api".length) : pathname;
 }
 
+function targetIdFrom(value) {
+  if (typeof value === "string") return value;
+  return value?.id || value?.targetId || value?.target?.id || null;
+}
+
 function sessionStub(env, userId) {
   const id = env.SESSIONS.idFromName(userId);
   return env.SESSIONS.get(id);
@@ -96,8 +101,8 @@ async function ensureSession(env, stub) {
   const targets = await env.BROWSER.devtools.listTargets(created.sessionId);
   let page = targets.find(target => target.type === "page");
   if (!page) {
-    const id = await env.BROWSER.devtools.newTarget(created.sessionId, "about:blank");
-    page = { id };
+    const createdTarget = await env.BROWSER.devtools.newTarget(created.sessionId, "about:blank");
+    page = { id: targetIdFrom(createdTarget) };
   }
   state = { sessionId: created.sessionId, targetId: page.id, createdAt: Date.now() };
   await saveState(stub, state);
@@ -212,8 +217,9 @@ async function handleApi(request, env, user) {
     const body = await request.json();
     const action = String(body.action || "");
     if (action === "new-tab") {
-      const id = await env.BROWSER.devtools.newTarget(state.sessionId, "about:blank");
-      state.targetId = id;
+      const createdTarget = await env.BROWSER.devtools.newTarget(state.sessionId, "about:blank");
+      state.targetId = targetIdFrom(createdTarget);
+      if (!state.targetId) return json({ error: "Impossible de créer un nouvel onglet." }, 502);
       await saveState(stub, state);
       return json(await snapshot(env, state));
     }
