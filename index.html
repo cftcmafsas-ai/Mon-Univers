@@ -437,7 +437,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
       <label for="login-password">Mot de passe</label><input id="login-password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required>
       <button type="submit">Se connecter</button><button type="button" class="auth-secondary" id="reset-password">Mot de passe oublié ?</button>
     </form>
-    <div class="notice" id="auth-status" role="status" aria-live="polite" style="margin:0 0 16px"><strong>Compte administrateur :</strong> inscrivez-vous ou connectez-vous pour activer votre espace. Aucun compte n’est encore créé.</div>
+    <div class="notice" id="auth-status" role="status" aria-live="polite" style="margin:0 0 16px">Connectez-vous avec votre adresse e-mail et votre mot de passe, ou créez votre compte.</div>
     <div class="pending">Connexion sécurisée par Supabase. Votre mot de passe n’est jamais enregistré dans cette page.</div>
   </div>
   <div class="auth-card">
@@ -668,12 +668,12 @@ const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publi
 const $=id=>document.getElementById(id);
 const backdrop=$('auth-backdrop'),trigger=$('orbit-access'),close=$('auth-close');
 const loginCard=$('login-form').closest('.auth-card'),signupCard=$('signup-form').closest('.auth-card');
-const loginTab=$('tab-login'),signupTab=$('tab-signup');
+const loginTab=$('tab-login'),signupTab=$('tab-signup');let authenticated=false;
 function showTab(which){const login=which==='login';loginCard.classList.toggle('active',login);signupCard.classList.toggle('active',!login);loginTab.classList.toggle('active',login);signupTab.classList.toggle('active',!login);loginTab.setAttribute('aria-selected',String(login));signupTab.setAttribute('aria-selected',String(!login));}
 function openAuth(which='login'){showTab(which);backdrop.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$(which==='login'?'login-email':'signup-name').focus(),80);}
 function closeAuth(){backdrop.hidden=true;document.body.style.overflow='';}
 loginTab.addEventListener('click',()=>showTab('login'));signupTab.addEventListener('click',()=>showTab('signup'));
-trigger.addEventListener('click',()=>{trigger.dataset.paused='true';openAuth('login')});
+trigger.addEventListener('click',()=>{trigger.dataset.paused='true';if(authenticated){$('cockpit').scrollIntoView({behavior:'smooth',block:'start'});return;}openAuth('login')});
 close.addEventListener('click',closeAuth);
 backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeAuth()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!backdrop.hidden)closeAuth()});
@@ -683,7 +683,7 @@ $('login-form').addEventListener('submit',async e=>{e.preventDefault();const but
 $('signup-form').addEventListener('submit',async e=>{e.preventDefault();const button=$('signup-form').querySelector('button[type=submit]');button.disabled=true;const feedback=$('signup-feedback');feedback.hidden=false;feedback.textContent='Création du compte en cours…';try{const {data,error}=await supabase.auth.signUp({email:$('signup-email').value.trim(),password:$('signup-password').value,options:{emailRedirectTo:location.origin+location.pathname,data:{full_name:$('signup-name').value.trim(),company:$('signup-company').value.trim()}}});if(error)throw error;if(data.session){feedback.textContent='Votre compte est créé. Bienvenue dans Mon Univers.';closeAuth();location.reload();}else{feedback.textContent='Votre demande de création est enregistrée. Consultez votre messagerie pour confirmer votre adresse e-mail, puis revenez vous connecter.';}}catch(err){feedback.textContent='Création impossible : '+(err.message||'veuillez réessayer.');}finally{button.disabled=false;}});
 $('reset-password').addEventListener('click',async()=>{const email=$('login-email').value.trim();if(!email){message('Saisissez votre adresse e-mail pour recevoir le lien de réinitialisation.');return;}message('Envoi du lien de réinitialisation…');const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});message(error?'Envoi impossible : '+error.message:'Si cette adresse correspond à un compte, un lien de réinitialisation vient de lui être envoyé.');});
 const {data:{session}}=await supabase.auth.getSession();
-if(session){backdrop.hidden=true;document.body.style.overflow='';}else{openAuth('login');}
+if(session){authenticated=true;trigger.textContent='Entrer dans mon Univers';backdrop.hidden=true;document.body.style.overflow='';}else{trigger.textContent='Accéder à mon Univers';openAuth('login');}
 </script>
 
 
