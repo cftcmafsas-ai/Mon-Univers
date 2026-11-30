@@ -41,6 +41,17 @@ body[data-theme=light] .settings-savebar{background:#f5f7ff;border-color:#d4def0
  <a href="#general-settings">Paramètres généraux</a><a href="#settings-storage">Stockage et NAS</a><a href="#settings-nave">NAVE</a><a href="#settings-cloud">Mon Nuage</a><a href="#settings-management">Ma Gestion Web</a><a href="#settings-music">Ma Musique</a><a href="#settings-gopro">GoPro</a><a href="#settings-healer">Guérisseur de l’Âme</a><a href="#settings-creative">Espace Créatif</a>
 </nav>
 <section class="panel" id="parametres" style="margin-top:18px"><div id="general-settings"></div><h2>Paramètres généraux de Mon Univers</h2><p>Choisissez l’ambiance visuelle de votre centre de contrôle. Les animations holographiques, les halos et les contours lumineux restent actifs dans les deux modes.</p><div class="theme-options" role="group" aria-label="Choisir le thème de l’interface"><button class="theme-choice" type="button" data-theme-choice="dark" aria-pressed="true">☾ Mode sombre</button><button class="theme-choice" type="button" data-theme-choice="light" aria-pressed="false">☀ Mode clair</button></div><div class="settings-savebar"><button class="cockpit-btn" id="save-cloud-settings" type="button">Enregistrer mes paramètres</button><p id="cloud-settings-status" class="save-status" role="status" aria-live="polite">Modifiez vos préférences puis enregistrez-les.</p></div><p class="theme-description" id="theme-description">Mode sombre sélectionné · ambiance spatiale, contrastes lumineux et reflets holographiques.</p>
+ <section class="app-settings-card" id="settings-identity">
+  <h2>Profil administrateur et entreprise</h2>
+  <p>Votre identité et les informations de votre entreprise sont conservées dans le compte central Mon Univers.</p>
+  <div class="employee-grid">
+   <label class="employee-item"><strong>Nom affiché</strong><input id="profile-full-name" type="text" autocomplete="name" maxlength="160" placeholder="Nom et prénom"></label>
+   <label class="employee-item"><strong>Adresse du compte</strong><input id="profile-email" type="email" readonly aria-readonly="true"></label>
+   <label class="employee-item"><strong>Nom de l’entreprise</strong><input id="organization-name" type="text" maxlength="180" placeholder="Nom de votre entreprise"></label>
+   <label class="employee-item"><strong>Adresse du logo de l’entreprise</strong><input id="organization-logo-url" type="url" inputmode="url" placeholder="https://…"></label>
+  </div>
+  <div class="actions"><button class="cockpit-btn" id="save-identity-settings" type="button">Enregistrer le profil et l’entreprise</button><p class="save-status" id="identity-settings-status" role="status" aria-live="polite">Connexion à Mon Univers requise pour modifier ces informations.</p></div>
+ </section>
  <section class="app-settings-card" id="settings-storage">
   <h2>Stockage central et NAS</h2>
   <p>Les préférences générales sont enregistrées dans la base centrale Mon Univers. Le raccordement du NAS et de ses connexions réseau sera ajouté dans cette rubrique, sans créer de stockage indépendant.</p>
@@ -101,6 +112,7 @@ async function loadCentralPreferences(user) {
     setCloudSettingsStatus('Connectez-vous à Mon Univers pour charger et enregistrer vos paramètres.');
     return;
   }
+  await loadCentralIdentity(user);
   const { data, error } = await supabase.from('mon_univers_settings')
     .select('preferences,updated_at').eq('user_id', user.id).maybeSingle();
   if (error) {
@@ -113,6 +125,59 @@ async function loadCentralPreferences(user) {
   }
   setCloudSettingsStatus(data ? 'Paramètres centraux chargés · dernière mise à jour ' + new Date(data.updated_at).toLocaleString('fr-FR') : 'Aucun réglage central enregistré pour le moment. Vous pouvez enregistrer vos préférences.');
 }
+async function loadCentralIdentity(user) {
+  const identityStatus = document.getElementById('identity-settings-status');
+  const setIdentityStatus = (message, isError=false) => {
+    if (!identityStatus) return;
+    identityStatus.textContent = message;
+    identityStatus.style.color = isError ? '#ffc0cb' : '';
+  };
+  const [profileResult, organizationResult] = await Promise.all([
+    supabase.from('profiles').select('full_name,email').eq('id', user.id).maybeSingle(),
+    supabase.from('organizations').select('id,name,logo_url').eq('owner_id', user.id).maybeSingle()
+  ]);
+  if (profileResult.error || organizationResult.error) {
+    setIdentityStatus('Chargement du profil ou de l’entreprise impossible : ' + (profileResult.error || organizationResult.error).message, true);
+    return;
+  }
+  document.getElementById('profile-full-name').value = profileResult.data?.full_name || '';
+  document.getElementById('profile-email').value = profileResult.data?.email || user.email || '';
+  document.getElementById('organization-name').value = organizationResult.data?.name || '';
+  document.getElementById('organization-logo-url').value = organizationResult.data?.logo_url || '';
+  setIdentityStatus('Profil et entreprise chargés depuis Mon Univers.');
+}
+async function saveCentralIdentity() {
+  const button = document.getElementById('save-identity-settings');
+  const status = document.getElementById('identity-settings-status');
+  const report = (message, isError=false) => { if(status){status.textContent=message;status.style.color=isError?'#ffc0cb':'';} };
+  const {data:authData,error:authError}=await supabase.auth.getUser();
+  if(authError||!authData?.user){report('Connectez-vous à Mon Univers avant de modifier le profil.',true);return;}
+  const user=authData.user;
+  const fullName=document.getElementById('profile-full-name').value.trim();
+  const companyName=document.getElementById('organization-name').value.trim();
+  const logoRaw=document.getElementById('organization-logo-url').value.trim();
+  if(!fullName||!companyName){report('Le nom affiché et le nom de l’entreprise sont obligatoires.',true);return;}
+  let logoUrl=null;
+  if(logoRaw){
+    try{const parsed=new URL(logoRaw);if(parsed.protocol!=='https:')throw new Error();logoUrl=parsed.href;}
+    catch{report('L’adresse du logo doit être une URL HTTPS valide.',true);return;}
+  }
+  button.disabled=true;report('Enregistrement du profil et de l’entreprise…');
+  try{
+    const profileWrite=await supabase.from('profiles').upsert({id:user.id,full_name:fullName,email:user.email||''},{onConflict:'id'});
+    if(profileWrite.error)throw profileWrite.error;
+    const {data:organization,error:organizationReadError}=await supabase.from('organizations').select('id').eq('owner_id',user.id).maybeSingle();
+    if(organizationReadError)throw organizationReadError;
+    const payload={name:companyName,logo_url:logoUrl,updated_at:new Date().toISOString()};
+    const organizationWrite=organization
+      ? await supabase.from('organizations').update(payload).eq('id',organization.id)
+      : await supabase.from('organizations').insert({...payload,owner_id:user.id});
+    if(organizationWrite.error)throw organizationWrite.error;
+    report('Profil et entreprise enregistrés dans Mon Univers.');
+  }catch(error){report('Enregistrement impossible : '+error.message,true);}
+  finally{button.disabled=false;}
+}
+document.getElementById('save-identity-settings')?.addEventListener('click',saveCentralIdentity);
 async function saveCentralPreferences() {
   if (!cloudSettingsButton) return;
   const { data: authData, error: authError } = await supabase.auth.getUser();
