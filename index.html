@@ -584,6 +584,7 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
    <div class="bubble-options">
     <label><input type="checkbox" data-bubble-choice="mon-univers" checked disabled> Mon Univers</label>
     <label><input type="checkbox" data-bubble-choice="nave"> NAVE</label>
+    <label><input type="checkbox" data-bubble-choice="mail" checked disabled> Messagerie</label>
     <label><input type="checkbox" data-bubble-choice="cloud"> Mon Nuage</label>
     <label><input type="checkbox" data-bubble-choice="apps"> Mes applications</label>
     <label><input type="checkbox" data-bubble-choice="tools"> Mes outils</label>
@@ -983,8 +984,8 @@ document.addEventListener('click',async event=>{
  const toggle=document.getElementById('bubble-editor-toggle'),status=document.getElementById('bubble-editor-status');
  if(!tray||!editor||!toggle)return;
  if(tray.parentElement!==document.body)document.body.appendChild(tray);
- const normalize=value=>['mon-univers',...(Array.isArray(value)?value:[]).filter(id=>id!=='mon-univers'&&definitions.some(item=>item.id===id))].filter((id,index,all)=>all.indexOf(id)===index).slice(0,10);
- let selected=['mon-univers','nave','cloud','apps'],legacySelection=null;
+ const normalize=value=>['mon-univers','mail',...(Array.isArray(value)?value:[]).filter(id=>id!=='mon-univers'&&id!=='mail'&&definitions.some(item=>item.id===id))].filter((id,index,all)=>all.indexOf(id)===index).slice(0,10);
+ let selected=['mon-univers','nave','cloud','apps','mail'],legacySelection=null;
  try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(Array.isArray(saved)){legacySelection=normalize(saved);selected=legacySelection;}}catch{}
  let orbitStart=performance.now(),orbitFrame=0;
  const reduceMotion=false;
@@ -1001,6 +1002,8 @@ document.addEventListener('click',async event=>{
   tray.hidden=selected.length===0;
   const entryInput=document.querySelector('[data-bubble-choice="mon-univers"]');
   if(entryInput){entryInput.checked=true;entryInput.disabled=true;}
+  const mailInput=document.querySelector('[data-bubble-choice="mail"]');
+  if(mailInput){mailInput.checked=true;mailInput.disabled=true;}
   document.querySelectorAll('[data-bubble-choice]:not([data-bubble-choice="mon-univers"])').forEach(input=>input.checked=selected.includes(input.dataset.bubbleChoice));
   startOrbit();
  };
