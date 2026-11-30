@@ -379,7 +379,7 @@ function showFolder(id,label){document.querySelectorAll('.folder').forEach(b=>b.
 document.querySelectorAll('.folder[data-folder]').forEach(b=>b.addEventListener('click',()=>showFolder(b.dataset.folder)));document.querySelectorAll('.mailbox-choice').forEach(b=>b.addEventListener('click',()=>{activeMailbox=b.dataset.mailbox;document.querySelectorAll('.mailbox-choice').forEach(x=>x.classList.toggle('active',x===b));showFolder(document.querySelector('.folder.active')?.dataset.folder||'reception');}));
 function open(id){$(id).hidden=false;}
 function close(id){$(id).hidden=true;}
-document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(b){e.preventDefault();e.stopPropagation();close(b.dataset.close);}});
 document.querySelectorAll('.modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)close(b.id)}));
 $('manage-accounts').addEventListener('click',()=>open('accounts-modal'));$('empty-connect').addEventListener('click',()=>open('accounts-modal'));
 $('compose').addEventListener('click',()=>open('compose-modal'));
