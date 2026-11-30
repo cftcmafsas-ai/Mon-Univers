@@ -61,7 +61,19 @@ body[data-theme=light] .settings-savebar{background:#f5f7ff;border-color:#d4def0
   <h2>Paramètres de NAVE</h2>
   <p>Les réglages propres au navigateur NAVE seront centralisés ici : affichage, onglets, confidentialité, démarrage et préférences de navigation.</p>
   <div class="access-row"><div><strong>Ouvrir NAVE</strong><span>Accéder au navigateur depuis Mon Univers.</span></div><a class="cockpit-btn secondary" href="navigateur.html">Ouvrir NAVE</a></div>
-  <p class="settings-coming">Le thème, les favoris et l’historique de NAVE sont désormais enregistrés dans les paramètres centraux de Mon Univers. Les anciens favoris et historiques présents sur cet appareil sont transférés lors de la prochaine ouverture authentifiée de NAVE. Le service de navigation distant et ses réglages avancés restent à vérifier.</p>
+  <p>Le thème, les favoris et l’historique de NAVE sont conservés dans les paramètres centraux de Mon Univers.</p>
+  <div class="employee-grid">
+   <label class="employee-item"><strong>Thème de NAVE</strong><select id="nave-central-theme"><option value="dark">Mode sombre</option><option value="light">Mode clair</option></select></label>
+   <div class="employee-item"><strong>Favoris centralisés</strong><span id="nave-central-bookmarks-count">Chargement…</span></div>
+   <div class="employee-item"><strong>Historique centralisé</strong><span id="nave-central-history-count">Chargement…</span></div>
+  </div>
+  <div class="actions">
+   <button class="cockpit-btn" id="save-nave-central-settings" type="button">Enregistrer le thème de NAVE</button>
+   <button class="cockpit-btn secondary" id="clear-nave-central-history" type="button">Effacer l’historique central</button>
+   <button class="cockpit-btn secondary" id="clear-nave-central-bookmarks" type="button">Effacer les favoris centraux</button>
+   <p class="save-status" id="nave-central-status" role="status" aria-live="polite">Connexion à Mon Univers requise.</p>
+  </div>
+  <p class="settings-coming">Les anciens favoris et historiques lisibles sur cet appareil sont transférés à la prochaine ouverture authentifiée de NAVE. Le service de navigation distant et ses réglages avancés restent à vérifier.</p>
  </section>
  <section class="app-settings-card" id="settings-cloud">
   <h2>Paramètres de Mon Nuage</h2>
@@ -122,6 +134,15 @@ async function loadCentralPreferences(user) {
   }
   const preferences = data?.preferences || {};
   window.__monUniversCentralPreferences = preferences;
+  const navePreferences = preferences.nave || {};
+  const naveTheme = document.getElementById('nave-central-theme');
+  if (naveTheme) naveTheme.value = navePreferences.theme === 'light' ? 'light' : 'dark';
+  const bookmarksCount = document.getElementById('nave-central-bookmarks-count');
+  const historyCount = document.getElementById('nave-central-history-count');
+  if (bookmarksCount) bookmarksCount.textContent = (Array.isArray(navePreferences.bookmarks) ? navePreferences.bookmarks.length : 0) + ' favori(s)';
+  if (historyCount) historyCount.textContent = (Array.isArray(navePreferences.history) ? navePreferences.history.length : 0) + ' entrée(s)';
+  const naveStatus = document.getElementById('nave-central-status');
+  if (naveStatus) naveStatus.textContent = 'Préférences NAVE chargées depuis Mon Univers.';
   if (preferences.theme && window.__monUniversTheme?.set) {
     window.__monUniversTheme.set(preferences.theme);
   }
@@ -148,6 +169,34 @@ async function loadCentralIdentity(user) {
   document.getElementById('organization-logo-url').value = organizationResult.data?.logo_url || '';
   setIdentityStatus('Profil et entreprise chargés depuis Mon Univers.');
 }
+async function saveNaveCentralPreferences(action) {
+  const status = document.getElementById('nave-central-status');
+  const report = (message,isError=false) => { if(status){status.textContent=message;status.style.color=isError?'#ffc0cb':'';} };
+  const {data:authData,error:authError}=await supabase.auth.getUser();
+  if(authError||!authData?.user){report('Connectez-vous à Mon Univers pour modifier NAVE.',true);return;}
+  const buttons=['save-nave-central-settings','clear-nave-central-history','clear-nave-central-bookmarks'].map(id=>document.getElementById(id));
+  buttons.forEach(button=>{if(button)button.disabled=true;});
+  try {
+    const {data:existing,error:readError}=await supabase.from('mon_univers_settings').select('preferences').eq('user_id',authData.user.id).maybeSingle();
+    if(readError)throw readError;
+    const preferences={...(existing?.preferences||{})};
+    const nave={...(preferences.nave||{})};
+    if(action==='theme')nave.theme=document.getElementById('nave-central-theme').value==='light'?'light':'dark';
+    if(action==='history')nave.history=[];
+    if(action==='bookmarks')nave.bookmarks=[];
+    preferences.nave=nave;
+    const {error:writeError}=await supabase.from('mon_univers_settings').upsert({user_id:authData.user.id,preferences,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+    if(writeError)throw writeError;
+    window.__monUniversCentralPreferences=preferences;
+    document.getElementById('nave-central-bookmarks-count').textContent=(nave.bookmarks||[]).length+' favori(s)';
+    document.getElementById('nave-central-history-count').textContent=(nave.history||[]).length+' entrée(s)';
+    report(action==='theme'?'Thème de NAVE enregistré dans Mon Univers.':action==='history'?'Historique central de NAVE effacé.':'Favoris centraux de NAVE effacés.');
+  } catch(error) { report('Modification impossible : '+error.message,true); }
+  finally { buttons.forEach(button=>{if(button)button.disabled=false;}); }
+}
+document.getElementById('save-nave-central-settings')?.addEventListener('click',()=>saveNaveCentralPreferences('theme'));
+document.getElementById('clear-nave-central-history')?.addEventListener('click',()=>{if(confirm('Effacer tout l’historique central de NAVE ?'))saveNaveCentralPreferences('history');});
+document.getElementById('clear-nave-central-bookmarks')?.addEventListener('click',()=>{if(confirm('Effacer tous les favoris centraux de NAVE ?'))saveNaveCentralPreferences('bookmarks');});
 let centralAppPreferences = Object.create(null);
 async function loadApplicationPreferences(user) {
   const statusMG = document.getElementById('mg-central-status');
