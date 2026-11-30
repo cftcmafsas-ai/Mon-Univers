@@ -743,6 +743,19 @@ logoutButton?.addEventListener('click',async()=>{
 });
 const status=$('auth-status');
 function message(text){status.textContent=text;status.setAttribute('role','status');}
+document.addEventListener('click',async event=>{
+ const link=event.target.closest('a[href="navigateur.html"]');
+ if(!link)return;
+ event.preventDefault();
+ try{
+  const {data,error}=await supabase.auth.getSession();
+  if(error)throw error;
+  if(!data.session){openAuth('login');return;}
+  const target=new URL(link.href,location.href);
+  target.hash=new URLSearchParams({mu_sso_access:data.session.access_token,mu_sso_refresh:data.session.refresh_token}).toString();
+  location.assign(target.toString());
+ }catch(error){message('Ouverture de NAVE impossible : '+error.message);openAuth('login');}
+});
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();const button=$('login-form').querySelector('button[type=submit]');button.disabled=true;message('Connexion en cours…');try{const {data,error}=await supabase.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});if(error)throw error;message('Connexion réussie. Bienvenue dans Mon Univers.');closeAuth();location.reload();}catch(err){message('Connexion impossible : '+(err.message||'vérifiez vos identifiants.'));}finally{button.disabled=false;}});
 $('signup-form').addEventListener('submit',async e=>{e.preventDefault();const button=$('signup-form').querySelector('button[type=submit]');button.disabled=true;const feedback=$('signup-feedback');feedback.hidden=false;feedback.textContent='Création du compte en cours…';try{const {data,error}=await supabase.auth.signUp({email:$('signup-email').value.trim(),password:$('signup-password').value,options:{emailRedirectTo:location.origin+location.pathname,data:{full_name:$('signup-name').value.trim(),company:$('signup-company').value.trim()}}});if(error)throw error;if(data.session){feedback.textContent='Votre compte est créé. Bienvenue dans Mon Univers.';closeAuth();location.reload();}else{feedback.textContent='Votre demande de création est enregistrée. Consultez votre messagerie pour confirmer votre adresse e-mail, puis revenez vous connecter.';}}catch(err){feedback.textContent='Création impossible : '+(err.message||'veuillez réessayer.');}finally{button.disabled=false;}});
 $('reset-password').addEventListener('click',async()=>{const email=$('login-email').value.trim();if(!email){message('Saisissez votre adresse e-mail pour recevoir le lien de réinitialisation.');return;}message('Envoi du lien de réinitialisation…');const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});message(error?'Envoi impossible : '+error.message:'Si cette adresse correspond à un compte, un lien de réinitialisation vient de lui être envoyé.');});
