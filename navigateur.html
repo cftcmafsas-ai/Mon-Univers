@@ -356,6 +356,7 @@ try {
     navePreferences = { ...(window.__monUniversCentralPreferences.nave || {}) };
     const legacyNaveKeys = { bookmarks: "nave-bookmarks", history: "nave-history", theme: "nave-theme" };
     let legacyImported = false;
+    const safeToRemoveLegacy = new Set();
     for (const [key, storageKey] of Object.entries(legacyNaveKeys)) {
       let raw = null;
       try { raw = localStorage.getItem(storageKey); } catch {}
@@ -366,15 +367,18 @@ try {
           if ((key === "theme" && ["dark", "light"].includes(value)) || (key !== "theme" && Array.isArray(value))) {
             navePreferences[key] = value;
             legacyImported = true;
+            safeToRemoveLegacy.add(storageKey);
           }
         } catch {}
+      } else {
+        safeToRemoveLegacy.add(storageKey);
       }
     }
     if (legacyImported) {
       const migrated = await saveNavePreferences();
       if (!migrated) throw new Error("Les anciens favoris et réglages n’ont pas pu être transférés vers Mon Univers. Ils sont conservés sur cet appareil.");
     }
-    for (const storageKey of Object.values(legacyNaveKeys)) {
+    for (const storageKey of safeToRemoveLegacy) {
       try { localStorage.removeItem(storageKey); } catch {}
     }
     renderLists();
