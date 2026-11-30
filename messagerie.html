@@ -389,6 +389,22 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(51,143,255,.30),transpare
 .form-grid input,.form-grid select,.form-grid textarea{background:rgba(255,255,255,.075)!important;border-color:rgba(255,255,255,.40)!important}
 @media(max-width:650px){.rail,.workspace{background:rgba(12,9,38,.055)!important}}
 
+
+/* CORBEILLE ANIMEE : LE MESSAGE EST VISUELLEMENT EMPORTE */
+.trash-flight-layer{position:fixed;inset:0;z-index:9998;pointer-events:none;overflow:hidden}
+.trash-flight-bin{position:absolute;right:7vw;bottom:9vh;width:76px;height:82px;opacity:0;transform:translate(90px,55px) scale(.35) rotate(18deg);filter:drop-shadow(0 0 0 rgba(230,125,255,0));transition:opacity .16s ease}
+.trash-flight-bin svg{width:100%;height:100%;overflow:visible}
+.trash-flight-layer.is-catching .trash-flight-bin{opacity:1;animation:trashBinArrives .62s cubic-bezier(.16,1,.3,1) both}
+.trash-flight-layer.is-catching .trash-flight-bin svg{animation:trashBinCatch .68s ease .18s both}
+@keyframes trashBinArrives{0%{opacity:0;transform:translate(90px,55px) scale(.35) rotate(18deg)}65%{opacity:1;transform:translate(-8px,-5px) scale(1.13) rotate(-5deg)}100%{opacity:1;transform:translate(0,0) scale(1) rotate(0)}}
+@keyframes trashBinCatch{0%,100%{transform:rotate(0) scale(1)}35%{transform:rotate(-13deg) scale(1.12)}70%{transform:rotate(9deg) scale(.98)}}
+.message-row.is-moving-to-trash{transform-origin:right center;overflow:hidden;animation:messageIntoTrash .68s cubic-bezier(.55,.05,.8,.35) forwards}
+.message-row.is-moving-to-trash .message-content{animation:messageShrinkIntoBin .68s ease forwards}
+@keyframes messageShrinkIntoBin{0%{filter:none}45%{filter:blur(1px);transform:scale(.88)}100%{filter:blur(3px);transform:scale(.16)}}
+.trash-flight-layer.is-catching .trash-flight-bin:after{content:"";position:absolute;inset:-12px;border-radius:50%;background:radial-gradient(circle,rgba(233,139,255,.42),transparent 68%);animation:trashGlow .7s ease both}
+@keyframes trashGlow{0%,100%{opacity:0;transform:scale(.5)}45%{opacity:1;transform:scale(1.35)}}
+@media(prefers-reduced-motion:reduce){.trash-flight-layer.is-catching .trash-flight-bin,.trash-flight-layer.is-catching .trash-flight-bin svg,.message-row.is-moving-to-trash{animation:none!important;opacity:1;transform:none}}
+
 </style>
 </head>
 <body>
@@ -427,6 +443,7 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(51,143,255,.30),transpare
  </section>
 </div>
 </main>
+<div class="trash-flight-layer" id="trash-flight-layer" aria-hidden="true"><div class="trash-flight-bin"><svg viewBox="0 0 80 88" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 23H68" stroke="#F7E9FF" stroke-width="5" stroke-linecap="round"/><path d="M29 14C29 8 33 5 40 5C47 5 51 8 51 14" stroke="#F7E9FF" stroke-width="4" stroke-linecap="round"/><path d="M18 27L23 75C23.5 80 27 83 32 83H48C53 83 56.5 80 57 75L62 27" fill="url(#binGrad)" fill-opacity=".72" stroke="#F7E9FF" stroke-width="4" stroke-linejoin="round"/><path d="M33 37V69M47 37V69" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="4" stroke-linecap="round"/><defs><linearGradient id="binGrad" x1="18" y1="27" x2="62" y2="83" gradientUnits="userSpaceOnUse"><stop stop-color="#DAB8FF"/><stop offset="1" stop-color="#E875D4"/></linearGradient></defs></svg></div></div>
 <div class="modal-backdrop" id="mail-settings-modal" hidden><section class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="mail-settings-title"><div class="modal-head"><h2 id="mail-settings-title">Paramètres de la messagerie</h2><button class="close" data-close="mail-settings-modal" aria-label="Fermer">×</button></div><p>Préférences de votre espace de communication, enregistrées dans le compte central Mon Univers.</p><div class="settings-grid">
 <label class="setting-row"><span><b>Demander un accusé de réception</b><small>Préférence à appliquer lorsque le fournisseur et le type de message le permettent.</small></span><input id="pref-receipt" type="checkbox"></label>
 <label class="setting-row"><span><b>Demander un accusé de lecture</b><small>Certains destinataires ou fournisseurs peuvent refuser cette demande.</small></span><input id="pref-read" type="checkbox"></label>
@@ -564,6 +581,30 @@ $('logout').addEventListener('click',async()=>{await supabase.auth.signOut();loc
 const {data:{session},error}=await supabase.auth.getSession();
 if(error||!session){location.replace('index.html?connexion=1');}
 else{const {data:userData}=await supabase.auth.getUser();if(!userData?.user){location.replace('index.html?connexion=1');}}
+
+/* Gestionnaire visuel de suppression : les lignes de message utilisent data-action="delete". */
+let trashAnimationTimer;
+document.addEventListener('click',event=>{
+ const deleteButton=event.target.closest('[data-action="delete"],[data-delete-message]');
+ if(!deleteButton)return;
+ const row=deleteButton.closest('.message-row');
+ if(!row)return;
+ event.preventDefault();
+ if(row.dataset.deleting==='true')return;
+ row.dataset.deleting='true';
+ const layer=$('trash-flight-layer');
+ layer.classList.remove('is-catching');
+ void layer.offsetWidth;
+ layer.classList.add('is-catching');
+ row.classList.add('is-moving-to-trash');
+ clearTimeout(trashAnimationTimer);
+ trashAnimationTimer=setTimeout(()=>{
+   row.remove();
+   layer.classList.remove('is-catching');
+   toast('Message emporté dans la corbeille.');
+ },720);
+});
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-backdrop').forEach(m=>m.hidden=true);});
 </script>
 </body></html>
