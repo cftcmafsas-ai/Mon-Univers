@@ -437,6 +437,9 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
 @media(max-width:600px){.shortcut-bubble{min-height:38px;padding-right:8px;font-size:10px}.shortcut-bubble .bubble-icon{width:28px;height:28px}}
 @media(max-width:600px){.shortcut-bubbles{gap:8px}.shortcut-bubble{min-height:48px;padding-right:11px}.shortcut-bubble .bubble-icon{width:34px;height:34px}}
 
+.holo-core{border:0;padding:0;cursor:pointer;font:inherit;appearance:none;-webkit-appearance:none;outline-offset:8px}
+.holo-core:focus-visible{outline:2px solid #9df7ff;box-shadow:0 0 0 7px #65eaff33,0 0 52px #3daeff91,0 0 105px #806cff70}
+.holo-caption{pointer-events:none}
 /* Correctifs mobile : cockpit plus présent et bulles réellement périphériques */
 .auth-backdrop{z-index:2200}
 .shortcut-bubbles{z-index:900;position:fixed;inset:0;width:100vw;height:100dvh;overflow:visible}
@@ -562,7 +565,7 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
    <div class="hero-copy"><div class="eyebrow">Interface de pilotage personnel</div><h1>Bienvenue dans<br>votre univers.</h1><p>Un poste de pilotage unique pour retrouver vos applications, organiser vos entreprises et configurer vos espaces de travail.</p>
     <div class="hero-kpis"><div class="hero-kpi"><strong>06</strong><span>Espaces répertoriés</span></div><div class="hero-kpi"><strong>01</strong><span>Administrateur principal</span></div><div class="hero-kpi"><strong>∞</strong><span>Espaces à organiser</span></div></div>
    </div>
-   <div class="holo-stage" aria-hidden="true"><div class="holo-orbit"></div><div class="holo-orbit two"></div><div class="holo-core"><span class="core-mark">⌘</span></div><i class="holo-point"></i><div class="holo-caption">Noyau holographique</div></div>
+   <div class="holo-stage"><div class="holo-orbit" aria-hidden="true"></div><div class="holo-orbit two" aria-hidden="true"></div><button class="holo-core" type="button" data-mon-univers-entry aria-label="Entrer dans Mon Univers"><span class="core-mark">⌘</span></button><i class="holo-point" aria-hidden="true"></i><div class="holo-caption">Entrer dans Mon Univers</div></div>
   </section>
   <div class="customize-note" id="customize-note">Mode personnalisation activé : fais glisser les panneaux pour les réorganiser. Utilise × pour masquer un panneau. Tes préférences seront conservées sur cet appareil.</div>
   <section class="dash-grid" id="dash-grid" aria-label="Widgets du tableau de bord personnalisable">
@@ -590,8 +593,8 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
   <div class="apps">
     <a class="app app-link launch-link" href="https://mon-nuage.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Vos fichiers, votre espace de stockage et votre bibliothèque de fichiers.</p><div class="status"><i class="dot"></i>Accéder à Mon Nuage</div></a>
     <a class="app app-link launch-link" href="https://ma-gestion-web.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre outil de gestion et de suivi web.</p><div class="status"><i class="dot"></i>Accéder à Ma Gestion Web</div></a>
-    <a class="app app-link launch-link" href="https://cftcmafsas-ai.github.io/Go-Pro/" target="_blank" rel="noopener noreferrer"><div class="app-icon">◆</div><h3>GoPro</h3><p>Votre espace professionnel.</p><div class="status"><i class="dot"></i>Accéder à GoPro</div></a>
-    <a class="app app-link launch-link" href="https://guerisseur-dame.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">✿</div><h3>Guérisseur de l’Âme</h3><p>Votre site et votre espace d’accompagnement.</p><div class="status"><i class="dot"></i>Accéder à Guérisseur de l’Âme</div></a>
+    <a class="app app-link launch-link" href="https://go-pro.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">◆</div><h3>GoPro</h3><p>Votre espace professionnel.</p><div class="status"><i class="dot"></i>Accéder à GoPro</div></a>
+    <a class="app app-link launch-link" href="https://guerisseur-de-lame.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">✿</div><h3>Guérisseur de l’Âme</h3><p>Votre site et votre espace d’accompagnement.</p><div class="status"><i class="dot"></i>Accéder à Guérisseur de l’Âme</div></a>
     <a class="app app-link launch-link" href="https://espace-creatif.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre environnement de création.</p><div class="status"><i class="dot"></i>Accéder à Espace Créatif</div></a>
     <a class="app app-link launch-link" href="https://mon-espace-musique.rodolphetorres.workers.dev/" target="_blank" rel="noopener noreferrer" target="_blank" rel="noopener noreferrer"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace d’écoute et vos bibliothèques musicales.</p><div class="status"><i class="dot"></i>Accéder directement à Ma Musique</div></a>
   </div>
@@ -602,8 +605,8 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
   <div class="account-grid">
     <a class="account account-link launch-link" href="https://mon-nuage.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><span class="account-mark">☁</span><strong>Mon Nuage</strong><small>Accéder au site</small></a>
     <a class="account account-link launch-link" href="https://ma-gestion-web.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><span class="account-mark">⌘</span><strong>Ma Gestion Web</strong><small>Accéder au site</small></a>
-    <a class="account account-link launch-link" href="https://cftcmafsas-ai.github.io/Go-Pro/" target="_blank" rel="noopener noreferrer"><span class="account-mark">◆</span><strong>GoPro</strong><small>Accéder au site</small></a>
-    <a class="account account-link launch-link" href="https://guerisseur-dame.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><span class="account-mark">✿</span><strong>Guérisseur de l’Âme</strong><small>Accéder au site</small></a>
+    <a class="account account-link launch-link" href="https://go-pro.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><span class="account-mark">◆</span><strong>GoPro</strong><small>Accéder au site</small></a>
+    <a class="account account-link launch-link" href="https://guerisseur-de-lame.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><span class="account-mark">✿</span><strong>Guérisseur de l’Âme</strong><small>Accéder au site</small></a>
     <a class="account account-link launch-link" href="https://espace-creatif.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><span class="account-mark">✧</span><strong>Espace Créatif</strong><small>Accéder au site</small></a>
     <a class="account account-link launch-link" href="https://mon-espace-musique.rodolphetorres.workers.dev/" target="_blank" rel="noopener noreferrer" target="_blank" rel="noopener noreferrer"><span class="account-mark">♫</span><strong>Ma Musique</strong><small>Accéder directement au site musical</small></a>
   </div>
@@ -828,7 +831,6 @@ document.addEventListener('click',async event=>{
    link.removeAttribute('aria-busy');
    message('Ouverture de '+(app==='mon-nuage'?'Mon Nuage':'Ma Gestion Web')+' impossible : '+error.message);
   }
- });
 });
 </script>
 
