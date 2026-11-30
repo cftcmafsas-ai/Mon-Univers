@@ -17,3 +17,7 @@ new_sqlite_classes = ["BrowserSession"]
 [[routes]]
 pattern = "mon-univers.rodolphetorrestirado.com/nave-api/*"
 zone_name = "rodolphetorrestirado.com"
+
+[[routes]]
+pattern = "www.mon-univers.rodolphetorrestirado.com/nave-api/*"
+zone_name = "rodolphetorrestirado.com"
