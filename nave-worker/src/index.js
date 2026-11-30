@@ -227,7 +227,7 @@ async function handleApi(request, env, user) {
       const next = tabs.find(tab => tab.id !== state.targetId);
       state.targetId = next.id;
       await saveState(stub, state);
-      await env.BROWSER.devtools.activateTarget(env.BROWSER.getSession ? state.sessionId : state.sessionId, next.id);
+      await env.BROWSER.devtools.activateTarget(state.sessionId, next.id);
       return json(await snapshot(env, state));
     }
     if (action === "back" || action === "forward") {
