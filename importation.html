@@ -246,7 +246,14 @@ $("scan-form").addEventListener("submit",async e=>{
    const storage=supabase.storage.from(bucket);
    let upload;
    try{upload=await uploadSelectedFile(bucket,objectPath,file,percent=>setScanStatus("Transfert reprenable "+percent+" % · "+candidate.name));}
-   catch(uploadError){failedCount++;uploadErrors.push(candidate.name+": "+(uploadError?.message||"transfert interrompu"));continue;}
+   catch(uploadError){
+    const message=String(uploadError?.message||"transfert interrompu"),code=Number(uploadError?.statusCode||uploadError?.status||0);
+    if(code===409||/already exists|asset already exists|resource already exists/i.test(message)){
+     const conflictInsert=await supabase.from("storage_sync_conflicts").insert({owner_id:user.id,job_id:result.job_id,file_id:candidate.file_id,canonical_path:candidate.path,conflict_kind:"same_path_different_content",cloud_sha256:null,smb_sha256:candidate.sha256,status:"pending",decision_note:"Le chemin existe déjà ; le contenu doit être comparé avant toute décision."});
+     if(conflictInsert.error){failedCount++;uploadErrors.push(candidate.name+": "+conflictInsert.error.message);}else conflictCount++;
+    }else{failedCount++;uploadErrors.push(candidate.name+": "+message);}
+    continue;
+   }
    let verified=false;
    if(candidate.sha256){
     // Full integrity check: download and compare SHA-256 for files up to 64 MiB.
@@ -262,9 +269,12 @@ $("scan-form").addEventListener("submit",async e=>{
     verified=!info.error&&Number(info.data?.size)===file.size;
    }
    if(!verified){
-    conflictCount++;
-    await supabase.from("storage_sync_conflicts").insert({owner_id:user.id,job_id:result.job_id,file_id:candidate.file_id,canonical_path:candidate.path,conflict_kind:"same_path_different_content",cloud_sha256:null,smb_sha256:candidate.sha256,status:"pending",decision_note:"Un objet existe déjà à ce chemin ou la vérification après transfert a échoué. Aucun écrasement automatique."});
-    failedCount++;
+    const message=String(upload?.error?.message||"vérification de la copie impossible"),code=Number(upload?.error?.statusCode||upload?.error?.status||0);
+    if(upload?.error&&code!==400&&!/already exists|asset already exists|resource already exists/i.test(message)){
+     failedCount++;uploadErrors.push(candidate.name+": "+message);continue;
+    }
+    const conflictInsert=await supabase.from("storage_sync_conflicts").insert({owner_id:user.id,job_id:result.job_id,file_id:candidate.file_id,canonical_path:candidate.path,conflict_kind:"same_path_different_content",cloud_sha256:null,smb_sha256:candidate.sha256,status:"pending",decision_note:"Un objet existe déjà à ce chemin ou la copie n'a pas pu être vérifiée. Aucun écrasement automatique."});
+    if(conflictInsert.error){failedCount++;uploadErrors.push(candidate.name+": "+conflictInsert.error.message);}else conflictCount++;
     continue;
    }
    const replicaPayload={owner_id:user.id,file_id:candidate.file_id,target:"cloud",bucket_id:bucket,object_path:objectPath,size_bytes:file.size,sha256:candidate.sha256,replica_status:"verified",verified_at:new Date().toISOString(),last_checked_at:new Date().toISOString()};
@@ -283,7 +293,7 @@ $("scan-form").addEventListener("submit",async e=>{
   const finalStatus=failedCount||conflictCount?"needs_review":"completed";
   const {error:jobUpdateError}=await supabase.from("storage_sync_jobs").update({status:finalStatus,bytes_transferred:bytesTransferred,completed_at:new Date().toISOString(),summary:{source:"local_browser_folder",app_slug:appSlug,uploaded_and_verified:uploadedCount,failed:failedCount,conflicts:conflictCount,duplicates:result.duplicate_candidates||0,verification:"SHA-256 pour les fichiers jusqu'à 64 Mo ; taille pour les fichiers plus volumineux.",upload_errors:uploadErrors}}).eq("id",result.job_id).eq("owner_id",user.id);
   if(jobUpdateError)throw jobUpdateError;
-  setScanStatus("Terminé : "+uploadedCount+" fichiers transférés et vérifiés, "+(result.duplicate_candidates||0)+" doublons évités, "+conflictCount+" conflits, "+failedCount+" transferts à contrôler. Les fichiers d'origine n'ont pas été supprimés.","success");
+  setScanStatus("Terminé : "+uploadedCount+" copies cloud vérifiées, "+(result.duplicate_candidates||0)+" doublons évités, "+conflictCount+" conflits, "+failedCount+" transferts à contrôler. Les fichiers d'origine n'ont pas été supprimés.","success");
   picker.value="";await load();
  }catch(err){
   setScanStatus("L'analyse n'a pas pu aboutir : "+(err?.message||"erreur inconnue"),"error");
