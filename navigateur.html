@@ -17,7 +17,7 @@ body.light{color-scheme:light;--text:#293d60;--muted:#617693;--line:#c3d8ef;back
 <main class="shell">
 <header class="top">
   <div><div class="brand">MON UNIVERS · NAVE</div><small>Votre navigateur propriétaire · un même outil dans votre écosystème</small></div>
-  <div class="top-actions"><button class="soft-btn" id="theme" type="button">☀ Mode clair</button><a class="soft-btn" href="outils.html" style="text-decoration:none">← Tous les outils</a></div>
+  <div class="top-actions"><button class="soft-btn" id="theme" type="button">☀ Mode clair</button><a class="soft-btn" href="https://mon-univers.rodolphetorrestirado.com/" style="text-decoration:none">← Mon Univers</a></div>
 </header>
 <nav class="menubar" aria-label="Menus de NAVE">
   <button class="menuitem" type="button" data-menu="fichier" aria-pressed="false"><span class="bubble">▤</span><span>Fichier</span></button>
@@ -100,11 +100,17 @@ async function accessToken() {
 }
 async function api(path, method = "GET", body) {
   const token = await accessToken();
-  const response = await fetch(API_BASE + path, {
-    method,
-    headers: { authorization: "Bearer " + token, ...(body ? { "content-type": "application/json" } : {}) },
-    body: body ? JSON.stringify(body) : undefined
-  });
+  let response;
+  try {
+    response = await fetch(API_BASE + path, {
+      method,
+      headers: { authorization: "Bearer " + token, ...(body ? { "content-type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch (error) {
+    if (error instanceof TypeError) throw new Error("Impossible de joindre le service NAVE. La liaison entre Mon Univers et le navigateur distant ne répond pas. Vérification du service : https://mon-univers.rodolphetorrestirado.com/nave-api/health");
+    throw error;
+  }
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error || "Le navigateur NAVE a rencontré une erreur (" + response.status + ").");
   return result;
@@ -312,6 +318,17 @@ try {
     $("screen-empty").querySelector("strong").textContent = "Connexion Mon Univers nécessaire";
     $("screen-empty").querySelector("span").textContent = "Votre session Mon Univers est nécessaire pour démarrer le navigateur distant.";
   } else {
+    setStatus("Vérification du service NAVE…");
+    let health;
+    try {
+      const response = await fetch(API_BASE + "/health", { cache: "no-store" });
+      health = await response.json().catch(() => ({}));
+      if (!response.ok || health.service !== "NAVE") throw new Error("Le service NAVE ne répond pas correctement (" + response.status + ").");
+      if (!health.browserBinding) throw new Error("Le service NAVE est joignable, mais le navigateur distant n’est pas activé dans Cloudflare.");
+    } catch (error) {
+      if (error instanceof TypeError) throw new Error("Le service NAVE est injoignable. La route Cloudflare /nave-api ne répond pas. Vérifiez le déploiement du Worker NAVE.");
+      throw error;
+    }
     await runApi("/api/state");
   }
 } catch (error) {
