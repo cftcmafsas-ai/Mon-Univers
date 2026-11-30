@@ -304,7 +304,7 @@ body:after{opacity:.55!important;background:radial-gradient(ellipse at 25% 35%,r
 .nav-access-orb{background:radial-gradient(circle at 30% 25%,#fff,#d5c4ed 48%,#df9acb 85%)!important;box-shadow:0 0 12px rgba(178,143,205,.3),inset 0 1px 3px #fff!important}
 @media(prefers-reduced-motion:reduce){body:before{animation:none!important}}
 
-</style>
+.signature-heading{margin:22px 0 4px;color:#6d5790;font-size:15px}.signature-editor{padding:14px;border:1px solid rgba(190,165,215,.25);border-radius:16px;background:rgba(255,255,255,.16)}.signature-editor #save-signature{justify-self:start}.signature-editor img[hidden]{display:none}@media(max-width:650px){.signature-editor{padding:10px}}\n</style>
 </head>
 <body>
 <main class="shell">
@@ -349,7 +349,23 @@ body:after{opacity:.55!important;background:radial-gradient(ellipse at 25% 35%,r
 <label class="setting-row"><span><b>Animations futuristes</b><small>Transitions, halos et mouvements des bulles.</small></span><input id="pref-motion" type="checkbox" checked></label>
 <label class="setting-row"><span><b>Effets sonores</b><small>Petits sons d'interface lors des interactions.</small></span><input id="pref-sound" type="checkbox"></label>
 <label class="setting-row"><span><b>Confirmer avant suppression</b><small>Demander confirmation avant de déplacer un message vers la corbeille.</small></span><input id="pref-confirm-delete" type="checkbox" checked></label>
-</div><div class="modal-status" id="mail-settings-status">Chargement des préférences centrales…</div><div class="modal-actions"><button class="soft" data-close="mail-settings-modal">Fermer</button><button class="primary" id="save-mail-settings">Enregistrer dans Mon Univers</button></div></section></div>
+</div>
+<h3 class="signature-heading">Signature personnalisée</h3>
+<p>Créez une signature commune à toutes vos adresses ou une signature propre à chaque adresse.</p>
+<div class="form-grid signature-editor">
+<label>Application de la signature<select id="signature-scope"><option value="all">Même signature pour toutes les adresses</option><option value="specific">Signature séparée pour une adresse</option></select></label>
+<label id="signature-email-wrap" hidden>Adresse concernée<input id="signature-account-email" type="email" placeholder="vous@exemple.fr"></label>
+<label>Nom affiché<input id="signature-name" type="text" placeholder="Votre nom"></label>
+<label>Fonction / activité<input id="signature-title" type="text" placeholder="Votre fonction"></label>
+<label>Téléphone<input id="signature-phone" type="text" placeholder="+33 …"></label>
+<label>Site internet<input id="signature-website" type="url" placeholder="https://…"></label>
+<label>Texte de signature<textarea id="signature-text" rows="4" placeholder="Votre message de fin, coordonnées, liens…"></textarea></label>
+<label>Photo ou logo de signature<input id="signature-photo" type="file" accept="image/*"><small>Image redimensionnée avant enregistrement pour rester légère.</small></label>
+<img id="signature-preview" alt="Aperçu de la photo de signature" hidden style="max-width:150px;max-height:100px;object-fit:contain;border-radius:12px;border:1px solid rgba(160,145,205,.3)">
+<button class="primary" id="save-signature" type="button">Enregistrer cette signature</button>
+</div>
+<div class="modal-status" id="signature-status">La signature sera enregistrée dans votre espace Mon Univers.</div>
+<div class="modal-status" id="mail-settings-status">Chargement des préférences centrales…</div><div class="modal-actions"><button class="soft" data-close="mail-settings-modal">Fermer</button><button class="primary" id="save-mail-settings">Enregistrer les paramètres</button></div></section></div>
 <div class="modal-backdrop" id="accounts-modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="accounts-title"><div class="modal-head"><h2 id="accounts-title">Connecter une adresse</h2><button class="close" data-close="accounts-modal" aria-label="Fermer">×</button></div><p>Choisissez le fournisseur de votre adresse existante. Les connexions réelles seront activées après la configuration des autorisations officielles et du service sécurisé côté serveur.</p><div class="form-grid"><label>Fournisseur<select id="provider"><option value="gmail">Gmail / Google Workspace</option><option value="microsoft">Outlook / Hotmail / Microsoft 365</option><option value="yahoo">Yahoo Mail</option><option value="icloud">iCloud Mail</option><option value="imap">Autre fournisseur (IMAP / SMTP)</option></select></label><label>Adresse e-mail<input id="account-email" type="email" placeholder="vous@exemple.fr" autocomplete="email"></label><label>Classer cette adresse<select id="account-type"><option value="personal">Messagerie personnelle · rose / violet</option><option value="professional">Messagerie professionnelle · cyan / orange</option></select></label><div class="modal-status warn" id="connection-status">Le formulaire prépare le raccordement. Aucune connexion ne sera déclarée tant que le fournisseur n'aura pas validé son autorisation.</div></div><div class="modal-actions"><button class="soft" data-close="accounts-modal">Annuler</button><button class="primary" id="start-connect">Préparer la connexion</button></div></section></div>
 <div class="modal-backdrop" id="compose-modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="compose-title"><div class="modal-head"><h2 id="compose-title">Nouveau message</h2><button class="close" data-close="compose-modal" aria-label="Fermer">×</button></div><p>La rédaction et l'envoi seront reliés à une adresse connectée dès que les autorisations du fournisseur seront actives.</p><div class="form-grid"><label>De<select id="from-account"><option>Aucune adresse connectée</option></select></label><label>À<input type="email" placeholder="destinataire@exemple.fr"></label><label>Objet<input type="text" placeholder="Objet du message"></label><label>Message<textarea placeholder="Écrivez votre message…"></textarea></label><label>Pièce jointe<input type="file" id="attachment" disabled><small>Les pièces jointes seront activées avec le service d'envoi.</small></label><div class="modal-status warn">L'envoi est désactivé : aucune adresse n'est encore connectée. Votre texte ne sera pas envoyé ni sauvegardé.</div></div><div class="modal-actions"><button class="soft" data-close="compose-modal">Fermer</button><button class="primary disabled" disabled>Envoi indisponible</button></div></section></div>
 <script type="module">
@@ -369,39 +385,81 @@ $('manage-accounts').addEventListener('click',()=>open('accounts-modal'));$('emp
 $('compose').addEventListener('click',()=>open('compose-modal'));
 $('open-nave').addEventListener('click',()=>{location.href='navigateur.html';});
 $('mail-settings').addEventListener('click',()=>{open('mail-settings-modal');loadMailPreferences();});
-let mailPreferences={};
+let mailPreferences={},signatureProfiles={};
+async function currentMailUser(){const {data:{user},error}=await supabase.auth.getUser();if(error||!user)throw new Error('Connexion à Mon Univers requise.');return user;}
 async function loadMailPreferences(){
  const status=$('mail-settings-status');
  try{
-  const {data:{user},error:authError}=await supabase.auth.getUser();
-  if(authError||!user)throw new Error('Session Mon Univers introuvable.');
-  const {data,error}=await supabase.from('mon_univers_settings').select('preferences').eq('user_id',user.id).maybeSingle();
+  const user=await currentMailUser();
+  const {data,error}=await supabase.from('messagerie_preferences').select('settings,signatures').eq('owner_id',user.id).maybeSingle();
   if(error)throw error;
-  mailPreferences=data?.preferences?.messagerie||{};
+  mailPreferences=data?.settings?.messagerie||{};signatureProfiles=data?.signatures||{};
   $('pref-receipt').checked=!!mailPreferences.requestDeliveryReceipt;
   $('pref-read').checked=!!mailPreferences.requestReadReceipt;
   $('pref-motion').checked=mailPreferences.animations!==false;
   $('pref-sound').checked=!!mailPreferences.sounds;
   $('pref-confirm-delete').checked=mailPreferences.confirmDelete!==false;
-  status.textContent='Préférences centrales chargées depuis Mon Univers.';
+  status.textContent='Préférences chargées depuis votre espace Mon Univers.';
+  document.body.classList.toggle('reduced-motion-mail',mailPreferences.animations===false);
+  loadSignatureEditor();
  }catch(error){status.textContent='Lecture des paramètres impossible : '+error.message;status.classList.add('warn');}
 }
 async function saveMailPreferences(){
  const button=$('save-mail-settings'),status=$('mail-settings-status');
  button.disabled=true;status.textContent='Enregistrement dans Mon Univers…';
  try{
-  const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user)throw new Error('Connexion à Mon Univers requise.');
-  const {data:existing,error:readError}=await supabase.from('mon_univers_settings').select('preferences').eq('user_id',user.id).maybeSingle();if(readError)throw readError;
-  const preferences={...(existing?.preferences||{}),messagerie:{
+  const user=await currentMailUser();
+  const {data:existing,error:readError}=await supabase.from('messagerie_preferences').select('settings,signatures').eq('owner_id',user.id).maybeSingle();if(readError)throw readError;
+  const settings={...(existing?.settings||{}),messagerie:{
    requestDeliveryReceipt:$('pref-receipt').checked,requestReadReceipt:$('pref-read').checked,
    animations:$('pref-motion').checked,sounds:$('pref-sound').checked,confirmDelete:$('pref-confirm-delete').checked
   }};
-  const {error}=await supabase.from('mon_univers_settings').upsert({user_id:user.id,preferences,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;
-  mailPreferences=preferences.messagerie;status.textContent='Préférences enregistrées dans Mon Univers.';
+  const {error}=await supabase.from('messagerie_preferences').upsert({owner_id:user.id,settings,signatures:existing?.signatures||signatureProfiles,updated_at:new Date().toISOString()},{onConflict:'owner_id'});if(error)throw error;
+  mailPreferences=settings.messagerie;status.textContent='Paramètres enregistrés dans Mon Univers.';
   document.body.classList.toggle('reduced-motion-mail',!mailPreferences.animations);
  }catch(error){status.textContent='Enregistrement impossible : '+error.message;status.classList.add('warn');}
  finally{button.disabled=false;}
 }
+function signatureKey(){return $('signature-scope').value==='all'?'all':$('signature-account-email').value.trim().toLowerCase();}
+function loadSignatureEditor(){
+ const specific=$('signature-scope').value==='specific';$('signature-email-wrap').hidden=!specific;
+ const key=signatureKey(),profile=signatureProfiles[key]||{};
+ $('signature-name').value=profile.name||'';$('signature-title').value=profile.title||'';
+ $('signature-phone').value=profile.phone||'';$('signature-website').value=profile.website||'';
+ $('signature-text').value=profile.text||'';
+ const preview=$('signature-preview');if(profile.photo){preview.src=profile.photo;preview.hidden=false;}else{preview.removeAttribute('src');preview.hidden=true;}
+ $('signature-status').textContent=key==='all'?'Signature commune sélectionnée.':'Signature individuelle sélectionnée.';
+}
+$('signature-scope').addEventListener('change',loadSignatureEditor);
+$('signature-account-email').addEventListener('change',loadSignatureEditor);
+$('signature-photo').addEventListener('change',()=>{
+ const file=$('signature-photo').files?.[0];if(!file)return;
+ if(!file.type.startsWith('image/')){$('signature-status').textContent='Choisissez un fichier image.';return;}
+ const reader=new FileReader();reader.onload=()=>{$('signature-preview').src=reader.result;$('signature-preview').hidden=false;};reader.readAsDataURL(file);
+});
+async function compressedSignaturePhoto(file){
+ if(!file)return null;
+ if(!file.type.startsWith('image/'))throw new Error('Le fichier de signature doit être une image.');
+ const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
+ const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=data;});
+ const scale=Math.min(1,640/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+ canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/jpeg',.78);
+}
+$('save-signature').addEventListener('click',async()=>{
+ const button=$('save-signature'),status=$('signature-status');button.disabled=true;status.textContent='Enregistrement de la signature…';
+ try{
+  const key=signatureKey();if(!key)throw new Error('Saisissez l’adresse e-mail concernée.');
+  const user=await currentMailUser();
+  const photoFile=$('signature-photo').files?.[0],photo=photoFile?await compressedSignaturePhoto(photoFile):(signatureProfiles[key]?.photo||null);
+  const profile={name:$('signature-name').value.trim(),title:$('signature-title').value.trim(),phone:$('signature-phone').value.trim(),website:$('signature-website').value.trim(),text:$('signature-text').value,photo};
+  signatureProfiles={...signatureProfiles,[key]:profile};
+  const {data:existing,error:readError}=await supabase.from('messagerie_preferences').select('settings').eq('owner_id',user.id).maybeSingle();if(readError)throw readError;
+  const {error}=await supabase.from('messagerie_preferences').upsert({owner_id:user.id,settings:existing?.settings||{},signatures:signatureProfiles,updated_at:new Date().toISOString()},{onConflict:'owner_id'});if(error)throw error;
+  status.textContent='Signature enregistrée dans Mon Univers.';$('signature-photo').value='';
+ }catch(error){status.textContent='Enregistrement impossible : '+error.message;}
+ finally{button.disabled=false;}
+});
 $('save-mail-settings').addEventListener('click',saveMailPreferences);
 
 $('start-connect').addEventListener('click',()=>{
