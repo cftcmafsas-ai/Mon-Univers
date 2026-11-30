@@ -768,7 +768,7 @@ function updateAccountState(currentSession){
  trigger.setAttribute('aria-label',authenticated?'Mon Univers · Accéder au tableau de bord':'Mon Univers · Se connecter');
  if(logoutButton)logoutButton.hidden=!authenticated;
  const profile=$('mon-univers-profile');
- if(profile)profile.textContent=authenticated?'◉ Profil principal · Administrateur propriétaire · Connecté':'◉ Profil principal · Administrateur propriétaire · Non connecté';if(trigger)trigger.setAttribute('aria-label',authenticated?'Mon Univers · Accéder au tableau de bord':'Mon Univers · Se connecter');
+ if(profile)profile.textContent=authenticated?'◉ Profil principal · Administrateur propriétaire · Connecté':'◉ Profil principal · Administrateur propriétaire · Non connecté';
 }
 updateAccountState(session);
 supabase.auth.onAuthStateChange((_event,currentSession)=>updateAccountState(currentSession));
