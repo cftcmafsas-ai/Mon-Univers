@@ -60,6 +60,28 @@ body::after{background:radial-gradient(ellipse at 22% 35%,rgba(195,63,255,.12),t
 .back-link{color:#d6c9ff}
 @media(prefers-reduced-motion:reduce){body::before{animation:none}}
 
+
+/* Verre réellement translucide : le fond doit rester visible à travers chaque surface */
+.rail,.workspace,.panel{
+ background:rgba(31,20,69,.105)!important;border:1px solid rgba(244,231,255,.42)!important;
+ backdrop-filter:blur(34px) saturate(205%)!important;-webkit-backdrop-filter:blur(34px) saturate(205%)!important;
+ box-shadow:0 24px 70px rgba(1,3,22,.24),inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(220,190,255,.10)!important;
+}
+.mailbox-choice,.folder.active,.add-folder,.rail-foot,.search,.toolbar,.provider,.future,.soft,.top-btn{
+ background:rgba(255,255,255,.055)!important;border-color:rgba(235,220,255,.32)!important;
+ backdrop-filter:blur(22px) saturate(190%)!important;-webkit-backdrop-filter:blur(22px) saturate(190%)!important;
+}
+.modal{background:rgba(25,17,58,.48)!important;backdrop-filter:blur(36px) saturate(205%)!important;-webkit-backdrop-filter:blur(36px) saturate(205%)!important;border:1px solid rgba(247,235,255,.48)!important;box-shadow:0 30px 100px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.30)!important}
+.empty-orb.nav-orb{position:relative;cursor:pointer;border:1px solid rgba(255,255,255,.76);padding:0;overflow:visible;background:radial-gradient(circle at 27% 20%,rgba(255,255,255,.98) 0 5%,rgba(184,238,255,.70) 12%,rgba(127,139,255,.46) 43%,rgba(206,111,235,.34) 68%,rgba(255,255,255,.10) 100%);box-shadow:inset 0 3px 14px rgba(255,255,255,.68),inset -12px -15px 25px rgba(81,49,164,.28),0 0 34px rgba(116,202,255,.42),0 0 76px rgba(194,98,255,.23);backdrop-filter:blur(18px) saturate(185%);-webkit-backdrop-filter:blur(18px) saturate(185%);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.empty-orb.nav-orb:hover{transform:translateY(-7px) scale(1.09);box-shadow:inset 0 3px 14px rgba(255,255,255,.8),0 0 45px rgba(116,202,255,.62),0 0 95px rgba(194,98,255,.38)}
+.empty-orb.nav-orb:active{transform:scale(.94)}
+.orb-mail{position:absolute;inset:0;display:grid;place-items:center;font-size:35px;color:white;text-shadow:0 2px 12px rgba(57,46,130,.65)}
+.orb-nav{position:absolute;right:-8px;bottom:-3px;border:1px solid rgba(255,255,255,.75);border-radius:999px;padding:3px 7px;background:rgba(71,61,151,.55);color:white;font-size:9px;font-weight:900;letter-spacing:1px;backdrop-filter:blur(12px)}
+#compose-modal:not([hidden]) .modal{animation:composeBloom .62s cubic-bezier(.16,1,.3,1) both}
+@keyframes composeBloom{0%{opacity:0;transform:translateY(35px) scale(.62);filter:blur(12px)}65%{opacity:1;transform:translateY(-5px) scale(1.035);filter:blur(0)}100%{transform:translateY(0) scale(1)}}
+#accounts-modal:not([hidden]) .modal{animation:composeBloom .5s cubic-bezier(.16,1,.3,1) both}
+@media(prefers-reduced-motion:reduce){#compose-modal:not([hidden]) .modal,#accounts-modal:not([hidden]) .modal{animation:none}.empty-orb.nav-orb{transition:none}}
+
 </style>
 </head>
 <body>
@@ -86,7 +108,7 @@ body::after{background:radial-gradient(ellipse at 22% 35%,rgba(195,63,255,.12),t
   <div class="heading"><div><div class="eyebrow">Espace de communication</div><h1 id="folder-title">Boîte de réception</h1><p id="folder-subtitle">Retrouvez les messages de vos différentes adresses dans un seul espace.</p></div><div class="actions"><button class="soft" id="manage-accounts">◎ Gérer mes comptes</button><button class="soft" id="refresh">↻ Actualiser</button></div></div>
   <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Rechercher un message, un expéditeur, un sujet…"><span>⌘ K</span></label>
   <div class="toolbar"><div class="toolbar-left"><label><input type="checkbox" id="select-all" disabled> Tout sélectionner</label><span id="message-count">Aucun message synchronisé</span></div><span id="sync-state">En attente de connexion</span></div>
-  <div class="empty"><div class="empty-inner"><div class="empty-orb">✉</div><h2 id="empty-title">Votre boîte est prête à accueillir vos messages</h2><p id="empty-copy">Connectez vos adresses existantes pour réunir vos courriels ici. Aucun message n'est simulé ou inventé.</p><button class="primary" id="empty-connect">＋ Connecter une adresse</button>
+  <div class="empty"><div class="empty-inner"><button class="empty-orb nav-orb" id="open-nave" type="button" aria-label="Ouvrir NAVE"><span class="orb-mail">✉</span><span class="orb-nav">NAV</span></button><h2 id="empty-title">Votre boîte est prête à accueillir vos messages</h2><p id="empty-copy">Touchez la grande bulle pour ouvrir NAVE directement, ou connectez vos adresses pour réunir vos courriels ici.</p><button class="primary" id="empty-connect">＋ Connecter une adresse</button>
    <div class="provider-grid">
     <div class="provider"><div class="provider-mark">G</div><b>Gmail / Google</b><span>Connexion OAuth à configurer</span></div>
     <div class="provider"><div class="provider-mark">M</div><b>Outlook / Microsoft</b><span>Connexion OAuth à configurer</span></div>
@@ -116,6 +138,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',
 document.querySelectorAll('.modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)close(b.id)}));
 $('manage-accounts').addEventListener('click',()=>open('accounts-modal'));$('empty-connect').addEventListener('click',()=>open('accounts-modal'));
 $('compose').addEventListener('click',()=>open('compose-modal'));
+$('open-nave').addEventListener('click',()=>{location.href='navigateur.html';});
 $('start-connect').addEventListener('click',()=>{
  const email=$('account-email').value.trim(),provider=$('provider').value,mailboxType=$('account-type').value;
  if(!email||!/^\S+@\S+\.\S+$/.test(email)){ $('connection-status').textContent='Saisissez une adresse e-mail valide.';return;}
