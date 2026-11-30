@@ -60,3 +60,16 @@ Toutes ces tables ont RLS activé et des politiques d'accès par propriétaire. 
 Une page web hébergée ne peut pas ouvrir directement une connexion SMB vers un partage réseau. La page actuelle enregistre la configuration et prépare le suivi ; elle n'effectue pas encore de test SMB, de transfert de fichiers ni de synchronisation automatique. Ces opérations nécessitent un connecteur local sécurisé, installé sur un ordinateur ou fourni par le futur boîtier, qui communiquera avec Mon Univers après authentification.
 
 Aucune suppression de source ne sera autorisée avant vérification de l'intégrité de la copie cloud et de la copie SSD. Les conflits et versions différentes devront être conservés pour arbitrage.
+
+
+### Analyse des dossiers depuis un appareil
+
+Le module permet désormais de sélectionner un dossier local depuis un téléphone, une tablette ou un ordinateur. Il conserve les chemins relatifs pour préserver l'arborescence et calcule une empreinte SHA-256 dans le navigateur pour les fichiers jusqu'à 64 Mo. L'inventaire est envoyé à l'Edge Function `storage-sync-manifest`, protégée par JWT et par l'accès propriétaire.
+
+L'analyse compare :
+- le même chemin avec la même empreinte : doublon déjà connu ;
+- le même contenu sous un autre chemin : doublon potentiel, non réindexé ;
+- le même chemin avec un contenu différent : conflit à examiner, sans écrasement ;
+- un nouveau chemin et une nouvelle empreinte : nouvelle entrée d'index.
+
+Cette étape ne transfère pas encore les octets du fichier dans Storage et ne supprime, ne déplace ni ne modifie les fichiers sur l'appareil source. Elle prépare un inventaire sécurisé pour la prochaine étape de transfert vérifié. Limite de l'interface actuelle : 200 fichiers par analyse ; les fichiers de plus de 64 Mo sont indexés sans empreinte côté navigateur.
