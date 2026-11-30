@@ -101,7 +101,7 @@ function status(message,kind=''){const el=$('form-status');el.textContent=messag
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function load(){
  const {data,error}=await supabase.auth.getUser();
- if(error||!data?.user){const prompt='<div class="empty">Connecte-toi d’abord à Mon Univers pour consulter tes fichiers et tes synchronisations.</div>';$("devices").innerHTML=prompt;$("file-inventory").innerHTML=prompt;$("conflict-list").innerHTML=prompt;$("jobs").textContent='Connexion nécessaire.';$("device-form").querySelectorAll("input,button").forEach(x=>x.disabled=true);$("scan-form").querySelectorAll("input,select,button").forEach(x=>x.disabled=true);return;}
+ if(error||!data?.user){const prompt='<div class="empty">Connecte-toi d’abord à Mon Univers pour consulter tes fichiers et tes synchronisations.</div>';$("devices").innerHTML=prompt;$("file-inventory").innerHTML=prompt;$("conflict-list").innerHTML=prompt;$("jobs").textContent='Connexion nécessaire.';$("device-form").querySelectorAll("input,button").forEach(x=>x.disabled=true);$("scan-form").querySelectorAll("input,select,button").forEach(x=>x.disabled=true);$("audit-button").disabled=true;return;}
  user=data.user;
  const [{data:devices,error:deviceError},{data:jobs,error:jobError},{data:files,error:fileError},{data:replicas,error:replicaError},{data:conflicts,error:conflictError}]=await Promise.all([
   supabase.from('storage_sync_devices').select('id,label,host,share_name,root_path,port,protocol,device_type,connection_status,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}),
