@@ -107,7 +107,7 @@ function status(message,kind=''){const el=$('form-status');el.textContent=messag
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function load(){
  const {data,error}=await supabase.auth.getUser();
- if(error||!data?.user){const prompt='<div class="empty">Connecte-toi d’abord à Mon Univers pour consulter tes fichiers et tes synchronisations.</div>';$("devices").innerHTML=prompt;$("file-inventory").innerHTML=prompt;$("conflict-list").innerHTML=prompt;$("jobs").textContent='Connexion nécessaire.';$("device-form").querySelectorAll("input,button").forEach(x=>x.disabled=true);$("scan-form").querySelectorAll("input,select,button").forEach(x=>x.disabled=true);$("audit-button").disabled=true;return;}
+ if(error||!data?.user){const prompt='<div class="empty">Connecte-toi d’abord à Mon Univers pour consulter tes fichiers et tes synchronisations.</div>';$("devices").innerHTML=prompt;$("file-inventory").innerHTML=prompt;$("version-list").innerHTML=prompt;$("conflict-list").innerHTML=prompt;$("jobs").textContent='Connexion nécessaire.';$("device-form").querySelectorAll("input,button").forEach(x=>x.disabled=true);$("scan-form").querySelectorAll("input,select,button").forEach(x=>x.disabled=true);$("audit-button").disabled=true;return;}
  user=data.user;
  const [{data:devices,error:deviceError},{data:jobs,error:jobError},{data:files,error:fileError},{data:replicas,error:replicaError},{data:conflicts,error:conflictError}]=await Promise.all([
   supabase.from('storage_sync_devices').select('id,label,host,share_name,root_path,port,protocol,device_type,connection_status,created_at').eq('owner_id',user.id).order('created_at',{ascending:false}),
@@ -178,11 +178,17 @@ async function createFileVersion(fileId,button){
   const replica=file.cloudReplica;
   const {data:blob,error:downloadError}=await supabase.storage.from(replica.bucket_id).download(replica.object_path);
   if(downloadError)throw downloadError;
+  let snapshotHash=null;
+  if(blob.size<=64*1024*1024){
+   const digest=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+   snapshotHash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
+   if(file.sha256&&snapshotHash!==file.sha256)throw new Error('Le contenu téléchargé ne correspond pas à l’empreinte du fichier courant. Aucune version n’a été créée.');
+  }else if(file.sha256){snapshotHash=file.sha256;}
   const safeName=file.file_name.replace(/[^\p{L}\p{N}._-]+/gu,'_').slice(-120)||'fichier';
   const versionPath=user.id+'/_versions/'+fileId+'/v'+next+'/'+safeName;
   const {error:uploadError}=await supabase.storage.from(replica.bucket_id).upload(versionPath,blob,{contentType:file.mime_type||'application/octet-stream',upsert:false});
   if(uploadError)throw uploadError;
-  const {error:insertError}=await supabase.from('storage_file_versions').insert({owner_id:user.id,file_id:fileId,version_number:next,bucket_id:replica.bucket_id,object_path:versionPath,size_bytes:blob.size,sha256:file.sha256,version_reason:'manual_checkpoint'});
+  const {error:insertError}=await supabase.from('storage_file_versions').insert({owner_id:user.id,file_id:fileId,version_number:next,bucket_id:replica.bucket_id,object_path:versionPath,size_bytes:blob.size,sha256:snapshotHash,version_reason:'manual_checkpoint'});
   if(insertError)throw insertError;
   button.textContent='Version '+next+' créée';await loadVersions();
  }catch(err){button.textContent='Échec — réessayer';alert('La sauvegarde n’a pas pu être créée : '+(err?.message||'erreur inconnue')+'. Le fichier d’origine n’a pas été modifié.');}
