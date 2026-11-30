@@ -358,6 +358,37 @@ body:after{opacity:.55!important;background:radial-gradient(ellipse at 25% 35%,r
 .trash-drop-indicator.is-active{animation:trashCatch .58s ease both}
 @keyframes trashCatch{0%,100%{transform:scale(1);filter:none}45%{transform:scale(1.24) rotate(-12deg);filter:drop-shadow(0 0 12px rgba(229,135,255,.85))}}
 
+
+
+/* CORRECTION FINALE — TRANSPARENCE VISIBLE SUR TOUTE LA MESSAGERIE */
+html,body{background-color:transparent}
+body{background:radial-gradient(ellipse at 12% 8%,rgba(51,143,255,.30),transparent 33%),radial-gradient(ellipse at 88% 14%,rgba(213,72,255,.27),transparent 32%),radial-gradient(ellipse at 52% 95%,rgba(56,219,255,.16),transparent 38%),linear-gradient(135deg,#07091f,#17103b 54%,#080d29)!important;background-attachment:fixed!important}
+.layout{background:transparent!important}
+.rail,.workspace{
+ background:rgba(12,9,38,.055)!important;
+ background-color:rgba(12,9,38,.055)!important;
+ border:1px solid rgba(238,226,255,.48)!important;
+ -webkit-backdrop-filter:blur(42px) saturate(210%)!important;
+ backdrop-filter:blur(42px) saturate(210%)!important;
+ box-shadow:0 22px 65px rgba(0,0,20,.20),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(199,166,255,.10)!important;
+}
+.search,.toolbar,.mailbox-choice,.folder.active,.add-folder,.rail-foot,
+.provider,.future,.soft,.top-btn,.setting-row,.signature-editor{
+ background:rgba(255,255,255,.035)!important;
+ background-color:rgba(255,255,255,.035)!important;
+ border:1px solid rgba(235,220,255,.34)!important;
+ -webkit-backdrop-filter:blur(30px) saturate(205%)!important;
+ backdrop-filter:blur(30px) saturate(205%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.20)!important;
+}
+.folder{background:transparent!important}
+.folder.active,.mailbox-choice.active{background:rgba(171,116,255,.13)!important}
+.empty,.empty-inner{background:transparent!important}
+.modal-backdrop{background:rgba(5,5,28,.12)!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
+.modal{background:rgba(20,14,49,.16)!important;border:1px solid rgba(247,235,255,.55)!important;-webkit-backdrop-filter:blur(42px) saturate(210%)!important;backdrop-filter:blur(42px) saturate(210%)!important}
+.form-grid input,.form-grid select,.form-grid textarea{background:rgba(255,255,255,.075)!important;border-color:rgba(255,255,255,.40)!important}
+@media(max-width:650px){.rail,.workspace{background:rgba(12,9,38,.055)!important}}
+
 </style>
 </head>
 <body>
