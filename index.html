@@ -540,7 +540,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
    <label class="employee-item"><strong><input type="checkbox" id="auto-files"> Analyse automatique des fichiers</strong><span>Autoriser le lancement automatique des contrôles fichiers.</span></label>
   </div>
   <div class="access-row"><div><strong>Fréquence des analyses automatiques</strong><span>Le lancement planifié sera activé lorsque le moteur serveur central sera raccordé.</span></div><select id="scan-frequency" style="padding:10px;border-radius:10px;background:#102344;color:#eaf8ff;border:1px solid #6aaaff55"><option value="manual">Manuelle</option><option value="daily">Quotidienne</option><option value="weekly">Hebdomadaire</option></select></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="cockpit-btn" id="save-cloud-settings" type="button">Enregistrer les paramètres</button><button class="cockpit-btn secondary" id="load-cloud-queue" type="button">Actualiser les résultats</button><a class="cockpit-btn secondary" href="https://mon-nuage.rodolphetorrestorido.com/home.html">Ouvrir Mon Nuage</a></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="cockpit-btn" id="save-cloud-settings" type="button">Enregistrer les paramètres</button><button class="cockpit-btn" id="run-cloud-analysis" type="button">Lancer les analyses</button><button class="cockpit-btn secondary" id="stop-cloud-analysis" type="button" hidden>Arrêter</button><button class="cockpit-btn secondary" id="load-cloud-queue" type="button">Actualiser les résultats</button><a class="cockpit-btn secondary" href="https://mon-nuage.rodolphetorrestorido.com/home.html">Ouvrir Mon Nuage</a></div>
   <p id="cloud-settings-status" role="status" style="margin-top:10px">Chargement des paramètres…</p>
   <div id="cloud-review-queue" style="margin-top:16px"></div>
  </div>
@@ -769,5 +769,5 @@ $('save-cloud-settings').addEventListener('click',async()=>{status.textContent='
 $('load-cloud-queue').addEventListener('click',async()=>{status.textContent='Actualisation…';try{await loadQueue();status.textContent='Résultats actualisés.';}catch(e){status.textContent='Lecture impossible : '+e.message;}});
 try{await loadSettings();await loadQueue();}catch(e){status.textContent=e.message;}
 </script>
-</body>
+<script type="module" src="assets/mon-nuage-analysis.js?v=1"></script>\n</body>
 </html>
