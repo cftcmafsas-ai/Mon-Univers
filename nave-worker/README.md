@@ -7,12 +7,12 @@ Ce dossier contient le Worker dédié au moteur distant de NAVE.
 - Binding Browser Run nommé `BROWSER`.
 - Durable Object `BrowserSession` pour isoler la session du navigateur par utilisateur Supabase.
 - Authentification via le projet central Supabase de Mon Univers.
-- Origines autorisées : Mon Univers, Mon Nuage et Ma Gestion Web.
+- Origines autorisées : Mon Univers, Mon Nuage, Ma Gestion Web, Ma Musique et Espace Créatif.
 
 ## Configuration Cloudflare
 Dans le projet Worker Cloudflare relié à ce dépôt, ouvrir **Settings > Builds** et définir le **Root directory** sur `nave-worker`. Conserver la commande de déploiement par défaut `npx wrangler deploy`. Le Worker doit être déployé depuis ce dossier, sans modifier la configuration du site Pages Mon Univers.
 
-La configuration ajoute une route limitée à `mon-univers.rodolphetorrestirado.com/nave-api/*` : les autres pages du site ne sont pas concernées. Cette route sert aussi de point d'accès central depuis Mon Nuage et Ma Gestion Web.
+La configuration ajoute une route limitée à `mon-univers.rodolphetorrestirado.com/nave-api/*` : les autres pages du site ne sont pas concernées. Cette route sert aussi de point d'accès central depuis les quatre applications raccordées.
 
 Le fichier `wrangler.toml` déclare le binding Browser Run et le Durable Object. Aucun jeton Cloudflare n'est nécessaire dans le code : le binding Worker authentifie les appels à Browser Run.
 
