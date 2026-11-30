@@ -889,10 +889,26 @@ async function loadCentralTheme(currentSession){
  if(!currentSession?.user)return;
  const {data,error}=await supabase.from('mon_univers_settings').select('preferences').eq('user_id',currentSession.user.id).maybeSingle();
  if(error)return;
- const preferences=data?.preferences||{};
+ let preferences={...(data?.preferences||{})};
+ if(!['dark','light'].includes(preferences.theme)){
+  let legacyTheme=null;
+  try{legacyTheme=localStorage.getItem('mon-univers-theme-v1')||localStorage.getItem('mon-administration-theme-v1')}catch{}
+  if(['dark','light'].includes(legacyTheme)){
+   preferences.theme=legacyTheme;
+   try{await saveCentralPreference('theme',legacyTheme);localStorage.removeItem('mon-univers-theme-v1');localStorage.removeItem('mon-administration-theme-v1');}catch(error){message('Ancien thème conservé sur cet appareil : '+error.message);}
+  }
+ }
+ if(!preferences.dashboard){
+  let legacyDashboard=null;
+  try{legacyDashboard=JSON.parse(localStorage.getItem('mon-univers-cockpit-v1')||localStorage.getItem('mon-administration-cockpit-v1')||'null')}catch{}
+  if(legacyDashboard&&typeof legacyDashboard==='object'){
+   try{await saveCentralPreference('dashboard',legacyDashboard);preferences.dashboard=legacyDashboard;localStorage.removeItem('mon-univers-cockpit-v1');localStorage.removeItem('mon-administration-cockpit-v1');}catch(error){message('Ancienne disposition conservée sur cet appareil : '+error.message);}
+  }
+ }
  window.__monUniversCentralPreferences=preferences;
  if(preferences.theme&&window.__monUniversTheme?.set)window.__monUniversTheme.set(preferences.theme);
  if(preferences.dashboard&&window.__monUniversDashboardPrefs?.set)window.__monUniversDashboardPrefs.set(preferences.dashboard);
+ window.dispatchEvent(new CustomEvent('mon-univers-central-preferences-ready',{detail:preferences}));
 }
 async function saveCentralPreference(key,value){
  const {data:authData,error:authError}=await supabase.auth.getUser();
