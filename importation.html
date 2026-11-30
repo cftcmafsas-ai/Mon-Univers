@@ -30,7 +30,7 @@ main{width:min(1120px,100%);margin:0 auto}.top{display:flex;align-items:center;j
   <form id="scan-form">
    <div class="field-grid">
     <div class="field"><label for="source-type">Type d'appareil</label><select id="source-type"><option value="phone">Téléphone</option><option value="tablet">Tablette</option><option value="computer" selected>Ordinateur</option></select></div>
-    <div class="field"><label for="target-app">Destination dans Mon Univers</label><select id="target-app"><option value="mon-nuage">Mon Nuage</option><option value="ma-gestion-web">Ma Gestion Web</option></select></div>
+    <div class="field"><label for="target-app">Destination dans Mon Univers</label><select id="target-app"><option value="mon-nuage">Mon Nuage</option><option value="ma-gestion-web">Ma Gestion Web</option><option value="ma-musique">Ma Musique</option><option value="espace-creatif">Espace Créatif</option></select></div>
     <div class="field wide"><label for="folder-files">Dossier ou fichiers à analyser</label><input id="folder-files" type="file" webkitdirectory directory multiple required></div>
    </div>
    <div class="actions"><button class="btn" type="submit" id="scan-button">Analyser et comparer</button></div>
@@ -284,7 +284,7 @@ function renderFileInventory(){
  const query=($('file-search')?.value||'').trim().toLowerCase();
  const filtered=indexedFiles.filter(f=>(f.canonical_path+' '+f.file_name+' '+f.app_slug).toLowerCase().includes(query));
  if(!filtered.length){$('file-inventory').innerHTML='<div class="empty">Aucun fichier ne correspond à cette recherche.</div>';return;}
- $('file-inventory').innerHTML=filtered.slice(0,40).map(f=>'<article class="device"><div><strong>'+escapeHtml(f.file_name)+'</strong><small>'+escapeHtml(f.app_slug==='mon-nuage'?'Mon Nuage':'Ma Gestion Web')+' · '+escapeHtml(f.canonical_path)+'<br>'+formatBytes(f.size_bytes)+' · '+(f.cloudVerified?'Copie cloud vérifiée':'Copie cloud à vérifier')+' · '+new Date(f.indexed_at).toLocaleString('fr-FR')+'</small></div><div class="actions"><span class="status">'+(f.cloudVerified?'Sauvegardé':'À vérifier')+'</span><button class="btn secondary create-version" type="button" data-id="'+escapeHtml(f.id)+'" '+(!f.cloudReplica?'disabled':'')+'>Créer une version</button></div></article>').join('');
+ $('file-inventory').innerHTML=filtered.slice(0,40).map(f=>'<article class="device"><div><strong>'+escapeHtml(f.file_name)+'</strong><small>'+escapeHtml(({'mon-nuage':'Mon Nuage','ma-gestion-web':'Ma Gestion Web','ma-musique':'Ma Musique','espace-creatif':'Espace Créatif'})[f.app_slug]||'Application inconnue')+' · '+escapeHtml(f.canonical_path)+'<br>'+formatBytes(f.size_bytes)+' · '+(f.cloudVerified?'Copie cloud vérifiée':'Copie cloud à vérifier')+' · '+new Date(f.indexed_at).toLocaleString('fr-FR')+'</small></div><div class="actions"><span class="status">'+(f.cloudVerified?'Sauvegardé':'À vérifier')+'</span><button class="btn secondary create-version" type="button" data-id="'+escapeHtml(f.id)+'" '+(!f.cloudReplica?'disabled':'')+'>Créer une version</button></div></article>').join('');
  if(filtered.length>40)$('file-inventory').insertAdjacentHTML('beforeend','<div class="fine">40 résultats affichés sur '+filtered.length+'. Affine ta recherche pour retrouver un fichier.</div>');
 }
 $('file-search').addEventListener('input',renderFileInventory);
@@ -370,7 +370,8 @@ $("scan-form").addEventListener("submit",async e=>{
   const appSlug=$("target-app").value;
   const {data:result,error}=await supabase.functions.invoke("storage-sync-manifest",{body:{device_id:device.id,app:appSlug,direction:"device_to_cloud",files:manifest}});
   if(error)throw error;
-  const bucket=appSlug==="mon-nuage"?"mon-nuage-private":"ma-gestion-web-private";
+  const bucket=({"mon-nuage":"mon-nuage-private","ma-gestion-web":"ma-gestion-web-private","ma-musique":"ma-musique-private","espace-creatif":"espace-creatif-private"})[appSlug];
+  if(!bucket)throw new Error("Espace applicatif inconnu dans Mon Univers.");
   const fileByPath=new Map(selected.map(file=>[(file.webkitRelativePath||file.name).replaceAll("\\","/"),file]));
   let uploadedCount=0,failedCount=Number(result.errors||0),conflictCount=Number(result.conflicts||0),bytesTransferred=0;
   const uploadErrors=[];
