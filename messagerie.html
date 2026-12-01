@@ -797,7 +797,7 @@ async function loadMailDiagnostics(){
 
 let connectedMailAccounts=[],centralMessages=[];
 $('account-email').addEventListener('change',async()=>{
- const email=$('account-email').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent='Saisissez une adresse e-mail complète et valide.';status.classList.add('warn');return;}
  $('provider-detection').textContent='Recherche automatique du fournisseur et de ses enregistrements DNS…';
  try{const result=await mailHub('discover',{email}),p=result.provider;$('provider-detection').textContent='Fournisseur détecté : '+p.label+'. '+(p.imap?'IMAP '+p.imap.host+':'+p.imap.port+' · SMTP '+p.smtp.host+':'+p.smtp.port+'. ':'')+(p.note||'Paramètres détectés automatiquement.');}
  catch(error){$('provider-detection').textContent='Détection automatique indisponible : '+error.message;}
@@ -894,12 +894,13 @@ $('start-connect').addEventListener('click',async()=>{
  if(!p){status.textContent='Fournisseur non reconnu.';status.classList.add('warn');return;}
  button.disabled=true;button.textContent='Connexion en cours…';status.classList.remove('warn');
  try{
+  status.textContent='Enregistrement de l’adresse dans Mon Univers…';
+  await saveMailAddressDraft(email,$('account-type').value);
+  renderConnectedMailAccounts();
   if(p.id==='yahoo'){
    const password=$('account-password').value;
-   if(!password){throw new Error('Saisissez le mot de passe d’application Yahoo, pas le mot de passe habituel si la validation en deux étapes est activée.');}
-   status.textContent='Enregistrement de l’adresse dans Mon Univers…';
-   await saveMailAddressDraft(email,$('account-type').value);
-   renderConnectedMailAccounts();
+   if(!password){status.textContent='Adresse enregistrée dans Mon Univers. Saisissez maintenant le mot de passe d’application Yahoo pour vérifier la connexion.';status.classList.add('warn');return;}
+   const password=$('account-password').value;
    status.textContent='Adresse enregistrée. Vérification sécurisée de la connexion Yahoo…';
    await mailHub('imap-connect',{email,password,mailbox_type:$('account-type').value});
    $('account-password').value='';
@@ -913,7 +914,6 @@ $('start-connect').addEventListener('click',async()=>{
   const authWindow=window.open('about:blank','monunivers-mail-auth','popup,width=520,height=720,resizable=yes,scrollbars=yes');
   if(!authWindow)throw new Error('La fenêtre de validation a été bloquée. Autorisez les fenêtres surgissantes pour Mon Univers puis réessayez.');
   window.__monUniversMailAuthWindow=authWindow;
-  await saveMailAddressDraft(email,$('account-type').value);renderConnectedMailAccounts();
   status.textContent='Mon Univers prépare la validation sécurisée. Votre Messagerie reste ouverte.';
   const result=await mailHub('oauth-start',{email,mailbox_type:$('account-type').value});
   if(!result.authorization_url)throw new Error('Le fournisseur n’a pas renvoyé de lien de validation.');
@@ -967,7 +967,7 @@ async function getOAuthCallbackToken(){
  });
 }
 const callback=new URLSearchParams(location.search),oauthCode=callback.get('code'),oauthState=callback.get('state'),oauthError=callback.get('error'),oauthDescription=callback.get('error_description');
-if(oauthCode&&oauthState){history.replaceState(null,'',location.pathname);try{const callbackToken=await getOAuthCallbackToken();await mailHub('oauth-complete',{code:oauthCode,state:oauthState},callbackToken);if(window.opener&&!window.opener.closed){window.opener.postMessage({type:'MON_UNIVERS_MAIL_OAUTH',ok:true},location.origin);window.close();}else{await loadCentralMail(true);toast('Adresse connectée et première synchronisation terminée.');}}catch(e){if(window.opener&&!window.opener.closed){window.opener.postMessage({type:'MON_UNIVERS_MAIL_OAUTH',ok:false,error:e.message},location.origin);window.close();}else{showMailAlert('Connexion non finalisée : '+e.message);$('sync-state').textContent='Connexion non finalisée';}}}
+if(oauthCode&&oauthState){history.replaceState(null,'',location.pathname);try{const callbackToken=await getOAuthCallbackToken();const completed=await mailHub('oauth-complete',{code:oauthCode,state:oauthState},callbackToken);if(completed.account?.id)await mailHub('sync',{connection_id:completed.account.id},callbackToken);if(window.opener&&!window.opener.closed){window.opener.postMessage({type:'MON_UNIVERS_MAIL_OAUTH',ok:true},location.origin);window.close();}else{await loadCentralMail(true);toast('Adresse connectée et première synchronisation terminée.');}}catch(e){if(window.opener&&!window.opener.closed){window.opener.postMessage({type:'MON_UNIVERS_MAIL_OAUTH',ok:false,error:e.message},location.origin);window.close();}else{showMailAlert('Connexion non finalisée : '+e.message);$('sync-state').textContent='Connexion non finalisée';}}}
 else if(oauthError){history.replaceState(null,'',location.pathname);const reason=oauthDescription||oauthError;if(window.opener&&!window.opener.closed){window.opener.postMessage({type:'MON_UNIVERS_MAIL_OAUTH',ok:false,error:reason},location.origin);window.close();}else{showMailAlert('Autorisation refusée par le fournisseur : '+reason);$('sync-state').textContent='Autorisation refusée';}}
 else{try{await loadCentralMail(true);}catch(e){$('sync-state').textContent='Service indisponible';$('mail-accounts-overview').textContent=e.message;showMailAlert('Impossible de charger la messagerie : '+e.message);}}
 setInterval(()=>{if(!document.hidden)loadCentralMail(true).catch(error=>{console.error("Synchronisation automatique",error);$("sync-state").textContent="Erreur de synchronisation";showMailAlert("Synchronisation automatique impossible : "+error.message);});},5*60*1000);
