@@ -513,7 +513,7 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
 <main class="shell">
 <header class="top">
   <div class="brand">
-    <img class="brand-logo animated-mark" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo Rodolphe Torres Tirado">
+    <img class="brand-logo animated-mark" src="assets/logos/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado">
     <div><strong>Mon Univers</strong><small>Rodolphe Torres Tirado · Espace personnel</small></div>
   </div>
   <div class="top-account-actions">
@@ -855,7 +855,7 @@ const loginTab=$('tab-login'),signupTab=$('tab-signup');let authenticated=false;
 function showTab(which){const login=which==='login';loginCard.classList.toggle('active',login);signupCard.classList.toggle('active',!login);loginTab.classList.toggle('active',login);signupTab.classList.toggle('active',!login);loginTab.setAttribute('aria-selected',String(login));signupTab.setAttribute('aria-selected',String(!login));}
 function openAuth(which='login'){showTab(which);backdrop.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$(which==='login'?'login-email':'signup-name').focus(),80);}
 function closeAuth(){backdrop.hidden=true;document.body.style.overflow='';}
-loginTab.addEventListener('click',()=>showTab('login'));signupTab.addEventListener('click',()=>showTab('signup'));
+loginTab.addEventListener('click',()=>showTab('login'));signupTab.addEventListener('click',()=>location.href='inscription.html');
 document.addEventListener('click',async event=>{const entry=event.target.closest('[data-mon-univers-entry]');if(!entry)return;event.preventDefault();try{const {data,error}=await supabase.auth.getSession();if(error)throw error;authenticated=Boolean(data.session);if(authenticated){$('cockpit').scrollIntoView({behavior:'smooth',block:'start'});return;}openAuth('login');}catch(error){openAuth('login');message('Vérification de la connexion impossible : '+error.message);}});
 close.addEventListener('click',closeAuth);
 backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeAuth()});
@@ -1092,9 +1092,9 @@ document.addEventListener('click',async event=>{
   setTimeout(()=>document.getElementById(which==='signup'?'signup-name':'login-email')?.focus(),80);
  }
  document.addEventListener('click',function(event){
-  if(event.target.closest('#open-signup')){event.preventDefault();open('signup');}
+  if(event.target.closest('#open-signup')){event.preventDefault();location.href='inscription.html';}
  },true);
- if(new URLSearchParams(location.search).get('inscription')==='1')open('signup');
+ if(new URLSearchParams(location.search).get('inscription')==='1')location.replace('inscription.html');
 })();
 </script>
 
