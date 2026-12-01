@@ -1829,17 +1829,35 @@ body:after{display:none!important}
 @media(max-width:650px){.top .brand strong{font-size:15px}.top .brand small{font-size:10px}}
 </style>
 <style id="messagerie-nav-verre-blanc-et-agenda-integre">
-.top,.rail,.workspace{background:rgba(255,255,255,.84)!important;background-color:rgba(255,255,255,.84)!important;backdrop-filter:blur(20px) saturate(175%)!important;-webkit-backdrop-filter:blur(20px) saturate(175%)!important}
+/* Verre réellement translucide : le décor animé et les lettres restent visibles dessous. */
+.top,.rail,.workspace{
+ background:rgba(18,27,72,.14)!important;
+ background-color:rgba(18,27,72,.14)!important;
+ backdrop-filter:blur(5px) saturate(155%)!important;
+ -webkit-backdrop-filter:blur(5px) saturate(155%)!important;
+}
+/* Les éléments internes restent légers et translucides, sans voile blanc opaque. */
 .mailbox-switch,.folder-list,.rail-tools{background:transparent!important}
-.mailbox-choice,.folder,.rail-tool{background-color:rgba(255,255,255,.52)!important}
-.group-title{color:#46527e!important}
-.brand-logo{width:52px!important;height:52px!important;padding:5px!important;border-radius:50%!important;background:linear-gradient(145deg,#17254e,#293c70)!important;border:2px solid #14234d!important;box-shadow:0 0 0 2px rgba(0,225,255,.24),0 5px 16px rgba(17,31,76,.28)!important;filter:none!important;object-fit:contain!important}
+.mailbox-choice,.folder,.rail-tool{background-color:rgba(255,255,255,.16)!important}
+.group-title{color:#d8d2ff!important}
+/* Logo d'origine : dimensions et forme rectangulaire conservées, contour violet électrique seulement. */
+.brand-logo{
+ width:48px!important;height:48px!important;padding:0!important;
+ border-radius:14px!important;background:transparent!important;
+ border:1.8px solid #5936a8!important;
+ box-shadow:0 0 0 1px rgba(111,73,202,.32),0 0 10px rgba(116,73,222,.48),0 0 18px rgba(116,73,222,.22)!important;
+ filter:drop-shadow(0 5px 12px #4776cf35)!important;object-fit:contain!important;
+}
 .agenda-modal{width:min(1180px,96vw)!important;height:min(88vh,900px)!important;display:flex!important;flex-direction:column!important}
 .agenda-modal .modal-head{flex:0 0 auto}
 .agenda-modal .modal-head p{margin:2px 0 0;color:#6b7595;font-size:12px}
 #mail-agenda-frame{display:block;width:100%;height:100%;min-height:0;flex:1;border:0;border-radius:0 0 18px 18px;background:rgba(255,255,255,.94)}
 .agenda-modal-backdrop{z-index:10020!important}
-@media(max-width:650px){.brand-logo{width:46px!important;height:46px!important}.agenda-modal{width:100vw!important;height:94vh!important;max-height:94vh!important}.agenda-modal .modal{max-height:94vh!important}}
+@media(max-width:650px){
+ .brand-logo{width:42px!important;height:42px!important}
+ .agenda-modal{width:100vw!important;height:94vh!important;max-height:94vh!important}
+ .agenda-modal .modal{max-height:94vh!important}
+}
 </style>
 
 <style id="messagerie-acces-en-tete-mobile">
