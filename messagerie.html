@@ -897,7 +897,10 @@ $('start-connect').addEventListener('click',async()=>{
   if(p.id==='yahoo'){
    const password=$('account-password').value;
    if(!password){throw new Error('Saisissez le mot de passe d’application Yahoo, pas le mot de passe habituel si la validation en deux étapes est activée.');}
-   status.textContent='Vérification sécurisée de la connexion Yahoo…';
+   status.textContent='Enregistrement de l’adresse dans Mon Univers…';
+   await saveMailAddressDraft(email,$('account-type').value);
+   renderConnectedMailAccounts();
+   status.textContent='Adresse enregistrée. Vérification sécurisée de la connexion Yahoo…';
    await mailHub('imap-connect',{email,password,mailbox_type:$('account-type').value});
    $('account-password').value='';
    await loadCentralMail(false);
