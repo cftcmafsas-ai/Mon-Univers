@@ -31,6 +31,20 @@ const providerFor = (email: string) => {
   for (const [id,p] of Object.entries(PROVIDERS)) if (p.domains.some((d:string)=>domain===d||domain.endsWith("."+d))) return {id,...p};
   return {id:"imap",label:"Autre fournisseur / domaine professionnel",auth:"autodiscover",note:"Découverte DNS/autoconfig requise côté serveur."};
 };
+async function detectProvider(email:string){
+ const known=providerFor(email);if(known.id!=="imap")return known;
+ const domain=email.trim().toLowerCase().split("@")[1]||"";
+ if(!domain)return known;
+ try{
+  const response=await fetch("https://cloudflare-dns.com/dns-query?name="+encodeURIComponent(domain)+"&type=MX",{headers:{accept:"application/dns-json"}});
+  if(response.ok){
+   const data=await response.json(),mx=(data.Answer||[]).map((x:any)=>String(x.data||"").toLowerCase());
+   if(mx.some((x:string)=>x.includes("google.com")||x.includes("googlemail.com")))return {id:"gmail",label:"Google Workspace (domaine professionnel)",auth:"oauth2",domains:[domain],imap:{host:"imap.gmail.com",port:993,security:"SSL/TLS"},smtp:{host:"smtp.gmail.com",port:465,security:"SSL/TLS"}};
+   if(mx.some((x:string)=>x.includes("outlook.com")||x.includes("protection.outlook.com")||x.includes("microsoft.com")))return {id:"microsoft",label:"Microsoft 365 (domaine professionnel)",auth:"oauth2",domains:[domain],imap:{host:"outlook.office365.com",port:993,security:"SSL/TLS"},smtp:{host:"smtp-mail.outlook.com",port:587,security:"STARTTLS"}};
+  }
+ }catch(_){}
+ return known;
+}
 const json=(body:any,status=200,origin="")=>Response.json(body,{status,headers:{
   "Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization, apikey, content-type",
   "Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin","Cache-Control":"no-store"
@@ -71,10 +85,10 @@ Deno.serve(async(req:Request)=>{
  try{
   const user=await userFrom(req),admin=createClient(PROJECT_URL,SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
   const body=await req.json().catch(()=>({})),action=String(body.action||"");
-  if(action==="discover"){const email=String(body.email||"").trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"INVALID_EMAIL"},400,origin);return json({provider:providerFor(email)},200,origin);}
+  if(action==="discover"){const email=String(body.email||"").trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"INVALID_EMAIL"},400,origin);return json({provider:await detectProvider(email)},200,origin);}
   if(action==="accounts"){const {data,error}=await admin.from("mail_connections").select("id,provider,account_email,display_name,connection_status,last_successful_sync_at,last_error_code,mailbox_type,created_at").eq("owner_id",user.id).order("created_at");if(error)throw error;return json({accounts:data||[]},200,origin);}
   if(action==="oauth-start"){
-   const email=String(body.email||"").trim().toLowerCase(),provider=providerFor(email),mailboxType=body.mailbox_type==="professional"?"professional":"personal";
+   const email=String(body.email||"").trim().toLowerCase(),provider=await detectProvider(email),mailboxType=body.mailbox_type==="professional"?"professional":"personal";
    if(provider.id!=="gmail"&&provider.id!=="microsoft")return json({error:"OAUTH_NOT_AVAILABLE_FOR_PROVIDER",provider:provider.id,details:"Ce fournisseur nécessite un connecteur IMAP sécurisé ou un mot de passe spécifique à l’application. Aucun secret ne sera demandé dans cette page."},409,origin);
    const clientId=provider.id==="gmail"?Deno.env.get("MAIL_GOOGLE_CLIENT_ID"):Deno.env.get("MAIL_MICROSOFT_CLIENT_ID");if(!clientId)return json({error:"OAUTH_PROVIDER_NOT_CONFIGURED",provider:provider.id},503,origin);
    const state=b64url(randomBytes(32)),verifier=b64url(randomBytes(48)),challenge=b64url(await sha256(verifier)),expires=new Date(Date.now()+10*60*1000).toISOString();
