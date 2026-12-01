@@ -61,7 +61,43 @@ async function userFrom(req:Request){const token=(req.headers.get("Authorization
 function decodeGmailBody(payload:any):string{if(!payload)return"";if(payload.body?.data){const raw=payload.body.data.replace(/-/g,"+").replace(/_/g,"/");try{return new TextDecoder().decode(base64Bytes(raw));}catch{}}for(const p of payload.parts||[]){const result=decodeGmailBody(p);if(result)return result;}return"";}
 async function refreshToken(provider:string,creds:any){if(!creds.refresh_token)return creds;let url="",body:any={client_id:"",client_secret:"",grant_type:"refresh_token",refresh_token:creds.refresh_token};if(provider==="gmail"){body.client_id=Deno.env.get("MAIL_GOOGLE_CLIENT_ID");body.client_secret=Deno.env.get("MAIL_GOOGLE_CLIENT_SECRET");url="https://oauth2.googleapis.com/token";}else{body.client_id=Deno.env.get("MAIL_MICROSOFT_CLIENT_ID");body.client_secret=Deno.env.get("MAIL_MICROSOFT_CLIENT_SECRET");body.scope=MICROSOFT_SCOPES.join(" ");url="https://login.microsoftonline.com/common/oauth2/v2.0/token";}if(!body.client_id||!body.client_secret)throw new Error("OAUTH_PROVIDER_NOT_CONFIGURED");const res=await fetch(url,{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams(Object.entries(body).filter(([,v])=>v!=null) as [string,string][])});const data=await res.json();if(!res.ok)throw new Error("TOKEN_REFRESH_FAILED");return {...creds,...data,refresh_token:data.refresh_token||creds.refresh_token,expires_at:Date.now()+Number(data.expires_in||3600)*1000};}
 async function syncGmail(creds:any){const headers={Authorization:"Bearer "+creds.access_token};const list=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=40", {headers});if(!list.ok)throw new Error("GMAIL_LIST_FAILED");const rows=await list.json();const result=[];for(const item of (rows.messages||[]).slice(0,40)){const res=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/"+item.id+"?format=full",{headers});if(!res.ok)continue;const m=await res.json();const hs=m.payload?.headers||[];const get=(name:string)=>hs.find((h:any)=>h.name?.toLowerCase()===name.toLowerCase())?.value||"";const from=get("From");const match=from.match(/^(.*?)\s*<([^>]+)>$/);const body=decodeGmailBody(m.payload);result.push({provider_message_id:m.id,provider_thread_id:m.threadId||null,folder_name:"INBOX",subject:get("Subject"),from_name:match?match[1].replace(/^"|"$/g,""):"",from_email:match?match[2]:from, to_addresses:get("To").split(",").filter(Boolean).map((email:string)=>({email:email.trim()})),cc_addresses:get("Cc").split(",").filter(Boolean).map((email:string)=>({email:email.trim()})),preview:m.snippet||"",body_text:body.slice(0,100000),received_at:m.internalDate?new Date(Number(m.internalDate)).toISOString():null,is_read:!(m.labelIds||[]).includes("UNREAD"),is_starred:(m.labelIds||[]).includes("STARRED"),has_attachments:(m.payload?.parts||[]).some((p:any)=>!!p.filename),provider_labels:m.labelIds||[]});}return result;}
-async function syncMicrosoft(creds:any){const res=await fetch("https://graph.microsoft.com/v1.0/me/messages?$top=40&$select=id,conversationId,subject,from,toRecipients,ccRecipients,bodyPreview,body,receivedDateTime,sentDateTime,isRead,flag,hasAttachments",{headers:{Authorization:"Bearer "+creds.access_token}});if(!res.ok)throw new Error("MICROSOFT_LIST_FAILED");const data=await res.json();return (data.value||[]).map((m:any)=>({provider_message_id:m.id,provider_thread_id:m.conversationId||null,folder_name:"INBOX",subject:m.subject||"",from_name:m.from?.emailAddress?.name||"",from_email:m.from?.emailAddress?.address||"",to_addresses:(m.toRecipients||[]).map((x:any)=>x.emailAddress),cc_addresses:(m.ccRecipients||[]).map((x:any)=>x.emailAddress),preview:m.bodyPreview||"",body_text:m.body?.content||"",received_at:m.receivedDateTime||null,sent_at:m.sentDateTime||null,is_read:!!m.isRead,is_starred:m.flag?.flagStatus==="flagged",has_attachments:!!m.hasAttachments,provider_labels:[]}));}
+async function syncMicrosoft(creds:any){
+ const headers={Authorization:"Bearer "+creds.access_token};
+ const res=await fetch("https://graph.microsoft.com/v1.0/me/messages?$top=40&$select=id,conversationId,subject,from,toRecipients,ccRecipients,bodyPreview,body,receivedDateTime,sentDateTime,isRead,flag,hasAttachments",{headers});
+ if(!res.ok)throw new Error("MICROSOFT_LIST_FAILED");
+ const data=await res.json(),messages=[],attachments:any[]=[];
+ for(const m of (data.value||[])){
+  messages.push({provider_message_id:m.id,provider_thread_id:m.conversationId||null,folder_name:"INBOX",subject:m.subject||"",from_name:m.from?.emailAddress?.name||"",from_email:m.from?.emailAddress?.address||"",to_addresses:(m.toRecipients||[]).map((x:any)=>x.emailAddress),cc_addresses:(m.ccRecipients||[]).map((x:any)=>x.emailAddress),preview:m.bodyPreview||"",body_text:m.body?.content||"",received_at:m.receivedDateTime||null,sent_at:m.sentDateTime||null,is_read:!!m.isRead,is_starred:m.flag?.flagStatus==="flagged",has_attachments:!!m.hasAttachments,provider_labels:[]});
+  if(!m.hasAttachments)continue;
+  const ar=await fetch("https://graph.microsoft.com/v1.0/me/messages/"+encodeURIComponent(m.id)+"/attachments?$top=50",{headers});
+  if(!ar.ok)continue;
+  const ad=await ar.json();
+  for(const a of (ad.value||[])){
+   if(a["@odata.type"]!=="#microsoft.graph.fileAttachment"||!a.contentBytes||Number(a.size||0)>50*1024*1024)continue;
+   attachments.push({provider_message_id:m.id,file_name:String(a.name||"piece-jointe").replace(/[\\/\\0]/g,"_").slice(0,240),mime_type:a.contentType||"application/octet-stream",size_bytes:Number(a.size||0),content_id:a.contentId||null,is_inline:!!a.isInline,content_bytes:a.contentBytes});
+  }
+ }
+ return {messages,attachments};
+}
+async function archiveMailAttachments(admin:any,ownerId:string,connectionId:string,items:any[]){
+ if(!items.length)return 0;
+ const ids=[...new Set(items.map(x=>x.provider_message_id))];
+ const {data:rows,error}=await admin.from("mail_messages").select("id,provider_message_id").eq("owner_id",ownerId).eq("connection_id",connectionId).in("provider_message_id",ids);
+ if(error)throw error;
+ const byProvider=new Map((rows||[]).map((x:any)=>[x.provider_message_id,x.id]));
+ let saved=0;
+ for(const a of items){
+  const messageId=byProvider.get(a.provider_message_id);if(!messageId)continue;
+  const path=ownerId+"/"+connectionId+"/"+messageId+"/"+crypto.randomUUID()+"-"+a.file_name;
+  const bytes=Uint8Array.from(atob(a.content_bytes),c=>c.charCodeAt(0));
+  const upload=await admin.storage.from("mon-univers-mail-private").upload(path,bytes,{contentType:a.mime_type,upsert:false});
+  if(upload.error)throw upload.error;
+  const ins=await admin.from("mail_attachments").insert({owner_id:ownerId,message_id:messageId,file_name:a.file_name,mime_type:a.mime_type,size_bytes:a.size_bytes,storage_bucket:"mon-univers-mail-private",storage_path:path,content_id:a.content_id,is_inline:a.is_inline});
+  if(ins.error){await admin.storage.from("mon-univers-mail-private").remove([path]);throw ins.error;}
+  saved++;
+ }
+ return saved;
+}
 
 
 async function sendProviderMail(provider:string,creds:any,from:string,to:string,subject:string,body:string){
@@ -123,10 +159,12 @@ Deno.serve(async(req:Request)=>{
    const id=String(body.connection_id||"");const {data:connection,error}=await admin.from("mail_connections").select("*").eq("id",id).eq("owner_id",user.id).maybeSingle();if(error||!connection)return json({error:"MAIL_ACCOUNT_NOT_FOUND"},404,origin);
    if(!["gmail","microsoft"].includes(connection.provider))return json({error:"PROVIDER_SYNC_REQUIRES_IMAP_GATEWAY"},409,origin);
    let creds=await decrypt(connection.encrypted_credentials);if(!creds.access_token||Number(creds.expires_at||0)<Date.now()+60000)creds=await refreshToken(connection.provider,creds);
-   const messages=connection.provider==="gmail"?await syncGmail(creds):await syncMicrosoft(creds);
+   const syncResult=connection.provider==="gmail"?{messages:await syncGmail(creds),attachments:[]}:await syncMicrosoft(creds);
+   const messages=syncResult.messages;
    if(creds!==null){const enc=await encrypt(creds);await admin.from("mail_connections").update({encrypted_credentials:enc,access_token_expires_at:new Date(Number(creds.expires_at||Date.now()+3600000)).toISOString(),last_successful_sync_at:new Date().toISOString(),connection_status:"connected",last_error_code:null,updated_at:new Date().toISOString()}).eq("id",id).eq("owner_id",user.id);}
    if(messages.length){const rows=messages.map((m:any)=>({...m,owner_id:user.id,connection_id:id}));const {error:upsertError}=await admin.from("mail_messages").upsert(rows,{onConflict:"connection_id,provider_message_id"});if(upsertError)throw upsertError;}
-   return json({synced:true,account_id:id,messages_received:messages.length},200,origin);
+   const attachmentsArchived=await archiveMailAttachments(admin,user.id,id,syncResult.attachments||[]);
+   return json({synced:true,account_id:id,messages_received:messages.length,attachments_archived:attachmentsArchived},200,origin);
   }
   if(action==="send"){
    const id=String(body.connection_id||""),to=String(body.to||"").trim(),subject=String(body.subject||""),messageBody=String(body.body||"");
