@@ -786,10 +786,22 @@ async function loadCentralMail(sync=false){
  const messages=await mailHub('messages',{limit:100});centralMessages=messages.messages||[];renderCentralMessages();$('sync-state').textContent=syncFailures.length?'Synchronisation à corriger : '+syncFailures.join(' · '):(connectedMailAccounts.length?'Données centralisées dans Mon Univers':'En attente de première authentification');
 }
 $('start-connect').addEventListener('click',async()=>{
- const email=$('account-email').value.trim(),p=detectMailProvider(email);if(!p){$('connection-status').textContent='Saisissez une adresse e-mail valide.';return;}
- $('start-connect').disabled=true;$('connection-status').textContent='Mon Univers prépare automatiquement la connexion sécurisée…';
- try{const result=await mailHub('oauth-start',{email,mailbox_type:$('account-type').value});if(!result.authorization_url)throw new Error('Lien d’autorisation indisponible.');location.assign(result.authorization_url);}
- catch(error){$('connection-status').textContent=error.message;$('start-connect').disabled=false;}
+ const email=$('account-email').value.trim(),p=detectMailProvider(email);
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){ $('connection-status').textContent='Saisissez une adresse e-mail complète et valide.'; $('connection-status').classList.add('warn'); return; }
+ if(!p){$('connection-status').textContent='Fournisseur non reconnu.';return;}
+ $('start-connect').disabled=true;$('start-connect').textContent='Connexion en préparation…';
+ $('connection-status').classList.remove('warn');$('connection-status').textContent='Demande envoyée au connecteur sécurisé de Mon Univers…';
+ try{
+  const result=await mailHub('oauth-start',{email,mailbox_type:$('account-type').value});
+  if(!result.authorization_url)throw new Error('Le fournisseur n’a pas renvoyé de lien d’autorisation.');
+  $('connection-status').textContent='Redirection vers la page officielle du fournisseur…';
+  location.assign(result.authorization_url);
+ }catch(error){
+  $('connection-status').textContent=error.message;
+  $('connection-status').classList.add('warn');
+  $('start-connect').disabled=false;
+  $('start-connect').textContent=p.id==='microsoft'?'Réessayer la connexion Microsoft':p.id==='google'?'Réessayer la connexion Google':'Réessayer la connexion';
+ }
 });
 function renderCustomFolders(){const host=$('custom-folders');host.replaceChildren();customFolders.forEach((name,index)=>{const button=document.createElement('button');button.className='folder';button.dataset.folder='custom-'+index;button.innerHTML='<span class="ico">▱</span>';button.append(document.createTextNode(name));button.addEventListener('click',()=>showFolder(button.dataset.folder,name));host.append(button);});}
 async function persistCustomFolders(next){const user=await currentMailUser();const {data:existing,error:readError}=await supabase.from('messagerie_preferences').select('settings,signatures').eq('owner_id',user.id).maybeSingle();if(readError)throw readError;const settings={...(existing?.settings||{}),messagerie:{...(existing?.settings?.messagerie||{}),customFolders:next}};const {data,error}=await supabase.from('messagerie_preferences').upsert({owner_id:user.id,settings,signatures:existing?.signatures||signatureProfiles||{},updated_at:new Date().toISOString()},{onConflict:'owner_id'}).select('owner_id').single();if(error)throw error;if(data?.owner_id!==user.id)throw new Error('La base n’a pas confirmé les dossiers.');mailPreferences=settings.messagerie;}
