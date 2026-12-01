@@ -5,6 +5,7 @@ const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ORIGINS = new Set([
   "https://mon-univers.rodolphetorrestirado.com",
+  "https://mon-nuage.rodolphetirado.com",
   "https://mon-nuage.rodolphetorrestirado.com",
   "https://ma-gestion-web.rodolphetorrestirado.com",
 ]);
