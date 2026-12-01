@@ -486,7 +486,7 @@ body:after{background:radial-gradient(ellipse at 20% 30%,rgba(0,220,255,.27),tra
 <body>
 <main class="shell">
 <header class="top">
- <div class="top-actions"><a class="top-btn" href="index.html">← Retour à Mon Univers</a><button class="top-btn" id="logout" type="button">Déconnexion</button></div>
+ <div class="top-actions"><a class="top-btn" href="index.html">← Retour à Mon Univers</a><button class="top-btn" id="top-connect" type="button">◎ Connexions</button></div>
 </header>
 <div class="layout">
  <aside class="rail">
@@ -499,7 +499,7 @@ body:after{background:radial-gradient(ellipse at 20% 30%,rgba(0,220,255,.27),tra
    <button class="folder" data-folder="trash"><span class="ico">⌫</span>Corbeille</button>
   </nav></div>
   <div><div class="group-title">Organisation</div><button class="add-folder" id="new-folder">＋ Créer un dossier</button><div id="custom-folders" class="folder-list"></div></div>
-  <div class="rail-tools"><button class="rail-tool" id="open-agenda" type="button">▦ Agenda</button><button class="rail-tool" id="mail-settings" type="button">⚙ Paramètres</button></div>
+  <div class="rail-tools" aria-label="Outils de l’espace réunissant personnel et professionnel"><button class="rail-tool" id="open-agenda" type="button">▦ Agenda</button><button class="rail-tool" id="mail-settings" type="button">⚙ Paramètres</button></div>
   <div class="rail-foot"><strong>Une seule messagerie, plusieurs adresses</strong><p>Les courriels restent hébergés chez leurs fournisseurs. Mon Univers centralise leur accès.</p></div>
  </aside>
  <section class="workspace">
@@ -580,7 +580,7 @@ function open(id){const panel=$(id);if(!panel)return;panel.hidden=false;panel.st
 function close(id){const panel=$(id);if(!panel)return;panel.hidden=true;panel.style.display="none";panel.style.position="";panel.style.inset="";panel.style.zIndex="";if(!document.querySelector(".modal-backdrop:not([hidden])"))document.body.style.overflow="";}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(b){e.preventDefault();e.stopPropagation();close(b.dataset.close);}});
 document.querySelectorAll('.modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)close(b.id)}));
-$('manage-accounts').addEventListener('click',()=>{open('accounts-modal');loadMailDiagnostics();});$('empty-connect').addEventListener('click',()=>{open('accounts-modal');loadMailDiagnostics();});
+$('manage-accounts').addEventListener('click',()=>{open('accounts-modal');loadMailDiagnostics();});$('empty-connect').addEventListener('click',()=>{open('accounts-modal');loadMailDiagnostics();});$('top-connect').addEventListener('click',()=>{open('accounts-modal');loadMailDiagnostics();});
 $('compose-orb').addEventListener('click',()=>{open('compose-modal');loadContacts().catch(()=>{});loadDraft();});
 $('mail-settings').addEventListener('click',()=>{open('mail-settings-modal');loadMailPreferences();loadContacts();});
 async function currentMailUser(){const {data:{user},error}=await supabase.auth.getUser();if(error||!user)throw new Error('Connexion à Mon Univers requise.');return user;}
@@ -856,7 +856,7 @@ $('new-folder').addEventListener('click',async()=>{
 });
 $('refresh').addEventListener('click',()=>loadCentralMail(true).then(()=>toast('Synchronisation terminée.')).catch(e=>toast(e.message)));
 $('search').addEventListener('input',()=>{if($('search').value.trim())toast('La recherche sera active dès la première synchronisation des comptes.');});
-$('logout').addEventListener('click',async()=>{await supabase.auth.signOut();location.href='index.html?connexion=1';});
+
 const {data:{session},error}=await supabase.auth.getSession();
 if(error||!session){location.replace('index.html?connexion=1');}
 else{const {data:userData,error:userError}=await supabase.auth.getUser();if(userError||!userData?.user){location.replace('index.html?connexion=1');}else{try{const {data,error:loadError}=await supabase.from('messagerie_preferences').select('settings,signatures').eq('owner_id',userData.user.id).maybeSingle();if(loadError)throw loadError;mailPreferences=data?.settings?.messagerie||{};signatureProfiles=data?.signatures||{};customFolderCategories=Array.isArray(mailPreferences.customFolderCategories)&&mailPreferences.customFolderCategories.length?mailPreferences.customFolderCategories:customFolderCategories;customFolders=Array.isArray(mailPreferences.customFolders)?mailPreferences.customFolders.map(x=>typeof x==="string"?{name:x,categoryId:"rose"}:x).filter(x=>x&&typeof x.name==="string"):[];renderCustomFolders();renderFolderCategories();}catch(loadError){toast('Préférences non chargées : '+loadError.message);}}}
@@ -1764,4 +1764,45 @@ body:after{display:none!important}
  border-radius:16px!important;
  box-shadow:0 0 0 1px rgba(0,213,255,.18),0 0 19px rgba(0,195,255,.22)!important;
 }
+</style>
+
+<style id="messagerie-trajectoires-organiques-vivantes">
+/* Bulles lumineuses : parcours continus, courbes croisées et rotation indépendante. */
+.bubble-name-field .bubble-letter{
+  animation-timing-function:linear!important;
+  will-change:translate,rotate,filter;
+}
+.bubble-name-field .bubble-letter:nth-child(1){animation:trajetLibre1 24s linear infinite!important}
+.bubble-name-field .bubble-letter:nth-child(2){animation:trajetLibre2 29s linear infinite!important}
+.bubble-name-field .bubble-letter:nth-child(3){animation:trajetLibre3 26s linear infinite!important}
+.bubble-name-field .bubble-letter:nth-child(4){animation:trajetLibre4 31s linear infinite!important}
+.bubble-name-field .bubble-letter:nth-child(5){animation:trajetLibre5 22s linear infinite!important}
+.bubble-name-field .bubble-letter:nth-child(6){animation:trajetLibre6 28s linear infinite!important}
+.bubble-name-field .bubble-letter:nth-child(7){animation:trajetLibre7 25s linear infinite!important}
+.bubble-name-field .bubble-letter:nth-child(8){animation:trajetLibre8 33s linear infinite!important}
+@keyframes trajetLibre1{
+  0%{translate:0 0;rotate:0deg}14%{translate:26vw 18vh;rotate:95deg}29%{translate:55vw 48vh;rotate:190deg}43%{translate:38vw 72vh;rotate:285deg}58%{translate:72vw 39vh;rotate:390deg}73%{translate:42vw 12vh;rotate:500deg}87%{translate:13vw 47vh;rotate:610deg}100%{translate:0 0;rotate:720deg}
+}
+@keyframes trajetLibre2{
+  0%{translate:0 0;rotate:18deg}13%{translate:-31vw 24vh;rotate:110deg}27%{translate:-62vw 56vh;rotate:205deg}42%{translate:-39vw 78vh;rotate:300deg}57%{translate:-75vw 39vh;rotate:405deg}72%{translate:-48vw 8vh;rotate:515deg}88%{translate:-18vw 46vh;rotate:625deg}100%{translate:0 0;rotate:738deg}
+}
+@keyframes trajetLibre3{
+  0%{translate:0 0;rotate:-12deg}15%{translate:33vw -28vh;rotate:85deg}30%{translate:67vw -53vh;rotate:185deg}45%{translate:46vw -76vh;rotate:280deg}60%{translate:12vw -42vh;rotate:385deg}75%{translate:58vw -14vh;rotate:495deg}90%{translate:25vw -60vh;rotate:605deg}100%{translate:0 0;rotate:708deg}
+}
+@keyframes trajetLibre4{
+  0%{translate:0 0;rotate:12deg}12%{translate:-27vw -23vh;rotate:105deg}26%{translate:-59vw -57vh;rotate:205deg}41%{translate:-80vw -27vh;rotate:310deg}56%{translate:-46vw -72vh;rotate:415deg}71%{translate:-12vw -39vh;rotate:520deg}86%{translate:-53vw -8vh;rotate:630deg}100%{translate:0 0;rotate:752deg}
+}
+@keyframes trajetLibre5{
+  0%{translate:0 0;rotate:5deg}16%{translate:19vw 31vh;rotate:105deg}31%{translate:-18vw 62vh;rotate:215deg}46%{translate:26vw 82vh;rotate:320deg}61%{translate:61vw 51vh;rotate:430deg}76%{translate:35vw 15vh;rotate:540deg}91%{translate:-8vw 39vh;rotate:650deg}100%{translate:0 0;rotate:725deg}
+}
+@keyframes trajetLibre6{
+  0%{translate:0 0;rotate:-8deg}14%{translate:38vw -21vh;rotate:100deg}28%{translate:73vw 12vh;rotate:210deg}43%{translate:48vw 47vh;rotate:320deg}58%{translate:12vw 19vh;rotate:430deg}73%{translate:56vw -17vh;rotate:540deg}88%{translate:27vw 35vh;rotate:650deg}100%{translate:0 0;rotate:712deg}
+}
+@keyframes trajetLibre7{
+  0%{translate:0 0;rotate:14deg}13%{translate:-34vw -31vh;rotate:110deg}28%{translate:-69vw -64vh;rotate:220deg}43%{translate:-43vw -82vh;rotate:330deg}58%{translate:-9vw -48vh;rotate:440deg}73%{translate:-55vw -12vh;rotate:550deg}88%{translate:-25vw -57vh;rotate:660deg}100%{translate:0 0;rotate:734deg}
+}
+@keyframes trajetLibre8{
+  0%{translate:0 0;rotate:-16deg}12%{translate:-24vw 27vh;rotate:90deg}26%{translate:14vw 59vh;rotate:195deg}40%{translate:49vw 29vh;rotate:300deg}55%{translate:23vw -9vh;rotate:405deg}70%{translate:-17vw 24vh;rotate:510deg}85%{translate:31vw 66vh;rotate:620deg}100%{translate:0 0;rotate:734deg}
+}
+@media(prefers-reduced-motion:reduce){.bubble-name-field .bubble-letter{animation:none!important}}
 </style>
