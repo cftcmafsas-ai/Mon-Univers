@@ -458,54 +458,6 @@ body:before,body:after{opacity:.12!important}
 @media(max-width:650px){.rail,.workspace{background:rgba(255,255,255,.018)!important}}
 
 .mail-message-list{display:grid;gap:10px;margin:14px 0}.mail-account-line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(255,53,212,.18);font-size:12px}.message-row{padding:14px 16px;border:1px solid rgba(255,53,212,.62);border-radius:16px;background:rgba(255,255,255,.55);box-shadow:0 0 18px rgba(255,53,212,.12);cursor:pointer}.message-row-head{display:flex;justify-content:space-between;gap:10px}.message-row time{font-size:11px;opacity:.7}.message-row p{margin:6px 0 0}.message-full-body{white-space:pre-wrap;max-height:300px;overflow:auto;padding-top:12px;border-top:1px solid rgba(255,53,212,.22)}
-/* RELOOKING HOLOGRAPHIQUE CLAIR — MESSAGERIE MON UNIVERS */
-.mail-attachment-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mail-attachment{font-size:12px!important;padding:7px 10px!important;border-radius:12px!important;cursor:pointer}
-:root{color-scheme:light!important;--ink:#293451;--muted:#697795;--line:rgba(255,66,207,.58);--glass:rgba(255,255,255,.48);--shadow:0 20px 60px rgba(67,83,145,.13)}
-html,body{min-height:100%;background:#eaf4ff!important}
-body{position:relative;isolation:isolate;color:#293451!important;background:
- radial-gradient(ellipse at 12% 9%,rgba(107,224,255,.70),transparent 36%),
- radial-gradient(ellipse at 88% 11%,rgba(202,160,255,.60),transparent 36%),
- radial-gradient(ellipse at 52% 96%,rgba(255,178,226,.48),transparent 40%),
- linear-gradient(135deg,#eafaff 0%,#eef0ff 48%,#fff0fa 100%)!important;background-attachment:fixed!important}
-body:before,body:after{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(.2px);background-repeat:no-repeat;will-change:transform,background-position}
-body:before{opacity:.82;background-image:
- radial-gradient(circle at 8% 18%,rgba(255,255,255,.9) 0 10px,rgba(87,218,255,.55) 11px 22px,rgba(255,255,255,.12) 23px 34px,transparent 35px),
- radial-gradient(circle at 24% 72%,rgba(255,255,255,.8) 0 7px,rgba(242,112,220,.48) 8px 18px,transparent 28px),
- radial-gradient(circle at 48% 28%,rgba(255,255,255,.8) 0 12px,rgba(141,126,255,.5) 13px 28px,transparent 39px),
- radial-gradient(circle at 73% 64%,rgba(255,255,255,.85) 0 9px,rgba(62,205,255,.5) 10px 24px,transparent 36px),
- radial-gradient(circle at 91% 30%,rgba(255,255,255,.9) 0 8px,rgba(255,126,205,.55) 9px 23px,transparent 34px);
- animation:mailBubblesA 17s ease-in-out infinite alternate}
-body:after{opacity:.7;background-image:
- radial-gradient(circle at 15% 48%,rgba(255,255,255,.82) 0 5px,rgba(114,234,255,.55) 6px 13px,transparent 22px),
- radial-gradient(circle at 39% 85%,rgba(255,255,255,.9) 0 8px,rgba(255,126,207,.48) 9px 19px,transparent 29px),
- radial-gradient(circle at 61% 12%,rgba(255,255,255,.88) 0 6px,rgba(153,121,255,.56) 7px 17px,transparent 27px),
- radial-gradient(circle at 84% 83%,rgba(255,255,255,.9) 0 11px,rgba(80,218,255,.48) 12px 25px,transparent 36px);
- animation:mailBubblesB 12s ease-in-out infinite alternate-reverse}
-@keyframes mailBubblesA{0%{transform:translate3d(-1.5%,1%,0) scale(1)}50%{transform:translate3d(2%,-2%,0) scale(1.035)}100%{transform:translate3d(-2%,2%,0) scale(.99)}}
-@keyframes mailBubblesB{0%{transform:translate3d(2%,1%,0) rotate(0)}50%{transform:translate3d(-2%,-2%,0) rotate(4deg)}100%{transform:translate3d(1%,2%,0) rotate(-3deg)}}
-.shell{position:relative;z-index:1}
-.brand-logo{width:54px;height:54px;border-radius:16px;object-fit:contain;background:rgba(255,255,255,.46);border:1px solid rgba(255,255,255,.8);box-shadow:0 0 22px rgba(76,161,255,.22)}
-.brand strong{color:#293451;font-size:19px}.brand small{color:#657493}
-.rail,.workspace,.panel{background:rgba(255,255,255,.40)!important;background-color:rgba(255,255,255,.40)!important;border:1.5px solid rgba(255,55,207,.56)!important;border-radius:23px;backdrop-filter:blur(30px) saturate(175%)!important;-webkit-backdrop-filter:blur(30px) saturate(175%)!important;box-shadow:0 18px 54px rgba(71,99,160,.12),0 0 22px rgba(255,60,208,.10),inset 0 1px 0 rgba(255,255,255,.8)!important}
-.workspace{padding:22px}
-.top-btn,.soft,.mailbox-choice,.search,.toolbar,.add-folder,.rail-foot,.provider,.future,.setting-row,.signature-editor{color:#435174!important;background:rgba(255,255,255,.48)!important;border:1px solid rgba(255,66,207,.35)!important;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 16px rgba(105,111,174,.06)!important}
-.folder{color:#435174!important}.folder .ico{color:#a05bd0!important}.folder.active,.mailbox-choice.active{color:#513b91!important;background:linear-gradient(110deg,rgba(255,221,247,.72),rgba(207,244,255,.72))!important;border:1px solid rgba(255,54,208,.65)!important;box-shadow:0 0 17px rgba(255,63,211,.13),inset 0 1px 0 #fff!important}
-.group-title,.eyebrow{color:#8860b9!important}
-.heading h1,.empty h2,.modal h2{color:#303b67!important}
-.heading p,.empty p,.modal p{color:#667493!important}
-.search input,.form-grid input,.form-grid select,.form-grid textarea{color:#293451!important;background:rgba(255,255,255,.66)!important;border:1px solid rgba(255,63,207,.38)!important}
-.search input::placeholder,.form-grid input::placeholder{color:#8793ae!important}
-.compose,.primary{background:linear-gradient(105deg,#26c8e8,#8b68ef 58%,#ed69c8)!important;box-shadow:0 8px 24px rgba(165,91,224,.25),0 0 18px rgba(255,67,211,.16)!important}
-.message-row{color:#303b59!important;background:rgba(255,255,255,.62)!important;border:1.5px solid rgba(255,48,204,.76)!important;box-shadow:0 0 20px rgba(255,61,209,.16),inset 0 1px 0 #fff!important;backdrop-filter:blur(18px)}
-.message-row p,.message-row time{color:#687491!important}
-.modal-backdrop{background:rgba(63,73,125,.15)!important;backdrop-filter:blur(9px)!important;-webkit-backdrop-filter:blur(9px)!important}
-.modal{color:#293451!important;background:rgba(255,255,255,.76)!important;border:1.5px solid rgba(255,58,208,.62)!important;backdrop-filter:blur(32px) saturate(175%)!important;-webkit-backdrop-filter:blur(32px) saturate(175%)!important;box-shadow:0 24px 80px rgba(63,77,137,.18),0 0 25px rgba(255,55,208,.12)!important}
-.close{background:rgba(238,232,255,.8)!important;color:#51477b!important}
-.toast{background:rgba(255,239,250,.9)!important;color:#87528b!important}
-#mail-accounts-overview,.future{color:#53617f!important}
-@media(max-width:650px){.rail,.workspace{background:rgba(255,255,255,.46)!important}.workspace{padding:14px}}
-@media(prefers-reduced-motion:reduce){body:before,body:after{animation:none!important}}
-
 </style>
 </head>
 <body>
@@ -1112,6 +1064,91 @@ input::placeholder,textarea::placeholder{color:#8792b2!important}
 }
 </style>
 
+<style id="messagerie-visual-fix">
+
+/* MESSAGERIE MON UNIVERS — REFONTE VISUELLE PRIORITAIRE */
+:root{color-scheme:light!important}
+html,body{min-height:100%!important;background:#eaf5ff!important}
+body{
+ position:relative!important;isolation:isolate!important;overflow-x:hidden!important;
+ color:#293451!important;
+ background:
+  radial-gradient(ellipse at 9% 12%,rgba(90,222,255,.62),transparent 36%),
+  radial-gradient(ellipse at 91% 12%,rgba(191,147,255,.58),transparent 36%),
+  radial-gradient(ellipse at 52% 96%,rgba(255,149,215,.46),transparent 42%),
+  linear-gradient(128deg,#e9faff 0%,#edf0ff 49%,#fff0f8 100%)!important;
+ background-attachment:fixed!important;
+}
+body:before,body:after{
+ content:""!important;position:fixed!important;inset:-8%!important;display:block!important;
+ pointer-events:none!important;z-index:0!important;border-radius:0!important;
+ background-repeat:no-repeat!important;filter:none!important;will-change:transform!important;
+}
+body:before{
+ opacity:1!important;
+ background-image:
+  radial-gradient(circle at 8% 18%,rgba(255,255,255,.96) 0 12px,rgba(56,212,255,.62) 13px 25px,rgba(255,255,255,.12) 26px 40px,transparent 42px),
+  radial-gradient(circle at 25% 76%,rgba(255,255,255,.96) 0 8px,rgba(255,105,205,.58) 9px 20px,rgba(255,255,255,.12) 21px 31px,transparent 33px),
+  radial-gradient(circle at 48% 24%,rgba(255,255,255,.98) 0 15px,rgba(145,119,255,.58) 16px 31px,rgba(255,255,255,.12) 32px 47px,transparent 49px),
+  radial-gradient(circle at 74% 69%,rgba(255,255,255,.96) 0 11px,rgba(47,207,255,.56) 12px 27px,rgba(255,255,255,.12) 28px 42px,transparent 44px),
+  radial-gradient(circle at 93% 30%,rgba(255,255,255,.96) 0 10px,rgba(255,117,209,.58) 11px 26px,rgba(255,255,255,.12) 27px 41px,transparent 43px)!important;
+ animation:mailBubbleFloatOne 16s ease-in-out infinite alternate!important;
+}
+body:after{
+ opacity:.9!important;
+ background-image:
+  radial-gradient(circle at 16% 49%,rgba(255,255,255,.95) 0 7px,rgba(96,225,255,.64) 8px 17px,transparent 29px),
+  radial-gradient(circle at 39% 88%,rgba(255,255,255,.96) 0 10px,rgba(255,126,210,.56) 11px 24px,transparent 36px),
+  radial-gradient(circle at 63% 10%,rgba(255,255,255,.96) 0 8px,rgba(160,129,255,.60) 9px 20px,transparent 32px),
+  radial-gradient(circle at 85% 84%,rgba(255,255,255,.96) 0 13px,rgba(66,213,255,.58) 14px 29px,transparent 43px)!important;
+ animation:mailBubbleFloatTwo 12s ease-in-out infinite alternate-reverse!important;
+}
+@keyframes mailBubbleFloatOne{0%{transform:translate3d(-1.5%,1%,0) scale(1)}50%{transform:translate3d(1.5%,-2%,0) scale(1.035)}100%{transform:translate3d(-1%,2%,0) scale(.99)}}
+@keyframes mailBubbleFloatTwo{0%{transform:translate3d(1%,1%,0) rotate(0)}50%{transform:translate3d(-1.5%,-1.5%,0) rotate(3deg)}100%{transform:translate3d(1%,2%,0) rotate(-2deg)}}
+.shell{position:relative!important;z-index:1!important}
+.top{background:rgba(255,255,255,.42)!important;border:1.5px solid rgba(255,57,207,.58)!important;border-radius:24px!important;backdrop-filter:blur(28px) saturate(175%)!important;-webkit-backdrop-filter:blur(28px) saturate(175%)!important;box-shadow:0 16px 48px rgba(68,88,150,.13),0 0 22px rgba(255,54,208,.12),inset 0 1px 0 rgba(255,255,255,.9)!important}
+.brand-logo{width:62px!important;height:62px!important;object-fit:contain!important;border-radius:18px!important;background:rgba(255,255,255,.62)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 0 25px rgba(68,183,255,.24)!important}
+.brand strong{color:#28365d!important;font-size:21px!important}.brand small{color:#687795!important}
+.layout{position:relative!important;z-index:1!important}
+.rail,.workspace{
+ color:#34415f!important;background:rgba(255,255,255,.48)!important;
+ border:1.5px solid rgba(255,52,207,.64)!important;border-radius:26px!important;
+ backdrop-filter:blur(32px) saturate(185%)!important;-webkit-backdrop-filter:blur(32px) saturate(185%)!important;
+ box-shadow:0 20px 58px rgba(66,85,148,.14),0 0 24px rgba(255,54,208,.12),inset 0 1px 0 rgba(255,255,255,.92)!important;
+}
+.rail{background:rgba(255,255,255,.42)!important}
+.workspace{background:rgba(255,255,255,.43)!important}
+.heading h1,.heading h2,.empty h2,.modal h2{color:#2e3b67!important}
+.heading p,.empty p,.group-title,.eyebrow{color:#68799b!important}
+.folder,.mailbox-choice{color:#435276!important;border-color:rgba(255,71,207,.32)!important;background:rgba(255,255,255,.48)!important}
+.folder.active,.mailbox-choice.active{color:#513b91!important;background:linear-gradient(110deg,rgba(255,218,246,.88),rgba(205,241,255,.88))!important;border:1.5px solid rgba(255,48,207,.82)!important;box-shadow:0 0 20px rgba(255,61,210,.19),inset 0 1px 0 #fff!important}
+.top-btn,.soft,.search,.toolbar,.provider,.future,.add-folder,.setting-row,.signature-editor{
+ color:#435174!important;background:rgba(255,255,255,.64)!important;
+ border:1px solid rgba(255,60,207,.48)!important;border-radius:14px!important;
+ backdrop-filter:blur(18px) saturate(165%)!important;-webkit-backdrop-filter:blur(18px) saturate(165%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 5px 18px rgba(104,111,174,.08)!important;
+}
+.search input,.form-grid input,.form-grid select,.form-grid textarea{
+ color:#293451!important;background:rgba(255,255,255,.82)!important;
+ border:1px solid rgba(255,55,207,.45)!important;border-radius:13px!important;
+}
+.search input::placeholder,.form-grid input::placeholder,.form-grid textarea::placeholder{color:#8793ae!important}
+.message-row{
+ color:#303b59!important;background:rgba(255,255,255,.76)!important;
+ border:1.5px solid rgba(255,48,204,.76)!important;border-radius:18px!important;
+ box-shadow:0 8px 26px rgba(72,91,154,.09),0 0 18px rgba(255,61,209,.13),inset 0 1px 0 #fff!important;
+ backdrop-filter:blur(20px) saturate(170%)!important;-webkit-backdrop-filter:blur(20px) saturate(170%)!important;
+}
+.message-row p,.message-row time{color:#687491!important}
+.compose,.primary{color:white!important;background:linear-gradient(105deg,#20c9e8,#8267ef 58%,#ed62c6)!important;border:0!important;box-shadow:0 9px 27px rgba(155,91,224,.29),0 0 19px rgba(255,67,211,.19)!important}
+.modal-backdrop{background:rgba(65,74,130,.18)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
+.modal{color:#293451!important;background:rgba(255,255,255,.86)!important;border:1.5px solid rgba(255,55,208,.72)!important;border-radius:24px!important;backdrop-filter:blur(34px) saturate(185%)!important;-webkit-backdrop-filter:blur(34px) saturate(185%)!important;box-shadow:0 24px 80px rgba(63,77,137,.20),0 0 26px rgba(255,55,208,.16)!important}
+.modal p,.modal label,.modal small{color:#687493!important}
+.toast{background:rgba(255,239,250,.96)!important;color:#87528b!important}
+@media(max-width:650px){.top{border-radius:18px!important}.rail,.workspace{background:rgba(255,255,255,.56)!important}.workspace{padding:14px!important}.brand-logo{width:48px!important;height:48px!important}}
+@media(prefers-reduced-motion:reduce){body:before,body:after{animation:none!important}}
+
+</style>
 </body></html>
 
 
