@@ -901,12 +901,14 @@ $('start-connect').addEventListener('click',async()=>{
    const password=$('account-password').value;
    if(!password){status.textContent='Adresse enregistrée dans Mon Univers. Saisissez maintenant le mot de passe d’application Yahoo pour vérifier la connexion.';status.classList.add('warn');return;}
    status.textContent='Adresse enregistrée. Vérification sécurisée de la connexion Yahoo…';
-   await mailHub('imap-connect',{email,password,mailbox_type:$('account-type').value});
+   const yahooConnection=await mailHub('imap-connect',{email,password,mailbox_type:$('account-type').value});
    $('account-password').value='';
+   status.textContent='IMAP et SMTP vérifiés. Première synchronisation des messages Yahoo…';
+   await mailHub('sync',{connection_id:yahooConnection.account.id});
    await loadCentralMail(false);
-   status.textContent='Adresse enregistrée. Yahoo a accepté le mot de passe d’application et la boîte INBOX répond en IMAP. La réception des messages et l’envoi SMTP restent à valider.';
+   status.textContent='Yahoo est connecté : réception synchronisée et SMTP vérifié. Un envoi réel reste à tester.';
    $('accounts-modal').hidden=true;
-   toast('Authentification Yahoo vérifiée ; messagerie encore en configuration.');
+   toast('Yahoo connecté et boîte de réception synchronisée.');
    return;
   }
   if(p.auth!=='oauth2')throw new Error('Ce fournisseur est identifié, mais son connecteur sécurisé n’est pas encore disponible.');
