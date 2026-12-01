@@ -799,10 +799,28 @@ $('account-email').addEventListener('change',async()=>{
  catch(error){$('provider-detection').textContent='Détection automatique indisponible : '+error.message;}
 });
 
+async function saveMailAddressDraft(email,mailboxType){
+ const user=await currentMailUser();
+ const {data:existing,error:readError}=await supabase.from('messagerie_preferences').select('settings,signatures').eq('owner_id',user.id).maybeSingle();
+ if(readError)throw readError;
+ const current=existing?.settings?.messagerie||{};
+ const saved=Array.isArray(current.savedAddresses)?current.savedAddresses:[];
+ const next=saved.filter(item=>String(item.email||'').toLowerCase()!==email.toLowerCase());
+ next.push({email:email.toLowerCase(),mailboxType:mailboxType==='professional'?'professional':'personal',provider:detectMailProvider(email)?.name||'Fournisseur à identifier',status:'pending',updatedAt:new Date().toISOString()});
+ const settings={...(existing?.settings||{}),messagerie:{...current,savedAddresses:next}};
+ const {data,error}=await supabase.from('messagerie_preferences').upsert({owner_id:user.id,settings,signatures:existing?.signatures||signatureProfiles||{},updated_at:new Date().toISOString()},{onConflict:'owner_id'}).select('owner_id').single();
+ if(error)throw error;if(data?.owner_id!==user.id)throw new Error('Mon Univers n’a pas confirmé l’enregistrement de cette adresse.');
+ mailPreferences=settings.messagerie;
+}
 function renderConnectedMailAccounts(){
  const host=$('mail-accounts-overview');host.replaceChildren();const ready=connectedMailAccounts.filter(x=>x.connection_status==='connected');
- if(!connectedMailAccounts.length)host.textContent='Aucune boîte authentifiée pour le moment. Ajoutez vos comptes depuis « Gérer mes comptes ». ';
- else{const title=document.createElement('strong');title.textContent='Adresses connectées — choisissez une adresse pour filtrer ses messages';host.append(title);connectedMailAccounts.forEach(account=>{const line=document.createElement('button');line.type='button';line.className='mail-account-line';line.setAttribute('aria-pressed',String(activeAccountFilter===account.id));const name=document.createElement('span');name.textContent=account.account_email+' · '+(account.mailbox_type==='professional'?'Professionnel':'Personnel')+' · '+(account.provider==='gmail'?'Google':account.provider==='microsoft'?'Outlook':account.provider);const status=document.createElement('span');status.textContent=account.connection_status==='connected'?'Connecté':(account.connection_status==='reauthorization_required'?'Réautorisation requise':'À vérifier');line.append(name,status);line.addEventListener('click',()=>{activeAccountFilter=activeAccountFilter===account.id?'all':account.id;renderConnectedMailAccounts();renderCentralMessages();renderProviderFolders();});host.append(line);});}
+ const connectedEmails=new Set(connectedMailAccounts.map(x=>String(x.account_email||'').toLowerCase()));
+ const pending=(Array.isArray(mailPreferences.savedAddresses)?mailPreferences.savedAddresses:[]).filter(item=>item?.email&&!connectedEmails.has(String(item.email).toLowerCase()));
+ if(!connectedMailAccounts.length&&!pending.length)host.textContent='Aucune adresse enregistrée pour le moment. Ajoutez vos comptes depuis « Gérer mes comptes ». ';
+ else{
+  if(connectedMailAccounts.length){const title=document.createElement('strong');title.textContent='Adresses connectées — choisissez une adresse pour filtrer ses messages';host.append(title);connectedMailAccounts.forEach(account=>{const line=document.createElement('button');line.type='button';line.className='mail-account-line';line.setAttribute('aria-pressed',String(activeAccountFilter===account.id));const name=document.createElement('span');name.textContent=account.account_email+' · '+(account.mailbox_type==='professional'?'Professionnel':'Personnel')+' · '+(account.provider==='gmail'?'Google':account.provider==='microsoft'?'Outlook':account.provider);const status=document.createElement('span');status.textContent=account.connection_status==='connected'?'Connecté':(account.connection_status==='reauthorization_required'?'Réautorisation requise':'À vérifier');line.append(name,status);line.addEventListener('click',()=>{activeAccountFilter=activeAccountFilter===account.id?'all':account.id;renderConnectedMailAccounts();renderCentralMessages();renderProviderFolders();});host.append(line);});}
+  if(pending.length){const title=document.createElement('strong');title.textContent='Adresses enregistrées — connexion à terminer';title.style.display='block';title.style.marginTop=connectedMailAccounts.length?'12px':'0';host.append(title);pending.forEach(item=>{const line=document.createElement('div');line.className='mail-account-line';const name=document.createElement('span');name.textContent=item.email+' · '+(item.mailboxType==='professional'?'Professionnel':'Personnel');const status=document.createElement('span');status.textContent='Enregistrée · en attente';line.append(name,status);host.append(line);});}
+ }
  const fill=(select,placeholder)=>{select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent=placeholder;select.append(first);ready.forEach(account=>{const option=document.createElement('option');option.value=account.id;option.textContent=account.account_email+' · '+(account.mailbox_type==='professional'?'Professionnel':'Personnel');select.append(option);});};
  fill($('from-account'),'Choisir l’adresse d’envoi');fill($('pref-default-account'),'Choisir une adresse connectée');const preferred=ready.some(x=>x.id===mailPreferences.defaultAccountId)?mailPreferences.defaultAccountId:(ready[0]?.id||'');$('from-account').value=preferred;$('pref-default-account').value=preferred;
 }
@@ -848,6 +866,7 @@ $('start-connect').addEventListener('click',async()=>{
  const email=$('account-email').value.trim(),p=detectMailProvider(email);
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('connection-status').textContent='Saisissez une adresse e-mail complète et valide.';$('connection-status').classList.add('warn');return;}
  if(!p){$('connection-status').textContent='Fournisseur non reconnu.';return;}
+ try{await saveMailAddressDraft(email,$('account-type').value);renderConnectedMailAccounts();}catch(saveError){$('connection-status').textContent='Adresse non enregistrée : '+saveError.message;$('connection-status').classList.add('warn');return;}
  const authWindow=window.open('about:blank','monunivers-mail-auth','popup,width=520,height=720,resizable=yes,scrollbars=yes');
  if(!authWindow){$('connection-status').textContent='La fenêtre de validation a été bloquée. Autorisez les fenêtres surgissantes pour Mon Univers puis réessayez.';$('connection-status').classList.add('warn');return;}
  window.__monUniversMailAuthWindow=authWindow;
