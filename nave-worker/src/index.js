@@ -6,7 +6,7 @@ const ALLOWED_ORIGINS = new Set([
   "https://mon-nuage.rodolphetorrestirado.com",
   "https://ma-gestion-web.rodolphetorrestirado.com",
   "https://mon-espace-musique.rodolphetorrestirado.com",
-  "https://espace-creatif.rodolphetirado.com",
+  "https://espace-creatif.rodolphetorrestirado.com",
   "https://nave.rodolphetorrestirado.com",
   "https://www.nave.rodolphetorrestirado.com"
 ]);
