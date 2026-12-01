@@ -571,7 +571,7 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 const folders={reception:['Boîte de réception','Les messages reçus de vos adresses connectées apparaîtront ici.'],starred:['Favoris','Les messages marqués comme favoris seront regroupés ici.'],sent:['Messages envoyés','Retrouvez ici les messages envoyés depuis vos comptes connectés.'],drafts:['Brouillons','Vos brouillons seront regroupés ici.'],spam:['Indésirables','Les messages indésirables seront classés ici.'],trash:['Corbeille','Les messages supprimés seront regroupés ici.']};
-let customFolders=[];let activeMailbox="all";let mailPreferences={},signatureProfiles={};
+let customFolders=[];let customFolderCategories=[{id:"rose",name:"Personnel",border:"#ff36c8",text:"#713b91"},{id:"orange",name:"Professionnel",border:"#ff8500",text:"#8a4b16"},{id:"bleu",name:"Bleu / Cyan",border:"#00bfff",text:"#155b8a"},{id:"vert",name:"Vert",border:"#00c875",text:"#176746"}];let activeMailbox="all";let mailPreferences={},signatureProfiles={};
 function toast(message){$('toast').textContent=message;$('toast').hidden=false;}
 function showMailAlert(message,kind="error"){const box=$('mail-system-alert');if(!box)return;box.hidden=!message;box.textContent=message||"";box.dataset.kind=kind;}
 function showFolder(id,label){document.querySelectorAll('.folder').forEach(b=>b.classList.toggle('active',b.dataset.folder===id));$('folder-title').textContent=label||folders[id]?.[0]||id;$('folder-subtitle').textContent=(activeMailbox==='all'?'Vue réunie · personnel et professionnel, sans confondre les espaces.':activeMailbox==='personal'?'Espace personnel · bulles rose et violet.':'Espace professionnel · bulles cyan et orange.')+' '+(folders[id]?.[1]||'Votre dossier.');$('empty-title').textContent='Aucun message à afficher';$('empty-copy').textContent='Connectez une adresse e-mail pour afficher ici les messages de ce dossier.';}
@@ -622,7 +622,7 @@ async function saveMailPreferences(){
  try{
   const user=await currentMailUser();
   const {data:existing,error:readError}=await supabase.from('messagerie_preferences').select('settings,signatures').eq('owner_id',user.id).maybeSingle();if(readError)throw readError;
-  const settings={...(existing?.settings||{}),messagerie:{
+  const settings={...(existing?.settings||{}),messagerie:{...(existing?.settings?.messagerie||{}),
    requestDeliveryReceipt:$('pref-receipt').checked,requestReadReceipt:$('pref-read').checked,
    animations:$('pref-motion').checked,sounds:$('pref-sound').checked,confirmDelete:$('pref-confirm-delete').checked
   }};
@@ -843,20 +843,23 @@ $('start-connect').addEventListener('click',async()=>{
   $('start-connect').textContent=p.id==='microsoft'?'Réessayer la connexion Microsoft':p.id==='google'?'Réessayer la connexion Google':'Réessayer la connexion';
  }
 });
-function renderCustomFolders(){const host=$('custom-folders');host.replaceChildren();customFolders.forEach((name,index)=>{const button=document.createElement('button');button.className='folder';button.dataset.folder='custom-'+index;button.innerHTML='<span class="ico">▱</span>';button.append(document.createTextNode(name));button.addEventListener('click',()=>showFolder(button.dataset.folder,name));host.append(button);});}
+function renderCustomFolders(){const host=$('custom-folders');host.replaceChildren();customFolders.forEach((folder,index)=>{const item=typeof folder==="string"?{name:folder,categoryId:"rose"}:folder;const category=customFolderCategories.find(x=>x.id===item.categoryId)||customFolderCategories[0];const button=document.createElement("button");button.className="folder custom-folder";button.dataset.folder="custom-"+index;button.style.borderColor=category.border;button.style.color=category.text;const icon=document.createElement("span");icon.className="ico";icon.textContent="▱";icon.style.color=category.border;button.append(icon,document.createTextNode(item.name));button.addEventListener("click",()=>showFolder(button.dataset.folder,item.name));host.append(button);});}
 async function persistCustomFolders(next){const user=await currentMailUser();const {data:existing,error:readError}=await supabase.from('messagerie_preferences').select('settings,signatures').eq('owner_id',user.id).maybeSingle();if(readError)throw readError;const settings={...(existing?.settings||{}),messagerie:{...(existing?.settings?.messagerie||{}),customFolders:next}};const {data,error}=await supabase.from('messagerie_preferences').upsert({owner_id:user.id,settings,signatures:existing?.signatures||signatureProfiles||{},updated_at:new Date().toISOString()},{onConflict:'owner_id'}).select('owner_id').single();if(error)throw error;if(data?.owner_id!==user.id)throw new Error('La base n’a pas confirmé les dossiers.');mailPreferences=settings.messagerie;}
 $('new-folder').addEventListener('click',async()=>{
  const name=prompt('Nom du nouveau dossier :');if(!name)return;const clean=name.trim();if(!clean)return;
  if(clean.length>80){toast('Le nom du dossier est limité à 80 caractères.');return;}
- if(customFolders.some(x=>x.toLowerCase()===clean.toLowerCase())){toast('Ce dossier existe déjà.');return;}
- const next=[...customFolders,clean];try{await persistCustomFolders(next);customFolders=next;renderCustomFolders();toast('Dossier enregistré dans Mon Univers.');}catch(error){toast('Dossier non enregistré : '+error.message);}
+ if(customFolders.some(x=>(typeof x==="string"?x:x.name).toLowerCase()===clean.toLowerCase())){toast('Ce dossier existe déjà.');return;}
+ const choices=customFolderCategories.map((x,i)=>(i+1)+'. '+x.name).join('\n');
+ const answer=prompt('Choisis la catégorie de ce dossier :\n'+choices+'\n\nSaisis son numéro.', '1');
+ if(answer===null)return;const selected=customFolderCategories[Number(answer)-1]||customFolderCategories[0];
+ const next=[...customFolders,{name:clean,categoryId:selected.id}];try{await persistCustomFolders(next);customFolders=next;renderCustomFolders();toast('Dossier enregistré dans Mon Univers · '+selected.name+'.');}catch(error){toast('Dossier non enregistré : '+error.message);}
 });
 $('refresh').addEventListener('click',()=>loadCentralMail(true).then(()=>toast('Synchronisation terminée.')).catch(e=>toast(e.message)));
 $('search').addEventListener('input',()=>{if($('search').value.trim())toast('La recherche sera active dès la première synchronisation des comptes.');});
 $('logout').addEventListener('click',async()=>{await supabase.auth.signOut();location.href='index.html?connexion=1';});
 const {data:{session},error}=await supabase.auth.getSession();
 if(error||!session){location.replace('index.html?connexion=1');}
-else{const {data:userData,error:userError}=await supabase.auth.getUser();if(userError||!userData?.user){location.replace('index.html?connexion=1');}else{try{const {data,error:loadError}=await supabase.from('messagerie_preferences').select('settings,signatures').eq('owner_id',userData.user.id).maybeSingle();if(loadError)throw loadError;mailPreferences=data?.settings?.messagerie||{};signatureProfiles=data?.signatures||{};customFolders=Array.isArray(mailPreferences.customFolders)?mailPreferences.customFolders.filter(x=>typeof x==='string'):[];renderCustomFolders();}catch(loadError){toast('Préférences non chargées : '+loadError.message);}}}
+else{const {data:userData,error:userError}=await supabase.auth.getUser();if(userError||!userData?.user){location.replace('index.html?connexion=1');}else{try{const {data,error:loadError}=await supabase.from('messagerie_preferences').select('settings,signatures').eq('owner_id',userData.user.id).maybeSingle();if(loadError)throw loadError;mailPreferences=data?.settings?.messagerie||{};signatureProfiles=data?.signatures||{};customFolderCategories=Array.isArray(mailPreferences.customFolderCategories)&&mailPreferences.customFolderCategories.length?mailPreferences.customFolderCategories:customFolderCategories;customFolders=Array.isArray(mailPreferences.customFolders)?mailPreferences.customFolders.map(x=>typeof x==="string"?{name:x,categoryId:"rose"}:x).filter(x=>x&&typeof x.name==="string"):[];renderCustomFolders();renderFolderCategories();}catch(loadError){toast('Préférences non chargées : '+loadError.message);}}}
 const callback=new URLSearchParams(location.search),oauthCode=callback.get("code"),oauthState=callback.get("state"),oauthError=callback.get("error"),oauthDescription=callback.get("error_description");
 if(oauthCode&&oauthState){history.replaceState(null,"",location.pathname);try{await mailHub("oauth-complete",{code:oauthCode,state:oauthState});await loadCentralMail(true);toast("Adresse connectée et première synchronisation terminée.");}catch(e){showMailAlert("Connexion non finalisée : "+e.message);$("sync-state").textContent="Connexion non finalisée";}}
 else if(oauthError){history.replaceState(null,"",location.pathname);showMailAlert("Autorisation refusée par le fournisseur : "+(oauthDescription||oauthError));$("sync-state").textContent="Autorisation refusée";}
@@ -891,6 +894,53 @@ document.addEventListener('click',event=>{
 });
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-backdrop').forEach(m=>m.hidden=true);});
+
+
+function renderFolderCategories(){
+ const host=$("folder-category-list");if(!host)return;host.replaceChildren();
+ customFolderCategories.forEach(category=>{
+  const row=document.createElement("div");row.className="folder-category-chip";row.style.borderColor=category.border;
+  const sample=document.createElement("span");sample.className="folder-category-sample";sample.textContent=category.name;sample.style.borderColor=category.border;sample.style.color=category.text;
+  const colors=document.createElement("small");colors.textContent="Contour "+category.border+" · Texte "+category.text;
+  const remove=document.createElement("button");remove.type="button";remove.className="soft";remove.textContent="Supprimer";
+  remove.disabled=customFolderCategories.length<=1||customFolders.some(f=>(typeof f==="string"?"rose":f.categoryId)===category.id);
+  remove.addEventListener("click",async()=>{if(remove.disabled)return;const next=customFolderCategories.filter(x=>x.id!==category.id);try{await persistFolderCategories(next);customFolderCategories=next;renderFolderCategories();}catch(e){$("folder-category-status").textContent="Suppression impossible : "+e.message;}});
+  row.append(sample,colors,remove);host.append(row);
+ });
+}
+async function persistFolderCategories(next){
+ const user=await currentMailUser();const {data:existing,error:readError}=await supabase.from("messagerie_preferences").select("settings,signatures").eq("owner_id",user.id).maybeSingle();if(readError)throw readError;
+ const messagerie={...(existing?.settings?.messagerie||mailPreferences),customFolderCategories:next};
+ const settings={...(existing?.settings||{}),messagerie};
+ const {data,error}=await supabase.from("messagerie_preferences").upsert({owner_id:user.id,settings,signatures:existing?.signatures||signatureProfiles||{},updated_at:new Date().toISOString()},{onConflict:"owner_id"}).select("owner_id").single();
+ if(error)throw error;if(data?.owner_id!==user.id)throw new Error("La base n’a pas confirmé les catégories.");mailPreferences=messagerie;
+}
+$("add-folder-category").addEventListener("click",async()=>{
+ const name=$("folder-category-name").value.trim();if(!name){$("folder-category-status").textContent="Donne un nom à cette catégorie.";return;}
+ if(customFolderCategories.some(x=>x.name.toLowerCase()===name.toLowerCase())){$("folder-category-status").textContent="Cette catégorie existe déjà.";return;}
+ const category={id:"cat-"+Date.now().toString(36),name,border:$("folder-category-border").value,text:$("folder-category-text").value};
+ const next=[...customFolderCategories,category],button=$("add-folder-category");button.disabled=true;$("folder-category-status").textContent="Enregistrement de la catégorie…";
+ try{await persistFolderCategories(next);customFolderCategories=next;renderFolderCategories();$("folder-category-name").value="";$("folder-category-status").textContent="Catégorie « "+name+" » enregistrée dans Mon Univers.";toast("Catégorie ajoutée.");}
+ catch(error){$("folder-category-status").textContent="Catégorie non enregistrée : "+error.message;}
+ finally{button.disabled=false;}
+});
+async function loadTodayAgenda(){
+ const notice=$("today-agenda-notice");if(!notice)return;
+ try{
+  const user=await currentMailUser();const {data,error}=await supabase.from("mon_univers_settings").select("preferences").eq("user_id",user.id).maybeSingle();if(error)throw error;
+  const events=Array.isArray(data?.preferences?.agenda?.events)?data.preferences.agenda.events:[];
+  const now=new Date(),key=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+  const todays=events.filter(e=>e&&e.date===key).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  if(!todays.length){notice.hidden=true;return;}
+  $("today-agenda-date").textContent=now.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  const host=$("today-agenda-items");host.replaceChildren();
+  todays.forEach(event=>{const line=document.createElement("div");line.className="today-agenda-item";const time=document.createElement("time");time.textContent=event.time||"Toute la journée";const title=document.createElement("strong");title.textContent=event.title||"Événement";const meta=document.createElement("small");meta.textContent=({appointment:"Rendez-vous",reminder:"Rappel",note:"Note",task:"Tâche",birthday:"Anniversaire",event:"Événement"}[event.type||"appointment"]||"Élément")+" · "+({personal:"Personnel",pro:"Professionnel",admin:"Administratif"}[event.category]||"Personnel");line.append(time,title,meta);host.append(line);});
+  notice.hidden=false;
+ }catch(error){console.warn("Agenda du jour indisponible",error);}
+}
+$("open-agenda").addEventListener("click",()=>location.assign("agenda.html"));
+loadTodayAgenda();
+
 </script>
 <style>
 /* Palette claire rose et bleu ciel, visibles mais douces */
