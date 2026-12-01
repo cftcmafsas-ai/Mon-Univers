@@ -758,7 +758,7 @@ function renderCentralMessages(){
 }
 async function loadCentralMail(sync=false){
  $('sync-state').textContent='Synchronisation…';const result=await mailHub('accounts');connectedMailAccounts=result.accounts||[];renderConnectedMailAccounts();
- if(sync){for(const account of connectedMailAccounts.filter(x=>x.connection_status==='connected'&&['gmail','microsoft'].includes(x.provider))){try{await mailHub('sync',{connection_id:account.id});}catch(error){console.warn('Synchronisation boîte',account.account_email,error);}}}
+ if(sync){for(const account of connectedMailAccounts.filter(x=>x.connection_status==='connected'&&['gmail','microsoft'].includes(x.provider))){try{await mailHub('sync',{connection_id:account.id});}catch(error){console.warn('Synchronisation boîte',account.account_email,error);}}const refreshed=await mailHub('accounts');connectedMailAccounts=refreshed.accounts||[];renderConnectedMailAccounts();}
  const messages=await mailHub('messages',{limit:100});centralMessages=messages.messages||[];renderCentralMessages();$('sync-state').textContent=connectedMailAccounts.length?'Données centralisées dans Mon Univers':'En attente de première authentification';
 }
 $('start-connect').addEventListener('click',async()=>{
@@ -786,6 +786,10 @@ if(oauthCode&&oauthState){history.replaceState(null,'',location.pathname);try{aw
 else if(oauthError){history.replaceState(null,'',location.pathname);toast('Autorisation du fournisseur annulée ou refusée.');}
 else{try{await loadCentralMail(true);}catch(e){$('sync-state').textContent='Service indisponible';$('mail-accounts-overview').textContent=e.message;}}
 
+
+
+setInterval(()=>{if(!document.hidden)loadCentralMail(true).catch(error=>console.warn('Synchronisation automatique',error));},5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadCentralMail(true).catch(error=>console.warn('Reprise de synchronisation',error));});
 
 /* Gestionnaire visuel de suppression : les lignes de message utilisent data-action="delete". */
 let trashAnimationTimer;
