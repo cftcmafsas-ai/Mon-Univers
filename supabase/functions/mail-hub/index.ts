@@ -10,7 +10,6 @@ const ORIGINS = new Set([
   "https://mon-nuage.rodolphetorrestirado.com",
   "https://ma-gestion-web.rodolphetorrestirado.com",
 ]);
-const REDIRECT_URI = "https://mon-univers.rodolphetorrestirado.com/messagerie.html";
 const GOOGLE_SCOPES = ["openid","email","profile","https://www.googleapis.com/auth/gmail.readonly","https://www.googleapis.com/auth/gmail.send"];
 const MICROSOFT_SCOPES = ["openid","email","profile","offline_access","User.Read","Mail.ReadWrite","Mail.Send"];
 
@@ -60,18 +59,18 @@ async function encrypt(value:any){const key=await cryptoKey(),iv=randomBytes(12)
 async function decrypt(value:string){const raw=value.startsWith("\\x")?Uint8Array.from(value.slice(2).match(/.{2}/g)||[],x=>parseInt(x,16)):base64Bytes(value);const iv=raw.slice(0,12),cipher=raw.slice(12);const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv},await cryptoKey(),cipher);return JSON.parse(new TextDecoder().decode(plain));}
 async function userFrom(req:Request){const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");if(!token)throw new Error("AUTH_REQUIRED");const auth=createClient(PROJECT_URL,ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false}});const {data,error}=await auth.auth.getUser(token);if(error||!data.user)throw new Error("AUTH_INVALID");return data.user;}
 function decodeGmailBody(payload:any):string{if(!payload)return"";if(payload.body?.data){const raw=payload.body.data.replace(/-/g,"+").replace(/_/g,"/");try{return new TextDecoder().decode(base64Bytes(raw));}catch{}}for(const p of payload.parts||[]){const result=decodeGmailBody(p);if(result)return result;}return"";}
-async function refreshToken(provider:string,creds:any){if(!creds.refresh_token)return creds;let url="",body:any={client_id:"",client_secret:"",grant_type:"refresh_token",refresh_token:creds.refresh_token};if(provider==="gmail"){body.client_id=Deno.env.get("MAIL_GOOGLE_CLIENT_ID");body.client_secret=Deno.env.get("MAIL_GOOGLE_CLIENT_SECRET");url="https://oauth2.googleapis.com/token";}else{body.client_id=Deno.env.get("MAIL_MICROSOFT_CLIENT_ID");body.client_secret=Deno.env.get("MAIL_MICROSOFT_CLIENT_SECRET");body.scope=MICROSOFT_SCOPES.join(" ");url="https://login.microsoftonline.com/common/oauth2/v2.0/token";}if(!body.client_id||!body.client_secret)throw new Error("OAUTH_PROVIDER_NOT_CONFIGURED");const res=await fetch(url,{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams(Object.entries(body).filter(([,v])=>v!=null) as [string,string][])});const data=await res.json();if(!res.ok)throw new Error("TOKEN_REFRESH_FAILED");return {...creds,...data,refresh_token:data.refresh_token||creds.refresh_token,expires_at:Date.now()+Number(data.expires_in||3600)*1000};}
+async function refreshToken(provider:string,creds:any){if(!creds.refresh_token)throw new Error("REFRESH_TOKEN_MISSING");let url="",body:any={client_id:"",client_secret:"",grant_type:"refresh_token",refresh_token:creds.refresh_token};if(provider==="gmail"){body.client_id=Deno.env.get("MAIL_GOOGLE_CLIENT_ID");body.client_secret=Deno.env.get("MAIL_GOOGLE_CLIENT_SECRET");url="https://oauth2.googleapis.com/token";}else{body.client_id=Deno.env.get("MAIL_MICROSOFT_CLIENT_ID");body.client_secret=Deno.env.get("MAIL_MICROSOFT_CLIENT_SECRET");body.scope=MICROSOFT_SCOPES.join(" ");url="https://login.microsoftonline.com/common/oauth2/v2.0/token";}if(!body.client_id||!body.client_secret)throw new Error("OAUTH_PROVIDER_NOT_CONFIGURED");const res=await fetch(url,{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams(Object.entries(body).filter(([,v])=>v!=null) as [string,string][])});const data=await res.json();if(!res.ok)throw new Error("TOKEN_REFRESH_FAILED");return {...creds,...data,refresh_token:data.refresh_token||creds.refresh_token,expires_at:Date.now()+Number(data.expires_in||3600)*1000};}
 async function syncGmail(creds:any){
  const headers={Authorization:"Bearer "+creds.access_token};
  const list=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=40",{headers});
- if(!list.ok)throw new Error("GMAIL_LIST_FAILED");
+ if(!list.ok)throw new Error("GMAIL_LIST_FAILED_"+list.status);
  const rows=await list.json(),messages=[],attachments:any[]=[];
  for(const item of (rows.messages||[]).slice(0,40)){
   const res=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/"+item.id+"?format=full",{headers});
   if(!res.ok)continue;
   const m=await res.json(),hs=m.payload?.headers||[];
   const get=(name:string)=>hs.find((h:any)=>h.name?.toLowerCase()===name.toLowerCase())?.value||"";
-  const from=get("From"),match=from.match(/^(.*?)\\s*<([^>]+)>$/),body=decodeGmailBody(m.payload);
+  const from=get("From"),match=from.match(/^(.*?)\s*<([^>]+)>$/),body=decodeGmailBody(m.payload);
   const parts:any[]=[];
   const walk=(part:any)=>{if(!part)return;if(part.filename&&part.body)parts.push(part);for(const child of (part.parts||[]))walk(child);};
   walk(m.payload);
@@ -90,7 +89,7 @@ async function syncGmail(creds:any){
 async function syncMicrosoft(creds:any){
  const headers={Authorization:"Bearer "+creds.access_token};
  const res=await fetch("https://graph.microsoft.com/v1.0/me/messages?$top=40&$select=id,conversationId,subject,from,toRecipients,ccRecipients,bodyPreview,body,receivedDateTime,sentDateTime,isRead,flag,hasAttachments",{headers});
- if(!res.ok)throw new Error("MICROSOFT_LIST_FAILED");
+ if(!res.ok)throw new Error("MICROSOFT_LIST_FAILED_"+res.status);
  const data=await res.json(),messages=[],attachments:any[]=[];
  for(const m of (data.value||[])){
   messages.push({provider_message_id:m.id,provider_thread_id:m.conversationId||null,folder_name:"INBOX",subject:m.subject||"",from_name:m.from?.emailAddress?.name||"",from_email:m.from?.emailAddress?.address||"",to_addresses:(m.toRecipients||[]).map((x:any)=>x.emailAddress),cc_addresses:(m.ccRecipients||[]).map((x:any)=>x.emailAddress),preview:m.bodyPreview||"",body_text:m.body?.content||"",received_at:m.receivedDateTime||null,sent_at:m.sentDateTime||null,is_read:!!m.isRead,is_starred:m.flag?.flagStatus==="flagged",has_attachments:!!m.hasAttachments,provider_labels:[]});
@@ -131,11 +130,11 @@ async function sendProviderMail(provider:string,creds:any,from:string,to:string,
   const mime="To: "+to+"\r\nFrom: "+from+"\r\nSubject: =?UTF-8?B?"+btoa(unescape(encodeURIComponent(subject)))+"?=\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n"+body;
   const raw=b64url(new TextEncoder().encode(mime));
   const res=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{Authorization:"Bearer "+creds.access_token,"Content-Type":"application/json"},body:JSON.stringify({raw})});
-  if(!res.ok)throw new Error("GMAIL_SEND_FAILED");
+  if(!res.ok)throw new Error("GMAIL_SEND_FAILED_"+res.status);
   return await res.json();
  }
  const res=await fetch("https://graph.microsoft.com/v1.0/me/sendMail",{method:"POST",headers:{Authorization:"Bearer "+creds.access_token,"Content-Type":"application/json"},body:JSON.stringify({message:{subject,body:{contentType:"Text",content:body},toRecipients:[{emailAddress:{address:to}}]},saveToSentItems:true})});
- if(!res.ok)throw new Error("MICROSOFT_SEND_FAILED");
+ if(!res.ok)throw new Error("MICROSOFT_SEND_FAILED_"+res.status);
  return {sent:true};
 }
 
@@ -148,15 +147,20 @@ Deno.serve(async(req:Request)=>{
   const user=await userFrom(req),admin=createClient(PROJECT_URL,SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
   const body=await req.json().catch(()=>({})),action=String(body.action||"");
   if(action==="discover"){const email=String(body.email||"").trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"INVALID_EMAIL"},400,origin);return json({provider:await detectProvider(email)},200,origin);}
+  if(action==="diagnostics"){return json({providers:{microsoft:{client_id:!!Deno.env.get("MAIL_MICROSOFT_CLIENT_ID"),client_secret:!!Deno.env.get("MAIL_MICROSOFT_CLIENT_SECRET")},google:{client_id:!!Deno.env.get("MAIL_GOOGLE_CLIENT_ID"),client_secret:!!Deno.env.get("MAIL_GOOGLE_CLIENT_SECRET")}},encryption_key:!!Deno.env.get("MAIL_ENCRYPTION_KEY"),redirect_uri:origin+"/messagerie.html"},200,origin);}
   if(action==="accounts"){const {data,error}=await admin.from("mail_connections").select("id,provider,account_email,display_name,connection_status,last_successful_sync_at,last_error_code,mailbox_type,created_at").eq("owner_id",user.id).order("created_at");if(error)throw error;return json({accounts:data||[]},200,origin);}
   if(action==="oauth-start"){
    const email=String(body.email||"").trim().toLowerCase(),provider=await detectProvider(email),mailboxType=body.mailbox_type==="professional"?"professional":"personal";
    if(provider.id!=="gmail"&&provider.id!=="microsoft")return json({error:"OAUTH_NOT_AVAILABLE_FOR_PROVIDER",provider:provider.id,details:"Ce fournisseur nécessite un connecteur IMAP sécurisé ou un mot de passe spécifique à l’application. Aucun secret ne sera demandé dans cette page."},409,origin);
-   const clientId=provider.id==="gmail"?Deno.env.get("MAIL_GOOGLE_CLIENT_ID"):Deno.env.get("MAIL_MICROSOFT_CLIENT_ID");if(!clientId)return json({error:"OAUTH_PROVIDER_NOT_CONFIGURED",provider:provider.id},503,origin);
+   const google=provider.id==="gmail",clientId=google?Deno.env.get("MAIL_GOOGLE_CLIENT_ID"):Deno.env.get("MAIL_MICROSOFT_CLIENT_ID"),clientSecret=google?Deno.env.get("MAIL_GOOGLE_CLIENT_SECRET"):Deno.env.get("MAIL_MICROSOFT_CLIENT_SECRET");
+   const encryptionRaw=Deno.env.get("MAIL_ENCRYPTION_KEY");
+   if(!clientId||!clientSecret||!encryptionRaw){const missing=[...(!clientId?["CLIENT_ID"]:[]),...(!clientSecret?["CLIENT_SECRET"]:[]),...(!encryptionRaw?["MAIL_ENCRYPTION_KEY"]:[])];return json({error:!encryptionRaw?"MAIL_ENCRYPTION_KEY_MISSING":"OAUTH_PROVIDER_NOT_CONFIGURED",provider:provider.id,missing},503,origin);}
+   try{if(base64Bytes(encryptionRaw).length!==32)return json({error:"MAIL_ENCRYPTION_KEY_INVALID"},503,origin);}catch{return json({error:"MAIL_ENCRYPTION_KEY_INVALID"},503,origin);}
+   const redirectUri=origin+"/messagerie.html";
    const state=b64url(randomBytes(32)),verifier=b64url(randomBytes(48)),challenge=b64url(await sha256(verifier)),expires=new Date(Date.now()+10*60*1000).toISOString();
-   const {error}=await admin.from("mail_oauth_states").insert({state_hash:hex(await sha256(state)),owner_id:user.id,provider:provider.id,mailbox_type:mailboxType,code_verifier:verifier,redirect_uri:REDIRECT_URI,expires_at:expires});
+   const {error}=await admin.from("mail_oauth_states").insert({state_hash:hex(await sha256(state)),owner_id:user.id,provider:provider.id,mailbox_type:mailboxType,code_verifier:verifier,redirect_uri:redirectUri,expires_at:expires});
    if(error)throw error;
-   const google=provider.id==="gmail",base=google?"https://accounts.google.com/o/oauth2/v2/auth":"https://login.microsoftonline.com/common/oauth2/v2.0/authorize";
+   const base=google?"https://accounts.google.com/o/oauth2/v2/auth":"https://login.microsoftonline.com/common/oauth2/v2.0/authorize";
    const params=new URLSearchParams({client_id:clientId,response_type:"code",redirect_uri:REDIRECT_URI,response_mode:"query",scope:(google?GOOGLE_SCOPES:MICROSOFT_SCOPES).join(" "),state,code_challenge:challenge,code_challenge_method:"S256",prompt:"select_account",access_type:"offline"});
    return json({authorization_url:base+"?"+params.toString(),provider:provider.id},200,origin);
   }
@@ -168,7 +172,7 @@ Deno.serve(async(req:Request)=>{
    if(!clientId||!clientSecret)return json({error:"OAUTH_PROVIDER_NOT_CONFIGURED"},503,origin);
    const tokenUrl=google?"https://oauth2.googleapis.com/token":"https://login.microsoftonline.com/common/oauth2/v2.0/token";
    const tokenRes=await fetch(tokenUrl,{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,code,code_verifier:flow.code_verifier,grant_type:"authorization_code",redirect_uri:flow.redirect_uri})});
-   const tokens=await tokenRes.json();if(!tokenRes.ok||!tokens.access_token)return json({error:"OAUTH_TOKEN_EXCHANGE_FAILED"},400,origin);
+   const tokens=await tokenRes.json();if(!tokenRes.ok||!tokens.access_token)return json({error:"OAUTH_TOKEN_EXCHANGE_FAILED",provider_error:tokens.error||"unknown",provider_message:String(tokens.error_description||"Le fournisseur a refusé l’échange du code.").slice(0,240)},400,origin);
    let email=String(body.email||"").toLowerCase();
    if(google){const profile=await fetch("https://www.googleapis.com/oauth2/v2/userinfo",{headers:{Authorization:"Bearer "+tokens.access_token}});if(profile.ok){const p=await profile.json();email=p.email||email;}}
    else{const profile=await fetch("https://graph.microsoft.com/v1.0/me?$select=mail,userPrincipalName,displayName",{headers:{Authorization:"Bearer "+tokens.access_token}});if(profile.ok){const p=await profile.json();email=String(p.mail||p.userPrincipalName||email).toLowerCase();}}
@@ -225,5 +229,5 @@ Deno.serve(async(req:Request)=>{
    if(error)throw error;return json({messages:data||[]},200,origin);
   }
   return json({error:"UNKNOWN_ACTION"},400,origin);
- }catch(e){const message=String((e as Error)?.message||e);const status=message==="AUTH_REQUIRED"||message==="AUTH_INVALID"?401:500;const safeCodes=new Set(["MAIL_ENCRYPTION_KEY_MISSING","MAIL_ENCRYPTION_KEY_INVALID","TOKEN_REFRESH_FAILED","MICROSOFT_LIST_FAILED","GMAIL_LIST_FAILED","MICROSOFT_SEND_FAILED","GMAIL_SEND_FAILED","OAUTH_PROVIDER_NOT_CONFIGURED"]);return json({error:status===401?message:(safeCodes.has(message)?message:"MAIL_SERVICE_ERROR")},status,origin);}
+ }catch(e){const message=String((e as Error)?.message||e),action="request";const status=message==="AUTH_REQUIRED"||message==="AUTH_INVALID"?401:500;const safe=message==="MAIL_ENCRYPTION_KEY_MISSING"||message==="MAIL_ENCRYPTION_KEY_INVALID"||message==="OAUTH_PROVIDER_NOT_CONFIGURED"||message==="TOKEN_REFRESH_FAILED"||message==="REFRESH_TOKEN_MISSING"||message==="MICROSOFT_LIST_FAILED"||message==="GMAIL_LIST_FAILED"||message==="MICROSOFT_SEND_FAILED"||message==="GMAIL_SEND_FAILED"||/^(MICROSOFT|GMAIL)_(LIST|SEND)_FAILED_\d{3}$/.test(message);console.error("mail-hub failure",message);return json({error:status===401?message:(safe?message:"MAIL_SERVICE_ERROR")},status,origin);}
 });
