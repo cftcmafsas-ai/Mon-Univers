@@ -80,7 +80,7 @@ async function sendProviderMail(provider:string,creds:any,from:string,to:string,
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get("origin")||"";
  if(req.method==="OPTIONS")return new Response("ok",{headers:{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"}});
- if(!ORIGINS.has(origin))return json({error:"ORIGIN_DENIED"},403,origin);
+ if(origin && origin!=="null" && !ORIGINS.has(origin))return json({error:"ORIGIN_DENIED"},403,origin);
  if(req.method!=="POST")return json({error:"METHOD_NOT_ALLOWED"},405,origin);
  try{
   const user=await userFrom(req),admin=createClient(PROJECT_URL,SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
