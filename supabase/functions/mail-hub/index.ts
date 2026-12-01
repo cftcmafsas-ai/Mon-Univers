@@ -52,7 +52,7 @@ async function syncMicrosoft(creds:any){const res=await fetch("https://graph.mic
 
 async function sendProviderMail(provider:string,creds:any,from:string,to:string,subject:string,body:string){
  if(provider==="gmail"){
-  const mime="To: "+to+"\\r\\nFrom: "+from+"\\r\\nSubject: =?UTF-8?B?"+btoa(unescape(encodeURIComponent(subject)))+"?=\\r\\nMIME-Version: 1.0\\r\\nContent-Type: text/plain; charset=UTF-8\\r\\nContent-Transfer-Encoding: 8bit\\r\\n\\r\\n"+body;
+  const mime="To: "+to+"\r\nFrom: "+from+"\r\nSubject: =?UTF-8?B?"+btoa(unescape(encodeURIComponent(subject)))+"?=\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n"+body;
   const raw=b64url(new TextEncoder().encode(mime));
   const res=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{Authorization:"Bearer "+creds.access_token,"Content-Type":"application/json"},body:JSON.stringify({raw})});
   if(!res.ok)throw new Error("GMAIL_SEND_FAILED");
@@ -116,7 +116,7 @@ Deno.serve(async(req:Request)=>{
   }
   if(action==="send"){
    const id=String(body.connection_id||""),to=String(body.to||"").trim(),subject=String(body.subject||""),messageBody=String(body.body||"");
-   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(to)||!subject.trim()||!messageBody.trim())return json({error:"INVALID_MESSAGE"},400,origin);
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)||!subject.trim()||!messageBody.trim())return json({error:"INVALID_MESSAGE"},400,origin);
    const {data:connection,error}=await admin.from("mail_connections").select("*").eq("id",id).eq("owner_id",user.id).maybeSingle();
    if(error||!connection)return json({error:"MAIL_ACCOUNT_NOT_FOUND"},404,origin);
    if(!["gmail","microsoft"].includes(connection.provider))return json({error:"PROVIDER_SEND_REQUIRES_IMAP_GATEWAY"},409,origin);
