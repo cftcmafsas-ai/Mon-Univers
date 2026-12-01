@@ -183,8 +183,16 @@ Deno.serve(async(req:Request)=>{
   if(action==="sync"){
    const id=String(body.connection_id||"");const {data:connection,error}=await admin.from("mail_connections").select("*").eq("id",id).eq("owner_id",user.id).maybeSingle();if(error||!connection)return json({error:"MAIL_ACCOUNT_NOT_FOUND"},404,origin);
    if(!["gmail","microsoft"].includes(connection.provider))return json({error:"PROVIDER_SYNC_REQUIRES_IMAP_GATEWAY"},409,origin);
-   let creds=await decrypt(connection.encrypted_credentials);if(!creds.access_token||Number(creds.expires_at||0)<Date.now()+60000)creds=await refreshToken(connection.provider,creds);
-   const syncResult=connection.provider==="gmail"?await syncGmail(creds):await syncMicrosoft(creds);
+   let creds:any,syncResult:any;
+   try{
+    creds=await decrypt(connection.encrypted_credentials);
+    if(!creds.access_token||Number(creds.expires_at||0)<Date.now()+60000)creds=await refreshToken(connection.provider,creds);
+    syncResult=connection.provider==="gmail"?await syncGmail(creds):await syncMicrosoft(creds);
+   }catch(syncError){
+    const code=String((syncError as Error)?.message||"MAIL_SYNC_FAILED").slice(0,100);
+    await admin.from("mail_connections").update({connection_status:"reauthorization_required",last_error_code:code,updated_at:new Date().toISOString()}).eq("id",id).eq("owner_id",user.id);
+    throw syncError;
+   }
    const messages=syncResult.messages;
    if(creds!==null){const enc=await encrypt(creds);await admin.from("mail_connections").update({encrypted_credentials:enc,access_token_expires_at:new Date(Number(creds.expires_at||Date.now()+3600000)).toISOString(),last_successful_sync_at:new Date().toISOString(),connection_status:"connected",last_error_code:null,updated_at:new Date().toISOString()}).eq("id",id).eq("owner_id",user.id);}
    if(messages.length){const rows=messages.map((m:any)=>({...m,owner_id:user.id,connection_id:id}));const {error:upsertError}=await admin.from("mail_messages").upsert(rows,{onConflict:"connection_id,provider_message_id"});if(upsertError)throw upsertError;}
@@ -216,5 +224,5 @@ Deno.serve(async(req:Request)=>{
    if(error)throw error;return json({messages:data||[]},200,origin);
   }
   return json({error:"UNKNOWN_ACTION"},400,origin);
- }catch(e){const message=String((e as Error)?.message||e);const status=message==="AUTH_REQUIRED"||message==="AUTH_INVALID"?401:500;return json({error:status===401?message:"MAIL_SERVICE_ERROR"},status,origin);}
+ }catch(e){const message=String((e as Error)?.message||e);const status=message==="AUTH_REQUIRED"||message==="AUTH_INVALID"?401:500;const safeCodes=new Set(["MAIL_ENCRYPTION_KEY_MISSING","MAIL_ENCRYPTION_KEY_INVALID","TOKEN_REFRESH_FAILED","MICROSOFT_LIST_FAILED","GMAIL_LIST_FAILED","MICROSOFT_SEND_FAILED","GMAIL_SEND_FAILED","OAUTH_PROVIDER_NOT_CONFIGURED"]);return json({error:status===401?message:(safeCodes.has(message)?message:"MAIL_SERVICE_ERROR")},status,origin);}
 });
