@@ -368,7 +368,8 @@ async function handleApi(request, env, user) {
 export default {
   async fetch(request, env) {
     const pathname = pathOf(request);
-    const origin = request.headers.get("origin") || "";
+    // Les GET same-origin n’envoient pas systématiquement Origin : utiliser l’origine réelle de la requête dans ce cas.
+    const origin = request.headers.get("origin") || new URL(request.url).origin;
     const cors = corsHeaders(origin);
 
     if (request.method === "OPTIONS") {
