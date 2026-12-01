@@ -1149,6 +1149,53 @@ body:after{
 @media(prefers-reduced-motion:reduce){body:before,body:after{animation:none!important}}
 
 </style>
+
+<script>
+/* Secours indépendant du module Supabase : les fenêtres de gestion restent ouvrables même si le module distant ne charge pas. */
+(function(){
+ if(window.__monUniversMailModalFallback)return;
+ window.__monUniversMailModalFallback=true;
+ document.addEventListener('click',function(event){
+  const trigger=event.target.closest('#manage-accounts,#empty-connect');
+  if(trigger){
+   event.preventDefault();
+   const modal=document.getElementById('accounts-modal');
+   if(modal){
+    modal.hidden=false;
+    modal.style.display='grid';
+    document.body.style.overflow='hidden';
+    window.setTimeout(function(){
+     const field=document.getElementById('account-email');
+     if(field)field.focus();
+    },60);
+   }
+   return;
+  }
+  const closer=event.target.closest('[data-close]');
+  if(closer){
+   const id=closer.getAttribute('data-close');
+   const modal=document.getElementById(id);
+   if(modal){modal.hidden=true;modal.style.display='none';}
+   document.body.style.overflow='';
+   return;
+  }
+  const backdrop=event.target.closest('#accounts-modal');
+  if(backdrop&&event.target===backdrop){
+   backdrop.hidden=true;backdrop.style.display='none';document.body.style.overflow='';
+  }
+ },true);
+ document.addEventListener('keydown',function(event){
+  if(event.key!=='Escape')return;
+  const modal=document.getElementById('accounts-modal');
+  if(modal&&!modal.hidden){modal.hidden=true;modal.style.display='none';document.body.style.overflow='';}
+ });
+})();
+</script>
+<style>
+#accounts-modal[hidden]{display:none!important}
+#accounts-modal:not([hidden]){display:grid!important}
+</style>
+
 </body></html>
 
 
