@@ -8,7 +8,9 @@ const ALLOWED_ORIGINS = new Set([
   "https://mon-espace-musique.rodolphetorrestirado.com",
   "https://espace-creatif.rodolphetorrestirado.com",
   "https://nave.rodolphetorrestirado.com",
-  "https://www.nave.rodolphetorrestirado.com"
+  "https://www.nave.rodolphetorrestirado.com",
+  "https://nave-navigateur.rodolphetorrestirado.com",
+  "https://www.nave-navigateur.rodolphetorrestirado.com"
 ]);
 
 let nextCommandId = 0;
