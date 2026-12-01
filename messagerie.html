@@ -1320,6 +1320,83 @@ body:after{
 @media(prefers-reduced-motion:reduce){body:before{animation:none!important}}
 </style>
 
+
+<style id="messagerie-bleu-pastel-clair">
+/* Direction visuelle unifiée : fond blanc, bulles bleu électrique profond, interface bleu pastel */
+html,body{background:#ffffff!important;color:#173b68!important}
+body{
+ position:relative!important;isolation:isolate!important;overflow-x:hidden;
+ background:#ffffff!important;
+}
+body:before{
+ content:"";position:fixed;inset:-3%;z-index:-1;pointer-events:none;opacity:1!important;
+ background-image:
+  radial-gradient(ellipse 18px 12px at 14% 15%,rgba(255,255,255,.98) 0 12%,rgba(0,125,255,.95) 30%,rgba(0,65,190,.88) 58%,transparent 78%),
+  radial-gradient(ellipse 54px 68px at 18% 43%,rgba(255,255,255,.98) 0 3%,rgba(215,239,255,.96) 7%,rgba(0,126,255,.96) 13%,rgba(0,69,205,.98) 49%,rgba(0,38,139,.98) 64%,rgba(255,255,255,.96) 69%,rgba(0,113,255,.92) 73%,transparent 80%),
+  radial-gradient(ellipse 29px 18px at 14% 35%,rgba(255,255,255,.98),transparent 76%),
+  radial-gradient(ellipse 10px 14px at 45% 21%,#fff 0 10%,#168cff 38%,transparent 78%),
+  radial-gradient(ellipse 76px 58px at 78% 24%,rgba(255,255,255,.98) 0 3%,rgba(218,241,255,.96) 7%,rgba(0,133,255,.98) 14%,rgba(0,72,205,.98) 49%,rgba(0,37,137,.98) 64%,rgba(255,255,255,.98) 69%,rgba(0,117,255,.92) 74%,transparent 82%),
+  radial-gradient(ellipse 34px 20px at 73% 15%,rgba(255,255,255,.98),transparent 76%),
+  radial-gradient(ellipse 9px 13px at 84% 33%,#fff 0 12%,#168cff 38%,transparent 78%),
+  radial-gradient(ellipse 45px 63px at 12% 81%,rgba(255,255,255,.98) 0 3%,rgba(216,239,255,.96) 7%,rgba(0,125,255,.98) 14%,rgba(0,66,195,.98) 49%,rgba(0,35,132,.98) 64%,rgba(255,255,255,.98) 70%,rgba(0,112,255,.92) 75%,transparent 82%),
+  radial-gradient(ellipse 22px 14px at 8% 72%,rgba(255,255,255,.98),transparent 78%),
+  radial-gradient(ellipse 12px 16px at 20% 87%,#fff 0 10%,#168cff 40%,transparent 78%),
+  radial-gradient(ellipse 63px 46px at 58% 84%,rgba(255,255,255,.98) 0 3%,rgba(217,240,255,.96) 7%,rgba(0,125,255,.98) 14%,rgba(0,66,195,.98) 49%,rgba(0,35,132,.98) 64%,rgba(255,255,255,.98) 70%,rgba(0,112,255,.92) 75%,transparent 82%),
+  radial-gradient(ellipse 27px 15px at 52% 76%,rgba(255,255,255,.98),transparent 78%);
+ background-repeat:no-repeat;
+ filter:saturate(1.35) contrast(1.08);
+ animation:realBubbleDrift 24s ease-in-out infinite alternate;
+}
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:rgba(255,255,255,.10)}
+/* Verre bleu très clair : les sphères restent visibles derrière les panneaux */
+.top,.rail,.workspace,.panel{
+ background:rgba(225,241,255,.68)!important;
+ border:1px solid rgba(64,151,232,.34)!important;
+ color:#173b68!important;
+ backdrop-filter:blur(13px) saturate(145%)!important;
+ -webkit-backdrop-filter:blur(13px) saturate(145%)!important;
+ box-shadow:0 12px 34px rgba(27,94,160,.10),inset 0 1px rgba(255,255,255,.88)!important;
+}
+.workspace{background:rgba(235,246,255,.55)!important}
+.mailbox-switch,.folder-list{background:transparent!important}
+.mailbox-choice,.folder,.folder.active,.add-folder,.rail-foot,
+.search,.toolbar,.provider,.future,.soft,.setting-row,.signature-editor,.message-row{
+ background:rgba(239,247,255,.66)!important;
+ color:#173b68!important;
+ border:1px solid rgba(67,145,220,.28)!important;
+ backdrop-filter:blur(9px) saturate(135%)!important;
+ -webkit-backdrop-filter:blur(9px) saturate(135%)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.92),0 4px 14px rgba(35,104,171,.07)!important;
+}
+.mailbox-choice.active,.folder.active{
+ background:rgba(190,224,255,.84)!important;
+ border-color:#087cff!important;
+ box-shadow:0 0 0 1px rgba(0,117,255,.25),0 0 18px rgba(0,111,255,.22),inset 0 1px #fff!important;
+ color:#073c83!important;
+}
+.brand strong,.brand small,.heading h1,.heading h2,.empty h2,.rail-foot strong{color:#123c70!important;text-shadow:0 1px 0 rgba(255,255,255,.9)!important}
+.group-title,.eyebrow,.heading p,.rail-foot p,.toolbar,.message-row p,.message-row time,.folder{color:#31577f!important}
+.folder .ico,.mailbox-choice[data-mailbox="professional"]:before{color:#006dff!important;text-shadow:0 0 8px rgba(0,113,255,.28)!important}
+.mailbox-choice[data-mailbox="personal"]{border-color:rgba(0,105,235,.38)!important}
+.mailbox-choice[data-mailbox="professional"]{border-color:rgba(0,105,235,.48)!important}
+.mailbox-choice[data-mailbox="personal"]:before{color:#075bd6!important;text-shadow:0 0 8px rgba(0,105,255,.28)!important}
+.search input{background:transparent!important;color:#123c70!important}
+.search input::placeholder{color:#6684a5!important}
+.message-row{color:#173b68!important}
+.top-btn{background:rgba(235,246,255,.78)!important;color:#12477f!important;border-color:rgba(0,112,230,.38)!important}
+.compose,.primary{
+ background:#087cff!important;color:#fff!important;
+ border:1px solid rgba(255,255,255,.92)!important;
+ box-shadow:0 0 0 1px rgba(0,100,230,.22),0 0 17px rgba(0,112,255,.38)!important;
+ text-shadow:0 1px 3px rgba(0,34,90,.32)!important;
+}
+.modal{background:rgba(235,246,255,.96)!important;color:#173b68!important;border:1px solid rgba(0,112,230,.35)!important;box-shadow:0 18px 55px rgba(22,82,145,.2)!important}
+.modal-status{background:rgba(214,236,255,.88)!important;border:1px solid rgba(0,112,230,.3)!important;color:#174574!important}
+.modal-status.warn{background:rgba(255,236,247,.95)!important;border-color:rgba(207,66,146,.4)!important;color:#84315e!important}
+@media(max-width:650px){.top,.rail,.workspace{background:rgba(229,242,255,.74)!important}}
+@media(prefers-reduced-motion:reduce){body:before{animation:none!important}}
+</style>
+
 </body></html>
 
 
