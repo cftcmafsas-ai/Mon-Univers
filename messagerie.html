@@ -486,6 +486,7 @@ body:after{background:radial-gradient(ellipse at 20% 30%,rgba(0,220,255,.27),tra
 <body>
 <main class="shell">
 <header class="top">
+ <div class="brand"><img class="brand-logo" src="assets/logos/rodolphe_torres_tirado_arrondi.png" alt="Logo officiel Rodolphe Torres Tirado"><div><strong>Messagerie</strong><small>Votre courrier, réuni dans Mon Univers</small></div></div>
  <div class="top-actions"><a class="top-btn" href="index.html">← Retour à Mon Univers</a><button class="top-btn" id="top-connect" type="button">◎ Connexions</button></div>
 </header>
 <div class="layout">
@@ -1706,7 +1707,7 @@ body:after{display:none!important}
 <style id="messagerie-bulles-prenom-compte">
 /* Huit bulles-lettres autonomes : trajectoires croisées sur toute la fenêtre. */
 .bubble-name-field{
- position:fixed!important;inset:0!important;z-index:0!important;overflow:hidden!important;
+ position:fixed!important;inset:0!important;z-index:2!important;overflow:hidden!important;
  display:block!important;padding:0!important;pointer-events:none!important;
 }
 .bubble-name-field .bubble-letter{
@@ -1750,20 +1751,23 @@ body:after{display:none!important}
 </style>
 
 <style id="messagerie-contours-turquoise-electrique">
-/* Changement strictement limité aux trois contours demandés. */
-.brand-logo{
- border-color:rgba(0,224,255,.88)!important;
- box-shadow:0 0 0 1px rgba(0,224,255,.22),0 0 17px rgba(0,205,255,.42)!important;
-}
-.workspace{
- border-color:rgba(0,213,255,.68)!important;
- box-shadow:0 20px 58px rgba(68,91,157,.13),0 0 0 1px rgba(0,213,255,.20),0 0 23px rgba(0,195,255,.24),inset 0 1px 0 rgba(255,255,255,.92)!important;
-}
-.mailbox-switch{
- border:1.5px solid rgba(0,213,255,.68)!important;
- border-radius:16px!important;
- box-shadow:0 0 0 1px rgba(0,213,255,.18),0 0 19px rgba(0,195,255,.22)!important;
-}
+/* Trois contours extérieurs uniquement : en-tête, panneau global des dossiers, boîte de réception. */
+.top{border:1.8px solid rgba(0,235,255,.98)!important;border-radius:19px!important;padding:10px 14px!important;box-shadow:0 0 0 1px rgba(0,235,255,.34),0 0 12px rgba(0,225,255,.58),0 0 27px rgba(0,190,255,.42),0 0 46px rgba(0,125,255,.22),inset 0 0 13px rgba(0,220,255,.10)!important}
+.rail,.workspace{border:1.8px solid rgba(0,235,255,.98)!important;box-shadow:0 0 0 1px rgba(0,235,255,.32),0 0 13px rgba(0,225,255,.55),0 0 29px rgba(0,190,255,.40),0 0 48px rgba(0,125,255,.20),inset 0 0 14px rgba(0,220,255,.09)!important}
+/* Les éléments intérieurs gardent leur apparence et leurs couleurs propres. */
+.mailbox-choice{border-color:#d5dff2!important;box-shadow:none!important}
+.mailbox-choice[data-mailbox="personal"]{border-color:rgba(255,76,224,.78)!important;box-shadow:0 0 14px rgba(255,45,218,.15)!important}
+.mailbox-choice[data-mailbox="professional"]{border-color:rgba(0,220,255,.82)!important;box-shadow:0 0 14px rgba(0,210,255,.17)!important}
+.mailbox-choice.active{box-shadow:inset 0 1px #fff!important}
+.folder{border-color:transparent!important;box-shadow:none!important}
+.folder.active{border-color:#a6a2f044!important;box-shadow:inset 0 1px #fff!important}
+.add-folder{border-color:#a9b5d8!important;box-shadow:none!important}
+.rail-foot{border-color:#c8d6f1a8!important;box-shadow:none!important}
+.search{border-color:#cbd9f1!important;box-shadow:inset 0 1px 5px #8297c011!important}
+.toolbar{border-color:#d7e1f3!important;box-shadow:none!important}
+.provider{border-color:#d3def2!important;box-shadow:none!important}
+.future{border-color:#edc7e4!important;box-shadow:none!important}
+@media(max-width:650px){.top{padding:9px 10px!important}.top .brand{gap:8px}.brand-logo{width:42px;height:42px}}
 </style>
 
 <style id="messagerie-trajectoires-organiques-vivantes">
@@ -1805,4 +1809,11 @@ body:after{display:none!important}
   0%{translate:0 0;rotate:-16deg}12%{translate:-24vw 27vh;rotate:90deg}26%{translate:14vw 59vh;rotate:195deg}40%{translate:49vw 29vh;rotate:300deg}55%{translate:23vw -9vh;rotate:405deg}70%{translate:-17vw 24vh;rotate:510deg}85%{translate:31vw 66vh;rotate:620deg}100%{translate:0 0;rotate:734deg}
 }
 @media(prefers-reduced-motion:reduce){.bubble-name-field .bubble-letter{animation:none!important}}
+</style>
+
+<style id="messagerie-lettres-au-premier-plan">
+.bubble-name-field{z-index:2!important;isolation:isolate!important}
+.bubble-name-field .bubble-letter{z-index:2!important;opacity:1!important;visibility:visible!important}
+.bubble-name-field .bubble-letter-glyph{color:#fff!important;-webkit-text-stroke:1px rgba(7,22,65,.72);text-shadow:0 1px 2px rgba(0,0,35,.95),0 0 7px #fff,0 0 15px #00eaff,0 0 25px rgba(0,205,255,.92)!important}
+@media(max-width:650px){.top .brand strong{font-size:15px}.top .brand small{font-size:10px}}
 </style>
