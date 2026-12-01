@@ -94,3 +94,20 @@ Cette directive prévaut sur toute ancienne consigne ambiguë.
 ## Préférences centralisées complémentaires
 
 Le navigateur NAVE utilise la session Mon Univers. Le thème général, la disposition des widgets et les bulles de raccourcis du tableau de bord sont enregistrés dans `mon_univers_settings.preferences`. Son thème, ses favoris et son historique sont enregistrés dans `mon_univers_settings.preferences.nave` ; les anciennes valeurs locales sont importées vers ce stockage central avant suppression des copies locales lisibles. Les préférences de Ma Gestion Web (`mg-pastel-theme-v1`) et de Ma Musique (langue, apparence, ambiance céleste) utilisent `app_preferences` avec les droits de l’application correspondante. Les clés d’API de services externes ne doivent pas être enregistrées dans `app_preferences` : elles doivent être conservées côté serveur.
+
+
+## Messagerie centralisée et partage entre applications
+
+La messagerie est un service central de Mon Univers. Les interfaces Mon Univers, Ma Gestion Web et Mon Nuage ne créent pas de comptes de messagerie locaux : elles consultent le même registre central par le service Edge Function authentifié `mail-hub`.
+
+- `public.mail_connections` conserve les métadonnées des boîtes et les jetons chiffrés côté serveur.
+- `public.mail_messages`, `public.mail_folders`, `public.mail_attachments` et `public.mail_sync_runs` conservent les éléments synchronisés.
+- `public.mail_oauth_states` conserve les états OAuth à usage unique et à durée limitée.
+- Les tables sont protégées par RLS ; les rôles `anon` et `authenticated` n'ont aucun droit SQL direct. Seul le service `service_role` utilisé côté serveur y accède.
+- La fonction `mail-hub` exige une session Mon Univers valide, vérifie le propriétaire de chaque boîte et chiffre les jetons avec AES-GCM avant leur stockage.
+- Gmail et Microsoft 365 disposent du flux OAuth2/PKCE, de la synchronisation initiale et de l'envoi par leurs API officielles. La détection des domaines personnalisés utilise les enregistrements MX DNS pour reconnaître Google Workspace et Microsoft 365.
+- Les paramètres IMAP/SMTP des autres fournisseurs sont reconnus lorsqu'ils figurent dans le catalogue. Leur transport IMAP/SMTP distant n'est pas encore opérationnel dans le service : il nécessite une passerelle réseau sécurisée dédiée. Proton Mail nécessite son Bridge.
+- Les identifiants OAuth des applications et la clé de chiffrement doivent être configurés comme secrets Edge Function (`MAIL_GOOGLE_CLIENT_ID`, `MAIL_GOOGLE_CLIENT_SECRET`, `MAIL_MICROSOFT_CLIENT_ID`, `MAIL_MICROSOFT_CLIENT_SECRET`, `MAIL_ENCRYPTION_KEY`). Ils ne doivent jamais être placés dans GitHub, dans les pages HTML ou dans `app_preferences`.
+- Les URI de retour OAuth doivent être enregistrées exactement : `https://mon-univers.rodolphetorrestirado.com/messagerie.html`.
+
+La synchronisation inter-applications repose sur le registre central : les interfaces Ma Gestion Web et Mon Nuage affichent le nombre et l'état des comptes reliés au même utilisateur. L'authentification initiale auprès du fournisseur reste obligatoire : une adresse e-mail seule ne prouve pas la propriété de la boîte et ne peut pas autoriser l'accès.
