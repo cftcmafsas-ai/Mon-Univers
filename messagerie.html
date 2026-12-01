@@ -1196,6 +1196,95 @@ body:after{
 #accounts-modal:not([hidden]){display:grid!important}
 </style>
 
+
+<style id="messagerie-bulles-3d-final">
+/* Bulles physiques : volume, reflets irisés, liserés et ombres électriques */
+body{
+ position:relative!important;isolation:isolate!important;overflow-x:hidden;
+ background:
+  radial-gradient(ellipse at 12% 9%,rgba(16,190,255,.25),transparent 34%),
+  radial-gradient(ellipse at 88% 18%,rgba(198,45,255,.25),transparent 36%),
+  radial-gradient(ellipse at 52% 94%,rgba(255,45,190,.18),transparent 38%),
+  linear-gradient(140deg,#080d2c 0%,#111039 48%,#080d2b 100%)!important;
+ background-attachment:fixed!important;
+}
+body:before{
+ content:"";position:fixed;inset:-3%;z-index:-1;pointer-events:none;opacity:1!important;
+ background-image:
+  radial-gradient(ellipse 17px 11px at 34% 17%,rgba(255,255,255,.96) 0 12%,rgba(100,239,255,.82) 24%,transparent 72%),
+  radial-gradient(ellipse 53px 67px at 35% 44%,rgba(255,255,255,.72) 0 2%,rgba(92,233,255,.24) 7%,rgba(45,133,255,.13) 37%,rgba(188,63,255,.19) 62%,rgba(255,255,255,.40) 69%,rgba(69,205,255,.16) 73%,transparent 78%),
+  radial-gradient(ellipse 26px 15px at 31% 37%,rgba(255,255,255,.72),transparent 75%),
+  radial-gradient(ellipse 9px 13px at 65% 31%,rgba(255,255,255,.95),transparent 75%),
+  radial-gradient(ellipse 76px 58px at 76% 26%,rgba(255,255,255,.55) 0 2%,rgba(255,83,225,.22) 8%,rgba(104,58,255,.17) 43%,rgba(50,208,255,.19) 63%,rgba(255,255,255,.38) 69%,rgba(124,76,255,.12) 74%,transparent 80%),
+  radial-gradient(ellipse 33px 19px at 70% 17%,rgba(255,255,255,.65),transparent 76%),
+  radial-gradient(ellipse 8px 11px at 80% 34%,rgba(255,255,255,.9),transparent 75%),
+  radial-gradient(ellipse 43px 61px at 15% 78%,rgba(255,255,255,.62) 0 2%,rgba(45,221,255,.2) 8%,rgba(99,83,255,.16) 42%,rgba(233,54,255,.2) 64%,rgba(255,255,255,.38) 70%,rgba(75,181,255,.12) 75%,transparent 81%),
+  radial-gradient(ellipse 21px 13px at 10% 70%,rgba(255,255,255,.7),transparent 78%),
+  radial-gradient(ellipse 11px 15px at 18% 84%,rgba(255,255,255,.85),transparent 75%),
+  radial-gradient(ellipse 62px 45px at 57% 83%,rgba(255,255,255,.58) 0 2%,rgba(255,71,216,.2) 9%,rgba(110,69,255,.16) 42%,rgba(41,210,255,.17) 63%,rgba(255,255,255,.35) 70%,transparent 80%),
+  radial-gradient(ellipse 25px 14px at 51% 76%,rgba(255,255,255,.66),transparent 76%);
+ background-repeat:no-repeat;
+ filter:saturate(1.55) contrast(1.08);
+ animation:realBubbleDrift 24s ease-in-out infinite alternate;
+}
+body:after{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 24% 40%,rgba(35,186,255,.13),transparent 42%),radial-gradient(ellipse at 78% 58%,rgba(217,49,255,.15),transparent 44%);
+ filter:blur(38px);
+}
+@keyframes realBubbleDrift{0%{transform:translate3d(-.7%,.4%,0) scale(1)}100%{transform:translate3d(.8%,-.8%,0) scale(1.035)}}
+/* Bandeau logo et navigation : verre réellement transparent */
+.top{
+ position:relative;padding:12px 15px;border-radius:22px;
+ background:rgba(12,19,57,.16)!important;
+ border:1px solid rgba(95,222,255,.42)!important;
+ backdrop-filter:blur(17px) saturate(175%)!important;-webkit-backdrop-filter:blur(17px) saturate(175%)!important;
+ box-shadow:0 10px 34px rgba(0,0,25,.16),0 0 20px rgba(36,199,255,.09),inset 0 1px rgba(255,255,255,.2)!important;
+}
+.brand strong,.brand small{color:#f4f3ff!important;text-shadow:0 0 12px rgba(77,205,255,.22)}
+.top-btn{background:rgba(12,20,61,.19)!important;color:#f5f2ff!important;border-color:rgba(104,211,255,.42)!important}
+/* Panneaux principaux et filtres : le décor doit rester visible à travers */
+.rail,.workspace,.panel{
+ background:rgba(12,18,55,.16)!important;
+ border:1px solid rgba(133,207,255,.37)!important;
+ backdrop-filter:blur(13px) saturate(165%)!important;-webkit-backdrop-filter:blur(13px) saturate(165%)!important;
+ box-shadow:0 18px 52px rgba(0,0,25,.20),inset 0 1px rgba(255,255,255,.20),0 0 22px rgba(66,118,255,.07)!important;
+}
+.workspace{background:rgba(12,17,52,.13)!important}
+.mailbox-switch,.folder-list{background:transparent!important}
+.mailbox-choice,.folder,.folder.active,.add-folder,.rail-foot,
+.search,.toolbar,.provider,.future,.soft,.setting-row,.signature-editor{
+ background:rgba(13,22,66,.19)!important;
+ color:#f0edff!important;
+ border-color:rgba(115,204,255,.32)!important;
+ backdrop-filter:blur(11px) saturate(165%)!important;-webkit-backdrop-filter:blur(11px) saturate(165%)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.13)!important;
+}
+.mailbox-choice.active,.folder.active{
+ background:linear-gradient(110deg,rgba(0,210,255,.22),rgba(143,73,255,.24),rgba(255,54,206,.16))!important;
+ border-color:rgba(84,224,255,.78)!important;
+ box-shadow:0 0 17px rgba(27,198,255,.19),inset 0 1px rgba(255,255,255,.24)!important;
+ color:#fff!important;
+}
+.group-title,.eyebrow,.heading p,.rail-foot p,.toolbar,.message-row p,.message-row time{color:#c4c9ed!important}
+.heading h1,.heading h2,.empty h2,.brand strong,.rail-foot strong{color:#fff!important;text-shadow:0 0 16px rgba(80,191,255,.2)}
+.folder{color:#e8e7ff!important}
+.folder .ico{color:#68dcff!important}
+.mailbox-choice[data-mailbox="personal"]{border-color:rgba(244,103,236,.45)!important}
+.mailbox-choice[data-mailbox="professional"]{border-color:rgba(57,218,255,.48)!important}
+.mailbox-choice[data-mailbox="personal"]::before{color:#ff75e9!important}
+.mailbox-choice[data-mailbox="professional"]::before{color:#48e5ff!important}
+.search input{background:transparent!important;color:#fff!important}
+.search input::placeholder{color:#b4bfdf!important}
+.message-row{background:rgba(12,20,60,.23)!important;color:#fff!important;border:1px solid rgba(113,204,255,.36)!important;backdrop-filter:blur(13px) saturate(170%)!important;-webkit-backdrop-filter:blur(13px) saturate(170%)!important}
+.compose,.primary{background:linear-gradient(105deg,#00d9ff 0%,#586bff 48%,#ed39dc 100%)!important;box-shadow:0 0 22px rgba(0,205,255,.28),0 0 30px rgba(219,51,255,.17)!important}
+@media(max-width:650px){
+ .top{background:rgba(12,18,55,.18)!important;padding:10px!important}
+ .rail,.workspace{background:rgba(12,18,55,.15)!important}
+}
+@media(prefers-reduced-motion:reduce){body:before{animation:none!important}}
+</style>
+
 </body></html>
 
 
