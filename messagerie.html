@@ -779,7 +779,7 @@ async function mailHub(action,payload={},accessTokenOverride=null){
  try{response=await fetch("https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/mail-hub",{method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM","Authorization":"Bearer "+accessToken},body:JSON.stringify({action,...payload})});}
  catch(networkError){const error=new Error("Impossible de joindre le service de messagerie. Vérifiez la connexion Internet puis réessayez.");error.code="NETWORK_ERROR";throw error;}
  const data=await response.json().catch(()=>({}));
- if(!response.ok){const code=data.error||("HTTP_"+response.status);const messages={OAUTH_PROVIDER_NOT_CONFIGURED:"Connexion non configurée : l’identifiant ou le secret OAuth du fournisseur manque dans les secrets Supabase.",MAIL_ENCRYPTION_KEY_MISSING:"La clé MAIL_ENCRYPTION_KEY manque dans les secrets Supabase.",MAIL_ENCRYPTION_KEY_INVALID:"La clé MAIL_ENCRYPTION_KEY doit contenir exactement 32 octets encodés en base64.",OAUTH_TOKEN_EXCHANGE_FAILED:"Le fournisseur a refusé l’échange du code OAuth. Vérifiez l’URI de retour enregistrée, le secret client et les autorisations.",OAUTH_STATE_INVALID_OR_EXPIRED:"Le retour du fournisseur a perdu sa session ou son état de sécurité a expiré. Relancez la connexion depuis cette même adresse du site.",MICROSOFT_LIST_FAILED_401:"Microsoft a refusé la lecture : autorisation expirée ou invalide. Reconnectez le compte.",MICROSOFT_LIST_FAILED_403:"Microsoft a refusé l’accès à la boîte : vérifiez le consentement délégué Mail.Read et les règles de la boîte.",GMAIL_LIST_FAILED_401:"Google a refusé la lecture : autorisation expirée ou invalide. Reconnectez le compte.",GMAIL_LIST_FAILED_403:"Google a refusé la lecture : vérifiez l’autorisation Gmail demandée.",MICROSOFT_SEND_FAILED_403:"Microsoft a refusé l’envoi : vérifiez l’autorisation déléguée Mail.Send.",GMAIL_SEND_FAILED_403:"Google a refusé l’envoi : vérifiez l’autorisation gmail.send.",TOKEN_REFRESH_FAILED:"Le jeton du fournisseur ne peut plus être renouvelé. Reconnectez ce compte.",OAUTH_NOT_AVAILABLE_FOR_PROVIDER:"Ce fournisseur est identifié, mais son connecteur IMAP/SMTP sécurisé n’est pas encore installé.",PROVIDER_SYNC_REQUIRES_IMAP_GATEWAY:"Le serveur IMAP/SMTP de ce fournisseur n’est pas encore raccordé.",PROVIDER_SEND_REQUIRES_IMAP_GATEWAY:"L’envoi IMAP/SMTP de ce fournisseur n’est pas encore raccordé.",MAIL_ACCOUNT_NOT_FOUND:"Cette adresse n’est plus enregistrée dans Mon Univers.",INVALID_MESSAGE:"Le destinataire, l’objet ou le contenu du message est invalide.",MAIL_SERVICE_ERROR:"Le service de messagerie a rencontré une erreur interne."};
+ if(!response.ok){const code=data.error||("HTTP_"+response.status);const messages={OAUTH_PROVIDER_NOT_CONFIGURED:"Connexion non configurée : l’identifiant ou le secret OAuth du fournisseur manque dans les secrets Supabase.",IMAP_AUTH_FAILED:"Yahoo a refusé la connexion. Vérifiez le mot de passe d’application généré dans les paramètres de sécurité Yahoo.",IMAP_SERVER_UNAVAILABLE:"Le serveur IMAP Yahoo ne répond pas pour le moment.",IMAP_INVALID_CREDENTIALS:"Vérifiez l’adresse e-mail et le mot de passe d’application.",MAIL_ENCRYPTION_KEY_MISSING:"La clé MAIL_ENCRYPTION_KEY manque dans les secrets Supabase.",MAIL_ENCRYPTION_KEY_INVALID:"La clé MAIL_ENCRYPTION_KEY doit contenir exactement 32 octets encodés en base64.",OAUTH_TOKEN_EXCHANGE_FAILED:"Le fournisseur a refusé l’échange du code OAuth. Vérifiez l’URI de retour enregistrée, le secret client et les autorisations.",OAUTH_STATE_INVALID_OR_EXPIRED:"Le retour du fournisseur a perdu sa session ou son état de sécurité a expiré. Relancez la connexion depuis cette même adresse du site.",MICROSOFT_LIST_FAILED_401:"Microsoft a refusé la lecture : autorisation expirée ou invalide. Reconnectez le compte.",MICROSOFT_LIST_FAILED_403:"Microsoft a refusé l’accès à la boîte : vérifiez le consentement délégué Mail.Read et les règles de la boîte.",GMAIL_LIST_FAILED_401:"Google a refusé la lecture : autorisation expirée ou invalide. Reconnectez le compte.",GMAIL_LIST_FAILED_403:"Google a refusé la lecture : vérifiez l’autorisation Gmail demandée.",MICROSOFT_SEND_FAILED_403:"Microsoft a refusé l’envoi : vérifiez l’autorisation déléguée Mail.Send.",GMAIL_SEND_FAILED_403:"Google a refusé l’envoi : vérifiez l’autorisation gmail.send.",TOKEN_REFRESH_FAILED:"Le jeton du fournisseur ne peut plus être renouvelé. Reconnectez ce compte.",OAUTH_NOT_AVAILABLE_FOR_PROVIDER:"Ce fournisseur est identifié, mais son connecteur IMAP/SMTP sécurisé n’est pas encore installé.",PROVIDER_SYNC_REQUIRES_IMAP_GATEWAY:"Le serveur IMAP/SMTP de ce fournisseur n’est pas encore raccordé.",PROVIDER_SEND_REQUIRES_IMAP_GATEWAY:"L’envoi IMAP/SMTP de ce fournisseur n’est pas encore raccordé.",MAIL_ACCOUNT_NOT_FOUND:"Cette adresse n’est plus enregistrée dans Mon Univers.",INVALID_MESSAGE:"Le destinataire, l’objet ou le contenu du message est invalide.",MAIL_SERVICE_ERROR:"Le service de messagerie a rencontré une erreur interne."};
  const message=messages[code]||("Échec du service de messagerie ("+code+", HTTP "+response.status+"). "+(data.provider_message||"Consultez le diagnostic et réessayez."));const error=new Error(message);error.code=code;error.status=response.status;throw error;}
  return data;
 }
@@ -889,16 +889,40 @@ $('save-mail-address').addEventListener('click',async()=>{
  finally{button.disabled=false;}
 });
 $('start-connect').addEventListener('click',async()=>{
- const email=$('account-email').value.trim(),p=detectMailProvider(email);
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('connection-status').textContent='Saisissez une adresse e-mail complète et valide.';$('connection-status').classList.add('warn');return;}
- if(!p){$('connection-status').textContent='Fournisseur non reconnu.';return;}
- const authWindow=window.open('about:blank','monunivers-mail-auth','popup,width=520,height=720,resizable=yes,scrollbars=yes');
- if(!authWindow){$('connection-status').textContent='La fenêtre de validation a été bloquée. Autorisez les fenêtres surgissantes pour Mon Univers puis réessayez.';$('connection-status').classList.add('warn');return;}
- window.__monUniversMailAuthWindow=authWindow;
- try{await saveMailAddressDraft(email,$('account-type').value);renderConnectedMailAccounts();}catch(saveError){authWindow.close();window.__monUniversMailAuthWindow=null;$('connection-status').textContent='Adresse non enregistrée : '+saveError.message;$('connection-status').classList.add('warn');return;}
- $('start-connect').disabled=true;$('start-connect').textContent='Préparation de la connexion…';$('connection-status').classList.remove('warn');$('connection-status').textContent='Mon Univers prépare la validation sécurisée. Votre Messagerie reste ouverte.';
- try{const result=await mailHub('oauth-start',{email,mailbox_type:$('account-type').value});if(!result.authorization_url)throw new Error('Le fournisseur n’a pas renvoyé de lien de validation.');authWindow.location.href=result.authorization_url;$('connection-status').textContent='Validez l’accès dans la petite fenêtre : vous reviendrez automatiquement dans Mon Univers.';}
- catch(error){authWindow.close();$('connection-status').textContent=error.message;$('connection-status').classList.add('warn');$('start-connect').disabled=false;$('start-connect').textContent='Réessayer la connexion';}
+ const email=$('account-email').value.trim().toLowerCase(),p=detectMailProvider(email),status=$('connection-status'),button=$('start-connect');
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status.textContent='Saisissez une adresse e-mail complète et valide.';status.classList.add('warn');return;}
+ if(!p){status.textContent='Fournisseur non reconnu.';status.classList.add('warn');return;}
+ button.disabled=true;button.textContent='Connexion en cours…';status.classList.remove('warn');
+ try{
+  if(p.id==='yahoo'){
+   const password=$('account-password').value;
+   if(!password){throw new Error('Saisissez le mot de passe d’application Yahoo, pas le mot de passe habituel si la validation en deux étapes est activée.');}
+   status.textContent='Vérification sécurisée de la connexion Yahoo…';
+   await mailHub('imap-connect',{email,password,mailbox_type:$('account-type').value});
+   $('account-password').value='';
+   await loadCentralMail(false);
+   status.textContent='Adresse Yahoo connectée. La connexion IMAP a été vérifiée et les identifiants sont stockés chiffrés.';
+   $('accounts-modal').hidden=true;
+   toast('Compte Yahoo connecté.');
+   return;
+  }
+  if(p.auth!=='oauth2')throw new Error('Ce fournisseur est identifié, mais son connecteur sécurisé n’est pas encore disponible.');
+  const authWindow=window.open('about:blank','monunivers-mail-auth','popup,width=520,height=720,resizable=yes,scrollbars=yes');
+  if(!authWindow)throw new Error('La fenêtre de validation a été bloquée. Autorisez les fenêtres surgissantes pour Mon Univers puis réessayez.');
+  window.__monUniversMailAuthWindow=authWindow;
+  await saveMailAddressDraft(email,$('account-type').value);renderConnectedMailAccounts();
+  status.textContent='Mon Univers prépare la validation sécurisée. Votre Messagerie reste ouverte.';
+  const result=await mailHub('oauth-start',{email,mailbox_type:$('account-type').value});
+  if(!result.authorization_url)throw new Error('Le fournisseur n’a pas renvoyé de lien de validation.');
+  authWindow.location.href=result.authorization_url;
+  status.textContent='Validez l’accès dans la petite fenêtre : vous reviendrez automatiquement dans Mon Univers.';
+ }catch(error){
+  if(window.__monUniversMailAuthWindow&&!window.__monUniversMailAuthWindow.closed){try{window.__monUniversMailAuthWindow.close();}catch{}}
+  window.__monUniversMailAuthWindow=null;
+  status.textContent=error.message;status.classList.add('warn');
+ }finally{
+  button.disabled=false;button.textContent=p.auth==='oauth2'?(p.id==='microsoft'?'Se connecter avec Microsoft':'Se connecter avec Google'):'Connexion';
+ }
 });
  function renderCustomFolders(){const host=$('custom-folders');host.replaceChildren();customFolders.forEach((folder,index)=>{const item=typeof folder==="string"?{name:folder,categoryId:"rose"}:folder;const category=customFolderCategories.find(x=>x.id===item.categoryId)||customFolderCategories[0];const button=document.createElement("button");button.className="folder custom-folder";button.dataset.folder="custom-"+index;button.style.setProperty("border-color",category.border,"important");button.style.setProperty("color",category.text,"important");const icon=document.createElement("span");icon.className="ico";icon.textContent="▱";icon.style.setProperty("color",category.border,"important");button.append(icon,document.createTextNode(item.name));button.addEventListener("click",()=>showFolder(button.dataset.folder,item.name));host.append(button);});}
 async function persistCustomFolders(next){const user=await currentMailUser();const {data:existing,error:readError}=await supabase.from('messagerie_preferences').select('settings,signatures').eq('owner_id',user.id).maybeSingle();if(readError)throw readError;const settings={...(existing?.settings||{}),messagerie:{...(existing?.settings?.messagerie||{}),customFolders:next}};const {data,error}=await supabase.from('messagerie_preferences').upsert({owner_id:user.id,settings,signatures:existing?.signatures||signatureProfiles||{},updated_at:new Date().toISOString()},{onConflict:'owner_id'}).select('owner_id').single();if(error)throw error;if(data?.owner_id!==user.id)throw new Error('La base n’a pas confirmé les dossiers.');mailPreferences=settings.messagerie;}
