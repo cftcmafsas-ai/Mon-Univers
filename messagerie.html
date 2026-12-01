@@ -861,10 +861,16 @@ $('save-manual-mail').addEventListener('click',async()=>{
   const user=await currentMailUser();
   const {data:existing,error:readError}=await supabase.from('messagerie_preferences').select('settings,signatures').eq('owner_id',user.id).maybeSingle();
   if(readError)throw readError;
-  const settings={...(existing?.settings||{}),messagerie:{...(existing?.settings?.messagerie||{}),manualConnectionProfiles:{...(existing?.settings?.messagerie?.manualConnectionProfiles||{}),[email]:{imap:{host:imapHost,port:imapPort,security:$('manual-imap-security').value},smtp:{host:smtpHost,port:smtpPort,security:$('manual-smtp-security').value},username:$('manual-mail-user').value.trim()||email,mailboxType:$('account-type').value,updatedAt:new Date().toISOString()}}}};
+  const current=existing?.settings?.messagerie||{};
+  const savedAddresses=Array.isArray(current.savedAddresses)?current.savedAddresses:[];
+  const previous=savedAddresses.find(item=>String(item?.email||'').trim().toLowerCase()===email)||{};
+  const nextAddresses=savedAddresses.filter(item=>String(item?.email||'').trim().toLowerCase()!==email);
+  nextAddresses.push({...previous,email,mailboxType:$('account-type').value,provider:detectMailProvider(email)?.name||'Fournisseur à identifier',status:previous.status==='connected'?'connected':'pending',updatedAt:new Date().toISOString()});
+  const messagerie={...current,savedAddresses:nextAddresses,manualConnectionProfiles:{...(current.manualConnectionProfiles||{}),[email]:{imap:{host:imapHost,port:imapPort,security:$('manual-imap-security').value},smtp:{host:smtpHost,port:smtpPort,security:$('manual-smtp-security').value},username:$('manual-mail-user').value.trim()||email,mailboxType:$('account-type').value,updatedAt:new Date().toISOString()}}};
+  const settings={...(existing?.settings||{}),messagerie};
   const {data:saved,error}=await supabase.from('messagerie_preferences').upsert({owner_id:user.id,settings,signatures:existing?.signatures||signatureProfiles||{},updated_at:new Date().toISOString()},{onConflict:'owner_id'}).select('owner_id').single();
   if(error)throw error;if(saved?.owner_id!==user.id)throw new Error('La base n’a pas confirmé les paramètres.');
-  mailPreferences=settings.messagerie;status.classList.remove('warn');status.textContent='Paramètres manuels enregistrés dans Mon Univers. La connexion réelle de ce type de serveur attend encore le connecteur IMAP/SMTP sécurisé.';
+  mailPreferences=messagerie;renderConnectedMailAccounts();status.classList.remove('warn');status.textContent='Adresse et paramètres manuels enregistrés dans Mon Univers. La connexion réelle attend encore le connecteur IMAP/SMTP sécurisé.';
  }catch(error){status.classList.add('warn');status.textContent='Enregistrement impossible : '+error.message;}
 });
 $('save-mail-address').addEventListener('click',async()=>{
