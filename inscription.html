@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eaf5ff"><title>Créer votre compte — Mon Univers</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#29395f;background:radial-gradient(ellipse at 12% 10%,rgba(71,211,255,.40),transparent 36%),radial-gradient(ellipse at 90% 14%,rgba(191,126,255,.38),transparent 35%),radial-gradient(ellipse at 50% 100%,rgba(255,123,206,.30),transparent 42%),linear-gradient(135deg,#f8fdff,#edf2ff 52%,#fff5fb)}
+.card{width:min(560px,100%);padding:clamp(22px,5vw,38px);border:1.5px solid rgba(255,70,207,.48);border-radius:28px;background:rgba(255,255,255,.76);backdrop-filter:blur(28px) saturate(170%);box-shadow:0 25px 80px rgba(65,89,150,.15),0 0 25px rgba(255,70,207,.12)}
+.brand{display:flex;align-items:center;gap:13px;margin-bottom:26px}.brand img{width:58px;height:58px;object-fit:contain;border-radius:16px;background:#fff}.brand strong{display:block;font-size:19px;color:#2d3e6c}.brand small{color:#7785a7}
+h1{font-size:clamp(27px,6vw,35px);line-height:1.1;margin:0 0 9px;color:#33416f}p{color:#7381a1;margin:0 0 22px}
+form{display:grid;gap:11px}label{font-size:12px;font-weight:800;color:#7042a8}input{width:100%;margin-top:5px;padding:13px 14px;border:1px solid rgba(135,91,204,.35);border-radius:13px;background:rgba(255,255,255,.92);color:#2e3b62;font:inherit;outline:none}input:focus{border-color:#9c4cff;box-shadow:0 0 0 3px rgba(156,76,255,.13)}
+button{border:0;border-radius:14px;padding:13px 16px;background:linear-gradient(105deg,#20c6e8,#7860e8 58%,#d84fc2);color:white;font-weight:850;font:inherit;cursor:pointer;box-shadow:0 8px 22px rgba(120,87,200,.22)}button:disabled{opacity:.6;cursor:wait}
+.feedback{margin-top:15px;padding:12px 14px;border-radius:13px;background:rgba(225,245,255,.9);color:#315d83;font-size:13px}.feedback.error{background:rgba(255,235,246,.95);color:#913d70}.feedback[hidden]{display:none}
+.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;font-size:13px}.footer a{color:#7045ad;text-decoration:none;font-weight:750}
+</style></head>
+<body><main class="card">
+<div class="brand"><img src="assets/logos/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado"><div><strong>Mon Univers</strong><small>Votre espace personnel central</small></div></div>
+<h1>Créer votre compte</h1><p>Une seule inscription pour accéder à votre espace Mon Univers et aux applications qui y sont reliées.</p>
+<form id="signup-form">
+<label>Votre nom et prénom<input id="signup-name" type="text" autocomplete="name" placeholder="Votre nom et prénom" required></label>
+<label>Nom de votre entreprise (facultatif)<input id="signup-company" type="text" autocomplete="organization" placeholder="Votre entreprise"></label>
+<label>Adresse e-mail<input id="signup-email" type="email" autocomplete="email" placeholder="vous@exemple.fr" required></label>
+<label>Créer un mot de passe<input id="signup-password" type="password" autocomplete="new-password" minlength="12" placeholder="12 caractères minimum" required></label>
+<button id="signup-submit" type="submit">Créer mon espace</button>
+</form>
+<div class="feedback" id="signup-feedback" role="status" aria-live="polite" hidden></div>
+<div class="footer"><a href="index.html">← Retour à Mon Univers</a><a href="index.html?connexion=1">J’ai déjà un compte · Me connecter</a></div>
+</main>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const form=document.getElementById('signup-form'),button=document.getElementById('signup-submit'),feedback=document.getElementById('signup-feedback');
+form.addEventListener('submit',async event=>{event.preventDefault();button.disabled=true;feedback.hidden=false;feedback.classList.remove('error');feedback.textContent='Création sécurisée de votre compte…';
+try{const {data,error}=await supabase.auth.signUp({email:document.getElementById('signup-email').value.trim(),password:document.getElementById('signup-password').value,options:{emailRedirectTo:location.origin+'/index.html?connexion=1',data:{full_name:document.getElementById('signup-name').value.trim(),company:document.getElementById('signup-company').value.trim()}}});if(error)throw error;if(data.session){feedback.textContent='Votre compte est créé. Ouverture de Mon Univers…';location.href='index.html';}else{feedback.textContent='Votre demande est enregistrée. Consultez votre messagerie pour confirmer votre adresse, puis connectez-vous depuis Mon Univers.';form.reset();}}
+catch(error){feedback.classList.add('error');feedback.textContent='Création impossible : '+(error.message||'Une erreur inconnue est survenue.');}
+finally{button.disabled=false;}});
+</script></body></html>
