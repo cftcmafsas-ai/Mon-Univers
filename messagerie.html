@@ -505,7 +505,7 @@ body:after{background:radial-gradient(ellipse at 20% 30%,rgba(0,220,255,.27),tra
  </aside>
  <section class="workspace">
   <div class="heading"><div><div class="eyebrow">Espace de communication</div><h1 id="folder-title">Boîte de réception</h1><p id="folder-subtitle">Retrouvez les messages de vos différentes adresses dans un seul espace.</p></div><div class="actions"><button class="soft" id="manage-accounts">◎ Gérer mes comptes</button><button class="soft" id="refresh">↻ Actualiser</button></div></div>
-  <section id="today-agenda-notice" class="today-agenda-notice" hidden aria-live="polite"><div class="today-agenda-head"><div><strong>Votre agenda aujourd’hui</strong><small id="today-agenda-date"></small></div><a href="agenda.html">Ouvrir l’agenda →</a></div><div id="today-agenda-items" class="today-agenda-items"></div></section>
+  <section id="today-agenda-notice" class="today-agenda-notice" hidden aria-live="polite"><div class="today-agenda-head"><div><strong>Votre agenda aujourd’hui</strong><small id="today-agenda-date"></small></div><a href="#agenda" id="open-agenda-inline">Ouvrir l’agenda →</a></div><div id="today-agenda-items" class="today-agenda-items"></div></section>
 <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Rechercher un message, un expéditeur, un sujet…"><span>⌘ K</span></label>
   <div class="toolbar"><div class="toolbar-left"><label><input type="checkbox" id="select-all" disabled> Tout sélectionner</label><span id="message-count">Chargement des comptes…</span></div><span id="sync-state">Synchronisation centrale</span></div>
   <div class="mail-system-alert" id="mail-system-alert" role="alert" aria-live="assertive" hidden></div>
@@ -946,7 +946,9 @@ async function loadTodayAgenda(){
   notice.hidden=false;
  }catch(error){console.warn("Agenda du jour indisponible",error);}
 }
-$("open-agenda").addEventListener("click",()=>{const frame=$("mail-agenda-frame");if(frame.src==="about:blank"||!frame.src.endsWith("/agenda.html?integration=messagerie-nav"))frame.src="agenda.html?integration=messagerie-nav";open("mail-agenda-modal");});
+function openMailAgenda(){const frame=$("mail-agenda-frame");if(frame.src==="about:blank"||!frame.src.endsWith("/agenda.html?integration=messagerie-nav"))frame.src="agenda.html?integration=messagerie-nav";open("mail-agenda-modal");}
+$("open-agenda").addEventListener("click",openMailAgenda);
+$("open-agenda-inline").addEventListener("click",event=>{event.preventDefault();openMailAgenda();});
 loadTodayAgenda();
 
 </script>
