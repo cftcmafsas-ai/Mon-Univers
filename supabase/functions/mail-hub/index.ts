@@ -14,7 +14,7 @@ const ORIGINS = new Set([
 ]);
 const REDIRECT_URI = "https://mon-univers.rodolphetorrestirado.com/messagerie.html";
 const GOOGLE_SCOPES = ["openid","email","profile","https://www.googleapis.com/auth/gmail.readonly","https://www.googleapis.com/auth/gmail.send"];
-const MICROSOFT_SCOPES = ["openid","profile","email","offline_access","User.Read","IMAP.AccessAsUser.All","SMTP.Send"];
+const MICROSOFT_SCOPES = ["openid","profile","email","offline_access","User.Read","https://outlook.office.com/IMAP.AccessAsUser.All","https://outlook.office.com/SMTP.Send"];
 const MICROSOFT_CONFIG = { imap:{host:"outlook.office365.com",port:993,secure:true}, smtp:{host:"smtp.office365.com",port:587,secure:false} };
 const microsoftTenant = () => Deno.env.get("MICROSOFT_TENANT_ID")?.trim() || "common";
 const microsoftClientId = () => Deno.env.get("MICROSOFT_CLIENT_ID")?.trim() || Deno.env.get("MAIL_MICROSOFT_CLIENT_ID")?.trim() || "";
