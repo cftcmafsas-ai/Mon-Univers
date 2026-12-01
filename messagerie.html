@@ -486,8 +486,7 @@ body:after{background:radial-gradient(ellipse at 20% 30%,rgba(0,220,255,.27),tra
 <body>
 <main class="shell">
 <header class="top">
- <div class="brand"><img class="brand-logo" src="assets/logos/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado"><div><strong>Messagerie</strong><small>Votre courrier, réuni dans Mon Univers</small></div></div>
- <div class="top-actions"><button class="top-btn" id="open-agenda" type="button">▦ Agenda</button><button class="top-btn" id="mail-settings" type="button">⚙ Paramètres</button><a class="top-btn" href="index.html">← Mon Univers</a><button class="top-btn" id="logout" type="button">Déconnexion</button></div>
+ <div class="top-actions"><a class="top-btn" href="index.html">← Retour à Mon Univers</a><button class="top-btn" id="logout" type="button">Déconnexion</button></div>
 </header>
 <div class="layout">
  <aside class="rail">
@@ -500,6 +499,7 @@ body:after{background:radial-gradient(ellipse at 20% 30%,rgba(0,220,255,.27),tra
    <button class="folder" data-folder="trash"><span class="ico">⌫</span>Corbeille</button>
   </nav></div>
   <div><div class="group-title">Organisation</div><button class="add-folder" id="new-folder">＋ Créer un dossier</button><div id="custom-folders" class="folder-list"></div></div>
+  <div class="rail-tools"><button class="rail-tool" id="open-agenda" type="button">▦ Agenda</button><button class="rail-tool" id="mail-settings" type="button">⚙ Paramètres</button></div>
   <div class="rail-foot"><strong>Une seule messagerie, plusieurs adresses</strong><p>Les courriels restent hébergés chez leurs fournisseurs. Mon Univers centralise leur accès.</p></div>
  </aside>
  <section class="workspace">
@@ -1704,32 +1704,47 @@ body:after{display:none!important}
 </style>
 
 <style id="messagerie-bulles-prenom-compte">
-/* Une bulle par lettre du prénom du compte. Les contours néon existants restent inchangés. */
+/* Huit bulles-lettres autonomes : trajectoires croisées sur toute la fenêtre. */
 .bubble-name-field{
- display:flex!important;align-items:center!important;justify-content:center!important;
- gap:clamp(5px,1.35vw,16px)!important;
- padding:12px!important;box-sizing:border-box!important;
+ position:fixed!important;inset:0!important;z-index:0!important;overflow:hidden!important;
+ display:block!important;padding:0!important;pointer-events:none!important;
 }
 .bubble-name-field .bubble-letter{
- position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
- display:grid!important;place-items:center!important;flex:0 1 auto!important;
+ position:absolute!important;display:grid!important;place-items:center!important;
+ flex:none!important;min-width:0!important;
  width:clamp(34px,6.4vw,76px)!important;height:clamp(48px,8.5vw,92px)!important;
- min-width:0!important;transform:none!important;translate:0 0!important;
- animation:prenomBubbleFloat 5.5s ease-in-out infinite alternate!important;
+ transform-origin:center!important;will-change:transform,left,top;
 }
-.bubble-name-field .bubble-letter:nth-child(2n){animation-delay:-1.4s!important}
-.bubble-name-field .bubble-letter:nth-child(3n){animation-delay:-2.7s!important}
+.bubble-name-field .bubble-letter:nth-child(1){left:5%!important;top:13%!important;animation:prenomTrajet1 27s linear infinite!important}
+.bubble-name-field .bubble-letter:nth-child(2){left:78%!important;top:9%!important;animation:prenomTrajet2 31s linear infinite!important}
+.bubble-name-field .bubble-letter:nth-child(3){left:24%!important;top:72%!important;animation:prenomTrajet3 24s linear infinite!important}
+.bubble-name-field .bubble-letter:nth-child(4){left:87%!important;top:64%!important;animation:prenomTrajet4 29s linear infinite!important}
+.bubble-name-field .bubble-letter:nth-child(5){left:48%!important;top:5%!important;animation:prenomTrajet5 33s linear infinite!important}
+.bubble-name-field .bubble-letter:nth-child(6){left:9%!important;top:48%!important;animation:prenomTrajet6 26s linear infinite!important}
+.bubble-name-field .bubble-letter:nth-child(7){left:62%!important;top:82%!important;animation:prenomTrajet7 30s linear infinite!important}
+.bubble-name-field .bubble-letter:nth-child(8){left:45%!important;top:42%!important;animation:prenomTrajet8 23s linear infinite!important}
 .bubble-name-field .bubble-letter-glyph{
- position:relative;z-index:3;display:block;
- color:#174b88;font-family:ui-rounded,system-ui,sans-serif;
- font-size:clamp(23px,4.2vw,48px);font-weight:950;line-height:1;
+ position:relative;z-index:3;display:block;color:#174b88;
+ font-family:ui-rounded,system-ui,sans-serif;font-size:clamp(23px,4.2vw,48px);
+ font-weight:950;line-height:1;
  text-shadow:0 1px 0 rgba(255,255,255,.95),0 0 7px rgba(255,255,255,.95),0 0 13px rgba(0,95,220,.28);
 }
-@keyframes prenomBubbleFloat{from{translate:0 0}to{translate:0 -7px}}
+@keyframes prenomTrajet1{0%{transform:translate(0,0) rotate(-8deg)}18%{transform:translate(34vw,22vh) rotate(82deg)}39%{transform:translate(70vw,8vh) rotate(188deg)}61%{transform:translate(49vw,66vh) rotate(278deg)}82%{transform:translate(8vw,54vh) rotate(390deg)}100%{transform:translate(0,0) rotate(520deg)}}
+@keyframes prenomTrajet2{0%{transform:translate(0,0) rotate(12deg)}20%{transform:translate(-42vw,35vh) rotate(118deg)}43%{transform:translate(-68vw,67vh) rotate(220deg)}66%{transform:translate(-24vw,48vh) rotate(330deg)}84%{transform:translate(-58vw,5vh) rotate(440deg)}100%{transform:translate(0,0) rotate(560deg)}}
+@keyframes prenomTrajet3{0%{transform:translate(0,0) rotate(4deg)}17%{transform:translate(28vw,-44vh) rotate(95deg)}37%{transform:translate(66vw,-58vh) rotate(205deg)}59%{transform:translate(42vw,-12vh) rotate(315deg)}80%{transform:translate(-12vw,-36vh) rotate(430deg)}100%{transform:translate(0,0) rotate(540deg)}}
+@keyframes prenomTrajet4{0%{transform:translate(0,0) rotate(-14deg)}22%{transform:translate(-38vw,-30vh) rotate(90deg)}44%{transform:translate(-75vw,-5vh) rotate(200deg)}67%{transform:translate(-45vw,-58vh) rotate(315deg)}85%{transform:translate(-8vw,-25vh) rotate(430deg)}100%{transform:translate(0,0) rotate(540deg)}}
+@keyframes prenomTrajet5{0%{transform:translate(0,0) rotate(7deg)}19%{transform:translate(22vw,42vh) rotate(100deg)}40%{transform:translate(-18vw,68vh) rotate(210deg)}62%{transform:translate(-42vw,34vh) rotate(320deg)}83%{transform:translate(-8vw,12vh) rotate(435deg)}100%{transform:translate(0,0) rotate(540deg)}}
+@keyframes prenomTrajet6{0%{transform:translate(0,0) rotate(16deg)}18%{transform:translate(44vw,-26vh) rotate(105deg)}38%{transform:translate(72vw,22vh) rotate(220deg)}60%{transform:translate(39vw,43vh) rotate(330deg)}82%{transform:translate(14vw,-12vh) rotate(450deg)}100%{transform:translate(0,0) rotate(560deg)}}
+@keyframes prenomTrajet7{0%{transform:translate(0,0) rotate(-5deg)}21%{transform:translate(-35vw,-46vh) rotate(105deg)}43%{transform:translate(-58vw,-72vh) rotate(220deg)}65%{transform:translate(-12vw,-32vh) rotate(335deg)}84%{transform:translate(20vw,-54vh) rotate(450deg)}100%{transform:translate(0,0) rotate(560deg)}}
+@keyframes prenomTrajet8{0%{transform:translate(0,0) rotate(10deg)}16%{transform:translate(-28vw,28vh) rotate(90deg)}36%{transform:translate(30vw,45vh) rotate(200deg)}57%{transform:translate(48vw,-24vh) rotate(310deg)}79%{transform:translate(-35vw,-38vh) rotate(430deg)}100%{transform:translate(0,0) rotate(560deg)}}
+.rail-tools{display:grid;gap:7px;margin-top:4px}
+.rail-tool{width:100%;text-align:left;border:1px solid rgba(0,213,255,.55);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.22);color:inherit;font-weight:750;box-shadow:0 0 14px rgba(0,195,255,.12),inset 0 1px rgba(255,255,255,.65)}
+.rail-tool:hover{border-color:rgba(0,224,255,.95);box-shadow:0 0 18px rgba(0,195,255,.28)}
 @media(max-width:650px){
- .bubble-name-field{gap:4px!important;padding:5px!important}
  .bubble-name-field .bubble-letter{width:clamp(30px,10.4vw,48px)!important;height:clamp(42px,14vw,62px)!important}
  .bubble-name-field .bubble-letter-glyph{font-size:clamp(20px,7vw,31px)}
+ .rail-tools{grid-template-columns:1fr 1fr}
+ .rail-tool{white-space:nowrap;text-align:center;padding:9px 7px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.bubble-name-field .bubble-letter{animation:none!important}}
 </style>
