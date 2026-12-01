@@ -755,7 +755,7 @@ function renderProviderDetection(){
  const authLabels={oauth2:'autorisation sécurisée du fournisseur', 'app-password':'mot de passe spécifique à l’application',password:'authentification du compte',bridge:'Proton Mail Bridge requis',discovery:'découverte automatique du domaine'};
  host.innerHTML='<strong>Fournisseur détecté : '+p.name+'</strong><br>Authentification : '+authLabels[p.auth]+'.'+(p.imap?'<br>IMAP préconfiguré : '+p.imap.host+':'+p.imap.port+' ('+p.imap.security+').<br>SMTP préconfiguré : '+p.smtp.host+':'+p.smtp.port+' ('+p.smtp.security+').':'')+'<br>'+p.note;
 }
-$('account-email').addEventListener('input',()=>{renderProviderDetection();const p=detectMailProvider($('account-email').value);$('start-connect').textContent=p?.id==='microsoft'?'Se connecter avec Microsoft':p?.id==='google'?'Se connecter avec Google':'Lancer la connexion sécurisée';$('connection-status').textContent=p?.id==='microsoft'?'Outlook détecté. Le bouton lance l’autorisation Microsoft sécurisée.':p?.id==='google'?'Gmail détecté. Le bouton lance l’autorisation Google sécurisée.':'Saisissez une adresse complète pour préparer la connexion.';});
+$('account-email').addEventListener('input',()=>{renderProviderDetection();const p=detectMailProvider($('account-email').value);$('start-connect').textContent=p?.id==='microsoft'?'Se connecter avec Microsoft':p?.id==='gmail'?'Se connecter avec Google':'Lancer la connexion sécurisée';$('connection-status').textContent=p?.id==='microsoft'?'Outlook détecté. Le bouton lance l’autorisation Microsoft sécurisée.':p?.id==='gmail'?'Gmail détecté. Le bouton lance l’autorisation Google sécurisée.':'Saisissez une adresse complète pour préparer la connexion.';});
 
 async function mailHub(action,payload={}){
  const {data:{session}}=await supabase.auth.getSession();
@@ -770,12 +770,13 @@ async function mailHub(action,payload={}){
 }
 async function loadMailDiagnostics(){
  const status=$("connection-status");status.classList.remove("warn");status.textContent="Vérification de la configuration sécurisée…";
- try{const d=await mailHub("diagnostics"),missing=[];
-  if(!d.providers?.microsoft?.client_id)missing.push("identifiant Microsoft");
-  if(!d.providers?.microsoft?.client_secret)missing.push("secret Microsoft");
-  if(!d.encryption_key)missing.push("clé de chiffrement");
-  if(missing.length){status.textContent="Configuration incomplète : "+missing.join(", ")+". La connexion ne peut pas démarrer tant que ces éléments ne sont pas ajoutés dans les secrets Supabase.";status.classList.add("warn");}
-  else{status.textContent="Configuration Microsoft présente. La connexion OAuth peut être lancée.";}
+ try{
+  const d=await mailHub("diagnostics"),providers=d.providers||{},google=providers.google||{},microsoft=providers.microsoft||{};
+  const line=(name,p)=>name+" : "+(p.client_id&&p.client_secret?"OAuth configuré":"OAuth incomplet");
+  const key=d.encryption_key?"Clé de chiffrement : présente":"Clé de chiffrement : absente";
+  const complete=google.client_id&&google.client_secret&&microsoft.client_id&&microsoft.client_secret&&d.encryption_key;
+  status.textContent=[line("Gmail",google),line("Outlook",microsoft),key].join(" · ")+(complete?". Les deux fournisseurs sont prêts.":" · Ajoutez les éléments manquants dans les secrets Supabase pour activer le fournisseur concerné.");
+  if(!complete)status.classList.add("warn");
  }catch(error){status.textContent="Diagnostic indisponible : "+error.message;status.classList.add("warn");}
 }
 
