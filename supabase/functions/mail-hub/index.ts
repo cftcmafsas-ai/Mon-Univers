@@ -202,8 +202,17 @@ Deno.serve(async(req:Request)=>{
    await admin.from("mail_connections").update({encrypted_credentials:await encrypt(creds),access_token_expires_at:new Date(Number(creds.expires_at||Date.now()+3600000)).toISOString(),updated_at:new Date().toISOString()}).eq("id",id).eq("owner_id",user.id);
    return json({sent:true,account_id:id},200,origin);
   }
+  if(action==="attachment-link"){
+   const attachmentId=String(body.attachment_id||"");
+   const {data:attachment,error}=await admin.from("mail_attachments").select("id,storage_bucket,storage_path,file_name").eq("id",attachmentId).eq("owner_id",user.id).maybeSingle();
+   if(error||!attachment)return json({error:"MAIL_ATTACHMENT_NOT_FOUND"},404,origin);
+   if(!attachment.storage_bucket||!attachment.storage_path)return json({error:"MAIL_ATTACHMENT_NOT_STORED"},404,origin);
+   const {data:signed,error:signedError}=await admin.storage.from(attachment.storage_bucket).createSignedUrl(attachment.storage_path,90,{download:attachment.file_name});
+   if(signedError||!signed?.signedUrl)throw signedError||new Error("ATTACHMENT_LINK_FAILED");
+   return json({url:signed.signedUrl},200,origin);
+  }
   if(action==="messages"){
-   const limit=Math.min(Math.max(Number(body.limit)||50,1),100),{data,error}=await admin.from("mail_messages").select("id,connection_id,provider_message_id,provider_thread_id,folder_name,subject,from_name,from_email,to_addresses,cc_addresses,preview,body_text,received_at,sent_at,is_read,is_starred,has_attachments,created_at").eq("owner_id",user.id).order("received_at",{ascending:false,nullsFirst:false}).limit(limit);
+   const limit=Math.min(Math.max(Number(body.limit)||50,1),100),{data,error}=await admin.from("mail_messages").select("id,connection_id,provider_message_id,provider_thread_id,folder_name,subject,from_name,from_email,to_addresses,cc_addresses,preview,body_text,received_at,sent_at,is_read,is_starred,has_attachments,created_at,mail_attachments(id,file_name,mime_type,size_bytes)").eq("owner_id",user.id).order("received_at",{ascending:false,nullsFirst:false}).limit(limit);
    if(error)throw error;return json({messages:data||[]},200,origin);
   }
   return json({error:"UNKNOWN_ACTION"},400,origin);
