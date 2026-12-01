@@ -866,10 +866,10 @@ $('start-connect').addEventListener('click',async()=>{
  const email=$('account-email').value.trim(),p=detectMailProvider(email);
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('connection-status').textContent='Saisissez une adresse e-mail complète et valide.';$('connection-status').classList.add('warn');return;}
  if(!p){$('connection-status').textContent='Fournisseur non reconnu.';return;}
- try{await saveMailAddressDraft(email,$('account-type').value);renderConnectedMailAccounts();}catch(saveError){$('connection-status').textContent='Adresse non enregistrée : '+saveError.message;$('connection-status').classList.add('warn');return;}
  const authWindow=window.open('about:blank','monunivers-mail-auth','popup,width=520,height=720,resizable=yes,scrollbars=yes');
  if(!authWindow){$('connection-status').textContent='La fenêtre de validation a été bloquée. Autorisez les fenêtres surgissantes pour Mon Univers puis réessayez.';$('connection-status').classList.add('warn');return;}
  window.__monUniversMailAuthWindow=authWindow;
+ try{await saveMailAddressDraft(email,$('account-type').value);renderConnectedMailAccounts();}catch(saveError){authWindow.close();window.__monUniversMailAuthWindow=null;$('connection-status').textContent='Adresse non enregistrée : '+saveError.message;$('connection-status').classList.add('warn');return;}
  $('start-connect').disabled=true;$('start-connect').textContent='Préparation de la connexion…';$('connection-status').classList.remove('warn');$('connection-status').textContent='Mon Univers prépare la validation sécurisée. Votre Messagerie reste ouverte.';
  try{const result=await mailHub('oauth-start',{email,mailbox_type:$('account-type').value});if(!result.authorization_url)throw new Error('Le fournisseur n’a pas renvoyé de lien de validation.');authWindow.location.href=result.authorization_url;$('connection-status').textContent='Validez l’accès dans la petite fenêtre : vous reviendrez automatiquement dans Mon Univers.';}
  catch(error){authWindow.close();$('connection-status').textContent=error.message;$('connection-status').classList.add('warn');$('start-connect').disabled=false;$('start-connect').textContent='Réessayer la connexion';}
