@@ -797,7 +797,7 @@ async function loadMailDiagnostics(){
 
 let connectedMailAccounts=[],centralMessages=[];
 $('account-email').addEventListener('change',async()=>{
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent='Saisissez une adresse e-mail complète et valide.';status.classList.add('warn');return;}
+ const email=$('account-email').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return;
  $('provider-detection').textContent='Recherche automatique du fournisseur et de ses enregistrements DNS…';
  try{const result=await mailHub('discover',{email}),p=result.provider;$('provider-detection').textContent='Fournisseur détecté : '+p.label+'. '+(p.imap?'IMAP '+p.imap.host+':'+p.imap.port+' · SMTP '+p.smtp.host+':'+p.smtp.port+'. ':'')+(p.note||'Paramètres détectés automatiquement.');}
  catch(error){$('provider-detection').textContent='Détection automatique indisponible : '+error.message;}
@@ -890,7 +890,7 @@ $('save-mail-address').addEventListener('click',async()=>{
 });
 $('start-connect').addEventListener('click',async()=>{
  const email=$('account-email').value.trim().toLowerCase(),p=detectMailProvider(email),status=$('connection-status'),button=$('start-connect');
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status.textContent='Saisissez une adresse e-mail complète et valide.';status.classList.add('warn');return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent='Saisissez une adresse e-mail complète et valide.';status.classList.add('warn');return;}
  if(!p){status.textContent='Fournisseur non reconnu.';status.classList.add('warn');return;}
  button.disabled=true;button.textContent='Connexion en cours…';status.classList.remove('warn');
  try{
@@ -900,14 +900,13 @@ $('start-connect').addEventListener('click',async()=>{
   if(p.id==='yahoo'){
    const password=$('account-password').value;
    if(!password){status.textContent='Adresse enregistrée dans Mon Univers. Saisissez maintenant le mot de passe d’application Yahoo pour vérifier la connexion.';status.classList.add('warn');return;}
-   const password=$('account-password').value;
    status.textContent='Adresse enregistrée. Vérification sécurisée de la connexion Yahoo…';
    await mailHub('imap-connect',{email,password,mailbox_type:$('account-type').value});
    $('account-password').value='';
    await loadCentralMail(false);
-   status.textContent='Adresse Yahoo connectée. La connexion IMAP a été vérifiée et les identifiants sont stockés chiffrés.';
+   status.textContent='Adresse enregistrée. Yahoo a accepté le mot de passe d’application et la boîte INBOX répond en IMAP. La réception des messages et l’envoi SMTP restent à valider.';
    $('accounts-modal').hidden=true;
-   toast('Compte Yahoo connecté.');
+   toast('Authentification Yahoo vérifiée ; messagerie encore en configuration.');
    return;
   }
   if(p.auth!=='oauth2')throw new Error('Ce fournisseur est identifié, mais son connecteur sécurisé n’est pas encore disponible.');
