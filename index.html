@@ -518,6 +518,7 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
   </div>
   <div class="top-account-actions">
     <span class="top-account-btn profile-status" id="mon-univers-profile">◉ Profil principal · Administrateur propriétaire</span>
+    <button class="top-account-btn" id="open-signup" type="button">＋ Créer un compte</button>
     <a class="top-account-btn" href="navigateur.html?v=nave-glass-20261130" aria-label="Ouvrir NAVE">◉ NAVE</a>
     <button class="top-account-btn" id="mon-univers-logout" type="button" hidden>↪ Déconnexion</button>
   </div>
@@ -1067,5 +1068,35 @@ document.addEventListener('click',async event=>{
  }));
  render();
 })();</script><script src="/assistant-mon-univers.js?v=1" defer></script>
+
+<script>
+/* Accès direct et autonome à la création de compte Mon Univers. */
+(function(){
+ const backdrop=document.getElementById('auth-backdrop');
+ const login=document.getElementById('login-form');
+ const signup=document.getElementById('signup-form');
+ const loginTab=document.getElementById('tab-login');
+ const signupTab=document.getElementById('tab-signup');
+ if(!backdrop||!login||!signup||!loginTab||!signupTab)return;
+ function choose(which){
+  const isSignup=which==='signup';
+  login.closest('.auth-card').classList.toggle('active',!isSignup);
+  signup.closest('.auth-card').classList.toggle('active',isSignup);
+  loginTab.classList.toggle('active',!isSignup);
+  signupTab.classList.toggle('active',isSignup);
+  loginTab.setAttribute('aria-selected',String(!isSignup));
+  signupTab.setAttribute('aria-selected',String(isSignup));
+ }
+ function open(which){
+  choose(which);backdrop.hidden=false;document.body.style.overflow='hidden';
+  setTimeout(()=>document.getElementById(which==='signup'?'signup-name':'login-email')?.focus(),80);
+ }
+ document.addEventListener('click',function(event){
+  if(event.target.closest('#open-signup')){event.preventDefault();open('signup');}
+ },true);
+ if(new URLSearchParams(location.search).get('inscription')==='1')open('signup');
+})();
+</script>
+
 </body>
 </html>
