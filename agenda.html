@@ -167,12 +167,22 @@ body:before{
  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
 
+
+/* Logo officiel Rodolphe Torres Tirado Arrondi */
+.brand-mark{
+ display:block;width:54px;height:54px;flex:0 0 54px;
+ object-fit:contain;border:0;border-radius:0;padding:0;
+ background:transparent;box-shadow:0 0 20px #00cfff66,0 0 38px #9270ff55;
+ filter:drop-shadow(0 0 9px #35d7ff88);
+}
+@media(max-width:620px){.brand-mark{width:46px;height:46px;flex-basis:46px}}
+
 </style>
 </head>
 <body>
 <main class="shell">
 <header class="topbar">
- <div class="brand"><div class="brand-mark">✧</div><div><strong>MON UNIVERS</strong><small>Agenda holographique · Le temps en perspective</small></div></div>
+ <div class="brand"><img class="brand-mark" src="assets/logos/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado Arrondi"><div><strong>MON UNIVERS</strong><small>Agenda holographique · Le temps en perspective</small></div></div>
  <div class="top-actions"><a class="btn soft" href="index.html">← Centre de contrôle</a><button class="btn" id="newEventTop" type="button">＋ Ajouter</button></div>
 </header>
 <section class="hero">
