@@ -859,6 +859,126 @@ button:hover,.folder:hover,.mailbox-choice:hover{color:#702fc0!important;backgro
 .contact-editor{padding:14px;border-radius:16px;background:rgba(255,255,255,.48);border:1px solid rgba(190,164,225,.28)}.contact-editor h4{margin:0 0 12px;color:#7939bd}.contact-fields{margin-top:8px}.contact-empty{padding:10px}
 @media(max-width:650px){.rail,.workspace{background:rgba(255,255,255,.28)!important}.contact-entry{align-items:flex-start;flex-direction:column}.contact-entry-actions{width:100%}}
 </style>
+
+<style>
+/* Refonte holographique — contours rose électrique sur toute la messagerie */
+:root{
+ --edge-neon:#ff35d4;
+ --edge-soft:rgba(255,53,212,.72);
+ --edge-glow:rgba(255,53,212,.22);
+ --surface-glass:rgba(255,255,255,.43);
+ --ink-future:#26345e;
+ --muted-future:#66749b;
+}
+html,body{color:var(--ink-future)!important}
+body{
+ background:
+  radial-gradient(ellipse at 10% 8%,rgba(75,215,255,.32),transparent 34%),
+  radial-gradient(ellipse at 88% 12%,rgba(154,125,255,.25),transparent 33%),
+  radial-gradient(ellipse at 48% 100%,rgba(107,201,255,.22),transparent 42%),
+  linear-gradient(132deg,#f8fdff 0%,#edf4ff 48%,#f8f5ff 100%)!important;
+ background-attachment:fixed!important;
+}
+body:before{opacity:.34!important;filter:saturate(130%)!important}
+body:after{opacity:.28!important}
+.brand strong,.heading h1,.empty h2,.provider b,.rail-foot strong,
+.modal h2,.signature-heading,.contact-editor h4,.eyebrow,.group-title{
+ color:#35416f!important;text-shadow:0 0 14px rgba(79,170,255,.13)!important
+}
+.brand small,.heading p,.empty p,.provider span,.rail-foot p,.future p,
+.toolbar,.modal p,.signature-editor small{color:var(--muted-future)!important}
+.rail,.workspace,.panel,.contact-manager,.contact-editor,.setting-row,
+.signature-editor,.provider,.future,.rail-foot,.search,.toolbar,
+.mailbox-choice,.folder,.add-folder,.soft,.top-btn,.modal,
+.message-row,.contact-entry,.compose-orb,.provider-mark,.modal-status,.toast{
+ border:1px solid var(--edge-soft)!important;
+ box-shadow:0 0 0 1px rgba(255,53,212,.10),0 0 18px var(--edge-glow),
+            0 12px 32px rgba(67,94,160,.10),inset 0 1px 0 rgba(255,255,255,.92)!important;
+}
+.rail,.workspace,.panel{
+ background:rgba(255,255,255,.39)!important;
+ backdrop-filter:blur(32px) saturate(180%)!important;
+ -webkit-backdrop-filter:blur(32px) saturate(180%)!important;
+}
+.workspace{box-shadow:0 24px 58px rgba(68,91,157,.13),0 0 24px rgba(255,53,212,.12),inset 0 1px 0 #fff!important}
+.mailbox-choice,.folder,.add-folder,.rail-foot,.search,.toolbar,
+.provider,.future,.soft,.top-btn,.setting-row,.signature-editor,
+.contact-entry,.contact-editor,.contact-manager,.message-row{
+ background:var(--surface-glass)!important;
+ color:#48577f!important;
+}
+.folder:not(.active){border-color:rgba(255,53,212,.48)!important}
+.folder.active,.mailbox-choice.active{
+ color:#4a3c83!important;
+ background:linear-gradient(110deg,rgba(74,211,255,.23),rgba(164,139,255,.23))!important;
+ border-color:#ff35d4!important;
+ box-shadow:0 0 0 1px rgba(255,53,212,.22),0 0 24px rgba(255,53,212,.28),inset 0 1px 0 #fff!important;
+}
+button,.top-btn,.folder,.mailbox-choice,.add-folder,.soft{color:#4b5687!important}
+button:hover,.folder:hover,.mailbox-choice:hover,.soft:hover,.top-btn:hover{
+ border-color:#ff18cf!important;
+ background:linear-gradient(110deg,rgba(77,214,255,.22),rgba(255,53,212,.13))!important;
+ box-shadow:0 0 0 1px rgba(255,53,212,.28),0 0 25px rgba(255,53,212,.30),0 10px 24px rgba(70,91,160,.12)!important;
+ transform:translateY(-2px);
+}
+button:active,.folder:active,.mailbox-choice:active,.soft:active,.top-btn:active{transform:translateY(0) scale(.98)}
+.compose,.primary{
+ color:#fff!important;
+ background:linear-gradient(105deg,#20bfe8 0%,#7560ed 58%,#b44de0 100%)!important;
+ border:1px solid #ff35d4!important;
+ box-shadow:0 0 0 1px rgba(255,53,212,.20),0 0 24px rgba(255,53,212,.30),0 9px 24px rgba(86,100,191,.22)!important;
+}
+.compose:hover,.primary:hover{filter:brightness(1.09);box-shadow:0 0 0 1px #ff35d4,0 0 32px rgba(255,53,212,.48)!important}
+.search:focus-within,.form-grid input:focus,.form-grid select:focus,
+.form-grid textarea:focus,.contact-search-label input:focus{
+ border-color:#ff18cf!important;outline:none!important;
+ box-shadow:0 0 0 3px rgba(255,53,212,.16),0 0 24px rgba(255,53,212,.25)!important;
+}
+input,select,textarea,.form-grid input,.form-grid select,.form-grid textarea,
+.contact-search-label input{
+ color:#35436d!important;background:rgba(255,255,255,.66)!important;
+ border:1px solid rgba(255,53,212,.68)!important;
+ box-shadow:inset 0 1px 4px rgba(72,91,148,.06),0 0 12px rgba(255,53,212,.08)!important;
+}
+input::placeholder,textarea::placeholder{color:#8792b2!important}
+.modal-backdrop{background:rgba(211,225,255,.25)!important;backdrop-filter:blur(8px)!important}
+.modal{
+ background:rgba(250,252,255,.80)!important;color:#35436d!important;
+ border:1px solid #ff35d4!important;
+ backdrop-filter:blur(34px) saturate(180%)!important;
+ -webkit-backdrop-filter:blur(34px) saturate(180%)!important;
+ box-shadow:0 28px 90px rgba(59,76,139,.20),0 0 30px rgba(255,53,212,.20),inset 0 1px #fff!important;
+}
+.modal .modal-head h2,.modal .form-grid label,.modal label,
+.modal .setting-row b{color:#6842a7!important}
+.modal .form-grid input,.modal .form-grid select,.modal .form-grid textarea,
+.modal input:not([type=checkbox]):not([type=file]),.modal select,.modal textarea{
+ color:#35436d!important;background:rgba(255,255,255,.86)!important;
+ border:1px solid rgba(255,53,212,.70)!important;
+}
+.modal .primary{color:#fff!important}
+.modal .soft,.modal .close{border:1px solid rgba(255,53,212,.68)!important}
+.modal-status,.toast{background:rgba(235,247,255,.78)!important;color:#52628d!important;border-color:rgba(255,53,212,.58)!important}
+.contact-entry-info strong{color:#3f4d7b!important}
+.contact-entry-info small,.contact-empty{color:#7783a3!important}
+.contact-entry-actions .contact-delete{color:#c02e9d!important}
+.empty-orb,.empty-orb.nav-orb{
+ border:1px solid #ff35d4!important;
+ box-shadow:inset 0 3px 16px rgba(255,255,255,.85),0 0 28px rgba(65,199,255,.38),0 0 46px rgba(255,53,212,.28)!important;
+}
+.empty-orb:before,.empty-orb:after{border-color:rgba(255,53,212,.52)!important}
+@media(max-width:650px){
+ .rail,.workspace{background:rgba(255,255,255,.42)!important}
+ .folder,.mailbox-choice{border-color:rgba(255,53,212,.62)!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .rail,.workspace,.panel,.modal,.message-row{transition:box-shadow .25s ease,border-color .25s ease,transform .25s ease}
+}
+@media(prefers-reduced-motion:reduce){
+ button:hover,.folder:hover,.mailbox-choice:hover,.soft:hover,.top-btn:hover{transform:none}
+}
+</style>
+
 </body></html>
 
 
