@@ -498,7 +498,7 @@ body:after{background:radial-gradient(ellipse at 20% 30%,rgba(0,220,255,.27),tra
    <button class="folder" data-folder="drafts"><span class="ico">▤</span>Brouillons</button>
    <button class="folder" data-folder="spam"><span class="ico">⊘</span>Indésirables</button>
    <button class="folder" data-folder="trash"><span class="ico">⌫</span>Corbeille</button>
-  </nav></div>
+  </nav><div class="folder-list" id="provider-folders" aria-label="Dossiers des comptes connectés"></div></div>
   <div><div class="group-title">Organisation</div><button class="add-folder" id="new-folder">＋ Créer un dossier</button><div id="custom-folders" class="folder-list"></div></div>
   <div class="rail-tools" aria-label="Outils de l’espace réunissant personnel et professionnel"><button class="rail-tool" id="open-agenda" type="button">▦ Agenda</button><button class="rail-tool" id="mail-settings" type="button">⚙ Paramètres</button></div>
   <div class="rail-foot"><strong>Une seule messagerie, plusieurs adresses</strong><p>Les courriels restent hébergés chez leurs fournisseurs. Mon Univers centralise leur accès.</p></div>
@@ -629,7 +629,7 @@ async function saveMailPreferences(){
    animations:$('pref-motion').checked,sounds:$('pref-sound').checked,confirmDelete:$('pref-confirm-delete').checked
   }};
   const {data:saved,error}=await supabase.from('messagerie_preferences').upsert({owner_id:user.id,settings,signatures:existing?.signatures||signatureProfiles,updated_at:new Date().toISOString()},{onConflict:'owner_id'}).select('owner_id').single();if(error)throw error;if(saved?.owner_id!==user.id)throw new Error('La base n’a pas confirmé les paramètres.');
-  mailPreferences=settings.messagerie;status.textContent='Paramètres enregistrés et confirmés dans Mon Univers.';
+  mailPreferences=settings.messagerie;$('from-account').value=mailPreferences.defaultAccountId||$('from-account').value;status.textContent='Paramètres enregistrés et confirmés dans Mon Univers.';
   document.body.classList.toggle('reduced-motion-mail',!mailPreferences.animations);
  }catch(error){status.textContent='Enregistrement impossible : '+error.message;status.classList.add('warn');}
  finally{button.disabled=false;}
