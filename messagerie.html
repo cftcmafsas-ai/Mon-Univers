@@ -737,6 +737,13 @@ async function mailHub(action,payload={}){
  return data;
 }
 let connectedMailAccounts=[],centralMessages=[];
+$('account-email').addEventListener('change',async()=>{
+ const email=$('account-email').value.trim();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return;
+ $('provider-detection').textContent='Recherche automatique du fournisseur et de ses enregistrements DNS…';
+ try{const result=await mailHub('discover',{email}),p=result.provider;$('provider-detection').textContent='Fournisseur détecté : '+p.label+'. '+(p.imap?'IMAP '+p.imap.host+':'+p.imap.port+' · SMTP '+p.smtp.host+':'+p.smtp.port+'. ':'')+(p.note||'Paramètres détectés automatiquement.');}
+ catch(error){$('provider-detection').textContent='Détection automatique indisponible : '+error.message;}
+});
+
 function renderConnectedMailAccounts(){
  const host=$('mail-accounts-overview');host.replaceChildren();
  if(!connectedMailAccounts.length){host.textContent='Aucune boîte authentifiée pour le moment. Les comptes seront ensuite partagés entre Mon Univers, Ma Gestion Web et Mon Nuage.';return;}
