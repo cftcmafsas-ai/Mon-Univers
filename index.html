@@ -565,6 +565,7 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
    <a class="active" href="#cockpit"><span>⌘</span>Vue générale</a>
    <a href="applications.html"><span>▦</span>Mes applications</a>
    <a href="messagerie.html"><span>✉</span>Messagerie</a>
+   <a href="agenda.html"><span>☾</span>Agenda holographique</a>
    <a href="importation.html"><span>⇄</span>Importation & stockage</a>
     <a href="outils.html"><span>✧</span>Outils</a>
    <a href="comptes.html"><span>◉</span>Mes comptes</a>
@@ -585,6 +586,7 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
     <label><input type="checkbox" data-bubble-choice="mon-univers" checked disabled> Mon Univers</label>
     <label><input type="checkbox" data-bubble-choice="nave"> NAVE</label>
     <label><input type="checkbox" data-bubble-choice="mail" checked disabled> Messagerie</label>
+    <label><input type="checkbox" data-bubble-choice="agenda"> Agenda</label>
     <label><input type="checkbox" data-bubble-choice="cloud"> Mon Nuage</label>
     <label><input type="checkbox" data-bubble-choice="apps"> Mes applications</label>
     <label><input type="checkbox" data-bubble-choice="tools"> Mes outils</label>
@@ -972,6 +974,7 @@ document.addEventListener('click',async event=>{
   {id:'cloud',label:'Mon Nuage',icon:'☁',href:'https://mon-nuage.rodolphetorrestirado.com/',launch:true},
   {id:'apps',label:'Mes applications',icon:'▦',href:'applications.html'},
   {id:'mail',label:'Messagerie',icon:'✉',href:'messagerie.html'},
+  {id:'agenda',label:'Agenda',icon:'☾',href:'agenda.html'},
   {id:'tools',label:'Mes outils',icon:'✧',href:'outils.html'},
   {id:'account',label:'Mon compte',icon:'◉',href:'comptes.html'},
   {id:'management',label:'Ma Gestion Web',icon:'⌘',href:'https://ma-gestion-web.rodolphetorrestirado.com/',launch:true},
@@ -985,7 +988,7 @@ document.addEventListener('click',async event=>{
  if(!tray||!editor||!toggle)return;
  if(tray.parentElement!==document.body)document.body.appendChild(tray);
  const normalize=value=>['mon-univers','mail',...(Array.isArray(value)?value:[]).filter(id=>id!=='mon-univers'&&id!=='mail'&&definitions.some(item=>item.id===id))].filter((id,index,all)=>all.indexOf(id)===index).slice(0,10);
- let selected=['mon-univers','nave','cloud','apps','mail'],legacySelection=null;
+ let selected=['mon-univers','nave','cloud','apps','mail','agenda'],legacySelection=null;
  try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(Array.isArray(saved)){legacySelection=normalize(saved);selected=legacySelection;}}catch{}
  let orbitStart=performance.now(),orbitFrame=0;
  const reduceMotion=false;
