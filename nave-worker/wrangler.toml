@@ -23,9 +23,9 @@ pattern = "www.mon-univers.rodolphetorrestirado.com/nave-api/*"
 zone_name = "rodolphetorrestirado.com"
 
 [[routes]]
-pattern = "nave.rodolphetorrestirado.com/nave-api/*"
+pattern = "nave-navigateur.rodolphetorrestirado.com/nave-api/*"
 zone_name = "rodolphetorrestirado.com"
 
 [[routes]]
-pattern = "www.nave.rodolphetorrestirado.com/nave-api/*"
+pattern = "www.nave-navigateur.rodolphetorrestirado.com/nave-api/*"
 zone_name = "rodolphetorrestirado.com"
