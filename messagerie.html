@@ -457,12 +457,60 @@ body:before,body:after{opacity:.12!important}
 }
 @media(max-width:650px){.rail,.workspace{background:rgba(255,255,255,.018)!important}}
 
-.mail-message-list{display:grid;gap:10px;margin:14px 0}.mail-account-line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(255,53,212,.18);font-size:12px}.message-row{padding:14px 16px;border:1px solid rgba(255,53,212,.62);border-radius:16px;background:rgba(255,255,255,.55);box-shadow:0 0 18px rgba(255,53,212,.12);cursor:pointer}.message-row-head{display:flex;justify-content:space-between;gap:10px}.message-row time{font-size:11px;opacity:.7}.message-row p{margin:6px 0 0}.message-full-body{white-space:pre-wrap;max-height:300px;overflow:auto;padding-top:12px;border-top:1px solid rgba(255,53,212,.22)}</style>
+.mail-message-list{display:grid;gap:10px;margin:14px 0}.mail-account-line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(255,53,212,.18);font-size:12px}.message-row{padding:14px 16px;border:1px solid rgba(255,53,212,.62);border-radius:16px;background:rgba(255,255,255,.55);box-shadow:0 0 18px rgba(255,53,212,.12);cursor:pointer}.message-row-head{display:flex;justify-content:space-between;gap:10px}.message-row time{font-size:11px;opacity:.7}.message-row p{margin:6px 0 0}.message-full-body{white-space:pre-wrap;max-height:300px;overflow:auto;padding-top:12px;border-top:1px solid rgba(255,53,212,.22)}
+/* RELOOKING HOLOGRAPHIQUE CLAIR — MESSAGERIE MON UNIVERS */
+:root{color-scheme:light!important;--ink:#293451;--muted:#697795;--line:rgba(255,66,207,.58);--glass:rgba(255,255,255,.48);--shadow:0 20px 60px rgba(67,83,145,.13)}
+html,body{min-height:100%;background:#eaf4ff!important}
+body{position:relative;isolation:isolate;color:#293451!important;background:
+ radial-gradient(ellipse at 12% 9%,rgba(107,224,255,.70),transparent 36%),
+ radial-gradient(ellipse at 88% 11%,rgba(202,160,255,.60),transparent 36%),
+ radial-gradient(ellipse at 52% 96%,rgba(255,178,226,.48),transparent 40%),
+ linear-gradient(135deg,#eafaff 0%,#eef0ff 48%,#fff0fa 100%)!important;background-attachment:fixed!important}
+body:before,body:after{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(.2px);background-repeat:no-repeat;will-change:transform,background-position}
+body:before{opacity:.82;background-image:
+ radial-gradient(circle at 8% 18%,rgba(255,255,255,.9) 0 10px,rgba(87,218,255,.55) 11px 22px,rgba(255,255,255,.12) 23px 34px,transparent 35px),
+ radial-gradient(circle at 24% 72%,rgba(255,255,255,.8) 0 7px,rgba(242,112,220,.48) 8px 18px,transparent 28px),
+ radial-gradient(circle at 48% 28%,rgba(255,255,255,.8) 0 12px,rgba(141,126,255,.5) 13px 28px,transparent 39px),
+ radial-gradient(circle at 73% 64%,rgba(255,255,255,.85) 0 9px,rgba(62,205,255,.5) 10px 24px,transparent 36px),
+ radial-gradient(circle at 91% 30%,rgba(255,255,255,.9) 0 8px,rgba(255,126,205,.55) 9px 23px,transparent 34px);
+ animation:mailBubblesA 17s ease-in-out infinite alternate}
+body:after{opacity:.7;background-image:
+ radial-gradient(circle at 15% 48%,rgba(255,255,255,.82) 0 5px,rgba(114,234,255,.55) 6px 13px,transparent 22px),
+ radial-gradient(circle at 39% 85%,rgba(255,255,255,.9) 0 8px,rgba(255,126,207,.48) 9px 19px,transparent 29px),
+ radial-gradient(circle at 61% 12%,rgba(255,255,255,.88) 0 6px,rgba(153,121,255,.56) 7px 17px,transparent 27px),
+ radial-gradient(circle at 84% 83%,rgba(255,255,255,.9) 0 11px,rgba(80,218,255,.48) 12px 25px,transparent 36px);
+ animation:mailBubblesB 12s ease-in-out infinite alternate-reverse}
+@keyframes mailBubblesA{0%{transform:translate3d(-1.5%,1%,0) scale(1)}50%{transform:translate3d(2%,-2%,0) scale(1.035)}100%{transform:translate3d(-2%,2%,0) scale(.99)}}
+@keyframes mailBubblesB{0%{transform:translate3d(2%,1%,0) rotate(0)}50%{transform:translate3d(-2%,-2%,0) rotate(4deg)}100%{transform:translate3d(1%,2%,0) rotate(-3deg)}}
+.shell{position:relative;z-index:1}
+.brand-logo{width:54px;height:54px;border-radius:16px;object-fit:contain;background:rgba(255,255,255,.46);border:1px solid rgba(255,255,255,.8);box-shadow:0 0 22px rgba(76,161,255,.22)}
+.brand strong{color:#293451;font-size:19px}.brand small{color:#657493}
+.rail,.workspace,.panel{background:rgba(255,255,255,.40)!important;background-color:rgba(255,255,255,.40)!important;border:1.5px solid rgba(255,55,207,.56)!important;border-radius:23px;backdrop-filter:blur(30px) saturate(175%)!important;-webkit-backdrop-filter:blur(30px) saturate(175%)!important;box-shadow:0 18px 54px rgba(71,99,160,.12),0 0 22px rgba(255,60,208,.10),inset 0 1px 0 rgba(255,255,255,.8)!important}
+.workspace{padding:22px}
+.top-btn,.soft,.mailbox-choice,.search,.toolbar,.add-folder,.rail-foot,.provider,.future,.setting-row,.signature-editor{color:#435174!important;background:rgba(255,255,255,.48)!important;border:1px solid rgba(255,66,207,.35)!important;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 16px rgba(105,111,174,.06)!important}
+.folder{color:#435174!important}.folder .ico{color:#a05bd0!important}.folder.active,.mailbox-choice.active{color:#513b91!important;background:linear-gradient(110deg,rgba(255,221,247,.72),rgba(207,244,255,.72))!important;border:1px solid rgba(255,54,208,.65)!important;box-shadow:0 0 17px rgba(255,63,211,.13),inset 0 1px 0 #fff!important}
+.group-title,.eyebrow{color:#8860b9!important}
+.heading h1,.empty h2,.modal h2{color:#303b67!important}
+.heading p,.empty p,.modal p{color:#667493!important}
+.search input,.form-grid input,.form-grid select,.form-grid textarea{color:#293451!important;background:rgba(255,255,255,.66)!important;border:1px solid rgba(255,63,207,.38)!important}
+.search input::placeholder,.form-grid input::placeholder{color:#8793ae!important}
+.compose,.primary{background:linear-gradient(105deg,#26c8e8,#8b68ef 58%,#ed69c8)!important;box-shadow:0 8px 24px rgba(165,91,224,.25),0 0 18px rgba(255,67,211,.16)!important}
+.message-row{color:#303b59!important;background:rgba(255,255,255,.62)!important;border:1.5px solid rgba(255,48,204,.76)!important;box-shadow:0 0 20px rgba(255,61,209,.16),inset 0 1px 0 #fff!important;backdrop-filter:blur(18px)}
+.message-row p,.message-row time{color:#687491!important}
+.modal-backdrop{background:rgba(63,73,125,.15)!important;backdrop-filter:blur(9px)!important;-webkit-backdrop-filter:blur(9px)!important}
+.modal{color:#293451!important;background:rgba(255,255,255,.76)!important;border:1.5px solid rgba(255,58,208,.62)!important;backdrop-filter:blur(32px) saturate(175%)!important;-webkit-backdrop-filter:blur(32px) saturate(175%)!important;box-shadow:0 24px 80px rgba(63,77,137,.18),0 0 25px rgba(255,55,208,.12)!important}
+.close{background:rgba(238,232,255,.8)!important;color:#51477b!important}
+.toast{background:rgba(255,239,250,.9)!important;color:#87528b!important}
+#mail-accounts-overview,.future{color:#53617f!important}
+@media(max-width:650px){.rail,.workspace{background:rgba(255,255,255,.46)!important}.workspace{padding:14px}}
+@media(prefers-reduced-motion:reduce){body:before,body:after{animation:none!important}}
+
+</style>
 </head>
 <body>
 <main class="shell">
 <header class="top">
- <div class="brand"><div><strong>Messagerie</strong><small>Votre courrier, réuni dans Mon Univers</small></div></div>
+ <div class="brand"><img class="brand-logo" src="assets/logos/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado"><div><strong>Messagerie</strong><small>Votre courrier, réuni dans Mon Univers</small></div></div>
  <div class="top-actions"><button class="top-btn" id="mail-settings" type="button">⚙ Paramètres</button><a class="top-btn" href="index.html">← Mon Univers</a><button class="top-btn" id="logout" type="button">Déconnexion</button></div>
 </header>
 <div class="layout">
@@ -756,7 +804,7 @@ function renderCentralMessages(){
  if(!centralMessages.length){host.hidden=true;empty.hidden=false;return;}host.hidden=false;empty.hidden=true;
  centralMessages.forEach(message=>{const row=document.createElement('article');row.className='message-row';const from=document.createElement('strong');from.textContent=message.from_name||message.from_email||'Expéditeur inconnu';const subject=document.createElement('b');subject.textContent=message.subject||'(Sans objet)';const preview=document.createElement('p');preview.textContent=message.preview||'';const date=document.createElement('time');date.textContent=message.received_at?new Date(message.received_at).toLocaleString('fr-FR'):'';const head=document.createElement('div');head.className='message-row-head';head.append(from,date);row.append(head,subject,preview);row.addEventListener('click',()=>{let body=row.querySelector('.message-full-body');if(body){body.remove();return;}body=document.createElement('p');body.className='message-full-body';body.textContent=message.body_text||message.preview||'Contenu non disponible.';row.append(body);});host.append(row);});
 }
-async function loadCentralMail(sync=false){
+async async function loadCentralMail(sync=false){
  $('sync-state').textContent='Synchronisation…';const result=await mailHub('accounts');connectedMailAccounts=result.accounts||[];renderConnectedMailAccounts();
  if(sync){for(const account of connectedMailAccounts.filter(x=>x.connection_status==='connected'&&['gmail','microsoft'].includes(x.provider))){try{await mailHub('sync',{connection_id:account.id});}catch(error){console.warn('Synchronisation boîte',account.account_email,error);}}const refreshed=await mailHub('accounts');connectedMailAccounts=refreshed.accounts||[];renderConnectedMailAccounts();}
  const messages=await mailHub('messages',{limit:100});centralMessages=messages.messages||[];renderCentralMessages();$('sync-state').textContent=connectedMailAccounts.length?'Données centralisées dans Mon Univers':'En attente de première authentification';
