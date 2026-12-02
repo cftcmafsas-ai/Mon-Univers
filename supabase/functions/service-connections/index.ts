@@ -54,10 +54,10 @@ async function loadServiceCredentials(admin: any, connection: any): Promise<any>
     if(!credentials.access_token||!env("META_CLIENT_ID")||!env("META_CLIENT_SECRET"))throw new Error("SERVICE_REAUTH_REQUIRED");
     const url="https://graph.facebook.com/v27.0/oauth/access_token?"+new URLSearchParams({grant_type:"fb_exchange_token",client_id:env("META_CLIENT_ID"),client_secret:env("META_CLIENT_SECRET"),fb_exchange_token:String(credentials.access_token)});
     const response=await fetch(url);tokenData=await response.json();if(!response.ok||!tokenData.access_token)throw new Error("SERVICE_TOKEN_REFRESH_FAILED");
-    const fields=provider==="instagram"?"id,name,category,access_token,instagram_business_account{id,username}":"id,name,category,access_token";
+    if(provider!=="whatsapp"){const fields=provider==="instagram"?"id,name,category,access_token,instagram_business_account{id,username}":"id,name,category,access_token";
     const pagesResponse=await fetch("https://graph.facebook.com/v27.0/me/accounts?fields="+encodeURIComponent(fields)+"&access_token="+encodeURIComponent(String(tokenData.access_token)));
     const pages=await pagesResponse.json();if(!pagesResponse.ok)throw new Error("SERVICE_PAGE_REFRESH_FAILED");
-    credentials.provider_data={...(credentials.provider_data||{}),pages:(pages.data||[]).map((page:Record<string,unknown>)=>({id:String(page.id||""),name:String(page.name||""),category:String(page.category||""),access_token:String(page.access_token||""),instagram_business_account:page.instagram_business_account||null}))};
+    credentials.provider_data={...(credentials.provider_data||{}),pages:(pages.data||[]).map((page:Record<string,unknown>)=>({id:String(page.id||""),name:String(page.name||""),category:String(page.category||""),access_token:String(page.access_token||""),instagram_business_account:page.instagram_business_account||null}))};}
   }else{
     throw new Error("SERVICE_REAUTH_REQUIRED");
   }
