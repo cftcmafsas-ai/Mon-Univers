@@ -122,3 +122,10 @@ L'Agenda reste un module intégré directement à Mon Univers, sans domaine ind�
 Le registre `managed_apps` et les autorisations `app_access` sont la source de vérité pour toutes les applications fonctionnelles. Les services `app-records`, `app-preferences`, `app-storage` et `create-app-session` doivent se baser sur ce registre, jamais sur une liste figée des applications. La fonction `register-managed-app` prépare automatiquement l'entrée du registre, le droit administrateur du créateur et le bucket privé `<slug>-private`. Elle limite les destinations aux sous-domaines HTTPS officiels.
 
 GoPro et Guérisseur de l'Âme sont des sites de présentation et d'information : ils ne doivent pas être inscrits dans `managed_apps`, ne reçoivent pas de bucket privé central et ne sont pas traités comme des applications fonctionnelles.
+
+
+## Coffre-fort central des comptes externes
+
+La page `comptes.html` héberge le coffre-fort des comptes tiers (réseaux sociaux, messageries et autres services). Le mot de passe principal du coffre est distinct du mot de passe Mon Univers, n'est jamais transmis au serveur et n'est jamais fourni au modèle d'IA. La clé de chiffrement est dérivée côté navigateur avec PBKDF2-SHA-256 puis utilisée avec AES-256-GCM. Seuls le texte chiffré, le vecteur d'initialisation et les métadonnées minimales sont enregistrés dans `account_vault_items`; le contrôle de déverrouillage est conservé dans `account_vault_config`. Les deux tables appliquent une RLS stricte par `owner_id`.
+
+Le coffre-fort peut stocker et modifier les identifiants de services. Cela ne confère pas automatiquement à l'IA un accès aux plateformes : l'utilisation automatisée doit passer par les API officielles et une autorisation OAuth ou équivalente, limitée aux permissions accordées par l'utilisateur. Les mots de passe de sites ne sont jamais injectés dans les prompts IA. La perte du mot de passe principal entraîne la perte d'accès aux données chiffrées ; aucune récupération serveur n'est possible.
