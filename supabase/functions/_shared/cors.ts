@@ -8,9 +8,20 @@ export const ALLOWED_ORIGINS = new Set([
   "https://ma-musique.rodolphetorrestirado.com",
 ]);
 
+function isOfficialApplicationOrigin(origin: string): boolean {
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" &&
+      (parsed.hostname === "rodolphetorrestirado.com" ||
+       /^[a-z0-9-]+\.rodolphetorrestirado\.com$/i.test(parsed.hostname));
+  } catch {
+    return false;
+  }
+}
+
 export function isAllowedOrigin(req: Request): boolean {
   const origin = req.headers.get("Origin");
-  return !origin || ALLOWED_ORIGINS.has(origin);
+  return !origin || ALLOWED_ORIGINS.has(origin) || isOfficialApplicationOrigin(origin);
 }
 
 export function corsHeaders(req: Request): Record<string, string> {
@@ -21,7 +32,7 @@ export function corsHeaders(req: Request): Record<string, string> {
     "Vary": "Origin",
     "Content-Type": "application/json; charset=utf-8",
   };
-  if (ALLOWED_ORIGINS.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  if (ALLOWED_ORIGINS.has(origin) || isOfficialApplicationOrigin(origin)) headers["Access-Control-Allow-Origin"] = origin;
   return headers;
 }
 
