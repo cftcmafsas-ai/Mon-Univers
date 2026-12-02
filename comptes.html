@@ -632,7 +632,7 @@ function renderConnectionSearch(){
  const input=$("connection-search"),results=$("connection-search-results");
  if(!input||!results)return;
  const all=Object.values(providerCatalog).flat();
- const supported={"facebook":"facebook","instagram":"instagram","tiktok":"tiktok","gmail":"gmail","google":"google","outlook":"microsoft","microsoft":"microsoft","hotmail":"microsoft"};
+ const supported={"facebook":"facebook","instagram":"instagram","tiktok":"tiktok","whatsapp":"whatsapp","gmail":"gmail","google":"google","outlook":"microsoft","microsoft":"microsoft","hotmail":"microsoft"};
  const draw=()=>{
   const query=input.value.trim();results.replaceChildren();
   if(!query){const empty=document.createElement("p");empty.className="connection-empty";empty.textContent="La connexion se fait d’abord depuis votre assistant Mon Univers. La recherche ci-dessous est le mode manuel de secours.";results.append(empty);return;}
