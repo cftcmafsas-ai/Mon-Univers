@@ -440,26 +440,50 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v1')||'dark'}catch(e){}
 (()=>{
  const client=window.supabase.createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const centralSessionBridge=new BroadcastChannel('mu-central-session-bridge-v1');
+ function requestCentralSession(){
+  return new Promise(resolve=>{
+   const nonce=crypto.randomUUID();
+   let settled=false;
+   const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);centralSessionBridge.removeEventListener('message',onMessage);resolve(value);};
+   const onMessage=event=>{const data=event.data||{};if(data.type==='MU_CENTRAL_SESSION_RESPONSE'&&data.nonce===nonce&&data.access_token&&data.refresh_token)finish({access_token:data.access_token,refresh_token:data.refresh_token});};
+   const timer=setTimeout(()=>finish(null),1800);
+   centralSessionBridge.addEventListener('message',onMessage);
+   centralSessionBridge.postMessage({type:'MU_CENTRAL_SESSION_REQUEST',nonce});
+  });
+ }
+ async function getCentralLaunchSession(){
+  let {data,error}=await client.auth.getSession();
+  if(error)throw error;
+  if(!data.session){
+   const tokens=await requestCentralSession();
+   if(tokens){
+    const restored=await client.auth.setSession(tokens);
+    if(restored.error)throw restored.error;
+    data={session:restored.data.session};
+   }
+  }
+  if(!data.session)throw new Error('La session Mon Univers est absente de cet onglet. Garde Mon Univers ouvert dans un autre onglet et reconnecte-toi si nécessaire.');
+  return data.session;
+ }
  const paths={'mon-nuage':'/home.html','ma-gestion-web':'/login.html','ma-musique':'/index.html','espace-creatif':'/index.html','go-pro':'/','guerisseur-de-lame':'/'};
  const labels={ 'mon-nuage':'Mon Nuage','ma-gestion-web':'Ma Gestion Web','ma-musique':'Ma Musique','espace-creatif':'Espace Créatif','go-pro':'GoPro','guerisseur-de-lame':'Guérisseur de l’Âme'};
  async function openApp(link,targetWindow=window){
   const app=link.dataset.centralApp||'',label=link.querySelector('h3')?.textContent||link.textContent.trim();
   try{
    let destination='';
-   const {data:sessionData,error:sessionError}=await client.auth.getSession();
-   if(sessionError)throw sessionError;
-   if(!sessionData.session)throw new Error('Votre session Mon Univers a expiré. Reconnectez-vous dans Mon Univers.');
+   const launchSession=await getCentralLaunchSession();
    if(link.dataset.naveLaunch){
     const page=link.dataset.naveLaunch==='nave-messagerie'?'messagerie.html':'navigateur.html?v=nave-electric-violet-20261130e';
     const url=new URL(page,location.href);
-    url.hash=new URLSearchParams({mu_sso_access:sessionData.session.access_token,mu_sso_refresh:sessionData.session.refresh_token}).toString();
+    url.hash=new URLSearchParams({mu_sso_access:launchSession.access_token,mu_sso_refresh:launchSession.refresh_token}).toString();
     destination=url.toString();
    }else{
     if(!app)throw new Error('Application non identifiée.');
     const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{
      method:'POST',
      headers:{'Content-Type':'text/plain'},
-     body:JSON.stringify({app,access_token:sessionData.session.access_token})
+     body:JSON.stringify({app,access_token:launchSession.access_token})
     });
     const data=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(data.error||'Le transfert sécurisé de session n’a pas été confirmé par Mon Univers.');
@@ -527,7 +551,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
    if(!sessionData.session){target.textContent='Connectez-vous à Mon Univers pour afficher les services connectés.';return;}
    const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections',{
     method:'POST',
-    headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+sessionData.session.access_token},
+    headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+launchSession.access_token},
     body:JSON.stringify({action:'list'})
    });
    const result=await response.json().catch(()=>({}));
