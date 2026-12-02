@@ -158,7 +158,7 @@ Deno.serve(async(req:Request)=>{
   }
   if(action==="facebook-pages"){
     const id=String(body.connection_id||"");
-    const {data:connection,error}=await admin.from("service_connections").select("id,provider,provider_metadata,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","facebook").eq("status","connected").maybeSingle();
+    const {data:connection,error}=await admin.from("service_connections").select("id,owner_id,provider,provider_metadata,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","facebook").eq("status","connected").maybeSingle();
     if(error||!connection)return response({error:"FACEBOOK_CONNECTION_NOT_FOUND"},404,origin);
     const credentials=await loadServiceCredentials(admin, connection);
     const pages=Array.isArray(credentials.provider_data?.pages)?credentials.provider_data.pages:[];
@@ -167,7 +167,7 @@ Deno.serve(async(req:Request)=>{
   if(action==="facebook-publish"){
     const id=String(body.connection_id||""),pageId=String(body.page_id||""),message=String(body.message||"").trim();
     if(!id||!pageId||!message||message.length>63206)return response({error:"FACEBOOK_POST_INVALID"},400,origin);
-    const {data:connection,error}=await admin.from("service_connections").select("id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","facebook").eq("status","connected").maybeSingle();
+    const {data:connection,error}=await admin.from("service_connections").select("id,owner_id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","facebook").eq("status","connected").maybeSingle();
     if(error||!connection)return response({error:"FACEBOOK_CONNECTION_NOT_FOUND"},404,origin);
     const credentials=await loadServiceCredentials(admin, connection);
     const page=(Array.isArray(credentials.provider_data?.pages)?credentials.provider_data.pages:[]).find((item:Record<string,unknown>)=>String(item.id||"")===pageId);
@@ -179,7 +179,7 @@ Deno.serve(async(req:Request)=>{
   }
   if(action==="instagram-accounts"){
     const id=String(body.connection_id||"");
-    const {data:connection,error}=await admin.from("service_connections").select("id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","instagram").eq("status","connected").maybeSingle();
+    const {data:connection,error}=await admin.from("service_connections").select("id,owner_id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","instagram").eq("status","connected").maybeSingle();
     if(error||!connection)return response({error:"INSTAGRAM_CONNECTION_NOT_FOUND"},404,origin);
     const credentials=await loadServiceCredentials(admin, connection);
     const pages=Array.isArray(credentials.provider_data?.pages)?credentials.provider_data.pages:[];
@@ -189,7 +189,7 @@ Deno.serve(async(req:Request)=>{
     const id=String(body.connection_id||""),accountId=String(body.instagram_account_id||""),imageUrl=String(body.image_url||""),caption=String(body.caption||"").trim();
     let parsedUrl:URL|null=null;try{parsedUrl=new URL(imageUrl);}catch{}
     if(!id||!accountId||!parsedUrl||parsedUrl.protocol!=="https:"||!caption||caption.length>2200)return response({error:"INSTAGRAM_POST_INVALID"},400,origin);
-    const {data:connection,error}=await admin.from("service_connections").select("id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","instagram").eq("status","connected").maybeSingle();
+    const {data:connection,error}=await admin.from("service_connections").select("id,owner_id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","instagram").eq("status","connected").maybeSingle();
     if(error||!connection)return response({error:"INSTAGRAM_CONNECTION_NOT_FOUND"},404,origin);
     const credentials=await loadServiceCredentials(admin, connection);
     const pages=Array.isArray(credentials.provider_data?.pages)?credentials.provider_data.pages:[];
@@ -206,7 +206,7 @@ Deno.serve(async(req:Request)=>{
   }
   if(action==="tiktok-videos"){
     const id=String(body.connection_id||""),limit=Math.min(Math.max(Number(body.limit)||20,1),20),cursor=String(body.cursor||"");
-    const {data:connection,error}=await admin.from("service_connections").select("id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","tiktok").eq("status","connected").maybeSingle();
+    const {data:connection,error}=await admin.from("service_connections").select("id,owner_id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","tiktok").eq("status","connected").maybeSingle();
     if(error||!connection)return response({error:"TIKTOK_CONNECTION_NOT_FOUND"},404,origin);
     const credentials=await loadServiceCredentials(admin, connection);
     if(!credentials.access_token)return response({error:"TIKTOK_TOKEN_MISSING"},409,origin);
@@ -222,7 +222,7 @@ Deno.serve(async(req:Request)=>{
     let parsedUrl:URL|null=null;try{parsedUrl=new URL(videoUrl);}catch{}
     const allowedPrivacy=new Set(["PUBLIC_TO_EVERYONE","MUTUAL_FOLLOW_FRIENDS","FOLLOWER_OF_CREATOR","SELF_ONLY"]);
     if(!id||!parsedUrl||parsedUrl.protocol!=="https:"||!title||title.length>150||!allowedPrivacy.has(privacy))return response({error:"TIKTOK_POST_INVALID"},400,origin);
-    const {data:connection,error}=await admin.from("service_connections").select("id,encrypted_credentials,status,scopes").eq("id",id).eq("owner_id",user.id).eq("provider","tiktok").eq("status","connected").maybeSingle();
+    const {data:connection,error}=await admin.from("service_connections").select("id,owner_id,encrypted_credentials,status,scopes").eq("id",id).eq("owner_id",user.id).eq("provider","tiktok").eq("status","connected").maybeSingle();
     if(error||!connection)return response({error:"TIKTOK_CONNECTION_NOT_FOUND"},404,origin);
     if(!Array.isArray(connection.scopes)||!connection.scopes.includes("video.publish"))return response({error:"TIKTOK_PUBLISH_SCOPE_MISSING"},403,origin);
     const credentials=await loadServiceCredentials(admin, connection);
