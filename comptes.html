@@ -696,15 +696,24 @@ async function loadCentralConnections(){
   }
  }catch(error){target.textContent=error.message||"Impossible de charger les connexions centrales.";}
 }
-window.addEventListener("message",event=>{
- const allowedOrigins=["https://mon-univers.rodolphetorrestirado.com","https://www.mon-univers.rodolphetorrestirado.com"];
- if(!allowedOrigins.includes(event.origin)||event.data?.type!=="MON_UNIVERS_OAUTH_COMPLETE")return;
- if(event.data.ok){
-  message("Connexion "+(event.data.account_label||"du service")+" établie dans Mon Univers.");
-  loadCentralConnections();
- }else{
-  message(event.data.error||"La connexion a été interrompue. Mon Univers est resté ouvert.",true);
- }
+window.addEventListener("message",async event=>{
+ const allowedOrigins=["https://mon-univers.rodolphetorrestirado.com"];
+ if(!allowedOrigins.includes(event.origin)||event.data?.type!=="MON_UNIVERS_OAUTH_RETURN")return;
+ const payload=event.data||{};
+ if(payload.error){message(payload.error,true);return;}
+ if(!payload.code||!payload.state||!session?.access_token){message("Le retour du fournisseur est incomplet ou la session centrale a expiré. Recommencez depuis Mon Univers.",true);return;}
+ try{
+  message("Finalisation de l’autorisation dans Mon Univers…");
+  const response=await fetch("https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections",{
+   method:"POST",
+   headers:{apikey:"sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM",Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
+   body:JSON.stringify({action:"complete",code:payload.code,state:payload.state})
+  });
+  const result=await response.json();
+  if(!response.ok||!result.connected)throw new Error(result.error||"La connexion n’a pas pu être finalisée.");
+  message("Connexion "+(result.account_label||result.provider)+" enregistrée dans Mon Univers.");
+  await loadCentralConnections();
+ }catch(error){message(error.message||"La finalisation de la connexion a échoué.",true);}
 });
 function providerPermissionSlug(provider,custom=false){const slug=String(provider||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return custom?'service-'+slug:slug;}
 const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)));
