@@ -262,12 +262,47 @@ async function runBuiltinJobMutation(
   return { ok: false, result: { ok: false, error: "Action d'automatisation inconnue." } };
 }
 
-async function callAiTool(supabaseUrl: string, anonKey: string, bearer: string, toolName: string, params: JsonObject): Promise<{ ok: boolean; result: JsonObject }> {
+async function checkAssistantPermission(userId: string, appSlug: string, permission: string): Promise<boolean> {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceRoleKey || !appSlug) return false;
+  const serviceClient = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await serviceClient.from("ai_app_permissions")
+    .select("enabled, can_read, can_create, can_update, can_delete, can_send, can_publish")
+    .eq("owner_id", userId).eq("app_slug", appSlug).maybeSingle();
+  if (error || !data || data.enabled !== true) return false;
+  return data[permission] === true;
+}
+
+
+async function transitionPendingAction(pendingId: string, ownerId: string, expectedStatus: string, nextStatus: string, resolvedAt: string | null = null): Promise<{ ok: boolean; error?: unknown }> {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL"), serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceRoleKey) return { ok: false, error: "Configuration serveur indisponible." };
+  const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await admin.from("ai_pending_actions").update({ status: nextStatus, resolved_at: resolvedAt })
+    .eq("id", pendingId).eq("owner_id", ownerId).eq("status", expectedStatus).select("id").maybeSingle();
+  return { ok: !error && !!data, error };
+}
+function permissionForTool(toolName: string, risk: unknown): string {
+  if (["list_accessible_apps", "get_apps_overview", "list_saved_accounts", "list_ai_jobs", "list_ai_job_runs"].includes(toolName)) return "can_read";
+  if (toolName === "create_ai_job") return "can_create";
+  if (toolName === "update_ai_job") return "can_update";
+  if (toolName === "delete_ai_job") return "can_delete";
+  const name = toolName.toLowerCase();
+  if (name.includes("send")) return "can_send";
+  if (name.includes("publish")) return "can_publish";
+  if (risk === "delete" || name.startsWith("delete_")) return "can_delete";
+  if (name.startsWith("create_") || name.startsWith("upload_")) return "can_create";
+  if (risk === "read" || name.startsWith("list_") || name.startsWith("get_") || name.startsWith("download_")) return "can_read";
+  return "can_update";
+}
+
+async function callAiTool(supabaseUrl: string, anonKey: string, bearer: string, toolName: string, params: JsonObject, confirmationId?: string): Promise<{ ok: boolean; result: JsonObject }> {
   try {
     const response = await fetch(supabaseUrl + "/functions/v1/ai-tools", {
       method: "POST",
       headers: { Authorization: bearer, apikey: anonKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ tool_name: toolName, params })
+      body: JSON.stringify({ tool_name: toolName, params, ...(confirmationId ? { confirmation_id: confirmationId } : {}) })
     });
     const parsed: unknown = await response.json();
     const result: JsonObject = isObject(parsed) ? parsed : { ok: false, error: "Réponse d'outil invalide." };
@@ -330,11 +365,8 @@ Deno.serve(async (req: Request) => {
     if (conversation.app_slug !== appSlug) return reply(req, 403, { ok: false, error: "Cette action appartient à un autre contexte applicatif." });
 
     if (action === "cancel") {
-      const { data: cancelled, error } = await userClient.from("ai_pending_actions")
-        .update({ status: "cancelled", resolved_at: new Date().toISOString() })
-        .eq("id", pendingId).eq("owner_id", user.id).eq("status", "pending").select("id").maybeSingle();
-      if (error) return reply(req, 500, { ok: false, error: "Impossible d'annuler cette action." });
-      if (!cancelled) return reply(req, 409, { ok: false, error: "Cette action a déjà été traitée." });
+      const cancelled = await transitionPendingAction(pendingId, user.id, "pending", "cancelled", new Date().toISOString());
+      if (!cancelled.ok) return reply(req, 409, { ok: false, error: "Cette action a déjà été traitée ou ne peut pas être annulée." });
       return reply(req, 200, { ok: true, pending_action_id: pendingId, status: "cancelled" });
     }
 
@@ -348,30 +380,29 @@ Deno.serve(async (req: Request) => {
     }
 
     // Réservation atomique : une seule requête peut faire passer pending à confirmed.
-    const { data: claimed, error: claimError } = await userClient.from("ai_pending_actions")
-      .update({ status: "confirmed" })
-      .eq("id", pendingId).eq("owner_id", user.id).eq("status", "pending").select("id").maybeSingle();
-    if (claimError) return reply(req, 500, { ok: false, error: "Impossible de réserver cette confirmation." });
-    if (!claimed) return reply(req, 409, { ok: false, error: "Cette action a déjà été confirmée ou annulée." });
+    const claimed = await transitionPendingAction(pendingId, user.id, "pending", "confirmed");
+    if (!claimed.ok) return reply(req, 409, { ok: false, error: "Cette action a déjà été confirmée ou annulée." });
 
     const params: JsonObject = isObject(pending.params) ? { ...pending.params } : {};
     const pendingTool = String(pending.tool_name);
+    const pendingAppSlug = typeof params.app_slug === "string" ? params.app_slug : appSlug;
+    const pendingPermission = permissionForTool(pendingTool, toolDefinition.risk);
+    if (!await checkAssistantPermission(user.id, pendingAppSlug, pendingPermission)) {
+      return reply(req, 403, { ok: false, error: "L'autorisation de l'assistant a été retirée ou n'est pas activée. L'action n'a pas été exécutée." });
+    }
     let execution: { ok: boolean; result: JsonObject };
     if (["create_ai_job", "update_ai_job", "delete_ai_job"].includes(pendingTool)) {
       execution = await runBuiltinJobMutation(pendingTool, params, userClient, user, accessibleApps);
     } else {
-      params.app_slug = appSlug;
-      execution = await callAiTool(supabaseUrl, anonKey, bearer, pendingTool, params);
+      params.app_slug = pendingAppSlug;
+      execution = await callAiTool(supabaseUrl, anonKey, bearer, pendingTool, params, pendingId);
     }
     if (!execution.ok) {
-      await userClient.from("ai_pending_actions").update({ status: "pending", resolved_at: null })
-        .eq("id", pendingId).eq("owner_id", user.id).eq("status", "confirmed");
+      await transitionPendingAction(pendingId, user.id, "confirmed", "pending");
       return reply(req, 502, { ok: false, error: "L'outil n'a pas pu exécuter l'action. Elle est remise en attente.", pending_action_id: pendingId, tool_result: execution.result });
     }
-    const { error: resolvedError } = await userClient.from("ai_pending_actions")
-      .update({ status: "confirmed", resolved_at: new Date().toISOString() })
-      .eq("id", pendingId).eq("owner_id", user.id).eq("status", "confirmed");
-    if (resolvedError) console.error("ai-chat: action exécutée mais horodatage de résolution impossible", resolvedError);
+    const resolved = await transitionPendingAction(pendingId, user.id, "confirmed", "confirmed", new Date().toISOString());
+    if (!resolved.ok) console.error("ai-chat: action exécutée mais horodatage de résolution impossible", resolved.error);
     return reply(req, 200, { ok: true, pending_action_id: pendingId, status: "confirmed", tool_name: pending.tool_name, result: execution.result });
   }
 
@@ -462,8 +493,14 @@ Deno.serve(async (req: Request) => {
       if (appSlug !== "mon-univers" && !["create_ai_job", "update_ai_job", "delete_ai_job"].includes(toolName)) args.app_slug = appSlug;
       const toolDefinition = (manifest.tools as unknown[]).find((item) => isObject(item) && item.name === toolName);
       let toolResult: JsonObject;
+      const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
+      const requiredPermission = isObject(toolDefinition) ? permissionForTool(toolName, toolDefinition.risk) : "can_read";
+      const permissionOk = ["list_accessible_apps"].includes(toolName) ||
+        await checkAssistantPermission(user.id, targetAppSlug, requiredPermission);
       if (!isObject(toolDefinition)) {
         toolResult = { ok: false, error: "Outil absent du manifeste autorisé." };
+      } else if (!permissionOk) {
+        toolResult = { ok: false, error: "L'assistant n'a pas reçu cette autorisation dans Mon Univers. Vous pouvez l'activer dans les réglages de votre assistant." };
       } else if (["list_accessible_apps", "get_apps_overview", "list_ai_jobs", "list_ai_job_runs", "list_saved_accounts"].includes(toolName)) {
         if (appSlug !== "mon-univers") {
           toolResult = { ok: false, error: "La vue globale est disponible dans le contexte Général de Mon Univers." };
