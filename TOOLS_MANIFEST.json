@@ -387,6 +387,20 @@
       },
       "permission": "viewer+",
       "risk": "read"
+    },
+    {
+      "name": "publish_tiktok_video_url",
+      "description": "Demande à TikTok de publier une vidéo accessible par URL HTTPS depuis le compte connecté. La confidentialité est privée par défaut ; le niveau demandé est soumis aux options autorisées par TikTok. La publication nécessite une confirmation.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "publish_tiktok_video_url",
+      "params": {
+        "connection_id": "string",
+        "video_url": "string",
+        "title": "string",
+        "privacy_level": "string?"
+      },
+      "permission": "user+",
+      "risk": "write"
     }
   ],
   "access_levels": {
