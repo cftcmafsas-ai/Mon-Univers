@@ -413,7 +413,33 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 
 .page-shell{max-width:1180px;margin:0 auto;padding:28px 22px 60px}.page-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.page-top a{display:inline-flex;align-items:center;gap:9px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:11px 16px;color:var(--text);background:var(--surface)}.page-top small{display:block;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.page-top h1{margin:5px 0 0;font-size:clamp(25px,4vw,38px)}.page-intro{color:var(--muted);margin:0 0 24px}.page-shell #applications,.page-shell #comptes{margin-top:0!important}.page-shell .apps,.page-shell .account-grid{margin-top:18px}
 .mu-page-brand{display:flex;align-items:center;gap:12px;min-width:0}.mu-page-brand>div{min-width:0}.mu-page-logo{width:42px;height:42px;flex:none;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(65,111,190,.28))}
-</style></head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Mes comptes personnels</h1></div></div><a href="index.html">← Retour à Mon Univers</a></header><p class="page-intro">Retrouvez les accès à vos espaces personnels. Les quatre applications raccordées s’ouvrent avec une session sécurisée délivrée par Mon Univers.</p><section class="panel" id="comptes" style="margin-top:18px">
+</style>
+<style>
+#account-vault{margin-top:22px;border:1px solid rgba(104,220,255,.28);border-radius:22px;padding:22px;background:linear-gradient(145deg,rgba(16,35,69,.9),rgba(7,17,39,.94));box-shadow:0 18px 48px #0005}
+#account-vault h2,#account-vault h3{color:#eff8ff;margin:0 0 8px}
+#account-vault p{color:#a9bfdf;margin:0 0 14px;font-size:13px}
+.vault-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vault-field{display:grid;gap:6px;color:#c5d8f4;font-size:12px;font-weight:700}
+.vault-field input,.vault-field select,.vault-field textarea{width:100%;padding:11px 12px;border:1px solid rgba(116,179,255,.3);border-radius:11px;background:rgba(3,12,29,.82);color:#f3f8ff;font:inherit;min-width:0}
+.vault-field textarea{min-height:74px;resize:vertical}
+.vault-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.vault-btn{border:1px solid rgba(105,216,255,.3);border-radius:11px;padding:10px 14px;background:linear-gradient(100deg,#168eb9,#6958c7);color:white;font-weight:750;cursor:pointer}
+.vault-btn.secondary{background:rgba(18,36,68,.85);color:#c8eaff}
+.vault-btn.danger{background:rgba(132,39,83,.55);border-color:#e27cae}
+.vault-btn:disabled{opacity:.55;cursor:wait}
+.vault-message{margin-top:12px;padding:11px 13px;border:1px solid rgba(99,191,255,.22);border-radius:12px;background:rgba(24,75,111,.18);color:#bfeaff;font-size:12px}
+.vault-message.error{border-color:#d978a5;background:rgba(122,37,77,.18);color:#ffd0e3}
+.vault-list{display:grid;gap:9px;margin-top:16px}
+.vault-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid rgba(115,172,244,.2);border-radius:13px;background:rgba(5,15,34,.72)}
+.vault-item strong{display:block;color:#f1f7ff;font-size:14px}.vault-item small{display:block;color:#9eb5d5;font-size:12px;margin-top:3px}
+.vault-item-actions{display:flex;gap:6px;flex-wrap:wrap}
+.vault-item-actions button{border:1px solid #6aa9d966;border-radius:9px;padding:7px 9px;background:#122d4e;color:#d9f3ff;font-size:11px;font-weight:700}
+#vault-editor{margin-top:17px;padding-top:17px;border-top:1px solid rgba(125,179,255,.2)}
+#vault-editor[hidden],#vault-unlock[hidden],#vault-setup[hidden],#vault-content[hidden]{display:none}
+.vault-security{font-size:12px;color:#b5c9e6;background:rgba(94,74,148,.15);border:1px solid rgba(157,130,255,.22);border-radius:12px;padding:12px;margin-top:14px}
+@media(max-width:620px){.vault-grid{grid-template-columns:1fr}.vault-item{align-items:flex-start;flex-direction:column}#account-vault{padding:17px}}
+</style>
+</head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Mes comptes personnels</h1></div></div><a href="index.html">← Retour à Mon Univers</a></header><p class="page-intro">Retrouvez les accès à vos espaces personnels. Les quatre applications raccordées s’ouvrent avec une session sécurisée délivrée par Mon Univers.</p><section class="panel" id="comptes" style="margin-top:18px">
   <h2>Mes comptes personnels</h2><p>Vos comptes administrateur pour chacun de vos sites. Ils restent regroupés ici, sans créer un deuxième compte : Mon Univers reste le point central de connexion.</p>
   <div class="access-row"><div class="access-icon animated-mark">♙</div><div><strong>Administrateur principal</strong><span>Identité administrateur de référence</span><div class="admin-email">rodolphetorres@outlook.fr</div></div></div>
   <div class="account-grid">
@@ -426,6 +452,45 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
   </div>
   <div class="notice">Les mots de passe ne seront pas affichés ni stockés dans cette page. Les liens ouvrent les adresses officielles. Le passage automatique de session doit encore être validé pour chaque application.</div>
 </section>
+
+ <section id="account-vault" aria-labelledby="vault-title">
+  <h2 id="vault-title">Coffre-fort central de vos comptes</h2>
+  <p>Enregistrez ici vos comptes personnels et professionnels : réseaux sociaux, messageries et autres services. Vous pourrez les modifier ou les supprimer à tout moment.</p>
+  <div id="vault-setup" hidden>
+   <h3>Créer le mot de passe principal de votre coffre</h3>
+   <p>Ce mot de passe est différent de celui de Mon Univers. L'assistant peut vous proposer un mot de passe robuste généré directement sur votre appareil.</p>
+   <div class="vault-grid">
+    <label class="vault-field">Mot de passe principal<input id="vault-new-password" type="password" minlength="14" autocomplete="new-password" placeholder="14 caractères minimum"></label>
+    <label class="vault-field">Confirmer le mot de passe<input id="vault-confirm-password" type="password" minlength="14" autocomplete="new-password" placeholder="Confirmez le mot de passe"></label>
+   </div>
+   <div class="vault-actions"><button class="vault-btn secondary" id="vault-generate" type="button">Proposer un mot de passe robuste</button><button class="vault-btn" id="vault-create" type="button">Créer mon coffre-fort</button></div>
+   <div class="vault-security">Le mot de passe principal n'est jamais envoyé à Mon Univers ni à l'IA. Les identifiants sont chiffrés sur votre appareil avant leur enregistrement. Si vous perdez ce mot de passe, les données chiffrées ne pourront pas être récupérées.</div>
+  </div>
+  <div id="vault-unlock" hidden>
+   <h3>Déverrouiller votre coffre-fort</h3>
+   <p>Saisissez le mot de passe principal pour consulter et gérer vos comptes.</p>
+   <div class="vault-grid"><label class="vault-field">Mot de passe principal<input id="vault-unlock-password" type="password" autocomplete="current-password"></label></div>
+   <div class="vault-actions"><button class="vault-btn" id="vault-unlock-button" type="button">Déverrouiller</button></div>
+  </div>
+  <div id="vault-content" hidden>
+   <div class="vault-actions"><button class="vault-btn" id="vault-add" type="button">＋ Ajouter un compte</button><button class="vault-btn secondary" id="vault-lock" type="button">Verrouiller le coffre</button></div>
+   <div id="vault-list" class="vault-list" aria-live="polite"></div>
+   <div id="vault-editor" hidden>
+    <h3 id="vault-editor-title">Ajouter un compte</h3>
+    <div class="vault-grid">
+     <label class="vault-field">Service<select id="vault-provider"><option value="WhatsApp">WhatsApp</option><option value="Facebook">Facebook</option><option value="Instagram">Instagram</option><option value="TikTok">TikTok</option><option value="Google">Google</option><option value="Microsoft">Microsoft</option><option value="Yahoo">Yahoo</option><option value="Autre">Autre service</option></select></label>
+     <label class="vault-field">Nom du compte<input id="vault-label" maxlength="100" placeholder="Ex. Instagram personnel" required></label>
+     <label class="vault-field">Identifiant / adresse e-mail<input id="vault-username" maxlength="240" autocomplete="off"></label>
+     <label class="vault-field">Mot de passe du service<input id="vault-secret" type="password" maxlength="2000" autocomplete="new-password"></label>
+     <label class="vault-field">Adresse du service<input id="vault-website" type="url" maxlength="500" placeholder="https://..."></label>
+     <label class="vault-field">Notes<textarea id="vault-notes" maxlength="3000" placeholder="Informations utiles (facultatif)"></textarea></label>
+    </div>
+    <div class="vault-actions"><button class="vault-btn" id="vault-save" type="button">Enregistrer le compte</button><button class="vault-btn secondary" id="vault-cancel" type="button">Annuler</button></div>
+   </div>
+  </div>
+  <div id="vault-feedback" class="vault-message" role="status" aria-live="polite" hidden></div>
+  <div class="vault-security">L'IA de Mon Univers pourra connaître les services enregistrés et utiliser les connexions officiellement autorisées. Elle ne recevra jamais votre mot de passe principal ni les mots de passe personnels en clair. Les accès automatiques aux plateformes seront raccordés via leurs autorisations officielles, service par service.</div>
+ </section>
 <div id="account-sso-status" class="notice" role="status" aria-live="polite" hidden style="margin-top:16px"></div>
 </main><script>try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v1')||'dark'}catch(e){}</script><script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
