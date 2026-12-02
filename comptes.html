@@ -768,7 +768,7 @@ async function handleOAuthReturn(payload){
    body:JSON.stringify({action:"complete",code:payload.code,state:payload.state})
   });
   const result=await response.json();
-  if(!response.ok||!result.connected)throw new Error(result.error||"La connexion n’a pas pu être finalisée.");
+  if(!response.ok||!result.connected)throw new Error(result.code==="WHATSAPP_BUSINESS_ACCOUNT_NOT_FOUND"?"Le compte Meta est autorisé, mais aucun compte WhatsApp Business n’est rattaché à ce profil. WhatsApp personnel ne peut pas être relié par cette API.":result.error||"La connexion n’a pas pu être finalisée.");
   message("Connexion "+(result.account_label||result.provider)+" enregistrée dans Mon Univers.");
   await loadCentralConnections();
  }catch(error){message(error.message||"La finalisation de la connexion a échoué.",true);}
