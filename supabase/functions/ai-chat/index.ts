@@ -344,6 +344,23 @@ async function transitionPendingAction(pendingId: string, ownerId: string, expec
     .eq("id", pendingId).eq("owner_id", ownerId).eq("status", expectedStatus).select("id").maybeSingle();
   return { ok: !error && !!data, error };
 }
+function permissionAppForTool(toolName: string, args: JsonObject, defaultAppSlug: string): string {
+  const fixed: Record<string,string> = {
+    list_mail_accounts: "nave-messagerie", list_mail_messages: "nave-messagerie", send_mail: "nave-messagerie",
+    list_facebook_pages: "facebook", publish_facebook_post: "facebook",
+    list_instagram_accounts: "instagram", publish_instagram_image: "instagram",
+    list_tiktok_videos: "tiktok"
+  };
+  if (fixed[toolName]) return fixed[toolName];
+  if (toolName === "request_service_connection") {
+    const provider = String(args.provider || "").toLowerCase().trim();
+    if (["gmail","google"].includes(provider)) return "gmail";
+    if (["outlook","hotmail","microsoft"].includes(provider)) return "microsoft";
+    if (["facebook","instagram","tiktok"].includes(provider)) return provider;
+  }
+  return defaultAppSlug;
+}
+
 function permissionForTool(toolName: string, risk: unknown): string {
   if (toolName === "remember_workflow") return "can_update";
   if (["list_accessible_apps", "get_apps_overview", "list_saved_accounts", "list_ai_jobs", "list_ai_job_runs", "list_service_connections"].includes(toolName)) return "can_read";
@@ -536,7 +553,8 @@ Deno.serve(async (req: Request) => {
     const pendingTool = String(pending.tool_name);
     const pendingAppSlug = typeof params.app_slug === "string" ? params.app_slug : appSlug;
     const pendingPermission = permissionForTool(pendingTool, toolDefinition.risk);
-    const pendingPermissionState = await checkAssistantPermission(user.id, pendingAppSlug, pendingPermission);
+    const pendingPermissionAppSlug = permissionAppForTool(pendingTool, params, pendingAppSlug);
+    const pendingPermissionState = await checkAssistantPermission(user.id, pendingPermissionAppSlug, pendingPermission);
     if (!pendingPermissionState.allowed) {
       return reply(req, 403, { ok: false, error: "L'autorisation de l'assistant a été retirée ou n'est pas activée. L'action n'a pas été exécutée." });
     }
@@ -652,12 +670,13 @@ Deno.serve(async (req: Request) => {
       const toolDefinition = (manifest.tools as unknown[]).find((item) => isObject(item) && item.name === toolName);
       let toolResult: JsonObject;
       const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
+      const permissionAppSlug = permissionAppForTool(toolName, args, targetAppSlug);
       const requiredPermission = isObject(toolDefinition) ? permissionForTool(toolName, toolDefinition.risk) : "can_read";
       const permissionState = ["list_accessible_apps"].includes(toolName) ||
         (toolName === "list_saved_accounts" && appSlug === "mon-univers") ||
         toolName === "remember_workflow"
         ? { allowed: true, requireConfirmation: false }
-        : await checkAssistantPermission(user.id, targetAppSlug, requiredPermission);
+        : await checkAssistantPermission(user.id, permissionAppSlug, requiredPermission);
       const permissionOk = permissionState.allowed;
       if (!isObject(toolDefinition)) {
         toolResult = { ok: false, error: "Outil absent du manifeste autorisé." };
@@ -686,7 +705,7 @@ Deno.serve(async (req: Request) => {
         if (connectionList.ok) toolsUsed.push(toolName);
       } else if (toolDefinition.risk === "write" || toolDefinition.risk === "delete") {
         args.app_slug = targetAppSlug;
-        if (!permissionState.requireConfirmation) {
+        if (!permissionState.requireConfirmation && toolName !== "send_mail") {
           const execution = ["create_ai_job", "update_ai_job", "delete_ai_job"].includes(toolName)
             ? await runBuiltinJobMutation(toolName, args, userClient, user, accessibleApps)
             : toolName === "send_mail"
