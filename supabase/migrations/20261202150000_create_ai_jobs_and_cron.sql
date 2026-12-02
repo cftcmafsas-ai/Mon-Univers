@@ -75,8 +75,7 @@ begin
       using (
         owner_id = (select auth.uid())
         and exists (
-          select 1
-          from public.app_access aa
+          select 1 from public.app_access aa
           where aa.user_id = (select auth.uid())
             and aa.app_id = ai_jobs.app_id
         )
@@ -84,10 +83,9 @@ begin
       with check (
         owner_id = (select auth.uid())
         and exists (
-          select 1
-          from public.app_access aa
+          select 1 from public.app_access aa
           where aa.user_id = (select auth.uid())
-            and aa.app_id = ai_job_runs.app_id
+            and aa.app_id = ai_jobs.app_id
         )
       );
   end if;
@@ -102,11 +100,9 @@ begin
       using (
         owner_id = (select auth.uid())
         and exists (
-          select 1
-          from public.app_access aa
-          join public.managed_apps ma on ma.id = aa.app_id
+          select 1 from public.app_access aa
           where aa.user_id = (select auth.uid())
-            and ma.slug = app_slug
+            and aa.app_id = ai_job_runs.app_id
         )
       );
   end if;
