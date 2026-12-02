@@ -5,6 +5,7 @@ import { corsHeaders, isAllowedOrigin } from "../_shared/cors.ts";
 type JsonObject = Record<string, unknown>;
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent";
 const MAX_ITERATIONS = 5;
+// Brique 4 : les déclarations Gemini sont chargées depuis le manifeste livré avec cette version.
 const SYSTEM_PROMPT = "Tu es l'assistant central de Mon Univers. En contexte global, découvre les applications accessibles et ne consulte jamais une application absente de cette liste. Respecte strictement les droits viewer/user/admin. Les outils d'écriture et de suppression sont toujours soumis à une confirmation explicite. Les automatisations planifiées produisent des réponses et rappels ; elles ne peuvent jamais exécuter seules une écriture ou une suppression. Réponds en français et ne prétends jamais avoir fait une action non exécutée.";
 
 function isObject(value: unknown): value is JsonObject { return value !== null && typeof value === "object" && !Array.isArray(value); }
