@@ -288,6 +288,48 @@ if(action==="oauth-start"){
    await admin.from("mail_connections").update({encrypted_credentials:await encrypt(creds),access_token_expires_at:creds.expires_at?new Date(Number(creds.expires_at)).toISOString():null,updated_at:new Date().toISOString()}).eq("id",id).eq("owner_id",user.id);
    return json({sent:true,account_id:id},200,origin);
   }
+  if(action==="preview-spam-cleanup"||action==="clean-spam"){
+   const connectionId=String(body.connection_id||"");
+   let connectionQuery=admin.from("mail_connections").select("id,provider,account_email,encrypted_credentials,connection_status").eq("owner_id",user.id).eq("connection_status","connected");
+   if(connectionId)connectionQuery=connectionQuery.eq("id",connectionId);
+   const {data:connections,error:connectionError}=await connectionQuery;
+   if(connectionError)throw connectionError;
+   const supported=(connections||[]).filter((x:any)=>["gmail","microsoft"].includes(x.provider));
+   const candidates:any[]=[],preserved:any[]=[];
+   for(const connection of supported){
+    const {data:rows,error:rowsError}=await admin.from("mail_messages").select("id,provider_message_id,folder_name,folder_ids,provider_labels,subject,from_name,from_email,received_at").eq("owner_id",user.id).eq("connection_id",connection.id).order("received_at",{ascending:false}).limit(1000);
+    if(rowsError)throw rowsError;
+    for(const message of rows||[]){
+     const folder=[message.folder_name,...(message.folder_ids||[]),...(message.provider_labels||[])].join(" ").toLowerCase();
+     if(!/(spam|junk|bulk|indésirable|courrier indésirable)/i.test(folder))continue;
+     const email=String(message.from_email||"").toLowerCase(),domain=email.split("@").pop()||"";
+     const trustedDomains=["facebookmail.com","facebook.com","instagram.com","mail.instagram.com","tiktok.com","microsoft.com","accountprotection.microsoft.com","google.com","accounts.google.com","yahoo.com","apple.com","github.com","cloudflare.com","supabase.com","openai.com"];
+     const subject=String(message.subject||"").toLowerCase();
+     const accountNotice=/(confirm|verification|verify|activation|security code|one.time|password reset|welcome|inscription|confirmer|vérification|vérifier|code de sécurité|activation|réinitialisation|création de compte)/i.test(subject);
+     const keep=trustedDomains.some(d=>domain===d||domain.endsWith("."+d))||accountNotice;
+     const item={id:message.id,provider_message_id:message.provider_message_id,connection_id:connection.id,provider:connection.provider,account_email:connection.account_email,from_email:message.from_email,subject:message.subject,folder_name:message.folder_name,received_at:message.received_at,reason:keep?"Message potentiellement lié à une inscription, une vérification ou un service connu":"Courrier indésirable sans correspondance reconnue"};
+     (keep?preserved:candidates).push(item);
+    }
+   }
+   if(action==="preview-spam-cleanup")return json({preview:true,candidates:candidates.slice(0,200),candidate_count:candidates.length,preserved_count:preserved.length,unsupported_connections:(connections||[]).filter((x:any)=>!["gmail","microsoft"].includes(x.provider)).map((x:any)=>({provider:x.provider,email:x.account_email}))},200,origin);
+   const results:any[]=[];
+   const byConnection=new Map<string,any[]>();
+   for(const item of candidates){if(!byConnection.has(item.connection_id))byConnection.set(item.connection_id,[]);byConnection.get(item.connection_id)!.push(item);}
+   for(const [id,items] of byConnection){
+    const connection=supported.find((x:any)=>x.id===id);if(!connection)continue;
+    let creds=await decrypt(connection.encrypted_credentials);if(!creds.access_token||Number(creds.expires_at||0)<Date.now()+60000)creds=await refreshToken(connection.provider,creds);
+    for(const item of items){
+     let response:Response;
+     if(connection.provider==="gmail")response=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/"+encodeURIComponent(item.provider_message_id)+"/trash",{method:"POST",headers:{Authorization:"Bearer "+creds.access_token}});
+     else response=await fetch("https://graph.microsoft.com/v1.0/me/messages/"+encodeURIComponent(item.provider_message_id)+"/move",{method:"POST",headers:{Authorization:"Bearer "+creds.access_token,"Content-Type":"application/json"},body:JSON.stringify({destinationId:"deleteditems"})});
+     if(!response.ok){results.push({id:item.id,deleted:false,error:"MOVE_TO_TRASH_FAILED"});continue;}
+     await admin.from("mail_messages").update({folder_name:"Corbeille",folder_ids:["TRASH"],provider_labels:["TRASH"],updated_at:new Date().toISOString()}).eq("id",item.id).eq("owner_id",user.id);
+     results.push({id:item.id,deleted:true});
+    }
+    await admin.from("mail_connections").update({encrypted_credentials:await encrypt(creds),access_token_expires_at:creds.expires_at?new Date(Number(creds.expires_at)).toISOString():null,updated_at:new Date().toISOString()}).eq("id",id).eq("owner_id",user.id);
+   }
+   return json({cleaned:true,deleted_count:results.filter(x=>x.deleted).length,failed_count:results.filter(x=>!x.deleted).length,preserved_count:preserved.length,results:results.slice(0,200)},200,origin);
+  }
   if(action==="list-attachments"){
    const messageId=String(body.message_id||"");
    const limit=Math.min(Math.max(Number(body.limit)||100,1),200);
