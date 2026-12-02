@@ -568,15 +568,15 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
  <aside class="control-rail">
   <div class="rail-brand"><span>Interface de pilotage / 01</span><strong>MON UNIVERS</strong></div>
   <div>
-   <div class="rail-group-label">Pilotage</div><nav class="rail-links" aria-label="Pilotage">
-    <a class="active" href="#cockpit"><span>⌘</span>Vue générale</a><a href="applications.html"><span>▦</span>Mes applications</a><a href="assistant.html"><span>✦</span>Intelligence artificielle</a>
-   </nav>
-   <div class="rail-group-label">Entreprise</div><nav class="rail-links" aria-label="Entreprise">
-    <a href="entreprises.html"><span>⌂</span>Entreprise</a><a href="employes.html"><span>♙</span>Équipe et employés</a>
-   </nav>
-   <div class="rail-group-label">Paramètres</div><nav class="rail-links" aria-label="Paramètres">
-    <a href="settings.html"><span>⚙</span>Paramètres</a>
-   </nav>
+   <div class="rail-group-label" data-menu-label="pilotage">Pilotage</div><nav class="rail-links" aria-label="Pilotage" data-menu-group="pilotage">
+     <a class="active" href="#cockpit" data-main-menu="overview"><span>⌘</span>Vue générale</a><a href="applications.html" data-main-menu="apps"><span>▦</span>Mes applications</a><a href="assistant.html" data-main-menu="assistant"><span>✦</span>Intelligence artificielle</a>
+    </nav>
+    <div class="rail-group-label" data-menu-label="entreprise">Entreprise</div><nav class="rail-links" aria-label="Entreprise" data-menu-group="entreprise">
+     <a href="entreprises.html" data-main-menu="company"><span>⌂</span>Entreprise</a><a href="employes.html" data-main-menu="team"><span>♙</span>Équipe et employés</a>
+    </nav>
+    <div class="rail-group-label" data-menu-label="parametres">Paramètres</div><nav class="rail-links" aria-label="Paramètres" data-menu-group="parametres">
+     <a href="settings.html" data-main-menu="settings"><span>⚙</span>Paramètres</a>
+    </nav>
   </div>
  </aside>
  <div class="control-main">
@@ -585,6 +585,17 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
    <div class="command-actions"><button class="cockpit-btn secondary" id="focus-toggle" type="button">Mode concentré</button><button class="cockpit-btn secondary" id="bubble-editor-toggle" type="button" aria-expanded="false">＋ Choisir mes bulles</button><button class="cockpit-btn" id="customize-toggle" type="button">✧ Personnaliser</button></div>
   </div>
   <div id="bubble-editor" class="bubble-editor" hidden>
+    <h3>Personnaliser le menu général</h3>
+    <p>Les accès essentiels restent disponibles. Choisissez les rubriques secondaires que vous souhaitez afficher.</p>
+    <div class="bubble-options" aria-label="Rubriques du menu général">
+     <label><input type="checkbox" data-menu-choice="overview" checked disabled> Vue générale (indispensable)</label>
+     <label><input type="checkbox" data-menu-choice="apps" checked> Mes applications</label>
+     <label><input type="checkbox" data-menu-choice="assistant" checked> Intelligence artificielle</label>
+     <label><input type="checkbox" data-menu-choice="company" checked> Entreprise</label>
+     <label><input type="checkbox" data-menu-choice="team" checked> Équipe et employés</label>
+     <label><input type="checkbox" data-menu-choice="settings" checked disabled> Paramètres (indispensable)</label>
+    </div>
+    <div class="bubble-editor-divider"></div>
     <h3>Organiser ma vue générale</h3>
     <p>Choisissez les panneaux à afficher dans votre interface de pilotage. Vous pourrez aussi les déplacer pour définir leur ordre.</p>
     <div class="bubble-options" aria-label="Panneaux du tableau de bord">
@@ -670,6 +681,29 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
    save();apply();syncWidgetChoices();
   }));
   syncWidgetChoices();
+ const menuPrefs={hidden:[]};
+ const applyMainMenu=()=>{
+  document.querySelectorAll('[data-main-menu]').forEach(link=>{link.hidden=menuPrefs.hidden.includes(link.dataset.mainMenu);});
+  document.querySelectorAll('[data-menu-group]').forEach(nav=>{
+   const visible=[...nav.querySelectorAll('[data-main-menu]')].some(link=>!link.hidden);
+   nav.hidden=!visible;
+   const label=document.querySelector('[data-menu-label="'+nav.dataset.menuGroup+'"]');
+   if(label)label.hidden=!visible;
+  });
+  document.querySelectorAll('[data-menu-choice]').forEach(input=>{input.checked=!menuPrefs.hidden.includes(input.dataset.menuChoice);});
+ };
+ const setMainMenuPrefs=value=>{
+  menuPrefs.hidden=Array.isArray(value?.hidden)?value.hidden.filter(id=>!['overview','settings'].includes(id)):[];
+  applyMainMenu();
+ };
+ window.__monUniversMainMenuPrefs={get:()=>({hidden:[...menuPrefs.hidden]}),set:setMainMenuPrefs};
+ document.querySelectorAll('[data-menu-choice]').forEach(input=>input.addEventListener('change',()=>{
+  const id=input.dataset.menuChoice;
+  menuPrefs.hidden=input.checked?menuPrefs.hidden.filter(value=>value!==id):[...menuPrefs.hidden,id];
+  applyMainMenu();
+  window.dispatchEvent(new CustomEvent('mon-univers-main-menu-change',{detail:{hidden:[...menuPrefs.hidden]}}));
+ }));
+ applyMainMenu();
  const customize=document.getElementById('customize-toggle');
  customize?.addEventListener('click',()=>{
   const active=document.body.classList.toggle('edit-mode');
@@ -845,6 +879,7 @@ async function loadCentralTheme(currentSession){
  window.__monUniversCentralPreferences=preferences;
  if(preferences.theme&&window.__monUniversTheme?.set)window.__monUniversTheme.set(preferences.theme);
  if(preferences.dashboard&&window.__monUniversDashboardPrefs?.set)window.__monUniversDashboardPrefs.set(preferences.dashboard);
+ if(preferences.mainMenu&&window.__monUniversMainMenuPrefs?.set)window.__monUniversMainMenuPrefs.set(preferences.mainMenu);
  window.dispatchEvent(new CustomEvent('mon-univers-central-preferences-ready',{detail:preferences}));
 }
 async function saveCentralPreference(key,value){
@@ -860,6 +895,7 @@ async function saveCentralPreference(key,value){
 document.addEventListener('mon-univers-theme-change',event=>saveCentralPreference('theme',event.detail.theme).catch(error=>message('Thème non enregistré dans Mon Univers : '+error.message)));
 document.addEventListener('mon-univers-dashboard-change',event=>saveCentralPreference('dashboard',event.detail).catch(error=>message('Disposition du tableau de bord non enregistrée : '+error.message)));
 document.addEventListener('mon-univers-shortcuts-change',event=>saveCentralPreference('shortcuts',event.detail).catch(error=>message('Bulles de raccourcis non enregistrées : '+error.message)));
+document.addEventListener('mon-univers-main-menu-change',event=>saveCentralPreference('mainMenu',event.detail).catch(error=>message('Menu non enregistré dans Mon Univers : '+error.message)));
 window.__monUniversSavePreference=saveCentralPreference;
 function updateAccountState(currentSession){
  authenticated=Boolean(currentSession);
