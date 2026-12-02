@@ -28,8 +28,8 @@ create index if not exists ai_messages_conversation_created_idx
 alter table public.ai_conversations enable row level security;
 alter table public.ai_messages enable row level security;
 
-revoke all on public.ai_conversations from anon;
-revoke all on public.ai_messages from anon;
+revoke all on public.ai_conversations from anon, authenticated;
+revoke all on public.ai_messages from anon, authenticated;
 grant select, insert, update, delete on public.ai_conversations to authenticated;
 grant select, insert, update, delete on public.ai_messages to authenticated;
 
