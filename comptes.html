@@ -484,7 +484,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <p class="connection-empty">Commencez à taper le nom d’un service pour le retrouver.</p>
    </div>
   </div>
-  <p class="connection-note">Lorsqu’une connexion officielle est proposée par le service, elle sera privilégiée. Sinon, vous pourrez ouvrir son site et enregistrer les informations nécessaires dans votre coffre-fort chiffré. L’enregistrement seul ne donne pas automatiquement accès aux données du service à l’assistant IA.</p></section>
+  <p class="connection-note">La connexion par l’assistant est prioritaire. La recherche et l’enregistrement dans le coffre restent disponibles uniquement comme solution manuelle de secours.</p></section>
  <section id="account-vault" aria-labelledby="vault-title">
   <h2 id="vault-title">Coffre-fort chiffré de vos connexions</h2>
   <p>Enregistrez les identifiants de vos comptes personnels et professionnels. Les informations sensibles sont chiffrées sur votre appareil avant leur enregistrement. Vous pouvez les modifier ou les supprimer à tout moment.</p>
@@ -592,45 +592,63 @@ function prepareService(name,url=''){
  }
  openEditor({provider:name,website:url,label:name});
 }
+async function beginOfficialConnection(provider){
+ if(!session?.access_token){message("Connectez-vous à Mon Univers pour démarrer la connexion.",true);return;}
+ const isMail=["gmail","google","outlook","microsoft","hotmail"].includes(provider);
+ const endpoint=isMail?"mail-hub":"service-connections";
+ const payload=isMail
+  ?{action:"oauth-start",provider:["gmail","google"].includes(provider)?"gmail":"microsoft",mailbox_type:"personal"}
+  :{action:"start",provider,app_slug:"mon-univers"};
+ const response=await fetch("https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/"+endpoint,{
+  method:"POST",
+  headers:{apikey:"sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM",Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
+  body:JSON.stringify(payload)
+ });
+ const result=await response.json();
+ if(!response.ok||!result.authorization_url)throw new Error(result.error||"Connexion officielle indisponible.");
+ location.assign(result.authorization_url);
+}
 function renderConnectionSearch(){
- const input=$('connection-search'),results=$('connection-search-results');
+ const input=$("connection-search"),results=$("connection-search-results");
  if(!input||!results)return;
  const all=Object.values(providerCatalog).flat();
+ const supported={"facebook":"facebook","instagram":"instagram","gmail":"gmail","google":"google","outlook":"microsoft","microsoft":"microsoft","hotmail":"microsoft"};
  const draw=()=>{
-  const query=input.value.trim();
-  results.replaceChildren();
-  if(!query){const empty=document.createElement('p');empty.className='connection-empty';empty.textContent='Commencez à taper le nom d’un service pour le retrouver.';results.append(empty);return;}
+  const query=input.value.trim();results.replaceChildren();
+  if(!query){const empty=document.createElement("p");empty.className="connection-empty";empty.textContent="La connexion se fait d’abord depuis votre assistant Mon Univers. La recherche ci-dessous est le mode manuel de secours.";results.append(empty);return;}
   const normalized=normalizeServiceName(query);
   const matches=all.filter(([name])=>normalizeServiceName(name).includes(normalized)).slice(0,10);
   for(const [name,url] of matches){
-   const card=document.createElement('article');card.className='connection-result';
-   const details=document.createElement('div');details.className='connection-result-details';
-   const title=document.createElement('strong');title.textContent=name;
-   const subtitle=document.createElement('span');subtitle.textContent='Site officiel référencé';
+   const key=normalizeServiceName(name),provider=supported[key];
+   const card=document.createElement("article");card.className="connection-result";
+   const details=document.createElement("div");details.className="connection-result-details";
+   const title=document.createElement("strong");title.textContent=name;
+   const subtitle=document.createElement("span");subtitle.textContent=provider?"Connexion officielle par autorisation":"Accès manuel de secours";
    details.append(title,subtitle);
-   const actions=document.createElement('div');actions.className='connection-result-actions';
-   const open=document.createElement('a');open.href=url;open.target='_blank';open.rel='noopener noreferrer';open.className='connection-action secondary';open.textContent='Ouvrir';
-   open.textContent='Se connecter';
-   const save=document.createElement('button');save.type='button';save.className='connection-action';save.textContent='Enregistrer le compte';save.addEventListener('click',()=>prepareService(name,url));
-   actions.append(open,save);card.append(details,actions);results.append(card);
+   const actions=document.createElement("div");actions.className="connection-result-actions";
+   if(provider){
+    const connect=document.createElement("button");connect.type="button";connect.className="connection-action";connect.textContent="Connecter automatiquement";
+    connect.addEventListener("click",async()=>{connect.disabled=true;connect.textContent="Préparation…";try{await beginOfficialConnection(provider);}catch(e){message(e.message||"Connexion impossible.",true);connect.disabled=false;connect.textContent="Réessayer";}});
+    actions.append(connect);
+   }
+   const save=document.createElement("button");save.type="button";save.className="connection-action secondary";save.textContent="Mode manuel";save.addEventListener("click",()=>prepareService(name,url));
+   actions.append(save);card.append(details,actions);results.append(card);
   }
   if(!matches.length){
-   const card=document.createElement('article');card.className='connection-result';
-   const details=document.createElement('div');details.className='connection-result-details';
-   const title=document.createElement('strong');title.textContent=query;
-   const subtitle=document.createElement('span');subtitle.textContent='Service non référencé : recherchez son site officiel ou ajoutez-le à vos connexions.';
+   const card=document.createElement("article");card.className="connection-result";
+   const details=document.createElement("div");details.className="connection-result-details";
+   const title=document.createElement("strong");title.textContent=query;
+   const subtitle=document.createElement("span");subtitle.textContent="Ce service reste accessible par la procédure manuelle de secours.";
    details.append(title,subtitle);
-   const actions=document.createElement('div');actions.className='connection-result-actions';
-   const search=document.createElement('a');search.href='https://www.google.com/search?q='+encodeURIComponent(query+' site officiel');search.target='_blank';search.rel='noopener noreferrer';search.className='connection-action secondary';search.textContent='Trouver le site officiel';
-   const add=document.createElement('button');add.type='button';add.className='connection-action';add.textContent='Ajouter ce service';add.addEventListener('click',()=>prepareService(query,''));
-   actions.append(search,add);card.append(details,actions);results.append(card);
+   const actions=document.createElement("div");actions.className="connection-result-actions";
+   const save=document.createElement("button");save.type="button";save.className="connection-action";save.textContent="Ajouter manuellement";save.addEventListener("click",()=>prepareService(query,""));
+   actions.append(save);card.append(details,actions);results.append(card);
   }
  };
- input.addEventListener('input',draw);
- $('connection-search-clear')?.addEventListener('click',()=>{input.value='';draw();input.focus();});
+ input.addEventListener("input",draw);
+ $("connection-search-clear")?.addEventListener("click",()=>{input.value="";draw();input.focus();});
  draw();
 }
-
 function providerPermissionSlug(provider,custom=false){const slug=String(provider||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return custom?'service-'+slug:slug;}
 const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)));
 const unb64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
