@@ -80,7 +80,6 @@ async function completeOAuth(admin: any, body: Record<string, unknown>, origin: 
  const params=new URLSearchParams({client_id:p.clientId(),client_secret:p.clientSecret(),code,grant_type:"authorization_code",redirect_uri:flow.redirect_uri});
  if(flow.provider==="tiktok"){params.set("client_key",p.clientId());params.set("code_verifier",flow.code_verifier);params.delete("client_id");}
  else if(flow.provider==="google"||flow.provider==="microsoft")params.set("code_verifier",flow.code_verifier);
-  else if(flow.provider==="yahoo")params.set("nonce",state);
  const tokenRes=await fetch(p.token,{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:params});
  const tokens=await tokenRes.json();
  if(!tokenRes.ok||!(tokens.access_token||tokens.data?.access_token))return response({error:"ECHANGE_JETON_ECHOUE"},400,origin);
