@@ -278,11 +278,13 @@ Deno.serve(async (req: Request) => {
     return reply(req, auth.response.status, { ok: false, error });
   }
   const { user, userClient } = auth.context;
-  const accessibleApps: AccessibleApp[] = "accessibleApps" in auth.context
-    ? auth.context.accessibleApps
-    : (await resolveSingleAccessibleApp(user.id, appSlug))
-      ? [await resolveSingleAccessibleApp(user.id, appSlug) as AccessibleApp]
-      : [];
+  let accessibleApps: AccessibleApp[];
+  if ("accessibleApps" in auth.context) {
+    accessibleApps = auth.context.accessibleApps;
+  } else {
+    const singleApp = await resolveSingleAccessibleApp(user.id, appSlug);
+    accessibleApps = singleApp ? [singleApp] : [];
+  }
   if (!accessibleApps.length) return reply(req, 403, { ok: false, error: "Aucun accès confirmé à cette application." });
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
