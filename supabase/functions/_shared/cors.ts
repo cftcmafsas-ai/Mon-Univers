@@ -13,7 +13,7 @@ function isOfficialApplicationOrigin(origin: string): boolean {
     const parsed = new URL(origin);
     return parsed.protocol === "https:" &&
       (parsed.hostname === "rodolphetorrestirado.com" ||
-       /^[a-z0-9-]+\.rodolphetorrestirado\.com$/i.test(parsed.hostname));
+       /^(?:www\.)?[a-z0-9-]+\.rodolphetorrestirado\.com$/i.test(parsed.hostname));
   } catch {
     return false;
   }
