@@ -4,7 +4,7 @@ const ORIGIN = "https://mon-univers.rodolphetorrestirado.com";
 const TARGETS: Record<string, string> = {
   "ma-gestion-web": "https://ma-gestion-web.rodolphetorrestirado.com",
   "mon-nuage": "https://mon-nuage.rodolphetorrestirado.com",
-  "ma-musique": "https://mon-espace-musique.rodolphetorrestirado.com",
+  "ma-musique": "https://ma-musique.rodolphetorrestirado.com",
   "espace-creatif": "https://espace-creatif.rodolphetorrestirado.com",
 };
 
