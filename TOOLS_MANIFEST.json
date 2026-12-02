@@ -401,6 +401,17 @@
       },
       "permission": "user+",
       "risk": "write"
+    },
+    {
+      "name": "sync_mail_account",
+      "description": "Synchronise maintenant les messages d'une adresse mail déjà connectée dans NAVE Messagerie afin que l'assistant puisse les consulter.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "sync_mail_account",
+      "params": {
+        "connection_id": "string"
+      },
+      "permission": "viewer+",
+      "risk": "read"
     }
   ],
   "access_levels": {
