@@ -9,7 +9,7 @@ const ORIGINS = new Set([BASE,"https://www.mon-univers.rodolphetorrestirado.com"
 type Provider = {label:string; clientId:()=>string; clientSecret:()=>string; authorize:string; token:string; scopes:string[]; clientParam:string; tokenAuth?:"body"|"basic"; profile:(token:string)=>Promise<{id:string;label:string}>};
 const env=(key:string)=>Deno.env.get(key)?.trim()||"";
 const providers:Record<string,Provider>={
- facebook:{label:"Facebook",clientId:()=>env("META_CLIENT_ID"),clientSecret:()=>env("META_CLIENT_SECRET"),authorize:"https://www.facebook.com/v27.0/dialog/oauth",token:"https://graph.facebook.com/v27.0/oauth/access_token",scopes:["public_profile","email"],clientParam:"client_id",profile:async t=>{const r=await fetch("https://graph.facebook.com/me?fields=id,name&access_token="+encodeURIComponent(t));const d=await r.json();if(!r.ok||!d.id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(d.id),label:String(d.name||"Facebook")};}},
+ facebook:{label:"Facebook",clientId:()=>env("META_CLIENT_ID"),clientSecret:()=>env("META_CLIENT_SECRET"),authorize:"https://www.facebook.com/v27.0/dialog/oauth",token:"https://graph.facebook.com/v27.0/oauth/access_token",scopes:["public_profile","email","pages_show_list","pages_read_engagement","pages_manage_posts","pages_manage_engagement"],clientParam:"client_id",profile:async t=>{const r=await fetch("https://graph.facebook.com/v27.0/me?fields=id,name&access_token="+encodeURIComponent(t));const d=await r.json();if(!r.ok||!d.id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(d.id),label:String(d.name||"Facebook")};}},
  instagram:{label:"Instagram",clientId:()=>env("META_CLIENT_ID"),clientSecret:()=>env("META_CLIENT_SECRET"),authorize:"https://www.facebook.com/v27.0/dialog/oauth",token:"https://graph.facebook.com/v27.0/oauth/access_token",scopes:["instagram_basic","instagram_content_publish","pages_show_list"],clientParam:"client_id",profile:async t=>{const r=await fetch("https://graph.facebook.com/me?fields=id,name&access_token="+encodeURIComponent(t));const d=await r.json();if(!r.ok||!d.id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(d.id),label:String(d.name||"Meta")};}},
  tiktok:{label:"TikTok",clientId:()=>env("TIKTOK_CLIENT_KEY"),clientSecret:()=>env("TIKTOK_CLIENT_SECRET"),authorize:"https://www.tiktok.com/v2/auth/authorize/",token:"https://open.tiktokapis.com/v2/oauth/token/",scopes:["user.info.basic","video.list"],clientParam:"client_key",tokenAuth:"body",profile:async t=>{const r=await fetch("https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name",{headers:{Authorization:"Bearer "+t}});const d=await r.json();const u=d.data?.user;if(!r.ok||!u?.open_id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(u.open_id),label:String(u.display_name||"TikTok")};}},
  google:{label:"Google",clientId:()=>env("SERVICE_GOOGLE_CLIENT_ID")||env("MAIL_GOOGLE_CLIENT_ID"),clientSecret:()=>env("SERVICE_GOOGLE_CLIENT_SECRET")||env("MAIL_GOOGLE_CLIENT_SECRET"),authorize:"https://accounts.google.com/o/oauth2/v2/auth",token:"https://oauth2.googleapis.com/token",scopes:["openid","email","profile"],clientParam:"client_id",profile:async t=>{const r=await fetch("https://www.googleapis.com/oauth2/v2/userinfo",{headers:{Authorization:"Bearer "+t}});const d=await r.json();if(!r.ok||!d.id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(d.id),label:String(d.name||d.email||"Google")};}},
@@ -65,12 +65,27 @@ Deno.serve(async(req:Request)=>{
    else if(flow.provider==="google"||flow.provider==="microsoft")params.set("code_verifier",flow.code_verifier);
    const tokenRes=await fetch(p.token,{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:params}),tokens=await tokenRes.json();
    if(!tokenRes.ok||!(tokens.access_token||tokens.data?.access_token))return response({error:"ECHANGE_JETON_ECHOUE"},400,origin);
-   const access=String(tokens.access_token||tokens.data.access_token),profile=await p.profile(access),expiresAt=new Date(Date.now()+Number(tokens.expires_in||tokens.data?.expires_in||3600)*1000).toISOString();
-   const encrypted=await encrypt({access_token:access,refresh_token:tokens.refresh_token||tokens.data?.refresh_token||null,token_type:tokens.token_type||tokens.data?.token_type||"Bearer"});
+   let access=String(tokens.access_token||tokens.data.access_token);
+   let expirySeconds=Number(tokens.expires_in||tokens.data?.expires_in||3600);
+   if(flow.provider==="facebook"||flow.provider==="instagram"){
+    const longRes=await fetch("https://graph.facebook.com/v27.0/oauth/access_token?"+new URLSearchParams({grant_type:"fb_exchange_token",client_id:p.clientId(),client_secret:p.clientSecret(),fb_exchange_token:access}));
+    const longTokens=await longRes.json();
+    if(longRes.ok&&longTokens.access_token){access=String(longTokens.access_token);expirySeconds=Number(longTokens.expires_in||5184000);}
+   }
+   const profile=await p.profile(access);
+   let providerData:Record<string,unknown>={};
+   if(flow.provider==="facebook"){
+    const pagesRes=await fetch("https://graph.facebook.com/v27.0/me/accounts?fields=id,name,category,access_token&access_token="+encodeURIComponent(access));
+    const pagesJson=await pagesRes.json();
+    if(!pagesRes.ok)throw new Error("FACEBOOK_PAGES_LOOKUP_FAILED");
+    providerData={pages:(pagesJson.data||[]).map((page:Record<string,unknown>)=>({id:String(page.id||""),name:String(page.name||""),category:String(page.category||""),access_token:String(page.access_token||"")}))};
+   }
+   const expiresAt=new Date(Date.now()+expirySeconds*1000).toISOString();
+   const encrypted=await encrypt({access_token:access,refresh_token:tokens.refresh_token||tokens.data?.refresh_token||null,token_type:tokens.token_type||tokens.data?.token_type||"Bearer",provider_data:providerData});
    const scopes=Array.isArray(flow.scopes)?flow.scopes:(p.scopes);
    const {data:existing,error:findError}=await admin.from("service_connections").select("id").eq("owner_id",user.id).eq("provider",flow.provider).eq("provider_account_id",profile.id).maybeSingle();
    if(findError)throw findError;
-   const payload={owner_id:user.id,provider:flow.provider,provider_account_id:profile.id,account_label:profile.label,status:"connected",scopes,encrypted_credentials:encrypted,token_expires_at:expiresAt,connected_at:new Date().toISOString(),revoked_at:null,updated_at:new Date().toISOString()};
+   const payload={owner_id:user.id,provider:flow.provider,provider_account_id:profile.id,account_label:profile.label,status:"connected",scopes,provider_metadata:flow.provider==="facebook"?{pages:(providerData.pages as Array<Record<string,unknown>>).map(page=>({id:page.id,name:page.name,category:page.category}))}:null,encrypted_credentials:encrypted,token_expires_at:expiresAt,connected_at:new Date().toISOString(),revoked_at:null,updated_at:new Date().toISOString()};
    const saved=existing?await admin.from("service_connections").update(payload).eq("id",existing.id).select("id").single():await admin.from("service_connections").insert(payload).select("id").single();
    if(saved.error)throw saved.error;
    await admin.from("service_connection_oauth_states").update({used_at:new Date().toISOString()}).eq("state_hash",stateHash).eq("owner_id",user.id);
