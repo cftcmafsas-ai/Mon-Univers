@@ -49,10 +49,13 @@ body[data-theme=light] .settings-savebar{background:#f5f7ff;border-color:#d4def0
   <div class="employee-grid">
    <label class="employee-item"><strong>Nom affiché</strong><input id="profile-full-name" type="text" autocomplete="name" maxlength="160" placeholder="Nom et prénom"></label>
    <label class="employee-item"><strong>Adresse du compte</strong><input id="profile-email" type="email" readonly aria-readonly="true"></label>
+   <label class="employee-item"><strong>Nouvelle adresse e-mail de connexion</strong><input id="account-new-email" type="email" autocomplete="email" placeholder="nouvelle-adresse@exemple.fr"></label>
+   <label class="employee-item"><strong>Nouveau mot de passe Mon Univers</strong><input id="account-new-password" type="password" minlength="10" autocomplete="new-password" placeholder="10 caractères minimum"></label>
+   <label class="employee-item"><strong>Confirmer le nouveau mot de passe</strong><input id="account-confirm-password" type="password" minlength="10" autocomplete="new-password" placeholder="Confirmer le nouveau mot de passe"></label>
    <label class="employee-item"><strong>Nom de l’entreprise</strong><input id="organization-name" type="text" maxlength="180" placeholder="Nom de votre entreprise"></label>
    <label class="employee-item"><strong>Adresse du logo de l’entreprise</strong><input id="organization-logo-url" type="url" inputmode="url" placeholder="https://…"></label>
   </div>
-  <div class="actions"><button class="cockpit-btn" id="save-identity-settings" type="button">Enregistrer le profil et l’entreprise</button><p class="save-status" id="identity-settings-status" role="status" aria-live="polite">Connexion à Mon Univers requise pour modifier ces informations.</p></div>
+  <div class="actions"><button class="cockpit-btn" id="save-identity-settings" type="button">Enregistrer le profil et l’entreprise</button><button class="cockpit-btn secondary" id="update-account-security" type="button">Mettre à jour l’adresse et le mot de passe</button><p class="save-status" id="identity-settings-status" role="status" aria-live="polite">Connexion à Mon Univers requise pour modifier ces informations.</p></div>
  </section>
  <section class="app-settings-card" id="settings-storage">
   <h2>Stockage central et NAS</h2>
@@ -323,6 +326,29 @@ async function saveCentralIdentity() {
   finally{button.disabled=false;}
 }
 document.getElementById('save-identity-settings')?.addEventListener('click',saveCentralIdentity);
+document.getElementById('update-account-security')?.addEventListener('click',async()=>{
+ const button=document.getElementById('update-account-security');
+ const status=document.getElementById('identity-settings-status');
+ const report=(message,isError=false)=>{if(status){status.textContent=message;status.style.color=isError?'#ffc0cb':'';}};
+ const {data:authData,error:authError}=await supabase.auth.getUser();
+ if(authError||!authData?.user){report('Connectez-vous à Mon Univers avant de modifier vos identifiants.',true);return;}
+ const email=document.getElementById('account-new-email').value.trim();
+ const password=document.getElementById('account-new-password').value;
+ const confirmPassword=document.getElementById('account-confirm-password').value;
+ if(!email&&!password){report('Saisissez une nouvelle adresse e-mail ou un nouveau mot de passe.',true);return;}
+ if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){report('Adresse e-mail invalide.',true);return;}
+ if(password&&(password.length<10||password!==confirmPassword)){report(password.length<10?'Le nouveau mot de passe doit contenir au moins 10 caractères.':'Les deux mots de passe ne correspondent pas.',true);return;}
+ button.disabled=true;report('Mise à jour sécurisée du compte…');
+ try{
+  if(email){const {error}=await supabase.auth.updateUser({email});if(error)throw error;}
+  if(password){const {error}=await supabase.auth.updateUser({password});if(error)throw error;}
+  document.getElementById('account-new-email').value='';
+  document.getElementById('account-new-password').value='';
+  document.getElementById('account-confirm-password').value='';
+  report((email?'Demande de changement d’adresse envoyée. Confirmez-la depuis le message reçu. ':'')+(password?'Mot de passe Mon Univers modifié.':''));
+ }catch(error){report('Modification des identifiants impossible : '+error.message,true);}
+ finally{button.disabled=false;}
+});
 async function saveCentralPreferences() {
   if (!cloudSettingsButton) return;
   const { data: authData, error: authError } = await supabase.auth.getUser();
