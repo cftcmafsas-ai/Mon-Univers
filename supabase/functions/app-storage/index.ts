@@ -70,7 +70,7 @@ Deno.serve(async (req: Request) => {
   const authorization = await authorizeRequest(req, appSlug);
   if (!authorization.ok) return authorization.response;
   const { user, userClient, accessLevel } = authorization.context;
-  const bucket = `${appSlug}-private`;
+  const bucket = appSlug === "nave-messagerie" ? "mon-univers-mail-private" : `${appSlug}-private`;
 
   try {
     if (body.action === "list") {
