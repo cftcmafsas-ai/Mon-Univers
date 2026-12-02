@@ -70,14 +70,14 @@ Deno.serve(async (req: Request) => {
   }
 
   const appSlug = body.app_slug;
-  if (!requiredString(appSlug) || !BUCKETS[appSlug]) {
-    return jsonResponse(req, 400, { ok: false, error: "app_slug absent ou non pris en charge." });
+  if (!requiredString(appSlug) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(appSlug)) {
+    return jsonResponse(req, 400, { ok: false, error: "app_slug absent ou invalide." });
   }
 
   const authorization = await authorizeRequest(req, appSlug);
   if (!authorization.ok) return authorization.response;
   const { user, userClient, accessLevel } = authorization.context;
-  const bucket = BUCKETS[appSlug];
+  const bucket = `${appSlug}-private`;
 
   try {
     if (body.action === "list") {
