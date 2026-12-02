@@ -144,7 +144,7 @@ Deno.serve(async (req: Request) => {
   if (action === "history") {
     const conversationId = typeof body.conversation_id === "string" ? body.conversation_id : "";
     if (conversationId) {
-      const { data: conversation, error: conversationError } = await userClient.from("ai_conversations").select("id").eq("id", conversationId).eq("owner_id", user.id).maybeSingle();
+      const { data: conversation, error: conversationError } = await userClient.from("ai_conversations").select("id, app_slug").eq("id", conversationId).eq("owner_id", user.id).maybeSingle();
       if (conversationError) return reply(req, 500, { ok: false, error: "Impossible de charger cette conversation." });
       if (!conversation) return reply(req, 404, { ok: false, error: "Conversation introuvable." });
       const { data: rows, error } = await userClient.from("ai_messages").select("id, role, content, tools_used, iterations, tokens_used, created_at").eq("conversation_id", conversationId).eq("owner_id", user.id).order("created_at", { ascending: true });
@@ -153,7 +153,7 @@ Deno.serve(async (req: Request) => {
         .select("id, tool_name, params, status, created_at")
         .eq("conversation_id", conversationId).eq("owner_id", user.id).eq("status", "pending").order("created_at", { ascending: true });
       if (pendingError) return reply(req, 500, { ok: false, error: "Impossible de charger les actions en attente." });
-      return reply(req, 200, { ok: true, conversation_id: conversationId, messages: rows ?? [], pending_actions: pendingActions ?? [] });
+      return reply(req, 200, { ok: true, conversation_id: conversationId, messages: rows ?? [], pending_actions: (pendingActions ?? []).map((item: JsonObject) => ({ ...item, app_slug: conversation.app_slug })) });
     }
     const { data: rows, error } = await userClient.from("ai_conversations").select("id, app_slug, title, updated_at, ai_messages(count)").eq("owner_id", user.id).eq("archived", false).order("updated_at", { ascending: false }).limit(10);
     if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les conversations récentes." });
@@ -237,7 +237,7 @@ Deno.serve(async (req: Request) => {
           console.error("ai-chat: création action en attente impossible", pendingError);
           toolResult = { ok: false, error: "Impossible d'enregistrer l'action pour confirmation." };
         } else {
-          pendingActions.push(pending as JsonObject);
+          pendingActions.push({ ...(pending as JsonObject), app_slug: appSlug });
           toolResult = { ok: true, pending_confirmation: true, pending_action_id: pending.id, message: "Action mise en attente : l'utilisateur doit la confirmer explicitement avant exécution." };
         }
       } else {
