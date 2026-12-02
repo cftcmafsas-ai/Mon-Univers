@@ -813,8 +813,8 @@ try{await loadSettings();await loadQueue();}catch(e){status.textContent=e.messag
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const centralSessionBridge=new BroadcastChannel('mu-central-session-bridge-v1');
-centralSessionBridge.addEventListener('message',async event=>{
+const centralSessionBridge=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('mu-central-session-bridge-v1'):null;
+centralSessionBridge?.addEventListener('message',async event=>{
  const request=event.data||{};
  if(request.type!=='MU_CENTRAL_SESSION_REQUEST'||typeof request.nonce!=='string')return;
  try{
