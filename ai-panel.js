@@ -33,7 +33,7 @@ function render(){messages.innerHTML="";const w=document.createElement("div");w.
 function renderPendingActions(){if(!pendingActions.length)return;const heading=document.createElement("div");heading.className="tools";heading.textContent="Actions en attente de votre confirmation";messages.append(heading);pendingActions.forEach(item=>{const card=document.createElement("div");card.className="msg assistant";const title=document.createElement("strong");title.textContent="Action proposée : "+toolLabel(String(item.tool_name||""));const detail=document.createElement("div");detail.textContent=(item.summary?String(item.summary)+" · ":"")+"Cette opération ne sera exécutée qu’après votre confirmation.";detail.style.cssText="margin-top:5px;color:#c5d9ef;font-size:12px";const controls=document.createElement("div");controls.style.cssText="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap";const yes=document.createElement("button");yes.type="button";yes.textContent="Confirmer";yes.style.cssText="padding:8px 12px;border:1px solid #6be4bd88;border-radius:9px;background:#125b4b;color:#effff9;font-weight:700;cursor:pointer";yes.addEventListener("click",()=>resolvePending(item.id,"confirm",yes));const no=document.createElement("button");no.type="button";no.textContent="Annuler";no.style.cssText="padding:8px 12px;border:1px solid #ff9aa488;border-radius:9px;background:#562b3b;color:#fff0f2;font-weight:700;cursor:pointer";no.addEventListener("click",()=>resolvePending(item.id,"cancel",no));controls.append(yes,no);card.append(title,detail,controls);messages.append(card)});scroll()}
 async function resolvePending(id,action,button){if(busy)return;const item=pendingActions.find(x=>x.id===id);if(!item)return;busy=true;button.disabled=true;try{const result=await request({action,app_slug:item.app_slug||context().slug,pending_action_id:id});pendingActions=pendingActions.filter(x=>x.id!==id);const note=(action==="confirm"?"Action confirmée et exécutée : ":"Action annulée : ")+String(item.tool_name||"outil")+".";history.push({role:"assistant",content:note,tools:[]});save();render();if(result.result&&result.result.error)error(String(result.result.error));}catch(e){error(e.message||"Impossible de traiter cette action.");button.disabled=false}finally{busy=false}}
 function setVoiceStatus(text,active=false){voiceStatus.textContent=text;voiceStatus.classList.toggle("active",active);voiceStatus.title=text}
-function speak(text){if(!("speechSynthesis" in window)){setVoiceStatus("Réponse vocale indisponible sur ce navigateur.");return}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang="fr-FR";const voice=window.speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith("fr"));if(voice)utterance.voice=voice;utterance.onstart=()=>setVoiceStatus("Je te réponds…",true);utterance.onend=()=>{if(voiceMode&&recognition){setVoiceStatus("Je t’écoute…",true);setTimeout(startListening,350)}};window.speechSynthesis.speak(utterance)}
+function speak(text){if(!("speechSynthesis" in window)){setVoiceStatus("Réponse vocale indisponible sur ce navigateur.");if(voiceMode)setTimeout(startListening,500);return}try{recognition?.stop()}catch{}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang="fr-FR";const voice=window.speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith("fr"));if(voice)utterance.voice=voice;utterance.onstart=()=>setVoiceStatus("Je te réponds…",true);utterance.onend=()=>{if(voiceMode&&recognition){setVoiceStatus("Je t’écoute…",true);setTimeout(startListening,450)}};utterance.onerror=()=>{if(voiceMode)setTimeout(startListening,500)};window.speechSynthesis.speak(utterance)}
 function error(text){const e=document.createElement("div");e.className="error";e.textContent=text;messages.append(e);scroll()}
 function connected(ok){login.hidden=ok;compose.hidden=false;hint.hidden=false;send.disabled=false;micButton.disabled=!recognition}
 function context(){if(select.value==="general")return{label:"Vue globale de tout Mon Univers",slug:"mon-univers"};return choices.find(x=>x[1]===select.value)||{label:"Vue globale de tout Mon Univers",slug:"mon-univers"}}
@@ -47,12 +47,110 @@ const prompt="Contexte de l’application : "+c.label+".\nMessage de l’utilisa
 history.push({role:"user",content:message});add("user",message);save();input.value="";input.style.height="43px";busy=true;send.disabled=true;
 const wait=document.createElement("div");wait.className="typing";wait.textContent="L’assistant réfléchit…";messages.append(wait);scroll();
 try{const payload={action:"chat",message:prompt,app_slug:c.slug};if(conversationId)payload.conversation_id=conversationId;const data=await request(payload);wait.remove();if(data.conversation_id)conversationId=data.conversation_id;pendingActions=Array.isArray(data.pending_actions)?data.pending_actions:[];const answer=typeof data.message==="string"?data.message:"Je n’ai pas reçu de réponse exploitable.",used=Array.isArray(data.tools_used)?data.tools_used:[];history.push({role:"assistant",content:answer,tools:used});add("assistant",answer,used);if(voiceEnabled)speak(answer);renderPendingActions();save();await loadConversations();recent.value=conversationId||""}
-catch(e){wait.remove();const networkError=e instanceof TypeError||/failed to fetch|networkerror|load failed/i.test(String(e&&e.message||""));error(networkError?"La connexion avec l’assistant a été interrompue. Vérifiez votre connexion puis réessayez.":(e.message||"Une erreur est survenue pendant l’envoi."));save()}finally{busy=false;send.disabled=false;input.focus();if(voiceMode&&(!("speechSynthesis" in window)||!window.speechSynthesis.speaking))setTimeout(startListening,350)}}
+catch(e){wait.remove();const networkError=e instanceof TypeError||/failed to fetch|networkerror|load failed/i.test(String(e&&e.message||""));error(networkError?"La connexion avec l’assistant a été interrompue. Vérifiez votre connexion puis réessayez.":(e.message||"Une erreur est survenue pendant l’envoi."));save()}finally{busy=false;send.disabled=false;input.focus();if(voiceMode)setTimeout(()=>{if(!("speechSynthesis" in window)||!window.speechSynthesis.speaking)startListening()},650)}}
 $(".launcher").addEventListener("click",()=>{drawer.classList.add("open");drawer.setAttribute("aria-hidden","false");if(token)input.focus()});
 $(".close").addEventListener("click",()=>{drawer.classList.remove("open");drawer.setAttribute("aria-hidden","true")});send.addEventListener("click",submit);recent.addEventListener("change",()=>selectConversation(recent.value));select.addEventListener("change",async()=>{conversationId=null;history=[];pendingActions=[];render();await loadConversations();if(conversations.length)await selectConversation(conversations[0].id);});
 input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();submit()}});input.addEventListener("input",()=>{input.style.height="43px";input.style.height=Math.min(input.scrollHeight,120)+"px"});
 async function init(){try{const supa=await import("https://esm.sh/@supabase/supabase-js@2");client=supa.createClient(URL0,KEY,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const {data,error:err}=await client.auth.getSession();if(err)throw err;if(!data.session){connected(false);login.textContent="Connecte-toi à Mon Univers pour démarrer la conversation vocale. Tu peux aussi m’écrire depuis cette fenêtre.";setVoiceStatus("Connecte-toi à Mon Univers pour activer ma voix.");return}uid=data.session.user.id;token=data.session.access_token;render();connected(true);if(!sessionStorage.getItem("mu_ai_trust_token")){login.hidden=false;login.textContent="Ton compte est connecté, mais ton espace personnel reste verrouillé. Déverrouille ton coffre-fort pour démarrer notre conversation privée. ";const a=document.createElement("a");a.href="/comptes.html#account-vault";a.textContent="Ouvrir mon coffre-fort";login.append(a);setVoiceStatus("Déverrouille ton coffre-fort pour que je puisse te parler.");}else{login.hidden=true;await loadConversations();if(conversations.length)await selectConversation(conversations[0].id);voiceMode=!!recognition;if(voiceMode){setVoiceStatus("Je me prépare à t’écouter…",true);setTimeout(startListening,650)}else setVoiceStatus("La conversation vocale n’est pas prise en charge.");}client.auth.onAuthStateChange(async(event,session)=>{token=session&&session.access_token||null;if(event==="SIGNED_OUT"){sessionStorage.removeItem("mu_ai_unlocked_user");sessionStorage.removeItem("mu_ai_trust_token");uid=null;history=[];conversationId=null;conversations=[];pendingActions=[];voiceMode=false;try{recognition?.stop()}catch{}render();connected(false);recent.innerHTML='<option value="">Nouvelle conversation</option>';drawer.classList.remove("open");drawer.setAttribute("aria-hidden","true");setVoiceStatus("Connecte-toi à Mon Univers pour activer ma voix.")}else if(session&&session.user.id!==uid){uid=session.user.id;conversationId=null;history=[];pendingActions=[];render();connected(true);if(sessionStorage.getItem("mu_ai_trust_token")){await loadConversations();if(conversations.length)await selectConversation(conversations[0].id);voiceMode=!!recognition;if(voiceMode){setVoiceStatus("Je me prépare à t’écouter…",true);setTimeout(startListening,650)}}else setVoiceStatus("Déverrouille ton coffre-fort pour activer ma voix.")}})}catch(e){connected(false);error("Connexion à Mon Univers indisponible : "+(e.message||"erreur inconnue"))}}
-const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;function startListening(){if(!recognition||!voiceMode||busy||("speechSynthesis" in window&&window.speechSynthesis.speaking))return;try{recognition.start()}catch{voiceState.textContent="Le microphone est déjà actif."}}if(Recognition){recognition=new Recognition();recognition.lang="fr-FR";recognition.interimResults=false;recognition.continuous=false;let greetingSpoken=false;recognition.onstart=()=>{micButton.classList.add("active");voiceState.textContent="Je t’écoute… parle naturellement.";setVoiceStatus("Je t’écoute…",true);if(voiceMode&&!greetingSpoken){greetingSpoken=true;speak("Bonjour, je suis là. Je t’écoute. Que souhaites-tu faire ?")}};recognition.onresult=event=>{const spoken=Array.from(event.results).map(r=>r[0].transcript).join(" ").trim();if(spoken){input.value=spoken;input.dispatchEvent(new Event("input"));voiceState.textContent="J’ai bien compris. Je prépare ma réponse…";submit()}};recognition.onerror=event=>{voiceState.textContent=event.error==="not-allowed"?"Autorise le microphone dans ton navigateur.":"La reconnaissance vocale a été interrompue.";if(event.error==="not-allowed"){voiceMode=false;setVoiceStatus("Autorise le microphone, puis touche ici pour réessayer.")}else setVoiceStatus("Microphone interrompu. Touche ici pour reprendre.")};recognition.onend=()=>{micButton.classList.remove("active");if(voiceMode&&!busy&&!("speechSynthesis" in window&&window.speechSynthesis.speaking))setTimeout(startListening,450)};micButton.addEventListener("click",()=>{voiceMode=!voiceMode;micButton.classList.toggle("active",voiceMode);micButton.title=voiceMode?"Arrêter la conversation orale":"Démarrer la conversation orale";micButton.setAttribute("aria-label",micButton.title);if(voiceMode){voiceState.textContent="Mode conversation orale activé.";setVoiceStatus("Je t’écoute…",true);startListening()}else{voiceState.textContent="Mode oral arrêté.";setVoiceStatus("Conversation vocale en pause.");try{recognition.stop()}catch{}if("speechSynthesis" in window)window.speechSynthesis.cancel()}})}else{micButton.disabled=true;micButton.title="La conversation orale n’est pas prise en charge par ce navigateur";voiceState.textContent="Conversation orale non prise en charge par ce navigateur."}speakerButton.addEventListener("click",()=>{voiceEnabled=!voiceEnabled;speakerButton.textContent=voiceEnabled?"🔊":"🔇";speakerButton.title=voiceEnabled?"Réponse vocale activée":"Réponse vocale désactivée";if(!voiceEnabled&&"speechSynthesis" in window)window.speechSynthesis.cancel()});
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+let voiceTranscript="",voiceSilenceTimer=null,recognitionStarted=false,greetingSpoken=false;
+function clearVoiceSilence(){if(voiceSilenceTimer){clearTimeout(voiceSilenceTimer);voiceSilenceTimer=null}}
+function finishVoiceTurn(){
+ clearVoiceSilence();
+ const spoken=voiceTranscript.trim();
+ voiceTranscript="";
+ if(!voiceMode||busy)return;
+ if(spoken){
+  input.value=spoken;
+  input.dispatchEvent(new Event("input"));
+  voiceState.textContent="Tu as terminé. Je prends maintenant le temps de comprendre et de te répondre…";
+  submit();
+ }else setTimeout(startListening,450);
+}
+function scheduleVoiceFinish(){
+ clearVoiceSilence();
+ if(!voiceTranscript.trim())return;
+ voiceSilenceTimer=setTimeout(()=>{try{recognition?.stop()}catch{finishVoiceTurn()}},2600);
+}
+function startListening(){
+ if(!recognition||!voiceMode||busy||recognitionStarted||("speechSynthesis" in window&&window.speechSynthesis.speaking))return;
+ try{recognition.start()}catch{voiceState.textContent="Le microphone est déjà actif ou en cours de démarrage."}
+}
+if(Recognition){
+ recognition=new Recognition();
+ recognition.lang="fr-FR";
+ recognition.continuous=true;
+ recognition.interimResults=true;
+ recognition.maxAlternatives=1;
+ recognition.onstart=()=>{
+  recognitionStarted=true;
+  micButton.classList.add("active");
+  voiceState.textContent="Je t’écoute. Prends ton temps, je ne répondrai pas pendant que tu parles.";
+  setVoiceStatus("Je t’écoute…",true);
+  if(voiceMode&&!greetingSpoken){
+   greetingSpoken=true;
+   try{recognition.stop()}catch{}
+   speak("Bonjour, je suis là. Je t’écoute. Prends ton temps, je te répondrai lorsque tu auras terminé.");
+  }
+ };
+ recognition.onspeechstart=()=>{clearVoiceSilence();voiceState.textContent="Je t’écoute… continue à ton rythme."};
+ recognition.onspeechend=()=>{scheduleVoiceFinish()};
+ recognition.onresult=event=>{
+  const finalParts=[],interimParts=[];
+  for(let i=0;i<event.results.length;i++){
+   const result=event.results[i],transcript=result[0]?.transcript||"";
+   if(result.isFinal)finalParts.push(transcript);
+   else interimParts.push(transcript);
+  }
+  voiceTranscript=finalParts.join(" ").replace(/\\s+/g," ").trim();
+  if(interimParts.length)voiceState.textContent="Je t’écoute encore…";
+  if(voiceTranscript)scheduleVoiceFinish();
+ };
+ recognition.onerror=event=>{
+  clearVoiceSilence();
+  voiceState.textContent=event.error==="not-allowed"?"Autorise le microphone dans ton navigateur.":"L’écoute a rencontré une difficulté : "+event.error+".";
+  if(event.error==="not-allowed"||event.error==="service-not-allowed"){
+   voiceMode=false;
+   setVoiceStatus("Autorise le microphone, puis touche ici pour réessayer.");
+  }else setVoiceStatus("Écoute interrompue. Reprise automatique…");
+ };
+ recognition.onend=()=>{
+  recognitionStarted=false;
+  micButton.classList.remove("active");
+  if(voiceMode&&!busy){
+   if(voiceTranscript.trim())finishVoiceTurn();
+   else if(!("speechSynthesis" in window&&window.speechSynthesis.speaking))setTimeout(startListening,500);
+  }
+ };
+ micButton.addEventListener("click",()=>{
+  voiceMode=!voiceMode;
+  micButton.classList.toggle("active",voiceMode);
+  micButton.title=voiceMode?"Arrêter la conversation orale":"Démarrer la conversation orale";
+  micButton.setAttribute("aria-label",micButton.title);
+  if(voiceMode){
+   voiceState.textContent="Mode conversation orale activé. Je t’écoute jusqu’à ce que tu aies terminé.";
+   setVoiceStatus("Je t’écoute…",true);
+   startListening();
+  }else{
+   clearVoiceSilence();voiceTranscript="";
+   voiceState.textContent="Mode oral arrêté.";
+   setVoiceStatus("Conversation vocale en pause.");
+   try{recognition.stop()}catch{}
+   if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  }
+ });
+}else{
+ micButton.disabled=true;
+ micButton.title="La conversation orale n’est pas prise en charge par ce navigateur";
+ voiceState.textContent="Conversation orale non prise en charge par ce navigateur.";
+}
+speakerButton.addEventListener("click",()=>{
+ voiceEnabled=!voiceEnabled;
+ speakerButton.textContent=voiceEnabled?"🔊":"🔇";
+ speakerButton.title=voiceEnabled?"Réponse vocale activée":"Réponse vocale désactivée";
+ if(!voiceEnabled&&"speechSynthesis" in window)window.speechSynthesis.cancel();
+ if(!voiceEnabled&&voiceMode)setTimeout(startListening,350);
+});
 voiceStatus.addEventListener("click",()=>{if(!token){drawer.classList.add("open");drawer.setAttribute("aria-hidden","false");return}if(!sessionStorage.getItem("mu_ai_trust_token")){location.href="/comptes.html#account-vault";return}if(recognition){voiceMode=true;setVoiceStatus("Je t’écoute…",true);startListening()}});
 $( ".launcher" ).addEventListener("click",()=>{drawer.classList.add("open");drawer.setAttribute("aria-hidden","false");if(token)input.focus()});render();connected(false);init();
 })();
