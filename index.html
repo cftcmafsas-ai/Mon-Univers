@@ -524,7 +524,7 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
   <div class="top-account-actions">
     <span class="top-account-btn profile-status" id="mon-univers-profile">◉ Profil principal · Administrateur propriétaire</span>
     <button class="top-account-btn" id="open-signup" type="button">＋ Créer un compte</button>
-    <a class="top-account-btn" href="navigateur.html?v=nave-glass-20261130" aria-label="Ouvrir NAVE">◉ NAVE</a>
+    <a class="top-account-btn" href="assistant.html?ouvrir=1" aria-label="Ouvrir l’assistant central">✦ Assistant IA</a>
     <button class="top-account-btn" id="mon-univers-logout" type="button" hidden>↪ Déconnexion</button>
   </div>
 </header>
@@ -820,6 +820,7 @@ const loginTab=$('tab-login'),signupTab=$('tab-signup'),openSignup=$('open-signu
 function showTab(which){const login=which==='login'||authenticated;loginCard.classList.toggle('active',login);signupCard.classList.toggle('active',!login);loginTab.classList.toggle('active',login);signupTab.classList.toggle('active',!login);loginTab.setAttribute('aria-selected',String(login));signupTab.setAttribute('aria-selected',String(!login));signupTab.hidden=authenticated;signupCard.hidden=authenticated;}
 function openAuth(which='login'){const target=authenticated?'login':which;showTab(target);backdrop.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$(target==='login'?'login-email':'signup-name').focus(),80);}
 function closeAuth(){backdrop.hidden=true;document.body.style.overflow='';}
+openSignup?.addEventListener('click',()=>{location.href='inscription.html';});
 loginTab.addEventListener('click',()=>showTab('login'));signupTab.addEventListener('click',()=>location.href='inscription.html');
 document.addEventListener('click',async event=>{const entry=event.target.closest('[data-mon-univers-entry]');if(!entry)return;event.preventDefault();try{const {data,error}=await supabase.auth.getSession();if(error)throw error;authenticated=Boolean(data.session);if(authenticated){$('cockpit').scrollIntoView({behavior:'smooth',block:'start'});return;}openAuth('login');}catch(error){openAuth('login');message('Vérification de la connexion impossible : '+error.message);}});
 close.addEventListener('click',closeAuth);
