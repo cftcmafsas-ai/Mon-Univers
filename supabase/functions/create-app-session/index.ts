@@ -9,7 +9,7 @@ Deno.serve(async (req: Request) => {
   const allowedOrigin = isOfficialApplicationOrigin(origin) ? origin : "https://mon-univers.rodolphetorrestirado.com";
   const cors = {
     "Access-Control-Allow-Origin": allowedOrigin,
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Headers": "authorization, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
   };
@@ -23,8 +23,9 @@ Deno.serve(async (req: Request) => {
     const url = Deno.env.get("SUPABASE_URL")!;
     const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const body = await req.json().catch(() => ({}));
     const authorization = req.headers.get("Authorization") || "";
-    const token = authorization.replace(/^Bearer\s+/i, "");
+    const token = authorization.replace(/^Bearer\s+/i, "") || String(body?.access_token || "");
     if (!token) return Response.json({ error: "Session centrale absente" }, { status: 401, headers: cors });
 
     const userClient = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -33,7 +34,6 @@ Deno.serve(async (req: Request) => {
       return Response.json({ error: "Session centrale invalide ou expirée" }, { status: 401, headers: cors });
     }
 
-    const body = await req.json().catch(() => ({}));
     const app = String(body?.app || "").trim();
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(app)) {
       return Response.json({ error: "Identifiant d’application invalide" }, { status: 400, headers: cors });
