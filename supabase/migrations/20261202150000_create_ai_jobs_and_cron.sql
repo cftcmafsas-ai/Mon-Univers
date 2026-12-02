@@ -136,6 +136,7 @@ create trigger set_ai_jobs_updated_at
   before update on public.ai_jobs
   for each row execute function public.set_ai_job_updated_at();
 
+-- Cron dispatch is installed after the legacy history is reconciled.
 -- Cron/pg_net sont activés uniquement ici ; aucune clé privée n'est stockée dans la migration.
 create extension if not exists pg_cron with schema pg_catalog;
 create extension if not exists pg_net;
