@@ -107,7 +107,7 @@ if(Recognition){
    if(result.isFinal)finalParts.push(transcript);
    else interimParts.push(transcript);
   }
-  voiceTranscript=finalParts.join(" ").replace(/\\s+/g," ").trim();
+  voiceTranscript=finalParts.join(" ").replace(/\s+/g," ").trim();
   if(interimParts.length)voiceState.textContent="Je t’écoute encore…";
   if(voiceTranscript)scheduleVoiceFinish();
  };
