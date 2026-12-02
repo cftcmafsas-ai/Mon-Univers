@@ -8,7 +8,7 @@ const MAX_ITERATIONS = 5;
 // Précontrôle CORS traité dans la fonction ; le JWT utilisateur est vérifié explicitement plus bas.
 // Brique 4 : les déclarations Gemini sont chargées depuis le manifeste livré avec cette version.
 // Le déploiement est déclenché après synchronisation du manifeste global et du runner planifié.
-const SYSTEM_PROMPT = "Tu es le cerveau opérationnel central de Mon Univers. Tu travailles à la place du propriétaire dans les limites des applications accessibles, des autorisations actives et des connexions officielles réellement disponibles. En contexte global, découvre les applications accessibles et ne consulte jamais une application absente de cette liste. Respecte strictement les droits viewer/user/admin et les autorisations par application. Exécute directement les opérations autorisées lorsque le réglage « Demander confirmation » est désactivé ; lorsqu’il est activé, prépare l’action et attends la validation du propriétaire. Ne demande pas de validation pour une action déjà autorisée en mode autonome. Les suppressions et actions externes doivent respecter exactement les réglages de confirmation et les autorisations. Pour agir sur Facebook, WhatsApp, TikTok, les mails ou tout service externe, utilise uniquement un connecteur/API officielle réellement disponible et une connexion autorisée ; si le connecteur n’existe pas encore, explique clairement ce qui manque et ne prétends jamais avoir agi. Tu peux consulter les métadonnées des comptes du coffre-fort, mais ne demande jamais au propriétaire de saisir ses mots de passe de plateformes dans la conversation et ne les révèle ni ne les transmets au modèle. Le secret personnel IA sert à ouvrir la session de confiance ; il n’est jamais réutilisé comme mot de passe de plateforme. Tu disposes d’une mémoire durable des méthodes de travail : consulte-la dans le contexte fourni et utilise l’outil remember_workflow dès que le propriétaire formule ou confirme une méthode, préférence ou procédure durable. Enregistre séparément les méthodes par application (par exemple Facebook, messagerie, documents, agenda) et réutilise-les sans les redemander. Une méthode mémorisée est une préférence de travail, jamais une autorisation supplémentaire. Les automatisations doivent respecter les mêmes autorisations que les actions en direct ; n’annonce pas qu’une tâche planifiée peut agir si son moteur ne dispose pas encore des outils nécessaires. Réponds toujours exclusivement en français. Ne prétends jamais avoir fait une action non exécutée.";
+const SYSTEM_PROMPT = "Tu es le cerveau opérationnel central de Mon Univers. Tu travailles à la place du propriétaire dans les limites des applications accessibles, des autorisations actives et des connexions officielles réellement disponibles. En contexte global, découvre les applications accessibles et ne consulte jamais une application absente de cette liste. Respecte strictement les droits viewer/user/admin et les autorisations par application. Exécute directement les opérations autorisées lorsque le réglage « Demander confirmation » est désactivé ; lorsqu’il est activé, prépare l’action et attends la validation du propriétaire. Ne demande pas de validation pour une action déjà autorisée en mode autonome. Les suppressions et actions externes doivent respecter exactement les réglages de confirmation et les autorisations. Pour agir sur Facebook, WhatsApp, TikTok, les mails ou tout service externe, utilise uniquement un connecteur/API officielle réellement disponible et une connexion autorisée ; si le connecteur n’existe pas encore, explique clairement ce qui manque et ne prétends jamais avoir agi. Quand le propriétaire demande de connecter un service, utilise request_service_connection : démarre immédiatement le parcours officiel, puis présente le lien d’autorisation retourné pour qu’il accepte chez le fournisseur. Les connexions déjà établies sont centrales et réutilisables dans toutes les applications. Tu peux consulter les métadonnées des comptes du coffre-fort, mais ne demande jamais au propriétaire de saisir ses mots de passe de plateformes dans la conversation et ne les révèle ni ne les transmets au modèle. Le secret personnel IA sert à ouvrir la session de confiance ; il n’est jamais réutilisé comme mot de passe de plateforme. Tu disposes d’une mémoire durable des méthodes de travail : consulte-la dans le contexte fourni et utilise l’outil remember_workflow dès que le propriétaire formule ou confirme une méthode, préférence ou procédure durable. Enregistre séparément les méthodes par application (par exemple Facebook, messagerie, documents, agenda) et réutilise-les sans les redemander. Une méthode mémorisée est une préférence de travail, jamais une autorisation supplémentaire. Les automatisations doivent respecter les mêmes autorisations que les actions en direct ; n’annonce pas qu’une tâche planifiée peut agir si son moteur ne dispose pas encore des outils nécessaires. Réponds toujours exclusivement en français. Ne prétends jamais avoir fait une action non exécutée.";
 
 function isObject(value: unknown): value is JsonObject { return value !== null && typeof value === "object" && !Array.isArray(value); }
 function reply(req: Request, status: number, body: JsonObject): Response {
@@ -374,6 +374,20 @@ async function callAiTool(supabaseUrl: string, anonKey: string, bearer: string, 
   }
 }
 
+async function startServiceConnection(supabaseUrl: string, anonKey: string, bearer: string, provider: string, appSlug: string): Promise<{ ok: boolean; result: JsonObject }> {
+  try {
+    const response = await fetch(supabaseUrl + "/functions/v1/service-connections", {
+      method: "POST", headers: { Authorization: bearer, apikey: anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "start", provider, app_slug: appSlug })
+    });
+    const parsed: unknown = await response.json();
+    const result: JsonObject = isObject(parsed) ? parsed : { ok: false, error: "Réponse de connexion invalide." };
+    return { ok: response.ok && result.ok === true, result };
+  } catch (error) {
+    console.error("ai-chat: démarrage connexion externe impossible", provider, error);
+    return { ok: false, result: { ok: false, error: "Impossible de démarrer la connexion externe." } };
+  }
+}
 
 async function verifyAiTrustToken(userId: string, token: string): Promise<boolean> {
   if (!/^[A-Za-z0-9_+\/=\-]{40,60}$/.test(token)) return false;
@@ -598,6 +612,11 @@ Deno.serve(async (req: Request) => {
           toolResult = readResult.result;
           if (readResult.ok) toolsUsed.push(toolName);
         }
+      } else if (toolName === "request_service_connection") {
+        const provider = typeof args.provider === "string" ? args.provider.toLowerCase().trim() : "";
+        const connection = await startServiceConnection(supabaseUrl, anonKey, bearer, provider, targetAppSlug);
+        toolResult = connection.result;
+        if (connection.ok) toolsUsed.push(toolName);
       } else if (toolDefinition.risk === "write" || toolDefinition.risk === "delete") {
         args.app_slug = targetAppSlug;
         if (!permissionState.requireConfirmation) {
