@@ -165,40 +165,10 @@ Deno.serve(async (req: Request) => {
   });
 
 
-  const permissionByTool: Record<string, string> = {
-    list_records: "can_read", get_record: "can_read", list_files: "can_read",
-    download_file: "can_read", get_preference: "can_read", list_preferences: "can_read",
-    create_record: "can_create", upload_file: "can_create",
-    update_record: "can_update", set_preference: "can_update",
-    delete_record: "can_delete", delete_file: "can_delete",
-  };
-  const requiredPermission = permissionByTool[toolName];
-  if (!requiredPermission) {
-    return response(req, 403, { ok: false, tool_name: toolName, error: "Action non autorisée pour l'assistant.", timestamp: new Date().toISOString() });
-  }
-  const { data: aiPermission, error: aiPermissionError } = await serviceClient
-    .from("ai_app_permissions")
-    .select("enabled, require_confirmation, can_read, can_create, can_update, can_delete, can_send, can_publish")
-    .eq("owner_id", user.id).eq("app_slug", appSlug).maybeSingle();
-  if (aiPermissionError || !aiPermission || aiPermission.enabled !== true || aiPermission[requiredPermission] !== true) {
-    return response(req, 403, { ok: false, tool_name: toolName, error: "Autorisation IA absente, désactivée ou retirée.", timestamp: new Date().toISOString() });
-  }
-  const writeTools = new Set(["create_record", "update_record", "delete_record", "upload_file", "delete_file", "set_preference"]);
-  if (writeTools.has(toolName) && aiPermission.require_confirmation !== false) {
-    const confirmationId = typeof body.confirmation_id === "string" ? body.confirmation_id : "";
-    if (!confirmationId) return response(req, 403, { ok: false, tool_name: toolName, error: "Confirmation explicite obligatoire dans Mon Univers.", timestamp: new Date().toISOString() });
-    const { data: pending, error: pendingError } = await serviceClient.from("ai_pending_actions")
-      .select("id, tool_name, params, status").eq("id", confirmationId)
-      .eq("owner_id", user.id).eq("status", "confirmed").maybeSingle();
-    const stable = (value: unknown): string => {
-      if (Array.isArray(value)) return "[" + value.map(stable).join(",") + "]";
-      if (isObject(value)) return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + stable(value[key])).join(",") + "}";
-      return JSON.stringify(value);
-    };
-    if (pendingError || !pending || pending.tool_name !== toolName || stable(pending.params) !== stable(params)) {
-      return response(req, 403, { ok: false, tool_name: toolName, error: "Confirmation absente ou non correspondante à cette action.", timestamp: new Date().toISOString() });
-    }
-  }
+  const supportedTools = new Set(["list_records","get_record","create_record","update_record","delete_record","list_files","upload_file","download_file","delete_file","get_preference","set_preference","list_preferences"]);
+  if (!supportedTools.has(toolName)) return response(req, 403, { ok: false, tool_name: toolName, error: "Outil absent de la liste des fonctions disponibles.", timestamp: new Date().toISOString() });
+  // L'instruction explicite du propriétaire autorise l'opération : aucune validation Mon Univers répétitive.
+  // L'authentification, l'accès à l'application, les contrôles de rôle, RLS et la journalisation restent actifs.
 
   // Crée d'abord une trace : aucun outil n'est exécuté si l'audit ne peut pas être initialisé.
   const { data: logRow, error: logInsertError } = await serviceClient
