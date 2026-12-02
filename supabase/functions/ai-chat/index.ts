@@ -153,7 +153,7 @@ Deno.serve(async (req: Request) => {
         .select("id, tool_name, params, status, created_at")
         .eq("conversation_id", conversationId).eq("owner_id", user.id).eq("status", "pending").order("created_at", { ascending: true });
       if (pendingError) return reply(req, 500, { ok: false, error: "Impossible de charger les actions en attente." });
-      return reply(req, 200, { ok: true, conversation_id: conversationId, messages: rows ?? [], pending_actions: (pendingActions ?? []).map((item: JsonObject) => ({ ...item, app_slug: conversation.app_slug })) });
+      return reply(req, 200, { ok: true, conversation_id: conversationId, app_slug: conversation.app_slug, messages: rows ?? [], pending_actions: (pendingActions ?? []).map((item: JsonObject) => ({ ...item, app_slug: conversation.app_slug })) });
     }
     const { data: rows, error } = await userClient.from("ai_conversations").select("id, app_slug, title, updated_at, ai_messages(count)").eq("owner_id", user.id).eq("archived", false).order("updated_at", { ascending: false }).limit(10);
     if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les conversations récentes." });
@@ -180,9 +180,10 @@ Deno.serve(async (req: Request) => {
   let conversationId = typeof body.conversation_id === "string" ? body.conversation_id : "";
   let previousMessages: JsonObject[] = [];
   if (conversationId) {
-    const { data: conversation, error } = await userClient.from("ai_conversations").select("id").eq("id", conversationId).eq("owner_id", user.id).maybeSingle();
+    const { data: conversation, error } = await userClient.from("ai_conversations").select("id, app_slug").eq("id", conversationId).eq("owner_id", user.id).maybeSingle();
     if (error) return reply(req, 500, { ok: false, error: "Impossible de vérifier la conversation." });
     if (!conversation) return reply(req, 404, { ok: false, error: "Conversation introuvable ou inaccessible." });
+    if (conversation.app_slug !== appSlug) return reply(req, 403, { ok: false, error: "Cette conversation appartient à un autre contexte applicatif. Sélectionnez son application avant de continuer." });
     const { data: previous, error: historyError } = await userClient.from("ai_messages").select("role, content").eq("conversation_id", conversationId).eq("owner_id", user.id).in("role", ["user", "assistant"]).order("created_at", { ascending: false }).limit(20);
     if (historyError) return reply(req, 500, { ok: false, error: "Impossible de récupérer le contexte précédent." });
     previousMessages = (previous ?? []).reverse() as JsonObject[];
