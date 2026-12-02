@@ -6,13 +6,6 @@ import {
 } from "../_shared/auth.ts";
 import { corsHeaders, isAllowedOrigin, jsonResponse } from "../_shared/cors.ts";
 
-const BUCKETS: Record<string, string> = {
-  "mon-nuage": "mon-nuage-private",
-  "ma-gestion-web": "ma-gestion-web-private",
-  "ma-musique": "ma-musique-private",
-  "espace-creatif": "espace-creatif-private",
-  "nave-messagerie": "mon-univers-mail-private",
-};
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
