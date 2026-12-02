@@ -20,8 +20,16 @@ const bytes=(n:number)=>crypto.getRandomValues(new Uint8Array(n));
 const b64=(b:Uint8Array)=>btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
 const hash=async(s:string)=>new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));
 const hex=(b:Uint8Array)=>Array.from(b).map(x=>x.toString(16).padStart(2,"0")).join("");
-async function encryptionKey(){const raw=env("SERVICE_CONNECTION_ENCRYPTION_KEY")||env("MAIL_ENCRYPTION_KEY");if(!raw)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_MISSING");let b:Uint8Array;if(/^[0-9a-f]{64}$/i.test(raw))b=Uint8Array.from(raw.match(/.{2}/g)!,x=>parseInt(x,16));else{const s=raw.replace(/-/g,"+").replace(/_/g,"/");b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));}if(b.length!==32)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_INVALID");return crypto.subtle.importKey("raw",b,{name:"AES-GCM"},false,["encrypt"]);}
+async function encryptionKey(){const raw=env("SERVICE_CONNECTION_ENCRYPTION_KEY")||env("MAIL_ENCRYPTION_KEY");if(!raw)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_MISSING");let b:Uint8Array;if(/^[0-9a-f]{64}$/i.test(raw))b=Uint8Array.from(raw.match(/.{2}/g)!,x=>parseInt(x,16));else{const s=raw.replace(/-/g,"+").replace(/_/g,"/");b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));}if(b.length!==32)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_INVALID");return crypto.subtle.importKey("raw",b,{name:"AES-GCM"},false,["encrypt","decrypt"]);}
 async function encrypt(value:unknown){const iv=bytes(12),plain=new TextEncoder().encode(JSON.stringify(value)),cipher=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await encryptionKey(),plain));const packed=new Uint8Array(iv.length+cipher.length);packed.set(iv);packed.set(cipher,iv.length);return "\\x"+hex(packed);}
+async function decryptCredentials(value: unknown): Promise<any> {
+  const packedHex=String(value||"").replace(/^\\\\x/,"");
+  if(!/^[0-9a-f]+$/i.test(packedHex)||packedHex.length<56||packedHex.length%2!==0)throw new Error("CREDENTIALS_INVALID");
+  const packed=Uint8Array.from(packedHex.match(/.{2}/g)!,x=>parseInt(x,16));
+  const iv=packed.slice(0,12),cipher=packed.slice(12);
+  const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv},await encryptionKey(),cipher);
+  return JSON.parse(new TextDecoder().decode(plain));
+}
 async function completeOAuth(admin: any, body: Record<string, unknown>, origin: string, ownerId: string): Promise<Response> {
  const state=String(body.state||""),code=String(body.code||"");
  if(!state||!code)return response({error:"RETOUR_OAUTH_INCOMPLET"},400,origin);
@@ -87,7 +95,7 @@ Deno.serve(async(req:Request)=>{
   const user=await getUser(req);
   if(action==="complete")return await completeOAuth(admin,body,origin,user.id);
   if(action==="diagnostics"){
-   return response({providers:{facebook:{configured:!!providers.facebook.clientId()&&!!providers.facebook.clientSecret()},google:{configured:!!providers.google.clientId()&&!!providers.google.clientSecret()},microsoft:{configured:!!providers.microsoft.clientId()&&!!providers.microsoft.clientSecret()}},encryption_key:!!(env("SERVICE_CONNECTION_ENCRYPTION_KEY")||env("MAIL_ENCRYPTION_KEY"))},200,origin);
+   return response({providers:Object.fromEntries(Object.entries(providers).map(([id,p])=>[id,{configured:!!p.clientId()&&!!p.clientSecret(),label:p.label,scopes:p.scopes}])),encryption_key:!!(env("SERVICE_CONNECTION_ENCRYPTION_KEY")||env("MAIL_ENCRYPTION_KEY"))},200,origin);
   }
   if(action==="list"){
    const {data,error}=await admin.from("service_connections").select("id,provider,provider_account_id,account_label,status,scopes,provider_metadata,token_expires_at,connected_at,created_at").eq("owner_id",user.id).order("created_at");
@@ -110,6 +118,27 @@ Deno.serve(async(req:Request)=>{
    if(providerId==="facebook"||providerId==="instagram")params.set("auth_type","rerequest");
    if(providerId==="tiktok"){params.set("client_key",p.clientId());params.set("code_challenge",challenge);params.set("code_challenge_method","S256");}
    return response({ok:true,provider:providerId,label:p.label,authorization_url:p.authorize+"?"+params.toString(),expires_at:expires},200,origin);
+  }
+  if(action==="facebook-pages"){
+    const id=String(body.connection_id||"");
+    const {data:connection,error}=await admin.from("service_connections").select("id,provider,provider_metadata,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","facebook").eq("status","connected").maybeSingle();
+    if(error||!connection)return response({error:"FACEBOOK_CONNECTION_NOT_FOUND"},404,origin);
+    const credentials=await decryptCredentials(connection.encrypted_credentials);
+    const pages=Array.isArray(credentials.provider_data?.pages)?credentials.provider_data.pages:[];
+    return response({pages:pages.map((page:Record<string,unknown>)=>({id:String(page.id||""),name:String(page.name||""),category:String(page.category||"")}))},200,origin);
+  }
+  if(action==="facebook-publish"){
+    const id=String(body.connection_id||""),pageId=String(body.page_id||""),message=String(body.message||"").trim();
+    if(!id||!pageId||!message||message.length>63206)return response({error:"FACEBOOK_POST_INVALID"},400,origin);
+    const {data:connection,error}=await admin.from("service_connections").select("id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","facebook").eq("status","connected").maybeSingle();
+    if(error||!connection)return response({error:"FACEBOOK_CONNECTION_NOT_FOUND"},404,origin);
+    const credentials=await decryptCredentials(connection.encrypted_credentials);
+    const page=(Array.isArray(credentials.provider_data?.pages)?credentials.provider_data.pages:[]).find((item:Record<string,unknown>)=>String(item.id||"")===pageId);
+    if(!page||!page.access_token)return response({error:"FACEBOOK_PAGE_NOT_AUTHORIZED"},403,origin);
+    const published=await fetch("https://graph.facebook.com/v27.0/"+encodeURIComponent(pageId)+"/feed",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({message,access_token:String(page.access_token)})});
+    const result=await published.json();
+    if(!published.ok||!result.id)return response({error:"FACEBOOK_PUBLISH_FAILED",provider_error:result.error?.code||null},502,origin);
+    return response({published:true,post_id:String(result.id),page_id:pageId},200,origin);
   }
   if(action==="revoke"){
    const id=String(body.connection_id||"");const {error}=await admin.from("service_connections").update({status:"revoked",revoked_at:new Date().toISOString(),encrypted_credentials:null,updated_at:new Date().toISOString()}).eq("id",id).eq("owner_id",user.id);
