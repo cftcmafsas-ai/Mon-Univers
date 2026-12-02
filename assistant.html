@@ -8,12 +8,12 @@ main{max-width:1120px;margin:auto}.top{display:flex;align-items:center;justify-c
 <header class="top"><div class="brand"><img src="assets/logos/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado"><div><strong>Mon Univers</strong><small>Configuration de votre assistant personnel</small></div></div><a href="index.html">← Retour à Mon Univers</a></header>
 <section class="hero"><div class="eyebrow">Votre intelligence personnelle</div><h1>Que peut faire votre assistant ?</h1><p>Toutes les applications et leurs autorisations sont sélectionnées au départ. Vous pouvez retirer chaque autorisation individuellement. Les actions sensibles restent soumises à confirmation.</p></section>
 <section class="panel"><h2>Identité de votre assistant</h2><p class="muted">Un profil d'assistant personnel est associé à votre compte Mon Univers. Son secret de confiance sera configuré dans une étape dédiée et sécurisée.</p><div id="assistant-profile" class="notice">Chargement de votre profil…</div></section>
-<section class="panel"><h2>Autorisations par application</h2><p class="muted">Toutes les applications sont sélectionnées par défaut. Décochez les applications ou les actions que vous souhaitez exclure.</p><div class="bulk-actions"><button type="button" id="select-all-apps">✓ Sélectionner toutes les applications</button><button type="button" class="secondary" id="clear-all-apps">Tout désélectionner</button></div><div id="login-state" class="locked" hidden>Connectez-vous à Mon Univers pour configurer les autorisations de votre assistant. <a href="index.html?connexion=1">Se connecter</a></div><div class="grid" id="permission-grid"></div><p class="status" id="page-status" role="status" aria-live="polite"></p></section>
+<section class="panel"><h2>Autorisations par application</h2><p class="muted">Toutes les applications et tous les comptes enregistrés sont sélectionnés par défaut. Décochez une application ou une action pour retirer cette autorisation. L’activation des droits ne remplace pas la connexion officielle du fournisseur (OAuth/API).</p><div class="bulk-actions"><button type="button" id="select-all-apps">✓ Sélectionner toutes les applications</button><button type="button" class="secondary" id="clear-all-apps">Tout désélectionner</button></div><div id="login-state" class="locked" hidden>Connectez-vous à Mon Univers pour configurer les autorisations de votre assistant. <a href="index.html?connexion=1">Se connecter</a></div><div class="grid" id="permission-grid"></div><p class="status" id="page-status" role="status" aria-live="polite"></p></section>
 </main>
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const apps=[
+let apps=[
  {slug:'mon-nuage',name:'Mon Nuage',desc:'Fichiers et espace personnel'},
  {slug:'ma-gestion-web',name:'Ma Gestion Web',desc:'Gestion professionnelle'},
  {slug:'espace-creatif',name:'Mon Esprit Créatif',desc:'Créations et contenus'},
@@ -52,6 +52,8 @@ const apps=[
  {slug:'onedrive',name:'OneDrive',desc:'Connexion officielle à raccorder'},
  {slug:'dropbox',name:'Dropbox',desc:'Connexion officielle à raccorder'},
  {slug:'box',name:'Box',desc:'Connexion officielle à raccorder'},
+ {slug:'terabox',name:'TeraBox',desc:'Stockage externe · connexion officielle à raccorder'},
+ {slug:'cloudflare-r2',name:'Cloudflare R2',desc:'Stockage objet · connexion API à configurer'},
  {slug:'notion',name:'Notion',desc:'Connexion officielle à raccorder'},
  {slug:'canva',name:'Canva',desc:'Connexion officielle à raccorder'},
  {slug:'github',name:'GitHub',desc:'Connexion officielle à raccorder'},
@@ -75,6 +77,7 @@ let user=null, rows=new Map();
 const defaultPermissions={enabled:true,can_read:true,can_create:true,can_update:true,can_delete:true,can_send:true,can_publish:true,require_confirmation:true};
 
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function providerSlug(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 function render(){
  grid.innerHTML=apps.map(app=>{const row=rows.get(app.slug)||{...defaultPermissions};return '<article class="app" data-app="'+app.slug+'"><div class="app-head"><div><h3>'+escapeHtml(app.name)+'</h3><p>'+escapeHtml(app.desc)+'</p></div><label class="switch"><input type="checkbox" data-field="enabled" '+(row.enabled?'checked':'')+'> Activer</label></div><div class="permissions">'+actions.map(([key,label])=>'<label><input type="checkbox" data-field="'+key+'" '+(row[key]?'checked':'')+' '+(!row.enabled?'disabled':'')+'> '+label+'</label>').join('')+'</div><div class="save-state" aria-live="polite"></div></article>';}).join('');
  grid.querySelectorAll('input[data-field]').forEach(input=>input.addEventListener('change',()=>save(input.closest('[data-app]'),input)));
@@ -91,6 +94,14 @@ async function save(card,input){
 async function start(){
  const {data,error}=await supabase.auth.getSession();if(error)throw error;user=data.session?.user;
  if(!user){document.getElementById('login-state').hidden=false;grid.hidden=true;document.getElementById('assistant-profile').textContent='Connexion nécessaire.';return;}
+ const {data:savedAccounts,error:savedAccountsError}=await supabase.from('account_vault_items').select('provider').eq('owner_id',user.id).limit(100);
+ if(savedAccountsError)throw savedAccountsError;
+ const knownSlugs=new Set(apps.map(app=>app.slug));
+ for(const item of savedAccounts||[]){
+  const base=providerSlug(item.provider);if(!base)continue;
+  const slug=knownSlugs.has(base)?base:'service-'+base;
+  if(!knownSlugs.has(slug)){apps.push({slug,name:String(item.provider),desc:'Service personnel ajouté dans Mes connexions'});knownSlugs.add(slug);}
+ }
  const [{data:profile,error:profileError},{data:permissions,error:permissionError}]=await Promise.all([
   supabase.from('ai_assistant_profiles').select('assistant_name,secret_configured').eq('owner_id',user.id).maybeSingle(),
   supabase.from('ai_app_permissions').select('*').eq('owner_id',user.id)
