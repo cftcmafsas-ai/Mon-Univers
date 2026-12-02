@@ -43,7 +43,6 @@ begin
       join public.app_access aa on aa.app_id=ma.id
       where bucket_id=ma.slug || ''-private''
         and aa.user_id=(select auth.uid())
-        and ma.owner_id=(select auth.uid())
     )
     and (storage.foldername(name))[1]=(select auth.uid())::text
   )';
@@ -56,7 +55,6 @@ begin
       join public.app_access aa on aa.app_id=ma.id
       where bucket_id=ma.slug || ''-private''
         and aa.user_id=(select auth.uid())
-        and ma.owner_id=(select auth.uid())
         and aa.access_level in (''admin'',''user'')
     )
     and (storage.foldername(name))[1]=(select auth.uid())::text
@@ -70,7 +68,6 @@ begin
       join public.app_access aa on aa.app_id=ma.id
       where bucket_id=ma.slug || ''-private''
         and aa.user_id=(select auth.uid())
-        and ma.owner_id=(select auth.uid())
         and aa.access_level in (''admin'',''user'')
     )
     and (storage.foldername(name))[1]=(select auth.uid())::text
@@ -81,7 +78,6 @@ begin
       join public.app_access aa on aa.app_id=ma.id
       where bucket_id=ma.slug || ''-private''
         and aa.user_id=(select auth.uid())
-        and ma.owner_id=(select auth.uid())
         and aa.access_level in (''admin'',''user'')
     )
     and (storage.foldername(name))[1]=(select auth.uid())::text
@@ -95,7 +91,6 @@ begin
       join public.app_access aa on aa.app_id=ma.id
       where bucket_id=ma.slug || ''-private''
         and aa.user_id=(select auth.uid())
-        and ma.owner_id=(select auth.uid())
         and aa.access_level=''admin''
     )
     and (storage.foldername(name))[1]=(select auth.uid())::text
