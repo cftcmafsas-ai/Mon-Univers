@@ -532,7 +532,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
    });
   }catch(error){target.textContent='Chargement des services connectés impossible : '+(error.message||'erreur inconnue');}
  }
- document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();openApp(link)}));
+ document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('click',event=>launchFromClick(link,event)));
  loadConnectedApps().then(()=>{
   const requestedApp=new URLSearchParams(location.search).get('open');
   if(!requestedApp)return;
