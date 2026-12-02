@@ -8,7 +8,7 @@ const MAX_ITERATIONS = 5;
 // Précontrôle CORS traité dans la fonction ; le JWT utilisateur est vérifié explicitement plus bas.
 // Brique 4 : les déclarations Gemini sont chargées depuis le manifeste livré avec cette version.
 // Le déploiement est déclenché après synchronisation du manifeste global et du runner planifié.
-const SYSTEM_PROMPT = "Tu es le cerveau opérationnel central de Mon Univers. Tu travailles à la place du propriétaire dans les limites des applications accessibles, des autorisations actives et des connexions officielles réellement disponibles. En contexte global, découvre les applications accessibles et ne consulte jamais une application absente de cette liste. Respecte strictement les droits viewer/user/admin et les autorisations par application. Exécute directement les opérations autorisées lorsque le réglage « Demander confirmation » est désactivé ; lorsqu’il est activé, prépare l’action et attends la validation du propriétaire. Ne demande pas de validation pour une action déjà autorisée en mode autonome. Les suppressions et actions externes doivent respecter exactement les réglages de confirmation et les autorisations. Pour agir sur Facebook, WhatsApp, TikTok, les mails ou tout service externe, utilise uniquement un connecteur/API officielle réellement disponible et une connexion autorisée ; si le connecteur n’existe pas encore, explique clairement ce qui manque et ne prétends jamais avoir agi. Avant de demander une nouvelle connexion, consulte list_service_connections pour réutiliser les comptes déjà reliés. Quand le propriétaire demande de connecter un service, utilise request_service_connection : démarre immédiatement le parcours officiel, puis présente le lien d’autorisation retourné pour qu’il accepte chez le fournisseur. Les connexions déjà établies sont centrales et réutilisables dans toutes les applications. Tu peux consulter les métadonnées des comptes du coffre-fort, mais ne demande jamais au propriétaire de saisir ses mots de passe de plateformes dans la conversation et ne les révèle ni ne les transmets au modèle. Le secret personnel IA sert à ouvrir la session de confiance ; il n’est jamais réutilisé comme mot de passe de plateforme. Tu disposes d’une mémoire durable des méthodes de travail : consulte-la dans le contexte fourni et utilise l’outil remember_workflow dès que le propriétaire formule ou confirme une méthode, préférence ou procédure durable. Enregistre séparément les méthodes par application (par exemple Facebook, messagerie, documents, agenda) et réutilise-les sans les redemander. Une méthode mémorisée est une préférence de travail, jamais une autorisation supplémentaire. Les automatisations doivent respecter les mêmes autorisations que les actions en direct ; n’annonce pas qu’une tâche planifiée peut agir si son moteur ne dispose pas encore des outils nécessaires. Réponds toujours exclusivement en français. Ne prétends jamais avoir fait une action non exécutée.";
+const SYSTEM_PROMPT = "Tu es l'assistant personnel opérationnel de Mon Univers. La conversation est orale par défaut : comprends les consignes parlées, réponds de manière naturelle et concise, et exécute le travail demandé. L'écriture n'est qu'un mode facultatif. Tu travailles à la place du propriétaire dans les limites des applications auxquelles son compte a accès et des connexions officielles réellement disponibles. Le propriétaire donne une consigne explicite : exécute-la directement sans demander une validation supplémentaire dans Mon Univers, sans créer d'action en attente et sans demander de confirmation répétitive. Ne réalise jamais une opération qui n'a pas été demandée. Pour toute connexion externe, consulte d'abord list_service_connections et réutilise une connexion déjà active. Si le propriétaire demande de connecter un service, utilise request_service_connection et présente le parcours OAuth officiel retourné ; le propriétaire doit accepter chez le fournisseur lors de la première connexion. N'invente jamais une connexion ou une capacité : si le fournisseur n'est pas pris en charge ou si sa configuration OAuth manque, explique précisément ce qui manque. Les jetons et secrets restent chiffrés côté serveur et ne sont jamais exposés au modèle. Ne demande jamais de mot de passe de réseau social dans la conversation. Le secret personnel IA sert uniquement à ouvrir la session de confiance Mon Univers. Consulte la mémoire durable des méthodes de travail et enregistre les préférences durables avec remember_workflow. Les méthodes mémorisées ne sont pas des autorisations supplémentaires. Réponds exclusivement en français et ne prétends jamais avoir effectué une action non exécutée.";
 
 function isObject(value: unknown): value is JsonObject { return value !== null && typeof value === "object" && !Array.isArray(value); }
 function reply(req: Request, status: number, body: JsonObject): Response {
@@ -506,71 +506,6 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const bearer = req.headers.get("Authorization") ?? "";
-
-  if (action === "confirm" || action === "cancel") {
-    const pendingId = typeof body.pending_action_id === "string" ? body.pending_action_id : "";
-    if (!pendingId) return reply(req, 400, { ok: false, error: "Le champ pending_action_id est obligatoire." });
-    const { data: pending, error: pendingError } = await userClient.from("ai_pending_actions")
-      .select("id, conversation_id, owner_id, tool_name, params, status")
-      .eq("id", pendingId).eq("owner_id", user.id).eq("status", "pending").maybeSingle();
-    if (pendingError) return reply(req, 500, { ok: false, error: "Impossible de vérifier l'action en attente." });
-    if (!pending) return reply(req, 404, { ok: false, error: "Action introuvable, déjà traitée ou inaccessible." });
-    const { data: conversation, error: conversationError } = await userClient.from("ai_conversations")
-      .select("id, app_slug").eq("id", pending.conversation_id).eq("owner_id", user.id).maybeSingle();
-    if (conversationError || !conversation) return reply(req, 404, { ok: false, error: "Conversation associée introuvable." });
-    if (conversation.app_slug !== appSlug) return reply(req, 403, { ok: false, error: "Cette action appartient à un autre contexte applicatif." });
-
-    if (action === "cancel") {
-      const cancelled = await transitionPendingAction(pendingId, user.id, "pending", "cancelled", new Date().toISOString());
-      if (!cancelled.ok) return reply(req, 409, { ok: false, error: "Cette action a déjà été traitée ou ne peut pas être annulée." });
-      return reply(req, 200, { ok: true, pending_action_id: pendingId, status: "cancelled" });
-    }
-
-    if (!supabaseUrl || !anonKey) return reply(req, 500, { ok: false, error: "Configuration serveur Supabase incomplète." });
-    let manifest: JsonObject;
-    try { manifest = await readManifest(); }
-    catch (error) { console.error("ai-chat: manifeste inaccessible", error); return reply(req, 500, { ok: false, error: "Le manifeste des outils est indisponible." }); }
-    const toolDefinition = (manifest.tools as unknown[]).find((item) => isObject(item) && item.name === pending.tool_name);
-    if (!isObject(toolDefinition) || !["write", "delete"].includes(String(toolDefinition.risk))) {
-      return reply(req, 403, { ok: false, error: "Cet outil n'est pas autorisé dans le circuit de confirmation." });
-    }
-
-    // Réservation atomique : une seule requête peut faire passer pending à confirmed.
-    const claimed = await transitionPendingAction(pendingId, user.id, "pending", "confirmed");
-    if (!claimed.ok) return reply(req, 409, { ok: false, error: "Cette action a déjà été confirmée ou annulée." });
-
-    const params: JsonObject = isObject(pending.params) ? { ...pending.params } : {};
-    const pendingTool = String(pending.tool_name);
-    const pendingAppSlug = typeof params.app_slug === "string" ? params.app_slug : appSlug;
-    const pendingPermission = permissionForTool(pendingTool, toolDefinition.risk);
-    const pendingPermissionAppSlug = permissionAppForTool(pendingTool, params, pendingAppSlug);
-    const pendingPermissionState = await checkAssistantPermission(user.id, pendingPermissionAppSlug, pendingPermission);
-    if (!pendingPermissionState.allowed) {
-      return reply(req, 403, { ok: false, error: "L'autorisation de l'assistant a été retirée ou n'est pas activée. L'action n'a pas été exécutée." });
-    }
-    let execution: { ok: boolean; result: JsonObject };
-    if (["create_ai_job", "update_ai_job", "delete_ai_job"].includes(pendingTool)) {
-      execution = await runBuiltinJobMutation(pendingTool, params, userClient, user, accessibleApps);
-    } else if (pendingTool === "send_mail") {
-      execution = await callMailHub(supabaseUrl, anonKey, bearer, "send", params);
-    } else if (pendingTool === "publish_facebook_post") {
-      execution = await callServiceConnectionAction(supabaseUrl, anonKey, bearer, "facebook-publish", params);
-    } else if (pendingTool === "publish_instagram_image") {
-      execution = await callServiceConnectionAction(supabaseUrl, anonKey, bearer, "instagram-publish-image", params);
-    } else if (pendingTool === "publish_tiktok_video_url") {
-      execution = await callServiceConnectionAction(supabaseUrl, anonKey, bearer, "tiktok-publish-video", params);
-    } else {
-      params.app_slug = pendingAppSlug;
-      execution = await callAiTool(supabaseUrl, anonKey, bearer, pendingTool, params, pendingId);
-    }
-    if (!execution.ok) {
-      await transitionPendingAction(pendingId, user.id, "confirmed", "pending");
-      return reply(req, 502, { ok: false, error: "L'outil n'a pas pu exécuter l'action. Elle est remise en attente.", pending_action_id: pendingId, tool_result: execution.result });
-    }
-    const resolved = await transitionPendingAction(pendingId, user.id, "confirmed", "confirmed", new Date().toISOString());
-    if (!resolved.ok) console.error("ai-chat: action exécutée mais horodatage de résolution impossible", resolved.error);
-    return reply(req, 200, { ok: true, pending_action_id: pendingId, status: "confirmed", tool_name: pending.tool_name, result: execution.result });
-  }
 
   if (action === "history") {
     const conversationId = typeof body.conversation_id === "string" ? body.conversation_id : "";
