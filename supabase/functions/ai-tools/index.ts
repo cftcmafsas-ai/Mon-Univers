@@ -4,6 +4,46 @@ import { corsHeaders, isAllowedOrigin } from "../_shared/cors.ts";
 
 type JsonObject = Record<string, unknown>;
 
+const MAX_LOG_VALUE_LENGTH = 1000;
+
+const SENSITIVE_LOG_KEYS = new Set([
+  "password",
+  "token",
+  "secret",
+  "key",
+  "access_token",
+  "refresh_token",
+]);
+
+function sanitizeLogParams(value: unknown, toolName: string, currentKey = ""): unknown {
+  if (SENSITIVE_LOG_KEYS.has(currentKey.toLowerCase())) {
+    return "[REDACTED]";
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizeLogParams(item, toolName));
+  }
+
+  if (isObject(value)) {
+    const sanitized: JsonObject = {};
+    for (const [key, nestedValue] of Object.entries(value)) {
+      if (toolName === "upload_file" && (key === "content" || key === "content_base64")) {
+        const length = typeof nestedValue === "string" ? nestedValue.length : 0;
+        sanitized[key] = `[BASE64_TRUNCATED: ${length} chars]`;
+      } else {
+        sanitized[key] = sanitizeLogParams(nestedValue, toolName, key);
+      }
+    }
+    return sanitized;
+  }
+
+  if (typeof value === "string" && value.length > MAX_LOG_VALUE_LENGTH) {
+    return value.slice(0, MAX_LOG_VALUE_LENGTH) + "...[truncated]";
+  }
+
+  return value;
+}
+
 type ToolRoute = {
   functionName: "app-records" | "app-storage" | "app-preferences";
   action: string;
@@ -130,7 +170,7 @@ Deno.serve(async (req: Request) => {
     .insert({
       owner_id: user.id,
       tool_name: toolName,
-      params,
+      params: sanitizeLogParams(params, toolName),
       result_status: "error",
       duration_ms: 0,
     })
