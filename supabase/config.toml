@@ -1,0 +1,10 @@
+project_id = "lsvfgknxxbhpsgptfxwt"
+
+# ai-chat vérifie lui-même le jeton Supabase dans authorizeRequest / authorizeGlobalRequest.
+# La passerelle doit laisser passer OPTIONS afin que le navigateur puisse effectuer le précontrôle CORS.
+[functions.ai-chat]
+verify_jwt = false
+
+# Le déclencheur planifié vérifie lui-même sa signature et son secret côté serveur.
+[functions.ai-jobs-runner]
+verify_jwt = false
