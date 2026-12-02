@@ -437,6 +437,11 @@ Deno.serve(async (req: Request) => {
     return reply(req, auth.response.status, { ok: false, error });
   }
   const { user, userClient } = auth.context;
+  const { data: assistantProfile } = await userClient.from("ai_assistant_profiles").select("confirm_actions").eq("owner_id", user.id).maybeSingle();
+  const confirmSensitiveActions = assistantProfile?.confirm_actions !== false;
+  const confirmationInstruction = confirmSensitiveActions
+    ? "\\nPréférence de confirmation GLOBALE activée : avant tout appel d'outil qui envoie, publie, modifie, supprime, déplace ou partage des données, décris brièvement l'action et demande un accord explicite. N'appelle pas l'outil d'écriture/suppression avant que l'utilisateur confirme dans un message ultérieur. Les lectures ne demandent pas de confirmation. Une autorisation OAuth initiale sur le site officiel du fournisseur reste obligatoire."
+    : "\\nPréférence de confirmation GLOBALE désactivée par le propriétaire : exécute directement les actions d'écriture/suppression explicitement demandées, sans demander une confirmation supplémentaire. Ne lance jamais une action externe sans consigne explicite. Les protections techniques et les autorisations OAuth officielles restent obligatoires.";
   const trustToken = typeof body.ai_trust_token === "string" ? body.ai_trust_token : "";
   if (!await verifyAiTrustToken(user.id, trustToken)) {
     return reply(req, 403, { ok: false, error: "Déverrouillez votre coffre-fort avec votre secret personnel IA avant d'utiliser l'assistant." });
@@ -517,7 +522,7 @@ Deno.serve(async (req: Request) => {
     completedIterations = iteration;
     let response: Response;
     try {
-      response = await fetch(GEMINI_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_PROMPT + (appSlug === "mon-univers" ? "\nApplications accessibles : " + accessibleApps.map((app) => app.name + " (" + app.slug + ", " + app.access_level + ")").join("; ") : "\nApplication actuelle : " + appSlug) + memoryContext }] }, contents, tools: geminiTools, toolConfig: { functionCallingConfig: { mode: "AUTO" } } }) });
+      response = await fetch(GEMINI_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_PROMPT + confirmationInstruction + (appSlug === "mon-univers" ? "\nApplications accessibles : " + accessibleApps.map((app) => app.name + " (" + app.slug + ", " + app.access_level + ")").join("; ") : "\nApplication actuelle : " + appSlug) + memoryContext }] }, contents, tools: geminiTools, toolConfig: { functionCallingConfig: { mode: "AUTO" } } }) });
     } catch (error) { console.error("ai-chat: connexion Gemini impossible", error); return reply(req, 502, { ok: false, error: "Impossible de joindre Gemini.", conversation_id: conversationId }); }
 
     let result: unknown; try { result = await response.json(); } catch { result = null; }
