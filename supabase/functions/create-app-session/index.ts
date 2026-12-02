@@ -1,12 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const ORIGIN = "https://mon-univers.rodolphetorrestirado.com";
-const TARGETS: Record<string, string> = {
-  "ma-gestion-web": "https://ma-gestion-web.rodolphetorrestirado.com",
-  "mon-nuage": "https://mon-nuage.rodolphetorrestirado.com",
-  "ma-musique": "https://ma-musique.rodolphetorrestirado.com",
-  "espace-creatif": "https://espace-creatif.rodolphetorrestirado.com",
-};
 
 Deno.serve(async (req: Request) => {
   const cors = {
@@ -26,7 +20,7 @@ Deno.serve(async (req: Request) => {
     const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const authorization = req.headers.get("Authorization") || "";
-    const token = authorization.replace(/^Bearer\s+/i, "");
+    const token = authorization.replace(/^Bearer\\s+/i, "");
     if (!token) return Response.json({ error: "Session centrale absente" }, { status: 401, headers: cors });
 
     const userClient = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -36,20 +30,32 @@ Deno.serve(async (req: Request) => {
     }
 
     const body = await req.json().catch(() => ({}));
-    const app = String(body?.app || "");
-    const target = TARGETS[app];
-    if (!target) return Response.json({ error: "Application non autorisée" }, { status: 400, headers: cors });
+    const app = String(body?.app || "").trim();
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(app)) {
+      return Response.json({ error: "Identifiant d’application invalide" }, { status: 400, headers: cors });
+    }
 
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: access, error: accessError } = await admin
       .from("app_access")
-      .select("access_level, managed_apps!inner(slug)")
+      .select("access_level, managed_apps!inner(slug,base_url,owner_id)")
       .eq("user_id", userData.user.id)
       .eq("managed_apps.slug", app)
       .maybeSingle();
     if (accessError) throw accessError;
     if (!access || !["admin", "user", "viewer"].includes(access.access_level)) {
       return Response.json({ error: "Aucun accès à cette application" }, { status: 403, headers: cors });
+    }
+
+    const appInfo = Array.isArray(access.managed_apps) ? access.managed_apps[0] : access.managed_apps;
+    if (!appInfo?.base_url || appInfo.owner_id !== userData.user.id) {
+      return Response.json({ error: "Destination centrale non configurée" }, { status: 403, headers: cors });
+    }
+    const destination = new URL(appInfo.base_url);
+    if (destination.protocol !== "https:" ||
+        !(destination.hostname === "rodolphetorrestirado.com" ||
+          destination.hostname.endsWith(".rodolphetorrestirado.com"))) {
+      return Response.json({ error: "Destination d’application non autorisée" }, { status: 403, headers: cors });
     }
 
     const { data: link, error: linkError } = await admin.auth.admin.generateLink({
@@ -61,7 +67,7 @@ Deno.serve(async (req: Request) => {
     if (!tokenHash) throw new Error("Impossible de générer le code de connexion temporaire");
 
     return Response.json({
-      target,
+      target: destination.origin,
       token_hash: tokenHash,
       type: "magiclink",
       app,
