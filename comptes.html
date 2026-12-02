@@ -485,7 +485,8 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
    </div>
   </div>
   <p class="connection-note">La connexion par l’assistant est prioritaire. La recherche et l’enregistrement dans le coffre restent disponibles uniquement comme solution manuelle de secours.</p></details></section>
- <section id="account-vault" aria-labelledby="vault-title">
+ <section class="panel" id="central-service-connections" style="margin-top:18px"><h2>Services connectés à Mon Univers</h2><p>Une connexion acceptée ici est partagée automatiquement avec les applications de votre univers.</p><div id="central-service-list" class="connection-results" aria-live="polite"><p class="connection-empty">Chargement des connexions…</p></div></section>
+  <section id="account-vault" aria-labelledby="vault-title">
   <h2 id="vault-title">Coffre-fort chiffré de vos connexions</h2>
   <p>Enregistrez les identifiants de vos comptes personnels et professionnels. Les informations sensibles sont chiffrées sur votre appareil avant leur enregistrement. Vous pouvez les modifier ou les supprimer à tout moment.</p>
   <div id="vault-setup" hidden>
@@ -594,11 +595,9 @@ function prepareService(name,url=''){
 }
 async function beginOfficialConnection(provider){
  if(!session?.access_token){message("Connectez-vous à Mon Univers pour démarrer la connexion.",true);return;}
- const isMail=["gmail","google","outlook","microsoft","hotmail"].includes(provider);
- const endpoint=isMail?"mail-hub":"service-connections";
- const payload=isMail
-  ?{action:"oauth-start",provider:["gmail","google"].includes(provider)?"gmail":"microsoft",mailbox_type:"personal"}
-  :{action:"start",provider,app_slug:"mon-univers"};
+ const centralProvider=({gmail:"google",outlook:"microsoft",hotmail:"microsoft"}[provider]||provider);
+ const endpoint="service-connections";
+ const payload={action:"start",provider:centralProvider,app_slug:"mon-univers"};
  const response=await fetch("https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/"+endpoint,{
   method:"POST",
   headers:{apikey:"sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM",Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
@@ -649,6 +648,34 @@ function renderConnectionSearch(){
  $("connection-search-clear")?.addEventListener("click",()=>{input.value="";draw();input.focus();});
  draw();
 }
+async function loadCentralConnections(){
+ const target=$("central-service-list");if(!target)return;
+ if(!session?.access_token){target.textContent="Connectez-vous à Mon Univers pour consulter vos connexions.";return;}
+ try{
+  const res=await fetch("https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections",{method:"POST",headers:{apikey:"sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM",Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"list"})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||"Lecture des connexions impossible.");
+  target.replaceChildren();
+  const connections=(data.connections||[]).filter(item=>item.status==="connected");
+  if(!connections.length){const empty=document.createElement("p");empty.className="connection-empty";empty.textContent="Aucun service externe n’est encore connecté. Demandez à l’assistant de le faire ; la connexion manuelle reste disponible en secours.";target.append(empty);return;}
+  for(const item of connections){
+   const card=document.createElement("article");card.className="connection-result";
+   const details=document.createElement("div");details.className="connection-result-details";
+   const title=document.createElement("strong");title.textContent=({facebook:"Facebook",instagram:"Instagram",google:"Google / Gmail",microsoft:"Microsoft / Outlook",tiktok:"TikTok"}[item.provider]||item.provider);
+   const subtitle=document.createElement("span");subtitle.textContent=item.account_label||"Compte connecté";
+   details.append(title,subtitle);card.append(details);
+   const actions=document.createElement("div");actions.className="connection-result-actions";
+   if(item.provider==="facebook"){
+    const profile=document.createElement("a");profile.className="connection-action";profile.href="https://www.facebook.com/profile.php?id="+encodeURIComponent(item.provider_account_id);profile.target="_blank";profile.rel="noopener noreferrer";profile.textContent="Ouvrir mon Facebook";actions.append(profile);
+    for(const page of (item.provider_metadata?.pages||[])){
+     if(!page.id)continue;const link=document.createElement("a");link.className="connection-action secondary";link.href="https://www.facebook.com/"+encodeURIComponent(page.id);link.target="_blank";link.rel="noopener noreferrer";link.textContent="Ouvrir "+(page.name||"ma page");actions.append(link);
+    }
+   }else if(item.provider==="google"||item.provider==="microsoft"){
+    const link=document.createElement("a");link.className="connection-action";link.href="messagerie.html";link.textContent="Ouvrir NAVE Messagerie";actions.append(link);
+   }
+   card.append(actions);target.append(card);
+  }
+ }catch(error){target.textContent=error.message||"Impossible de charger les connexions centrales.";}
+}
 function providerPermissionSlug(provider,custom=false){const slug=String(provider||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return custom?'service-'+slug:slug;}
 const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)));
 const unb64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
@@ -683,6 +710,7 @@ async function activateTrust(password,mode){
 }
 
 renderConnectionSearch();
+ loadCentralConnections();
 async function start(){const {data,error}=await supabase.auth.getSession();if(error)throw error;session=data.session;if(!session){setup.hidden=true;unlock.hidden=true;content.hidden=true;message('Connectez-vous à Mon Univers pour ouvrir votre coffre-fort.',true);return;}const {data:row,error:readError}=await supabase.from('account_vault_config').select('salt,check_iv,check_ciphertext,kdf_iterations').eq('owner_id',session.user.id).maybeSingle();if(readError)throw readError;config=row;showState();}
 $('vault-generate').addEventListener('click',()=>{const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%*-_+';const random=randomBytes(28);let value='';for(const n of random)value+=alphabet[n%alphabet.length];$('vault-new-password').value=value;$('vault-confirm-password').value=value;$('vault-new-password').type='text';$('vault-confirm-password').type='text';message('Mot de passe robuste proposé par Mon Univers. Conservez-le dans un endroit sûr : il ne pourra pas être récupéré par le serveur.');});
 $('vault-create').addEventListener('click',async()=>{const password=$('vault-new-password').value,confirm=$('vault-confirm-password').value;if(password.length<14)return message('Choisissez au moins 14 caractères.',true);if(password!==confirm)return message('Les deux mots de passe ne correspondent pas.',true);const button=$('vault-create');button.disabled=true;try{const salt=randomBytes(16),key=await derive(password,salt),sealed=await encrypt(verifier,key);const {error}=await supabase.from('account_vault_config').insert({owner_id:session.user.id,salt:b64(salt),check_iv:sealed.iv,check_ciphertext:sealed.ciphertext,kdf_iterations:iterations});if(error)throw error;cryptoKey=key;await activateTrust(password,'setup');sessionStorage.setItem('mu_ai_unlocked_user',session.user.id);config={salt:b64(salt),check_iv:sealed.iv,check_ciphertext:sealed.ciphertext,kdf_iterations:iterations};$('vault-new-password').value='';$('vault-confirm-password').value='';showState();message('Votre coffre-fort est créé et déverrouillé.');await loadItems();}catch(error){message('Création impossible : '+error.message,true);}finally{button.disabled=false;}});
