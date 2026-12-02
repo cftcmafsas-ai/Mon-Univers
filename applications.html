@@ -413,22 +413,13 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 
 .page-shell{max-width:1180px;margin:0 auto;padding:28px 22px 60px}.page-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.page-top a{display:inline-flex;align-items:center;gap:9px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:11px 16px;color:var(--text);background:var(--surface)}.page-top small{display:block;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.page-top h1{margin:5px 0 0;font-size:clamp(25px,4vw,38px)}.page-intro{color:var(--muted);margin:0 0 24px}.page-shell #applications,.page-shell #comptes{margin-top:0!important}.page-shell .apps,.page-shell .account-grid{margin-top:18px}
 .mu-page-brand{display:flex;align-items:center;gap:12px;min-width:0}.mu-page-brand>div{min-width:0}.mu-page-logo{width:42px;height:42px;flex:none;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(65,111,190,.28))}
-</style><style>
-#mu-app-viewer{position:fixed;inset:0;z-index:2147482000;display:none;background:#050b19f5;backdrop-filter:blur(16px);padding:clamp(8px,2vw,22px)}
-#mu-app-viewer.open{display:flex;flex-direction:column}
-#mu-app-viewer .viewer-head{display:flex;align-items:center;gap:12px;padding:8px 4px 14px;color:#eff8ff}
-#mu-app-viewer .viewer-head strong{font-size:16px;flex:1}
-#mu-app-viewer .viewer-head button{border:1px solid #78dfff66;background:#122747;color:#effaff;border-radius:11px;padding:10px 14px;font:inherit;cursor:pointer}
-#mu-app-viewer iframe{width:100%;flex:1;min-height:0;border:1px solid #70cfff55;border-radius:16px;background:#fff}
-#mu-app-viewer .viewer-status{color:#b9d8f6;font-size:12px;padding:0 4px 10px}
-@media(max-width:600px){#mu-app-viewer{padding:5px}#mu-app-viewer .viewer-head{padding:6px 3px 9px}#mu-app-viewer .viewer-head button{padding:9px 10px}}
-</style><style>.page-actions{display:flex;gap:8px;flex-wrap:wrap}.page-actions a{display:inline-flex;padding:9px 13px;border:1px solid rgba(112,164,255,.3);border-radius:999px;color:#cceeff;text-decoration:none;background:#10203c;font-size:13px;font-weight:700}</style></head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Mes applications</h1></div></div><nav class="page-actions"><a href="index.html">← Mon Univers</a><a href="assistant.html">✦ Intelligence artificielle</a><a href="settings.html">⚙ Paramètres</a></nav></header><p class="page-intro">Retrouvez tous vos espaces dans un seul environnement. Chaque application s’ouvre ici, dans Mon Univers, et les accès sont pilotés par votre compte central.</p><section id="applications">
+</style><style>.page-actions{display:flex;gap:8px;flex-wrap:wrap}.page-actions a{display:inline-flex;padding:9px 13px;border:1px solid rgba(112,164,255,.3);border-radius:999px;color:#cceeff;text-decoration:none;background:#10203c;font-size:13px;font-weight:700}</style></head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Mes applications</h1></div></div><nav class="page-actions"><a href="index.html">← Mon Univers</a><a href="assistant.html">✦ Intelligence artificielle</a><a href="settings.html">⚙ Paramètres</a></nav></header><p class="page-intro">Retrouvez vos espaces dans un seul environnement. Chaque application s’ouvre dans une nouvelle page indépendante, avec votre connexion centrale.</p><p id="mu-launch-status" role="status" aria-live="polite" hidden></p><section id="applications">
   <div class="section-head"><div><h2>Applications principales</h2><p>Les six applications principales et vos deux autres sites officiels.</p></div></div>
   <div class="apps" id="mu-core-apps">
     <a class="app app-link launch-link" href="applications.html?open=mon-nuage" data-central-app="mon-nuage"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Votre espace personnel, vos fichiers et vos documents.</p><div class="status"><i class="dot"></i>Ouvrir dans Mon Univers</div></a>
     <a class="app app-link launch-link" href="applications.html?open=ma-gestion-web" data-central-app="ma-gestion-web"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre espace de gestion professionnelle.</p><div class="status"><i class="dot"></i>Ouvrir dans Mon Univers</div></a>
-    <a class="app app-link launch-link" href="navigateur.html?v=nave-electric-violet-20261130e" data-nave-launch><div class="app-icon">◉</div><h3>NAVE Navigation</h3><p>Votre navigateur intégré à la session centrale.</p><div class="status"><i class="dot"></i>Ouvrir dans Mon Univers</div></a>
-    <a class="app app-link launch-link" href="messagerie.html"><div class="app-icon">✉</div><h3>NAVE Messagerie</h3><p>Vos comptes et messages réunis dans la messagerie centrale.</p><div class="status"><i class="dot"></i>Ouvrir dans Mon Univers</div></a>
+    <a class="app app-link launch-link" href="navigateur.html?v=nave-electric-violet-20261130e" data-nave-launch="nave-navigateur"><div class="app-icon">◉</div><h3>NAVE Navigation</h3><p>Votre navigateur intégré à la session centrale.</p><div class="status"><i class="dot"></i>Ouvrir dans Mon Univers</div></a>
+    <a class="app app-link launch-link" href="messagerie.html" data-nave-launch="nave-messagerie"><div class="app-icon">✉</div><h3>NAVE Messagerie</h3><p>Vos comptes et messages réunis dans la messagerie centrale.</p><div class="status"><i class="dot"></i>Ouvrir dans Mon Univers</div></a>
     <a class="app app-link launch-link" href="applications.html?open=espace-creatif" data-central-app="espace-creatif"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre atelier de création et vos projets.</p><div class="status"><i class="dot"></i>Ouvrir dans Mon Univers</div></a>
     <a class="app app-link launch-link" href="applications.html?open=ma-musique" data-central-app="ma-musique"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace musical et vos bibliothèques.</p><div class="status"><i class="dot"></i>Ouvrir dans Mon Univers</div></a>
    </div>
@@ -444,50 +435,47 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 </section>
 
 </main>
-<div id="mu-app-viewer" role="dialog" aria-modal="true" aria-label="Application ouverte dans Mon Univers">
- <div class="viewer-head"><strong id="mu-viewer-title">Application</strong><button id="mu-viewer-reload" type="button">↻ Actualiser</button><button id="mu-viewer-close" type="button">Fermer ✕</button></div>
- <p class="viewer-status" id="mu-viewer-status">Ouverture dans votre environnement Mon Univers…</p>
- <iframe id="mu-app-frame" title="Application intégrée à Mon Univers" allow="clipboard-read; clipboard-write; microphone; camera; fullscreen; autoplay; geolocation" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v1')||'dark'}catch(e){}
 (()=>{
  const client=window.supabase.createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- const viewer=document.getElementById('mu-app-viewer'),frame=document.getElementById('mu-app-frame'),title=document.getElementById('mu-viewer-title'),status=document.getElementById('mu-viewer-status');
  const paths={'mon-nuage':'/home.html','ma-gestion-web':'/login.html','ma-musique':'/index.html','espace-creatif':'/index.html','go-pro':'/','guerisseur-de-lame':'/'};
- let lastUrl='';
- function close(){viewer.classList.remove('open');frame.src='about:blank';document.body.style.overflow='';}
- document.getElementById('mu-viewer-close').addEventListener('click',close);
- document.getElementById('mu-viewer-reload').addEventListener('click',()=>{if(lastUrl)frame.src=lastUrl;});
- viewer.addEventListener('click',e=>{if(e.target===viewer)close()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer.classList.contains('open'))close()});
- async function openApp(link){
+ const labels={ 'mon-nuage':'Mon Nuage','ma-gestion-web':'Ma Gestion Web','ma-musique':'Ma Musique','espace-creatif':'Espace Créatif','go-pro':'GoPro','guerisseur-de-lame':'Guérisseur de l’Âme'};
+ async function openApp(link,targetWindow=window){
   const app=link.dataset.centralApp||'',label=link.querySelector('h3')?.textContent||link.textContent.trim();
-  title.textContent=label;status.textContent='Préparation de votre accès dans Mon Univers…';viewer.classList.add('open');document.body.style.overflow='hidden';frame.src='about:blank';
   try{
-   let destination=link.getAttribute('href');
-    if(link.hasAttribute('data-nave-launch')){
-     const {data:naveSession,error:naveSessionError}=await client.auth.getSession();
-     if(naveSessionError)throw naveSessionError;
-     if(!naveSession.session)throw new Error('Connectez-vous à Mon Univers pour ouvrir NAVE Navigation.');
-     const naveUrl=new URL(destination,location.href);
-     naveUrl.hash=new URLSearchParams({mu_sso_access:naveSession.session.access_token,mu_sso_refresh:naveSession.session.refresh_token}).toString();
-     destination=naveUrl.toString();
-    }
-    if(app){
-    const {data:sessionData,error:sessionError}=await client.auth.getSession();
-    if(sessionError)throw sessionError;
-    if(!sessionData.session)throw new Error('Votre session Mon Univers a expiré. Reconnectez-vous dans Mon Univers.');
+   let destination='';
+   const {data:sessionData,error:sessionError}=await client.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(!sessionData.session)throw new Error('Votre session Mon Univers a expiré. Reconnectez-vous dans Mon Univers.');
+   if(link.dataset.naveLaunch){
+    const page=link.dataset.naveLaunch==='nave-messagerie'?'messagerie.html':'navigateur.html?v=nave-electric-violet-20261130e';
+    const url=new URL(page,location.href);
+    url.hash=new URLSearchParams({mu_sso_access:sessionData.session.access_token,mu_sso_refresh:sessionData.session.refresh_token}).toString();
+    destination=url.toString();
+   }else{
+    if(!app)throw new Error('Application non identifiée.');
     const {data,error}=await client.functions.invoke('create-app-session',{body:{app}});
     if(error)throw error;
     if(!data?.target||!data?.token_hash)throw new Error('Le transfert sécurisé de session n’a pas été confirmé par Mon Univers.');
     destination=data.target+(paths[app]||'/')+'#token_hash='+encodeURIComponent(data.token_hash)+'&type=magiclink';
    }
-   if(!destination)throw new Error('Adresse de l’application manquante.');
-   lastUrl=destination;status.textContent='Application ouverte dans Mon Univers. Votre tableau de bord reste accessible en fermant cette fenêtre.';
-   frame.src=destination;
-  }catch(error){status.textContent='Ouverture impossible : '+(error.message||'erreur inconnue');}
+   targetWindow.location.replace(destination);
+  }catch(error){
+   if(targetWindow!==window&&!targetWindow.closed)targetWindow.close();
+   const launchStatus=document.getElementById('mu-launch-status');
+   if(launchStatus){launchStatus.hidden=false;launchStatus.textContent='Ouverture de '+(labels[app]||label)+' impossible : '+(error.message||'erreur inconnue');}
+   else alert('Ouverture de '+(labels[app]||label)+' impossible : '+(error.message||'erreur inconnue'));
+  }
+ }
+ function launchFromClick(link,event){
+  event.preventDefault();
+  const target=window.open('about:blank','_blank');
+  if(!target){const launchStatus=document.getElementById('mu-launch-status');if(launchStatus){launchStatus.hidden=false;launchStatus.textContent='Autorisez les nouvelles fenêtres pour ouvrir cette application.';}return;}
+  target.document.title='Ouverture de '+(link.querySelector('h3')?.textContent||'votre application');
+  target.document.body.innerHTML='<p style="font:16px system-ui;padding:24px;color:#18304b">Connexion sécurisée à Mon Univers…</p>';
+  openApp(link,target);
  }
  async function loadConnectedApps(){
    const target=document.getElementById('mu-connected-app-list');
@@ -512,7 +500,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
      const description=document.createElement('p');description.textContent='Application connectée et autorisée dans Mon Univers.';
      const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Ouvrir depuis Mon Univers';
      link.append(icon,heading,description,statusLine);target.append(link);
-     link.addEventListener('click',event=>{event.preventDefault();openApp(link);});
+     link.addEventListener('click',event=>launchFromClick(link,event));
     });
    }catch(error){target.textContent='Chargement des applications connectées impossible : '+(error.message||'erreur inconnue');}
   }
@@ -549,7 +537,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   const requestedApp=new URLSearchParams(location.search).get('open');
   if(!requestedApp)return;
   const requestedLink=[...document.querySelectorAll('[data-central-app]')].find(link=>link.dataset.centralApp===requestedApp);
-  if(requestedLink){history.replaceState(null,'',location.pathname);openApp(requestedLink);}
+  if(requestedLink){history.replaceState(null,'',location.pathname);openApp(requestedLink,window);}
  });
  loadConnectedServices();
 })();
