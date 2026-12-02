@@ -147,8 +147,26 @@
     }
   }
 
-  $('recordsButton').addEventListener('click', () => testFunction('app-records', $('recordsButton')));
-  $('preferencesButton').addEventListener('click', () => testFunction('app-preferences', $('preferencesButton')));
+  $('recordsButton').addEventListener('click', () => sendFunction('app-records', { action: 'list', app_slug: 'mon-nuage' }, $('recordsButton')));
+  $('preferencesButton').addEventListener('click', () => sendFunction('app-preferences', { action: 'list', app_slug: 'mon-nuage' }, $('preferencesButton')));
+
+  const testRecordKeys = { app_slug: 'mon-nuage', module_key: 'test', record_key: 'test-record-1' };
+  $('createRecordButton').addEventListener('click', () => sendFunction('app-records', {
+    action: 'create',
+    ...testRecordKeys,
+    payload: { message: 'hello from test', date: '2026-12-02' }
+  }, $('createRecordButton')));
+  $('getRecordButton').addEventListener('click', () => sendFunction('app-records', {
+    action: 'get',
+    ...testRecordKeys
+  }, $('getRecordButton')));
+  $('deleteRecordButton').addEventListener('click', () => {
+    if (!window.confirm('Supprimer l’enregistrement test-record-1 de Mon Nuage ?')) return;
+    sendFunction('app-records', {
+      action: 'delete',
+      ...testRecordKeys
+    }, $('deleteRecordButton'));
+  });
   $('logoutButton').addEventListener('click', async () => {
     const { error } = await client.auth.signOut();
     $('loginStatus').textContent = error ? 'Erreur de déconnexion : ' + error.message : 'Déconnexion effectuée.';
