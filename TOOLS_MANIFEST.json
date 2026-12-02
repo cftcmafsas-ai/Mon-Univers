@@ -165,6 +165,15 @@
       "risk": "read"
     },
     {
+      "name": "list_saved_accounts",
+      "description": "Liste les services et comptes enregistrés dans le coffre-fort central. Retourne uniquement les métadonnées (service, libellé, identifiant masqué et site web), jamais les mots de passe ni les secrets.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "list_saved_accounts",
+      "params": {},
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
       "name": "list_accessible_apps",
       "description": "Liste les applications auxquelles le compte connecté a accès et le niveau de droit associé.",
       "endpoint": "/functions/v1/ai-chat",
