@@ -18,7 +18,7 @@ button{border:1px solid #85eaff55;border-radius:14px;padding:13px 16px;backgroun
 </style></head>
 <body><main class="card">
 <div class="brand"><img src="assets/logos/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado"><div><strong>Mon Univers</strong><small>Votre espace personnel central</small></div></div>
-<h1>Créer votre compte</h1><p>Une seule inscription pour accéder à votre espace Mon Univers et aux applications qui y sont reliées.</p>
+<h1>Créer votre compte</h1><p>Une seule inscription pour accéder à Mon Univers et créer automatiquement vos quatre espaces personnels : Mon Nuage, Ma Gestion Web, Mon Esprit Créatif et Ma Musique.</p>
 <form id="signup-form">
 <label>Votre nom et prénom<input id="signup-name" type="text" autocomplete="name" placeholder="Votre nom et prénom" required></label>
 <label>Nom de votre entreprise (facultatif)<input id="signup-company" type="text" autocomplete="organization" placeholder="Votre entreprise"></label>
@@ -34,7 +34,7 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const form=document.getElementById('signup-form'),button=document.getElementById('signup-submit'),feedback=document.getElementById('signup-feedback');
 form.addEventListener('submit',async event=>{event.preventDefault();button.disabled=true;feedback.hidden=false;feedback.classList.remove('error');feedback.textContent='Création sécurisée de votre compte…';
-try{const {data,error}=await supabase.auth.signUp({email:document.getElementById('signup-email').value.trim(),password:document.getElementById('signup-password').value,options:{emailRedirectTo:location.origin+'/comptes.html?coffre=creation',data:{full_name:document.getElementById('signup-name').value.trim(),company:document.getElementById('signup-company').value.trim()}}});if(error)throw error;if(data.session){feedback.textContent='Votre compte est créé. Préparation de votre coffre-fort personnel…';location.href='comptes.html?coffre=creation';}else{feedback.textContent='Votre demande est enregistrée. Consultez votre messagerie pour confirmer votre adresse, puis connectez-vous depuis Mon Univers.';form.reset();}}
+try{const {data,error}=await supabase.auth.signUp({email:document.getElementById('signup-email').value.trim(),password:document.getElementById('signup-password').value,options:{emailRedirectTo:location.origin+'/comptes.html?coffre=creation',data:{full_name:document.getElementById('signup-name').value.trim(),company:document.getElementById('signup-company').value.trim(),company_name:document.getElementById('signup-company').value.trim()}}});if(error)throw error;if(data.session){feedback.textContent='Votre compte Mon Univers et vos quatre espaces personnels sont créés. Préparation de votre coffre-fort personnel…';location.href='comptes.html?coffre=creation';}else{feedback.textContent='Votre demande est enregistrée. Après confirmation de votre adresse, connectez-vous à Mon Univers : vos quatre espaces seront automatiquement rattachés à votre compte.';form.reset();}}
 catch(error){feedback.classList.add('error');feedback.textContent='Création impossible : '+(error.message||'Une erreur inconnue est survenue.');}
 finally{button.disabled=false;}});
 </script></body></html>
