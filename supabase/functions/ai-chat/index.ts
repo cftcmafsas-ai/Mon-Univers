@@ -673,7 +673,7 @@ Deno.serve(async (req: Request) => {
       const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
       const permissionAppSlug = permissionAppForTool(toolName, args, targetAppSlug);
       const requiredPermission = isObject(toolDefinition) ? permissionForTool(toolName, toolDefinition.risk) : "can_read";
-      const permissionState = ["list_accessible_apps"].includes(toolName) ||
+      const permissionState = ["list_accessible_apps", "get_apps_overview", "list_ai_jobs", "list_ai_job_runs", "list_service_connections"].includes(toolName) ||
         (toolName === "list_saved_accounts" && appSlug === "mon-univers") ||
         toolName === "remember_workflow"
         ? { allowed: true, requireConfirmation: false }
