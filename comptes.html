@@ -611,7 +611,7 @@ function renderConnectionSearch(){
  const input=$("connection-search"),results=$("connection-search-results");
  if(!input||!results)return;
  const all=Object.values(providerCatalog).flat();
- const supported={"facebook":"facebook","instagram":"instagram","gmail":"gmail","google":"google","outlook":"microsoft","microsoft":"microsoft","hotmail":"microsoft"};
+ const supported={"facebook":"facebook","instagram":"instagram","tiktok":"tiktok","gmail":"gmail","google":"google","outlook":"microsoft","microsoft":"microsoft","hotmail":"microsoft"};
  const draw=()=>{
   const query=input.value.trim();results.replaceChildren();
   if(!query){const empty=document.createElement("p");empty.className="connection-empty";empty.textContent="La connexion se fait d’abord depuis votre assistant Mon Univers. La recherche ci-dessous est le mode manuel de secours.";results.append(empty);return;}
@@ -669,8 +669,17 @@ async function loadCentralConnections(){
     for(const page of (item.provider_metadata?.pages||[])){
      if(!page.id)continue;const link=document.createElement("a");link.className="connection-action secondary";link.href="https://www.facebook.com/"+encodeURIComponent(page.id);link.target="_blank";link.rel="noopener noreferrer";link.textContent="Ouvrir "+(page.name||"ma page");actions.append(link);
     }
+   }else if(item.provider==="instagram"){
+    for(const page of (item.provider_metadata?.pages||[])){
+     const account=page.instagram_business_account;if(!account?.username)continue;
+     const link=document.createElement("a");link.className="connection-action";link.href="https://www.instagram.com/"+encodeURIComponent(account.username)+"/";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Ouvrir @"+account.username;actions.append(link);
+    }
+    if(!actions.childElementCount){const note=document.createElement("span");note.className="connection-empty";note.textContent="Aucun compte professionnel Instagram associé à une page Facebook n’a été détecté.";actions.append(note);}
    }else if(item.provider==="google"||item.provider==="microsoft"){
     const link=document.createElement("a");link.className="connection-action";link.href="messagerie.html";link.textContent="Ouvrir NAVE Messagerie";actions.append(link);
+   }else if(item.provider==="tiktok"){
+    const link=document.createElement("a");link.className="connection-action";link.href="https://www.tiktok.com/";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Ouvrir TikTok";actions.append(link);
+    const note=document.createElement("span");note.className="connection-empty";note.textContent="Consultation des vidéos disponible depuis l’assistant Mon Univers.";actions.append(note);
    }
    card.append(actions);target.append(card);
   }
