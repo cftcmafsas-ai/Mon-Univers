@@ -376,13 +376,21 @@ async function callAiTool(supabaseUrl: string, anonKey: string, bearer: string, 
 
 async function startServiceConnection(supabaseUrl: string, anonKey: string, bearer: string, provider: string, appSlug: string): Promise<{ ok: boolean; result: JsonObject }> {
   try {
-    const response = await fetch(supabaseUrl + "/functions/v1/service-connections", {
+    const isMail = ["gmail", "google", "microsoft", "outlook", "hotmail"].includes(provider);
+    const endpoint = isMail ? "mail-hub" : "service-connections";
+    const payload = isMail
+      ? { action: "oauth-start", provider: ["gmail", "google"].includes(provider) ? "gmail" : "microsoft", mailbox_type: "personal" }
+      : { action: "start", provider, app_slug: appSlug };
+    const response = await fetch(supabaseUrl + "/functions/v1/" + endpoint, {
       method: "POST", headers: { Authorization: bearer, apikey: anonKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "start", provider, app_slug: appSlug })
+      body: JSON.stringify(payload)
     });
     const parsed: unknown = await response.json();
     const result: JsonObject = isObject(parsed) ? parsed : { ok: false, error: "Réponse de connexion invalide." };
-    return { ok: response.ok && result.ok === true, result };
+    if (response.ok && typeof result.authorization_url === "string") {
+      return { ok: true, result: { ...result, ok: true, authorization_url: result.authorization_url, destination: isMail ? "NAVE Messagerie" : "Mon Univers" } };
+    }
+    return { ok: false, result };
   } catch (error) {
     console.error("ai-chat: démarrage connexion externe impossible", provider, error);
     return { ok: false, result: { ok: false, error: "Impossible de démarrer la connexion externe." } };
