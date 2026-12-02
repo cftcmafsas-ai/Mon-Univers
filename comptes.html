@@ -482,8 +482,8 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
   </section>
  <section class="panel" id="connections-catalog" style="margin-top:18px">
   <h2>Espace de connexions</h2>
-  <p>Recherchez le service que vous utilisez. Mon Univers vous aide à retrouver son accès officiel et à enregistrer votre compte dans votre coffre-fort personnel.</p>
-  <details class="manual-connection-fallback"><summary>Connexion manuelle de secours</summary><div class="universal-search">
+  <p>Recherchez le service. Pour les fournisseurs compatibles, Mon Univers ouvre leur autorisation officielle et enregistre la connexion automatiquement. Pour les autres, le site s’ouvre directement sans formulaire d’identifiants dans Mon Univers.</p>
+  <details class="manual-connection-fallback"><summary>Accès direct aux sites</summary><div class="universal-search">
    <label class="sr-only" for="connection-search">Rechercher un service</label>
    <div class="universal-search-box"><span aria-hidden="true">⌕</span><input id="connection-search" type="search" autocomplete="off" placeholder="Je cherche Facebook, TikTok, ma banque…"><button id="connection-search-clear" type="button" aria-label="Effacer la recherche">×</button></div>
    <p class="connection-note">Saisissez le nom d’un réseau social, d’une messagerie, d’un service administratif, d’une banque ou de n’importe quelle plateforme.</p>
@@ -491,7 +491,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <p class="connection-empty">Commencez à taper le nom d’un service pour le retrouver.</p>
    </div>
   </div>
-  <p class="connection-note">La connexion par l’assistant est prioritaire. La recherche et l’enregistrement dans le coffre restent disponibles uniquement comme solution manuelle de secours.</p></details></section>
+  <p class="connection-note">Aucun mot de passe de réseau social n’est demandé ici. Un site non compatible peut être ouvert, mais il ne sera pas relié à l’assistant tant que son fournisseur ne propose pas de connecteur officiel configuré.</p></details></section>
  <section class="panel" id="central-service-connections" style="margin-top:18px"><h2>Services connectés à Mon Univers</h2><p>Une connexion acceptée ici est partagée automatiquement avec les applications de votre univers.</p><div id="central-service-list" class="connection-results" aria-live="polite"><p class="connection-empty">Chargement des connexions…</p></div></section>
 
   <section id="account-vault" aria-labelledby="vault-title">
