@@ -134,6 +134,15 @@ async function runBuiltinReadTool(
   userId: string, accessibleApps: AccessibleApp[]
 ): Promise<{ ok: boolean; result: JsonObject }> {
   if (toolName === "list_accessible_apps") return { ok: true, result: { ok: true, apps: accessibleApps } };
+  if (toolName === "list_saved_accounts") {
+    const { data, error } = await userClient.from("account_vault_items")
+      .select("id, provider, label, login_hint, website, created_at, updated_at")
+      .eq("owner_id", userId)
+      .order("updated_at", { ascending: false })
+      .limit(100);
+    if (error) return { ok: false, result: { ok: false, error: "Impossible de consulter les comptes enregistrés." } };
+    return { ok: true, result: { ok: true, accounts: data ?? [], note: "Seules les métadonnées sont accessibles à l'IA. Les identifiants et mots de passe restent chiffrés côté utilisateur." } };
+  }
   if (toolName === "get_apps_overview") {
     const requested = typeof args.app_slug === "string" ? args.app_slug : "";
     const apps = requested ? accessibleApps.filter((app) => app.slug === requested) : accessibleApps;
@@ -454,7 +463,7 @@ Deno.serve(async (req: Request) => {
       let toolResult: JsonObject;
       if (!isObject(toolDefinition)) {
         toolResult = { ok: false, error: "Outil absent du manifeste autorisé." };
-      } else if (["list_accessible_apps", "get_apps_overview", "list_ai_jobs", "list_ai_job_runs"].includes(toolName)) {
+      } else if (["list_accessible_apps", "get_apps_overview", "list_ai_jobs", "list_ai_job_runs", "list_saved_accounts"].includes(toolName)) {
         if (appSlug !== "mon-univers") {
           toolResult = { ok: false, error: "La vue globale est disponible dans le contexte Général de Mon Univers." };
         } else {
