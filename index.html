@@ -567,21 +567,17 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
 <section class="control-shell" id="cockpit">
  <aside class="control-rail">
   <div class="rail-brand"><span>Interface de pilotage / 01</span><strong>MON UNIVERS</strong></div>
-  <div><div class="rail-group-label">Pilotage</div><nav class="rail-links" aria-label="Navigation du centre de contrôle">
-   <a class="active" href="#cockpit"><span>⌘</span>Vue générale</a>
-   <a href="applications.html"><span>▦</span>Mes applications</a>
-   <a href="messagerie.html"><span>✉</span>Messagerie</a>
-   <a href="agenda.html"><span>☾</span>Agenda holographique</a>
-   <a href="importation.html"><span>⇄</span>Importation & stockage</a>
-    <a href="outils.html"><span>✧</span>Outils</a>
-   <a href="test-ai.html" title="Tester l’assistant IA" style="margin-left:auto;border:1px solid rgba(101,218,255,.25);background:rgba(38,162,210,.08);color:#bfefff">🤖 Test IA</a>
-   <a href="comptes.html"><span>◉</span>Mes connexions</a>
-   <a href="entreprises.html"><span>⌂</span>Entreprises</a>
-   <a href="employes.html"><span>♙</span>Équipe & employés</a>
-   <a href="autorisations.html"><span>⛨</span>Autorisations</a>
-   <a href="assistant.html"><span>✧</span>Intelligence artificielle</a>
-   <a href="securite.html"><span>⌁</span>Sécurité</a><a href="settings.html"><span>⚙</span>Paramètres</a>
-  </nav></div>
+  <div>
+   <div class="rail-group-label">Espaces et applications</div><nav class="rail-links" aria-label="Espaces et applications">
+    <a class="active" href="#cockpit"><span>⌘</span>Vue générale</a><a href="applications.html"><span>▦</span>Mes applications</a><a href="agenda.html"><span>☾</span>Agenda</a><a href="messagerie.html"><span>✉</span>Messagerie</a><a href="importation.html"><span>☁</span>Stockage</a>
+   </nav>
+   <div class="rail-group-label">Intelligence centrale</div><nav class="rail-links" aria-label="Intelligence et connexions">
+    <a href="assistant.html"><span>✦</span>Intelligence artificielle</a><a href="comptes.html"><span>◉</span>Connexions et services</a><a href="autorisations.html"><span>⛨</span>Autorisations</a>
+   </nav>
+   <div class="rail-group-label">Administration</div><nav class="rail-links" aria-label="Administration">
+    <a href="entreprises.html"><span>⌂</span>Entreprises</a><a href="employes.html"><span>♙</span>Équipe et employés</a><a href="securite.html"><span>⌁</span>Sécurité</a><a href="settings.html"><span>⚙</span>Paramètres généraux</a>
+   </nav>
+  </div>
  </aside>
  <div class="control-main">
   <div class="command-bar">
@@ -649,29 +645,10 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
   </div>
   <div class="notice"><strong>Un seul univers, une seule intelligence centrale, tous vos outils réunis.</strong><br>Mon Univers est votre environnement numérique personnel et professionnel qui évolue avec vous et travaille intelligemment à vos côtés.</div>
 </section>
-<section id="applications">
-  <div class="section-head"><div><h2>Mes applications et mes sites</h2><p>Tous vos sites et applications, regroupés au même endroit.</p></div></div>
-  <div class="apps">
-    <a class="app app-link launch-link" href="https://mon-nuage.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Vos fichiers, votre espace de stockage et votre bibliothèque de fichiers.</p><div class="status"><i class="dot"></i>Accéder à Mon Nuage</div></a>
-    <a class="app app-link launch-link" href="https://ma-gestion-web.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre outil de gestion et de suivi web.</p><div class="status"><i class="dot"></i>Accéder à Ma Gestion Web</div></a>
-    <a class="app app-link launch-link" href="https://go-pro.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">◆</div><h3>GoPro</h3><p>Votre espace professionnel.</p><div class="status"><i class="dot"></i>Accéder à GoPro</div></a>
-    <a class="app app-link launch-link" href="https://guerisseur-de-lame.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">✿</div><h3>Guérisseur de l’Âme</h3><p>Votre site et votre espace d’accompagnement.</p><div class="status"><i class="dot"></i>Accéder à Guérisseur de l’Âme</div></a>
-    <a class="app app-link launch-link" href="https://espace-creatif.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre environnement de création.</p><div class="status"><i class="dot"></i>Accéder à Espace Créatif</div></a>
-    <a class="app app-link launch-link" href="https://mon-espace-musique.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer" target="_blank" rel="noopener noreferrer"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace d’écoute et vos bibliothèques musicales.</p><div class="status"><i class="dot"></i>Accéder directement à Ma Musique</div></a>
-  </div>
-</section>
-<section class="panel" id="comptes" style="margin-top:18px">
-  <h2>Mes comptes personnels</h2><p>Vos comptes administrateur pour chacun de vos sites. Ils restent regroupés ici, sans créer un deuxième compte : Mon Univers reste le point central de connexion.</p>
-  <div class="access-row"><div class="access-icon animated-mark">♙</div><div><strong>Administrateur principal</strong><span>Identité administrateur de référence</span><div class="admin-email">rodolphetorres@outlook.fr</div></div></div>
-  <div class="account-grid">
-    <a class="account account-link launch-link" href="https://mon-nuage.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><span class="account-mark">☁</span><strong>Mon Nuage</strong><small>Accéder au site</small></a>
-    <a class="account account-link launch-link" href="https://ma-gestion-web.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><span class="account-mark">⌘</span><strong>Ma Gestion Web</strong><small>Accéder au site</small></a>
-    <a class="account account-link launch-link" href="https://go-pro.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><span class="account-mark">◆</span><strong>GoPro</strong><small>Accéder au site</small></a>
-    <a class="account account-link launch-link" href="https://guerisseur-de-lame.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><span class="account-mark">✿</span><strong>Guérisseur de l’Âme</strong><small>Accéder au site</small></a>
-    <a class="account account-link launch-link" href="https://espace-creatif.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><span class="account-mark">✧</span><strong>Espace Créatif</strong><small>Accéder au site</small></a>
-    <a class="account account-link launch-link" href="https://mon-espace-musique.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer" target="_blank" rel="noopener noreferrer"><span class="account-mark">♫</span><strong>Ma Musique</strong><small>Accéder directement au site musical</small></a>
-  </div>
-  <div class="notice">Les mots de passe ne seront pas affichés ni stockés dans cette page. La connexion centralisée devra passer par un mécanisme d’authentification sécurisé.</div>
+<section class="panel" id="applications" style="margin-top:18px">
+ <h2>Vos applications réunies</h2>
+ <p>Un seul point d’entrée pour ouvrir vos espaces dans Mon Univers. Les connexions et les droits sont pilotés depuis le compte central.</p>
+ <div class="quick-access"><a href="applications.html">▦ Voir toutes mes applications</a><a href="assistant.html">✦ Piloter avec l’intelligence artificielle</a><a href="settings.html">⚙ Gérer les paramètres centraux</a></div>
 </section>
 <section class="panel tenant-note" id="entreprises" style="margin-top:18px">
   <h2>Mon entreprise et mes espaces entreprises</h2>
