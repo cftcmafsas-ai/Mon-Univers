@@ -38,6 +38,28 @@ function messageTitle(message: string): string {
   const clean = message.replace(/\s+/g, " ").trim(); return clean.length > 72 ? clean.slice(0, 69) + "…" : clean || "Nouvelle conversation";
 }
 
+async function readManifest(): Promise<JsonObject> {
+  const manifestUrl = new URL("../../../TOOLS_MANIFEST.json", import.meta.url);
+  const manifest: unknown = JSON.parse(await Deno.readTextFile(manifestUrl));
+  if (!isObject(manifest) || !Array.isArray(manifest.tools)) throw new Error("Manifeste des outils invalide.");
+  return manifest;
+}
+async function callAiTool(supabaseUrl: string, anonKey: string, bearer: string, toolName: string, params: JsonObject): Promise<{ ok: boolean; result: JsonObject }> {
+  try {
+    const response = await fetch(supabaseUrl + "/functions/v1/ai-tools", {
+      method: "POST",
+      headers: { Authorization: bearer, apikey: anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ tool_name: toolName, params })
+    });
+    const parsed: unknown = await response.json();
+    const result: JsonObject = isObject(parsed) ? parsed : { ok: false, error: "Réponse d'outil invalide." };
+    return { ok: response.ok && result.ok !== false, result };
+  } catch (error) {
+    console.error("ai-chat: exécution outil échouée", toolName, error);
+    return { ok: false, result: { ok: false, error: "Impossible d'exécuter cet outil." } };
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     if (!isAllowedOrigin(req)) return reply(req, 403, { ok: false, error: "Origine refusée." });
@@ -62,6 +84,63 @@ Deno.serve(async (req: Request) => {
   }
   const { user, userClient } = auth.context;
 
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const bearer = req.headers.get("Authorization") ?? "";
+
+  if (action === "confirm" || action === "cancel") {
+    const pendingId = typeof body.pending_action_id === "string" ? body.pending_action_id : "";
+    if (!pendingId) return reply(req, 400, { ok: false, error: "Le champ pending_action_id est obligatoire." });
+    const { data: pending, error: pendingError } = await userClient.from("ai_pending_actions")
+      .select("id, conversation_id, owner_id, tool_name, params, status")
+      .eq("id", pendingId).eq("owner_id", user.id).eq("status", "pending").maybeSingle();
+    if (pendingError) return reply(req, 500, { ok: false, error: "Impossible de vérifier l'action en attente." });
+    if (!pending) return reply(req, 404, { ok: false, error: "Action introuvable, déjà traitée ou inaccessible." });
+    const { data: conversation, error: conversationError } = await userClient.from("ai_conversations")
+      .select("id, app_slug").eq("id", pending.conversation_id).eq("owner_id", user.id).maybeSingle();
+    if (conversationError || !conversation) return reply(req, 404, { ok: false, error: "Conversation associée introuvable." });
+    if (conversation.app_slug !== appSlug) return reply(req, 403, { ok: false, error: "Cette action appartient à un autre contexte applicatif." });
+
+    if (action === "cancel") {
+      const { data: cancelled, error } = await userClient.from("ai_pending_actions")
+        .update({ status: "cancelled", resolved_at: new Date().toISOString() })
+        .eq("id", pendingId).eq("owner_id", user.id).eq("status", "pending").select("id").maybeSingle();
+      if (error) return reply(req, 500, { ok: false, error: "Impossible d'annuler cette action." });
+      if (!cancelled) return reply(req, 409, { ok: false, error: "Cette action a déjà été traitée." });
+      return reply(req, 200, { ok: true, pending_action_id: pendingId, status: "cancelled" });
+    }
+
+    if (!supabaseUrl || !anonKey) return reply(req, 500, { ok: false, error: "Configuration serveur Supabase incomplète." });
+    let manifest: JsonObject;
+    try { manifest = await readManifest(); }
+    catch (error) { console.error("ai-chat: manifeste inaccessible", error); return reply(req, 500, { ok: false, error: "Le manifeste des outils est indisponible." }); }
+    const toolDefinition = (manifest.tools as unknown[]).find((item) => isObject(item) && item.name === pending.tool_name);
+    if (!isObject(toolDefinition) || !["write", "delete"].includes(String(toolDefinition.risk))) {
+      return reply(req, 403, { ok: false, error: "Cet outil n'est pas autorisé dans le circuit de confirmation." });
+    }
+
+    // Réservation atomique : une seule requête peut faire passer pending à confirmed.
+    const { data: claimed, error: claimError } = await userClient.from("ai_pending_actions")
+      .update({ status: "confirmed" })
+      .eq("id", pendingId).eq("owner_id", user.id).eq("status", "pending").select("id").maybeSingle();
+    if (claimError) return reply(req, 500, { ok: false, error: "Impossible de réserver cette confirmation." });
+    if (!claimed) return reply(req, 409, { ok: false, error: "Cette action a déjà été confirmée ou annulée." });
+
+    const params: JsonObject = isObject(pending.params) ? { ...pending.params } : {};
+    params.app_slug = appSlug;
+    const execution = await callAiTool(supabaseUrl, anonKey, bearer, String(pending.tool_name), params);
+    if (!execution.ok) {
+      await userClient.from("ai_pending_actions").update({ status: "pending", resolved_at: null })
+        .eq("id", pendingId).eq("owner_id", user.id).eq("status", "confirmed");
+      return reply(req, 502, { ok: false, error: "L'outil n'a pas pu exécuter l'action. Elle est remise en attente.", pending_action_id: pendingId, tool_result: execution.result });
+    }
+    const { error: resolvedError } = await userClient.from("ai_pending_actions")
+      .update({ status: "confirmed", resolved_at: new Date().toISOString() })
+      .eq("id", pendingId).eq("owner_id", user.id).eq("status", "confirmed");
+    if (resolvedError) console.error("ai-chat: action exécutée mais horodatage de résolution impossible", resolvedError);
+    return reply(req, 200, { ok: true, pending_action_id: pendingId, status: "confirmed", tool_name: pending.tool_name, result: execution.result });
+  }
+
   if (action === "history") {
     const conversationId = typeof body.conversation_id === "string" ? body.conversation_id : "";
     if (conversationId) {
@@ -70,7 +149,11 @@ Deno.serve(async (req: Request) => {
       if (!conversation) return reply(req, 404, { ok: false, error: "Conversation introuvable." });
       const { data: rows, error } = await userClient.from("ai_messages").select("id, role, content, tools_used, iterations, tokens_used, created_at").eq("conversation_id", conversationId).eq("owner_id", user.id).order("created_at", { ascending: true });
       if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les messages." });
-      return reply(req, 200, { ok: true, conversation_id: conversationId, messages: rows ?? [] });
+      const { data: pendingActions, error: pendingError } = await userClient.from("ai_pending_actions")
+        .select("id, tool_name, params, status, created_at")
+        .eq("conversation_id", conversationId).eq("owner_id", user.id).eq("status", "pending").order("created_at", { ascending: true });
+      if (pendingError) return reply(req, 500, { ok: false, error: "Impossible de charger les actions en attente." });
+      return reply(req, 200, { ok: true, conversation_id: conversationId, messages: rows ?? [], pending_actions: pendingActions ?? [] });
     }
     const { data: rows, error } = await userClient.from("ai_conversations").select("id, app_slug, title, updated_at, ai_messages(count)").eq("owner_id", user.id).eq("archived", false).order("updated_at", { ascending: false }).limit(10);
     if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les conversations récentes." });
@@ -87,11 +170,11 @@ Deno.serve(async (req: Request) => {
   if (!message) return reply(req, 400, { ok: false, error: "Le champ message est obligatoire." });
   if (message.length > 20000) return reply(req, 413, { ok: false, error: "Le message est trop long." });
 
-  const apiKey = Deno.env.get("GEMINI_API_KEY"); const supabaseUrl = Deno.env.get("SUPABASE_URL"); const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey || !supabaseUrl || !anonKey) return reply(req, 500, { ok: false, error: "Configuration serveur incomplète : GEMINI_API_KEY ou Supabase absent." });
 
-  let geminiTools: JsonObject[];
-  try { const manifestUrl = new URL("../../../TOOLS_MANIFEST.json", import.meta.url); const manifest: unknown = JSON.parse(await Deno.readTextFile(manifestUrl)); geminiTools = convertManifestToGeminiTools(manifest); }
+  let manifest: JsonObject; let geminiTools: JsonObject[];
+  try { manifest = await readManifest(); geminiTools = convertManifestToGeminiTools(manifest); }
   catch (error) { console.error("ai-chat: manifeste inaccessible/invalide", error); return reply(req, 500, { ok: false, error: "Le manifeste des outils est indisponible ou invalide." }); }
 
   let conversationId = typeof body.conversation_id === "string" ? body.conversation_id : "";
@@ -113,10 +196,10 @@ Deno.serve(async (req: Request) => {
   if (saveUserError) { console.error("ai-chat: sauvegarde message utilisateur impossible", saveUserError); return reply(req, 500, { ok: false, error: "Impossible d'enregistrer votre message." }); }
   await userClient.from("ai_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId).eq("owner_id", user.id);
 
-  const bearer = req.headers.get("Authorization") ?? "";
   const contents: JsonObject[] = previousMessages.map((row) => ({ role: row.role === "assistant" ? "model" : "user", parts: [{ text: String(row.content ?? "") }] }));
   contents.push({ role: "user", parts: [{ text: message }] });
-  const toolsUsed: string[] = []; let finalText = ""; let totalTokens: number | null = null; let completedIterations = 0;
+  const toolsUsed: string[] = []; const pendingActions: JsonObject[] = [];
+  let finalText = ""; let totalTokens: number | null = null; let completedIterations = 0;
 
   for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
     completedIterations = iteration;
@@ -141,21 +224,36 @@ Deno.serve(async (req: Request) => {
       const call = part.functionCall;
       if (!isObject(call) || typeof call.name !== "string" || !call.name.trim()) return reply(req, 502, { ok: false, error: "Appel d'outil Gemini mal formé.", conversation_id: conversationId });
       const toolName = call.name; const args: JsonObject = isObject(call.args) ? { ...call.args } : {};
-      if (!Object.prototype.hasOwnProperty.call(args, "app_slug")) args.app_slug = appSlug;
+      args.app_slug = appSlug;
+      const toolDefinition = (manifest.tools as unknown[]).find((item) => isObject(item) && item.name === toolName);
       let toolResult: JsonObject;
-      try {
-        const toolResponse = await fetch(supabaseUrl + "/functions/v1/ai-tools", { method: "POST", headers: { Authorization: bearer, apikey: anonKey, "Content-Type": "application/json" }, body: JSON.stringify({ tool_name: toolName, params: args }) });
-        const parsed: unknown = await toolResponse.json(); toolResult = isObject(parsed) ? parsed : { ok: false, error: "Réponse d'outil invalide." }; if (!toolResponse.ok) toolResult.ok = false;
-      } catch (error) { console.error("ai-chat: exécution outil échouée", toolName, error); toolResult = { ok: false, error: "Impossible d'exécuter cet outil." }; }
-      toolsUsed.push(toolName); functionResponses.push({ functionResponse: { name: toolName, response: toolResult } });
+      if (!isObject(toolDefinition)) {
+        toolResult = { ok: false, error: "Outil absent du manifeste autorisé." };
+      } else if (toolDefinition.risk === "write" || toolDefinition.risk === "delete") {
+        const { data: pending, error: pendingError } = await userClient.from("ai_pending_actions")
+          .insert({ conversation_id: conversationId, owner_id: user.id, tool_name: toolName, params: args, status: "pending" })
+          .select("id, tool_name, params, status, created_at").single();
+        if (pendingError || !pending) {
+          console.error("ai-chat: création action en attente impossible", pendingError);
+          toolResult = { ok: false, error: "Impossible d'enregistrer l'action pour confirmation." };
+        } else {
+          pendingActions.push(pending as JsonObject);
+          toolResult = { ok: true, pending_confirmation: true, pending_action_id: pending.id, message: "Action mise en attente : l'utilisateur doit la confirmer explicitement avant exécution." };
+        }
+      } else {
+        const execution = await callAiTool(supabaseUrl, anonKey, bearer, toolName, args);
+        toolResult = execution.result;
+      }
+      toolsUsed.push(toolName);
+      functionResponses.push({ functionResponse: { name: toolName, response: toolResult } });
     }
     contents.push({ role: "user", parts: functionResponses });
   }
 
-  if (!finalText) return reply(req, 200, { ok: false, error: "Limite de " + MAX_ITERATIONS + " itérations atteinte avant une réponse finale.", conversation_id: conversationId, tools_used: toolsUsed, iterations: completedIterations });
+  if (!finalText) return reply(req, 200, { ok: false, error: "Limite de " + MAX_ITERATIONS + " itérations atteinte avant une réponse finale.", conversation_id: conversationId, tools_used: toolsUsed, pending_actions: pendingActions, iterations: completedIterations });
 
   const { error: saveAssistantError } = await userClient.from("ai_messages").insert({ conversation_id: conversationId, owner_id: user.id, role: "assistant", content: finalText, tools_used: toolsUsed, iterations: completedIterations, tokens_used: totalTokens });
   if (saveAssistantError) { console.error("ai-chat: sauvegarde réponse assistant impossible", saveAssistantError); return reply(req, 500, { ok: false, error: "La réponse a été générée mais son enregistrement a échoué.", conversation_id: conversationId }); }
   await userClient.from("ai_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId).eq("owner_id", user.id);
-  return reply(req, 200, { ok: true, conversation_id: conversationId, message: finalText, tools_used: toolsUsed, iterations: completedIterations });
+  return reply(req, 200, { ok: true, conversation_id: conversationId, message: finalText, tools_used: toolsUsed, pending_actions: pendingActions, iterations: completedIterations });
 });
