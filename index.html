@@ -853,9 +853,9 @@ const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publi
 const $=id=>document.getElementById(id);
 const backdrop=$('auth-backdrop'),close=$('auth-close');
 const loginCard=$('login-form').closest('.auth-card'),signupCard=$('signup-form').closest('.auth-card');
-const loginTab=$('tab-login'),signupTab=$('tab-signup');let authenticated=false;
-function showTab(which){const login=which==='login';loginCard.classList.toggle('active',login);signupCard.classList.toggle('active',!login);loginTab.classList.toggle('active',login);signupTab.classList.toggle('active',!login);loginTab.setAttribute('aria-selected',String(login));signupTab.setAttribute('aria-selected',String(!login));}
-function openAuth(which='login'){showTab(which);backdrop.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$(which==='login'?'login-email':'signup-name').focus(),80);}
+const loginTab=$('tab-login'),signupTab=$('tab-signup'),openSignup=$('open-signup');let authenticated=false;
+function showTab(which){const login=which==='login'||authenticated;loginCard.classList.toggle('active',login);signupCard.classList.toggle('active',!login);loginTab.classList.toggle('active',login);signupTab.classList.toggle('active',!login);loginTab.setAttribute('aria-selected',String(login));signupTab.setAttribute('aria-selected',String(!login));signupTab.hidden=authenticated;signupCard.hidden=authenticated;}
+function openAuth(which='login'){const target=authenticated?'login':which;showTab(target);backdrop.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$(target==='login'?'login-email':'signup-name').focus(),80);}
 function closeAuth(){backdrop.hidden=true;document.body.style.overflow='';}
 loginTab.addEventListener('click',()=>showTab('login'));signupTab.addEventListener('click',()=>location.href='inscription.html');
 document.addEventListener('click',async event=>{const entry=event.target.closest('[data-mon-univers-entry]');if(!entry)return;event.preventDefault();try{const {data,error}=await supabase.auth.getSession();if(error)throw error;authenticated=Boolean(data.session);if(authenticated){$('cockpit').scrollIntoView({behavior:'smooth',block:'start'});return;}openAuth('login');}catch(error){openAuth('login');message('Vérification de la connexion impossible : '+error.message);}});
@@ -936,6 +936,9 @@ function updateAccountState(currentSession){
  authenticated=Boolean(currentSession);
  document.querySelectorAll('[data-mon-univers-entry]').forEach(entry=>entry.setAttribute('aria-label',authenticated?'Mon Univers · Accéder au tableau de bord':'Mon Univers · Se connecter'));
  if(logoutButton)logoutButton.hidden=!authenticated;
+ if(openSignup)openSignup.hidden=authenticated;
+ if(signupTab)signupTab.hidden=authenticated;
+ if(signupCard)signupCard.hidden=authenticated;
  const profile=$('mon-univers-profile');
  if(profile)profile.textContent=authenticated?'◉ Profil principal · Administrateur propriétaire · Connecté':'◉ Profil principal · Administrateur propriétaire · Non connecté';
 }
