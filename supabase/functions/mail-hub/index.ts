@@ -222,7 +222,7 @@ Deno.serve(async(req:Request)=>{
  return json({authenticated:true,connection_status:"pending",account:{id:saved.data.id,email,provider:"yahoo",mailbox_type:mailboxType},imap_verified:true,smtp_verified:true,inbox_messages:imapStatus.messages},200,origin);
 }
 if(action==="oauth-start"){
-   const email=String(body.email||"").trim().toLowerCase(),provider=await detectProvider(email),mailboxType=body.mailbox_type==="professional"?"professional":"personal";
+   const email=String(body.email||"").trim().toLowerCase(),requestedProvider=String(body.provider||"").trim().toLowerCase(),provider=requestedProvider==="gmail"?{id:"gmail",...PROVIDERS.gmail}:requestedProvider==="microsoft"?{id:"microsoft",...PROVIDERS.microsoft}:await detectProvider(email),mailboxType=body.mailbox_type==="professional"?"professional":"personal";
    if(provider.id!=="gmail"&&provider.id!=="microsoft")return json({error:"OAUTH_NOT_AVAILABLE_FOR_PROVIDER",provider:provider.id,details:"Ce fournisseur nécessite un connecteur IMAP sécurisé ou un mot de passe spécifique à l’application. Aucun secret ne sera demandé dans cette page."},409,origin);
    const clientId=provider.id==="gmail"?Deno.env.get("MAIL_GOOGLE_CLIENT_ID"):microsoftClientId(),clientSecret=provider.id==="gmail"?Deno.env.get("MAIL_GOOGLE_CLIENT_SECRET"):microsoftClientSecret();if(!clientId||!clientSecret)return json({error:"OAUTH_PROVIDER_NOT_CONFIGURED",provider:provider.id},503,origin);
    const state=b64url(randomBytes(32)),verifier=b64url(randomBytes(48)),challenge=b64url(await sha256(verifier)),expires=new Date(Date.now()+10*60*1000).toISOString();
