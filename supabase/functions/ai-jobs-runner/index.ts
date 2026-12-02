@@ -148,6 +148,7 @@ Deno.serve(async (req: Request) => {
       .insert({
         job_id: job.id,
         owner_id: job.owner_id,
+        app_id: job.app_id,
         app_slug: job.app_slug,
         status: "running",
         started_at: new Date().toISOString()
