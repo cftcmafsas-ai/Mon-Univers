@@ -643,8 +643,7 @@ async function beginOfficialConnection(provider){
   const result=await response.json();
   if(!response.ok||!result.authorization_url){
    authWindow.close();
-   if(centralProvider==="yahoo"&&result.error==="FOURNISSEUR_NON_CONFIGURE")throw new Error("Yahoo nécessite la configuration de ses clés OAuth et l’autorisation de ses accès Mail. Aucun site externe n’a été ouvert.");
-   if(centralProvider==="whatsapp"&&result.error==="FOURNISSEUR_NON_CONFIGURE")throw new Error("WhatsApp Business nécessite la configuration de l’application Meta officielle de Mon Univers.");
+   if(result.error==="FOURNISSEUR_NON_CONFIGURE")throw new Error("La connexion officielle "+(result.label||centralProvider)+" n’est pas configurée dans Mon Univers. Aucun site public n’a été ouvert.");
    throw new Error(result.error||"Connexion officielle indisponible.");
   }
   authWindow.location.replace(result.authorization_url);
@@ -653,6 +652,7 @@ async function beginOfficialConnection(provider){
 }
 let providerDiagnostics=null;
 let providerDiagnosticsLoaded=false;
+let providerDiagnosticsError=false;
 async function loadProviderDiagnostics(){
  if(!session?.access_token)return;
  try{
@@ -661,7 +661,7 @@ async function loadProviderDiagnostics(){
   if(!response.ok)throw new Error(result.error||'Diagnostic indisponible');
   providerDiagnostics=result.providers||{};
   providerDiagnostics.encryption_key=!!result.encryption_key;
- }catch(error){providerDiagnostics={};providerDiagnostics.encryption_key=false;}
+ }catch(error){providerDiagnosticsError=true;providerDiagnostics={};providerDiagnostics.encryption_key=false;}
  providerDiagnosticsLoaded=true;
  const input=$('connection-search');
  if(input)input.dispatchEvent(new Event('input'));
@@ -682,7 +682,7 @@ function renderConnectionSearch(){
    const card=document.createElement("article");card.className="connection-result";
    const details=document.createElement("div");details.className="connection-result-details";
    const title=document.createElement("strong");title.textContent=key==="whatsapp"?"WhatsApp Business":name;
-   const subtitle=document.createElement("span");subtitle.textContent=provider?(key==="messenger"?"Connexion officielle Meta pour Facebook et Messenger":key==="whatsapp"?"Connexion Meta réservée à WhatsApp Business ; WhatsApp personnel ne propose pas cette autorisation API":providerDiagnosticsLoaded&&(!providerDiagnostics?.[provider]?.configured||!providerDiagnostics?.encryption_key)?"Identifiants OAuth ou clé de chiffrement manquants dans la configuration centrale.":"Connexion officielle par autorisation"):"Ce service ne sera pas ouvert sur son site public : sa connexion intégrée doit d’abord être configurée dans Mon Univers.";
+   const subtitle=document.createElement("span");subtitle.textContent=provider?(key==="messenger"?"Connexion officielle Meta pour Facebook et Messenger":key==="whatsapp"?"Connexion Meta réservée à WhatsApp Business ; WhatsApp personnel ne propose pas cette autorisation API":providerDiagnosticsError?"Vérification technique impossible ; aucun site externe ne sera ouvert.":providerDiagnosticsLoaded&&(!providerDiagnostics?.[provider]?.configured||!providerDiagnostics?.encryption_key)?"Identifiants OAuth ou clé de chiffrement manquants dans la configuration centrale.":"Connexion officielle par autorisation"):"Ce service ne sera pas ouvert sur son site public : sa connexion intégrée doit d’abord être configurée dans Mon Univers.";
    details.append(title,subtitle);
    const actions=document.createElement("div");actions.className="connection-result-actions";
    if(provider){
@@ -690,7 +690,7 @@ function renderConnectionSearch(){
     const ready=providerDiagnosticsLoaded&&!!diagnostic?.configured&&!!providerDiagnostics?.encryption_key;
     const connect=document.createElement("button");connect.type="button";connect.className="connection-action";
     connect.disabled=!ready;
-    connect.textContent=!providerDiagnosticsLoaded?"Vérification…":ready?"Ajouter à Mon Univers":"Connexion non configurée";
+    connect.textContent=!providerDiagnosticsLoaded?"Vérification…":providerDiagnosticsError?"Vérification indisponible":ready?"Ajouter à Mon Univers":"Connexion non configurée";
     if(ready)connect.addEventListener("click",async()=>{connect.disabled=true;connect.textContent="Préparation…";try{await beginOfficialConnection(provider);}catch(e){message(e.message||"Connexion impossible.",true);connect.disabled=false;connect.textContent="Réessayer";}});
     actions.append(connect);
    }
