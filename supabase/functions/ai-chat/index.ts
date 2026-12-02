@@ -44,6 +44,32 @@ async function readManifest(): Promise<JsonObject> {
   if (!isObject(manifest) || !Array.isArray(manifest.tools)) throw new Error("Manifeste des outils invalide.");
   return manifest;
 }
+function summarizePendingAction(toolName: string, rawParams: unknown): string {
+  const params = isObject(rawParams) ? rawParams : {};
+  const safe = (key: string, max = 180): string => {
+    const value = params[key];
+    if (value === undefined || value === null || typeof value === "object") return "";
+    return String(value).slice(0, max);
+  };
+  if (toolName === "upload_file") {
+    const parts = ["Fichier : " + (safe("file_name") || "non précisé"), "Dossier : " + (safe("folder") || "racine")];
+    const bytes = typeof params.content_base64 === "string" ? Math.floor((params.content_base64 as string).length * 3 / 4) : 0;
+    if (bytes) parts.push("Taille estimée : " + bytes + " octets");
+    return parts.join(" · ");
+  }
+  if (toolName === "delete_file") return "Fichier à supprimer : " + (safe("file_path") || "chemin non précisé");
+  if (toolName === "delete_record") return "Enregistrement à supprimer : " + (safe("module_key") || "module") + " / " + (safe("record_key") || "clé");
+  if (toolName === "create_record" || toolName === "update_record") {
+    const payload = isObject(params.payload) ? JSON.stringify(params.payload) : "";
+    return ["Module : " + (safe("module_key") || "non précisé"), "Clé : " + (safe("record_key") || "générée"), payload ? "Données : " + payload.slice(0, 360) : ""].filter(Boolean).join(" · ");
+  }
+  if (toolName === "set_preference") {
+    const value = params.value === undefined ? "" : JSON.stringify(params.value);
+    return ["Préférence : " + (safe("preference_key") || "non précisée"), value ? "Valeur : " + value.slice(0, 360) : ""].filter(Boolean).join(" · ");
+  }
+  return Object.entries(params).filter(([key, value]) => !/base64|password|token|secret|key/i.test(key) && ["string", "number", "boolean"].includes(typeof value))
+    .slice(0, 6).map(([key, value]) => key + " : " + String(value).slice(0, 120)).join(" · ");
+}
 async function callAiTool(supabaseUrl: string, anonKey: string, bearer: string, toolName: string, params: JsonObject): Promise<{ ok: boolean; result: JsonObject }> {
   try {
     const response = await fetch(supabaseUrl + "/functions/v1/ai-tools", {
@@ -150,10 +176,10 @@ Deno.serve(async (req: Request) => {
       const { data: rows, error } = await userClient.from("ai_messages").select("id, role, content, tools_used, iterations, tokens_used, created_at").eq("conversation_id", conversationId).eq("owner_id", user.id).order("created_at", { ascending: true });
       if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les messages." });
       const { data: pendingActions, error: pendingError } = await userClient.from("ai_pending_actions")
-        .select("id, tool_name, status, created_at")
+        .select("id, tool_name, params, status, created_at")
         .eq("conversation_id", conversationId).eq("owner_id", user.id).eq("status", "pending").order("created_at", { ascending: true });
       if (pendingError) return reply(req, 500, { ok: false, error: "Impossible de charger les actions en attente." });
-      return reply(req, 200, { ok: true, conversation_id: conversationId, app_slug: conversation.app_slug, messages: rows ?? [], pending_actions: (pendingActions ?? []).map((item: JsonObject) => ({ ...item, app_slug: conversation.app_slug })) });
+      return reply(req, 200, { ok: true, conversation_id: conversationId, app_slug: conversation.app_slug, messages: rows ?? [], pending_actions: (pendingActions ?? []).map((item: JsonObject) => ({ id: item.id, tool_name: item.tool_name, status: item.status, created_at: item.created_at, app_slug: conversation.app_slug, summary: summarizePendingAction(String(item.tool_name), item.params) })) });
     }
     const { data: rows, error } = await userClient.from("ai_conversations").select("id, app_slug, title, updated_at, ai_messages(count)").eq("owner_id", user.id).eq("archived", false).order("updated_at", { ascending: false }).limit(10);
     if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les conversations récentes." });
@@ -238,7 +264,7 @@ Deno.serve(async (req: Request) => {
           console.error("ai-chat: création action en attente impossible", pendingError);
           toolResult = { ok: false, error: "Impossible d'enregistrer l'action pour confirmation." };
         } else {
-          pendingActions.push({ id: pending.id, tool_name: pending.tool_name, status: pending.status, created_at: pending.created_at, app_slug: appSlug });
+          pendingActions.push({ id: pending.id, tool_name: pending.tool_name, status: pending.status, created_at: pending.created_at, app_slug: appSlug, summary: summarizePendingAction(toolName, args) });
           toolResult = { ok: true, pending_confirmation: true, pending_action_id: pending.id, message: "Action mise en attente : l'utilisateur doit la confirmer explicitement avant exécution." };
         }
       } else {
