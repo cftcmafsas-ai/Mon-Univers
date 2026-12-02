@@ -346,7 +346,7 @@ async function transitionPendingAction(pendingId: string, ownerId: string, expec
 }
 function permissionAppForTool(toolName: string, args: JsonObject, defaultAppSlug: string): string {
   const fixed: Record<string,string> = {
-    list_mail_accounts: "nave-messagerie", list_mail_messages: "nave-messagerie", send_mail: "nave-messagerie",
+    list_mail_accounts: "nave-messagerie", list_mail_messages: "nave-messagerie", sync_mail_account: "nave-messagerie", send_mail: "nave-messagerie",
     list_facebook_pages: "facebook", publish_facebook_post: "facebook",
     list_instagram_accounts: "instagram", publish_instagram_image: "instagram",
     list_tiktok_videos: "tiktok", publish_tiktok_video_url: "tiktok"
