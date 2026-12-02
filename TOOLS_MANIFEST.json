@@ -291,6 +291,40 @@
       "params": {},
       "permission": "viewer+",
       "risk": "read"
+    },
+    {
+      "name": "list_mail_accounts",
+      "description": "Liste les adresses mail déjà connectées dans la messagerie centrale Mon Univers.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "list_mail_accounts",
+      "params": {},
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "list_mail_messages",
+      "description": "Consulte les messages synchronisés dans la messagerie centrale. Le contenu peut être transmis à l'assistant pour répondre à une demande.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "list_mail_messages",
+      "params": {
+        "limit": "number?"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "send_mail",
+      "description": "Envoie un courriel depuis une adresse déjà connectée. Cette action demande une confirmation explicite selon les réglages de sécurité.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "send_mail",
+      "params": {
+        "connection_id": "string",
+        "to": "string",
+        "subject": "string",
+        "body": "string"
+      },
+      "permission": "user+",
+      "risk": "write"
     }
   ],
   "access_levels": {
