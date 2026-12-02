@@ -424,17 +424,15 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 @media(max-width:600px){#mu-app-viewer{padding:5px}#mu-app-viewer .viewer-head{padding:6px 3px 9px}#mu-app-viewer .viewer-head button{padding:9px 10px}}
 </style><style>.page-actions{display:flex;gap:8px;flex-wrap:wrap}.page-actions a{display:inline-flex;padding:9px 13px;border:1px solid rgba(112,164,255,.3);border-radius:999px;color:#cceeff;text-decoration:none;background:#10203c;font-size:13px;font-weight:700}</style></head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Mes applications et mes sites</h1></div></div><nav class="page-actions"><a href="index.html">← Mon Univers</a><a href="assistant.html">✦ Intelligence artificielle</a><a href="settings.html">⚙ Paramètres</a></nav></header><p class="page-intro">Retrouvez tous vos espaces dans un seul environnement. Chaque application s’ouvre ici, dans Mon Univers, et les accès sont pilotés par votre compte central.</p><section id="applications">
   <div class="section-head"><div><h2>Mes applications et mes sites</h2><p>Tous vos sites et applications, regroupés au même endroit.</p></div></div>
-  <div class="apps">
-    <a class="app app-link launch-link" href="https://mon-nuage.rodolphetorrestirado.com/home.html" data-central-app="mon-nuage" ><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Votre espace personnel, vos fichiers et vos documents.</p><div class="status"><i class="dot"></i>Accéder à Mon Nuage</div></a>
-    <a class="app app-link launch-link" href="https://ma-gestion-web.rodolphetorrestirado.com/login.html" data-central-app="ma-gestion-web"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre outil de gestion et de suivi web.</p><div class="status"><i class="dot"></i>Accéder à Ma Gestion Web</div></a>
-    <a class="app app-link launch-link" href="https://go-pro.rodolphetorrestirado.com/"><div class="app-icon">◆</div><h3>GoPro</h3><p>Votre espace professionnel et ses services.</p><div class="status"><i class="dot"></i>Ouvrir GoPro dans Mon Univers</div></a>
-    <a class="app app-link launch-link" href="https://guerisseur-de-lame.rodolphetorrestirado.com/"><div class="app-icon">✿</div><h3>Guérisseur de l’Âme</h3><p>Site de présentation et d’information.</p><div class="status"><i class="dot"></i>Ouvrir dans Mon Univers</div></a>
-    <a class="app app-link launch-link" href="https://espace-creatif.rodolphetorrestirado.com/index.html" data-central-app="espace-creatif"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre environnement de création.</p><div class="status"><i class="dot"></i>Accéder à Espace Créatif</div></a>
-    <a class="app app-link launch-link" href="https://ma-musique.rodolphetorrestirado.com/index.html" data-central-app="ma-musique"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace d’écoute et vos bibliothèques musicales.</p><div class="status"><i class="dot"></i>Accéder directement à Ma Musique</div></a>
-    <a class="app app-link launch-link" href="navigateur.html?v=nave-electric-violet-20261130e" data-nave-launch><div class="app-icon">◉</div><h3>NAVE Navigateur</h3><p>Votre navigateur connecté à la session et aux préférences centrales.</p><div class="status"><i class="dot"></i>Ouvrir NAVE</div></a>
-    <a class="app app-link launch-link" href="messagerie.html"><div class="app-icon">✉</div><h3>NAVE Messagerie</h3><p>Vos comptes et messages réunis dans la messagerie centrale.</p><div class="status"><i class="dot"></i>Ouvrir la messagerie</div></a>
-    <a class="app app-link launch-link" href="agenda.html"><div class="app-icon">☾</div><h3>Agenda</h3><p>Votre agenda personnel intégré directement à Mon Univers.</p><div class="status"><i class="dot"></i>Ouvrir l’agenda</div></a>
-  </div>
+  <div class="apps" id="mu-core-apps">
+    <a class="app app-link launch-link" href="https://mon-nuage.rodolphetorrestirado.com/home.html" data-central-app="mon-nuage"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Votre espace personnel, vos fichiers et vos documents.</p><div class="status"><i class="dot"></i>Ouvrir Mon Nuage</div></a>
+    <a class="app app-link launch-link" href="https://ma-gestion-web.rodolphetorrestirado.com/login.html" data-central-app="ma-gestion-web"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre espace de gestion professionnelle.</p><div class="status"><i class="dot"></i>Ouvrir Ma Gestion Web</div></a>
+    <a class="app app-link launch-link" href="navigateur.html?v=nave-electric-violet-20261130e" data-nave-launch><div class="app-icon">◉</div><h3>NAVE Navigation</h3><p>Votre navigateur intégré à la session centrale.</p><div class="status"><i class="dot"></i>Ouvrir NAVE Navigation</div></a>
+    <a class="app app-link launch-link" href="messagerie.html"><div class="app-icon">✉</div><h3>NAVE Messagerie</h3><p>Vos comptes et messages réunis dans la messagerie centrale.</p><div class="status"><i class="dot"></i>Ouvrir NAVE Messagerie</div></a>
+    <a class="app app-link launch-link" href="agenda.html"><div class="app-icon">☾</div><h3>Agenda</h3><p>Votre agenda personnel intégré à Mon Univers.</p><div class="status"><i class="dot"></i>Ouvrir Agenda</div></a>
+   </div>
+   <div class="section-head" id="mu-other-apps-heading" style="margin-top:24px"><div><h2>Autres applications connectées</h2><p>Seules les applications enregistrées et autorisées dans Mon Univers apparaissent ici.</p></div></div>
+   <div class="apps" id="mu-connected-app-list"><p class="connection-empty">Chargement des applications connectées…</p></div>
 </section>
 <section class="panel" id="mu-connected-services" style="margin-top:20px">
  <div class="section-head"><div><h2>Services connectés à Mon Univers</h2><p>Les autorisations centralisées réutilisables par les applications et l’assistant.</p></div></div>
@@ -465,7 +463,15 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   title.textContent=label;status.textContent='Préparation de votre accès dans Mon Univers…';viewer.classList.add('open');document.body.style.overflow='hidden';frame.src='about:blank';
   try{
    let destination=link.getAttribute('href');
-   if(app){
+    if(link.hasAttribute('data-nave-launch')){
+     const {data:naveSession,error:naveSessionError}=await client.auth.getSession();
+     if(naveSessionError)throw naveSessionError;
+     if(!naveSession.session)throw new Error('Connectez-vous à Mon Univers pour ouvrir NAVE Navigation.');
+     const naveUrl=new URL(destination,location.href);
+     naveUrl.hash=new URLSearchParams({mu_sso_access:naveSession.session.access_token,mu_sso_refresh:naveSession.session.refresh_token}).toString();
+     destination=naveUrl.toString();
+    }
+    if(app){
     const {data:sessionData,error:sessionError}=await client.auth.getSession();
     if(sessionError)throw sessionError;
     if(!sessionData.session)throw new Error('Votre session Mon Univers a expiré. Reconnectez-vous dans Mon Univers.');
@@ -479,7 +485,34 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
    frame.src=destination;
   }catch(error){status.textContent='Ouverture impossible : '+(error.message||'erreur inconnue');}
  }
- async function loadConnectedServices(){
+ async function loadConnectedApps(){
+   const target=document.getElementById('mu-connected-app-list');
+   try{
+    const {data:sessionData,error:sessionError}=await client.auth.getSession();
+    if(sessionError)throw sessionError;
+    if(!sessionData.session){target.textContent='Connectez-vous à Mon Univers pour afficher les autres applications connectées.';return;}
+    const {data:accessRows,error:accessError}=await client.from('app_access').select('app_id').eq('user_id',sessionData.session.user.id);
+    if(accessError)throw accessError;
+    const ids=[...new Set((accessRows||[]).map(row=>row.app_id).filter(Boolean))];
+    if(!ids.length){target.textContent='Aucune autre application n’est encore autorisée.';return;}
+    const {data:registeredApps,error:appsError}=await client.from('managed_apps').select('id,slug,name,base_url').in('id',ids).order('name');
+    if(appsError)throw appsError;
+    const excluded=new Set(['mon-nuage','ma-gestion-web','nave-navigateur','nave-messagerie','mon-univers-agenda','go-pro','guerisseur-de-lame']);
+    const items=(registeredApps||[]).filter(item=>item.slug&&!excluded.has(item.slug)&&item.base_url);
+    target.replaceChildren();
+    if(!items.length){target.textContent='Aucune autre application fonctionnelle connectée pour le moment.';return;}
+    items.forEach(item=>{
+     const link=document.createElement('a');link.className='app app-link launch-link';link.href=item.base_url;link.dataset.centralApp=item.slug;
+     const icon=document.createElement('div');icon.className='app-icon';icon.textContent=item.slug==='ma-musique'?'♫':'✧';
+     const heading=document.createElement('h3');heading.textContent=item.name||item.slug;
+     const description=document.createElement('p');description.textContent='Application connectée et autorisée dans Mon Univers.';
+     const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Ouvrir depuis Mon Univers';
+     link.append(icon,heading,description,statusLine);target.append(link);
+     link.addEventListener('click',event=>{event.preventDefault();openApp(link);});
+    });
+   }catch(error){target.textContent='Chargement des applications connectées impossible : '+(error.message||'erreur inconnue');}
+  }
+  async function loadConnectedServices(){
   const target=document.getElementById('mu-connected-service-list');
   try{
    const {data:sessionData,error:sessionError}=await client.auth.getSession();
@@ -494,7 +527,8 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   }catch(error){target.textContent=error.message||'Impossible de charger les services connectés.';}
  }
  document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();openApp(link)}));
- loadConnectedServices();
+ loadConnectedApps();
+  loadConnectedServices();
 })();
 </script><script src="/ai-panel.js"></script>
 </body></html>
