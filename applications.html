@@ -534,7 +534,8 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     const heading=document.createElement('h3');heading.textContent=labels[item.provider]||item.provider;
     const description=document.createElement('p');description.textContent=item.account_label||'Compte autorisé';
     const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Connecté et géré dans Mon Univers';
-    card.append(icon,heading,description,statusLine);target.append(card);
+    const manage=document.createElement('a');manage.className='cockpit-btn secondary';manage.href='settings.html#settings-access-hub';manage.textContent='Gérer dans Mon Univers';manage.style.marginTop='12px';
+    card.append(icon,heading,description,statusLine,manage);target.append(card);
    });
   }catch(error){target.textContent='Chargement des services connectés impossible : '+(error.message||'erreur inconnue');}
  }
