@@ -6,7 +6,7 @@
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const url='https://lsvfgknxxbhpsgptfxwt.supabase.co',key='sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM';
-const supabase=createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const supabase=createClient(url,key,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const status=document.getElementById('status'),message=document.getElementById('message');
 (async()=>{
  try{
