@@ -42,7 +42,7 @@ jobs:
         run: supabase functions deploy ai-tools --project-ref "$SUPABASE_PROJECT_ID" --yes
 
       - name: Deploy ai-chat
-        run: supabase functions deploy ai-chat --project-ref "$SUPABASE_PROJECT_ID" --yes
+        run: supabase functions deploy ai-chat --no-verify-jwt --project-ref "$SUPABASE_PROJECT_ID" --yes
 
       - name: Deploy ai-jobs-runner
         run: supabase functions deploy ai-jobs-runner --no-verify-jwt --project-ref "$SUPABASE_PROJECT_ID" --yes
