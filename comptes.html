@@ -581,10 +581,13 @@ function renderConnectionCatalog(){
   target.replaceChildren();
   for(const [name,url] of entries){
    const card=document.createElement('div');card.className='connection-choice';
-   const label=document.createElement('strong');label.textContent=name;
-   const button=document.createElement('button');button.type='button';button.textContent='＋ Ajouter';
-   button.addEventListener('click',()=>{if(!cryptoKey){message('Pour enregistrer '+name+', créez ou déverrouillez d’abord votre coffre-fort.',true);const target=config?$('vault-unlock-password'):$('vault-new-password');$('vault-unlock').hidden=!config;$('vault-setup').hidden=!!config;target?.focus();$('account-vault').scrollIntoView({behavior:'smooth',block:'center'});return;}openEditor({provider:name,website:url,label:name});});
-   card.append(label,button);target.append(card);
+   const label=document.createElement('strong');label.textContent=name;label.style.cursor='pointer';
+   const addService=()=>{if(!cryptoKey){message('Pour enregistrer '+name+', créez ou déverrouillez d’abord votre coffre-fort.',true);const target=config?$('vault-unlock-password'):$('vault-new-password');$('vault-unlock').hidden=!config;$('vault-setup').hidden=!!config;target?.focus();$('account-vault').scrollIntoView({behavior:'smooth',block:'center'});return;}openEditor({provider:name,website:url,label:name});};
+   label.addEventListener('click',addService);
+   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:7px;align-items:center;flex-wrap:wrap';
+   const open=document.createElement('a');open.href=url;open.target='_blank';open.rel='noopener noreferrer';open.textContent='Ouvrir';open.style.cssText='color:#8fe5ff;font-size:11px;text-decoration:none;padding:6px 8px;border:1px solid rgba(105,216,255,.25);border-radius:8px';
+   const button=document.createElement('button');button.type='button';button.textContent='＋ Ajouter';button.addEventListener('click',addService);
+   actions.append(open,button);card.append(label,actions);target.append(card);
   }
  }
 }
