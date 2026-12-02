@@ -840,21 +840,28 @@ logoutButton?.addEventListener('click',async()=>{
 });
 const status=$('auth-status');
 function message(text){status.textContent=text;status.setAttribute('role','status');}
-document.addEventListener('click',async event=>{
- const link=event.target.closest('a[href="navigateur.html?v=nave-electric-violet-20261130e"]');
- if(!link||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+async function openNaveShortcut(event,page,label){
+ if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  event.preventDefault();
+ const tab=window.open('about:blank','_blank');
+ if(!tab){message('Autorisez les nouvelles fenêtres pour ouvrir '+label+'.');return;}
  try{
   const {data,error}=await supabase.auth.getSession();
   if(error)throw error;
-  if(!data.session){openAuth('login');return;}
-  const target=new URL(link.href,location.href);
+  if(!data.session){tab.close();openAuth('login');return;}
+  const target=new URL(page,location.href);
   target.hash=new URLSearchParams({mu_sso_access:data.session.access_token,mu_sso_refresh:data.session.refresh_token}).toString();
-  location.assign(target.toString());
- }catch(error){message('Ouverture de NAVE impossible : '+error.message);openAuth('login');}
+  tab.location.replace(target.toString());
+ }catch(error){tab.close();message('Ouverture de '+label+' impossible : '+error.message);openAuth('login');}
+}
+document.addEventListener('click',event=>{
+ const navigation=event.target.closest('a[href="navigateur.html?v=nave-electric-violet-20261130e"]');
+ if(navigation){openNaveShortcut(event,navigation.getAttribute('href'),'NAVE Navigation');return;}
+ const mail=event.target.closest('a.shortcut-bubble[href="messagerie.html"]');
+ if(mail)openNaveShortcut(event,'messagerie.html','NAVE Messagerie');
 });
 $('login-form')?.addEventListener('submit',async e=>{e.preventDefault();const form=$('login-form'),button=form?.querySelector('button[type=submit]');if(!button){message('Le bouton de connexion est momentanément indisponible. Rechargez la page.');return;}button.disabled=true;message('Connexion en cours…');try{const {data,error}=await supabase.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});if(error)throw error;message('Connexion réussie. Bienvenue dans Mon Univers.');closeAuth();location.reload();}catch(err){message('Connexion impossible : '+(err.message||'vérifiez vos identifiants.'));}finally{if(button.isConnected)button.disabled=false;}});
-$('signup-form')?.addEventListener('submit',async e=>{e.preventDefault();const form=$('signup-form'),button=form?.querySelector('button[type=submit]'),feedback=$('signup-feedback');if(!button||!feedback){message('Le formulaire de création est momentanément indisponible. Rechargez la page.');return;}button.disabled=true;feedback.hidden=false;feedback.textContent='Création du compte en cours…';try{const {data,error}=await supabase.auth.signUp({email:$('signup-email').value.trim(),password:$('signup-password').value,options:{emailRedirectTo:location.origin+location.pathname,data:{full_name:$('signup-name').value.trim(),company:$('signup-company').value.trim(),company_name:$('signup-company').value.trim()}}});if(error)throw error;if(data.session){feedback.textContent='Votre compte Mon Univers et vos quatre espaces personnels sont créés. Bienvenue chez vous.';closeAuth();location.reload();}else{feedback.textContent='Votre demande est enregistrée. Après confirmation de votre adresse, connectez-vous à Mon Univers : vos quatre espaces seront automatiquement rattachés à votre compte.';}}catch(err){feedback.textContent='Création impossible : '+(err.message||'veuillez réessayer.');}finally{if(button.isConnected)button.disabled=false;}});
+$('signup-form')?.addEventListener('submit',async e=>{e.preventDefault();const form=$('signup-form'),button=form?.querySelector('button[type=submit]'),feedback=$('signup-feedback');if(!button||!feedback){message('Le formulaire de création est momentanément indisponible. Rechargez la page.');return;}button.disabled=true;feedback.hidden=false;feedback.textContent='Création du compte en cours…';try{const {data,error}=await supabase.auth.signUp({email:$('signup-email').value.trim(),password:$('signup-password').value,options:{emailRedirectTo:location.origin+location.pathname,data:{full_name:$('signup-name').value.trim(),company:$('signup-company').value.trim(),company_name:$('signup-company').value.trim()}}});if(error)throw error;if(data.session){feedback.textContent='Votre compte Mon Univers et vos six applications principales sont rattachées à votre compte. Bienvenue chez vous.';closeAuth();location.reload();}else{feedback.textContent='Votre demande est enregistrée. Après confirmation de votre adresse, connectez-vous à Mon Univers : vos six applications principales seront automatiquement rattachées à votre compte.';}}catch(err){feedback.textContent='Création impossible : '+(err.message||'veuillez réessayer.');}finally{if(button.isConnected)button.disabled=false;}});
 $('reset-password').addEventListener('click',async()=>{const email=$('login-email').value.trim();if(!email){message('Saisissez votre adresse e-mail pour recevoir le lien de réinitialisation.');return;}message('Envoi du lien de réinitialisation…');const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});message(error?'Envoi impossible : '+error.message:'Si cette adresse correspond à un compte, un lien de réinitialisation vient de lui être envoyé.');});
 const {data:{session}}=await supabase.auth.getSession();
 async function loadCentralTheme(currentSession){
