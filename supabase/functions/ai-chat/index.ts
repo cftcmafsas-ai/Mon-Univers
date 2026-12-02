@@ -437,7 +437,12 @@ Deno.serve(async (req: Request) => {
     return reply(req, auth.response.status, { ok: false, error });
   }
   const { user, userClient } = auth.context;
-  const { data: assistantProfile } = await userClient.from("ai_assistant_profiles").select("confirm_actions").eq("owner_id", user.id).maybeSingle();
+  const { data: assistantProfile } = await userClient.from("ai_assistant_profiles").select("confirm_actions,workspace_ai_access_granted_at,workspace_ai_access_revoked_at").eq("owner_id", user.id).maybeSingle();
+  const grantedAt = assistantProfile?.workspace_ai_access_granted_at ? new Date(assistantProfile.workspace_ai_access_granted_at).getTime() : 0;
+  const revokedAt = assistantProfile?.workspace_ai_access_revoked_at ? new Date(assistantProfile.workspace_ai_access_revoked_at).getTime() : 0;
+  if (!grantedAt || revokedAt >= grantedAt) {
+    return reply(req, 403, { ok: false, error: "L’accès de l’assistant à votre environnement n’est pas autorisé. Activez-le depuis le Coffre-fort de Mon Univers." });
+  }
   const confirmSensitiveActions = assistantProfile?.confirm_actions !== false;
   const confirmationInstruction = confirmSensitiveActions
     ? "\\nPréférence de confirmation GLOBALE activée : avant tout appel d'outil qui envoie, publie, modifie, supprime, déplace ou partage des données, décris brièvement l'action et demande un accord explicite. N'appelle pas l'outil d'écriture/suppression avant que l'utilisateur confirme dans un message ultérieur. Les lectures ne demandent pas de confirmation. Une autorisation OAuth initiale sur le site officiel du fournisseur reste obligatoire."
