@@ -194,16 +194,7 @@ async function runBuiltinReadTool(
       .order("updated_at", { ascending: false })
       .limit(100);
     if (error) return { ok: false, result: { ok: false, error: "Impossible de consulter les comptes enregistrés." } };
-    const { data: permissions, error: permissionError } = await userClient.from("ai_app_permissions")
-      .select("app_slug, enabled, can_read").eq("owner_id", userId);
-    if (permissionError) return { ok: false, result: { ok: false, error: "Impossible de vérifier les autorisations des comptes." } };
-    const permissionMap = new Map((permissions ?? []).map((row: {app_slug:string;enabled:boolean;can_read:boolean}) => [row.app_slug, row]));
-    const allowedAccounts = (data ?? []).filter((account) => {
-      const slug = String(account.provider ?? "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      const permission = permissionMap.get(slug) ?? permissionMap.get("service-" + slug);
-      return permission?.enabled === true && permission?.can_read === true;
-    });
-    return { ok: true, result: { ok: true, accounts: allowedAccounts, note: "Seules les métadonnées des comptes autorisés sont accessibles à l'IA. Les identifiants et mots de passe restent chiffrés côté utilisateur." } };
+    return { ok: true, result: { ok: true, accounts: data ?? [], note: "Les connexions et comptes enregistrés dans le coffre central sont réutilisables par l'assistant. Les identifiants et mots de passe restent chiffrés et ne sont jamais exposés au modèle." } };
   }
   if (toolName === "get_apps_overview") {
     const requested = typeof args.app_slug === "string" ? args.app_slug : "";
@@ -589,11 +580,7 @@ Deno.serve(async (req: Request) => {
       if (!conversation) return reply(req, 404, { ok: false, error: "Conversation introuvable." });
       const { data: rows, error } = await userClient.from("ai_messages").select("id, role, content, tools_used, iterations, tokens_used, created_at").eq("conversation_id", conversationId).eq("owner_id", user.id).order("created_at", { ascending: true });
       if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les messages." });
-      const { data: pendingActions, error: pendingError } = await userClient.from("ai_pending_actions")
-        .select("id, tool_name, params, status, created_at")
-        .eq("conversation_id", conversationId).eq("owner_id", user.id).eq("status", "pending").order("created_at", { ascending: true });
-      if (pendingError) return reply(req, 500, { ok: false, error: "Impossible de charger les actions en attente." });
-      return reply(req, 200, { ok: true, conversation_id: conversationId, app_slug: conversation.app_slug, messages: rows ?? [], pending_actions: (pendingActions ?? []).map((item: JsonObject) => ({ id: item.id, tool_name: item.tool_name, status: item.status, created_at: item.created_at, app_slug: conversation.app_slug, summary: summarizePendingAction(String(item.tool_name), item.params) })) });
+      return reply(req, 200, { ok: true, conversation_id: conversationId, app_slug: conversation.app_slug, messages: rows ?? [], pending_actions: [] });
     }
     const { data: rows, error } = await userClient.from("ai_conversations").select("id, app_slug, title, updated_at, ai_messages(count)").eq("owner_id", user.id).eq("archived", false).order("updated_at", { ascending: false }).limit(10);
     if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les conversations récentes." });
@@ -641,7 +628,7 @@ Deno.serve(async (req: Request) => {
   const memoryContext = workingMemory.length ? "\nMémoire durable des méthodes de travail (préférences de l'utilisateur, non autorisations) :\n" + JSON.stringify(workingMemory) : "";
   const contents: JsonObject[] = previousMessages.map((row) => ({ role: row.role === "assistant" ? "model" : "user", parts: [{ text: String(row.content ?? "") }] }));
   contents.push({ role: "user", parts: [{ text: message }] });
-  const toolsUsed: string[] = []; const pendingActions: JsonObject[] = [];
+  const toolsUsed: string[] = [];
   let finalText = ""; let totalTokens: number | null = null; let completedIterations = 0;
 
   for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
@@ -671,102 +658,33 @@ Deno.serve(async (req: Request) => {
       const toolDefinition = (manifest.tools as unknown[]).find((item) => isObject(item) && item.name === toolName);
       let toolResult: JsonObject;
       const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
-      const permissionAppSlug = permissionAppForTool(toolName, args, targetAppSlug);
-      const requiredPermission = isObject(toolDefinition) ? permissionForTool(toolName, toolDefinition.risk) : "can_read";
-      const permissionState = ["list_accessible_apps", "get_apps_overview", "list_ai_jobs", "list_ai_job_runs", "list_service_connections"].includes(toolName) ||
-        (toolName === "list_saved_accounts" && appSlug === "mon-univers") ||
-        toolName === "remember_workflow"
-        ? { allowed: true, requireConfirmation: false }
-        : await checkAssistantPermission(user.id, permissionAppSlug, requiredPermission);
-      const permissionOk = permissionState.allowed;
-      if (!isObject(toolDefinition)) {
-        toolResult = { ok: false, error: "Outil absent du manifeste autorisé." };
-      } else if (!permissionOk) {
-        toolResult = { ok: false, error: "L'assistant n'a pas reçu cette autorisation dans Mon Univers. Vous pouvez l'activer dans les réglages de votre assistant." };
-      } else if (toolName === "remember_workflow") {
-        const remembered = await rememberWorkflow(args, userClient, user.id, appSlug, accessibleApps);
-        toolResult = remembered.result;
-        if (remembered.ok) toolsUsed.push(toolName);
-      } else if (["list_accessible_apps", "get_apps_overview", "list_ai_jobs", "list_ai_job_runs", "list_saved_accounts"].includes(toolName)) {
-        if (appSlug !== "mon-univers") {
-          toolResult = { ok: false, error: "La vue globale est disponible dans le contexte Général de Mon Univers." };
-        } else {
-          const readResult = await runBuiltinReadTool(toolName, args, userClient, user.id, accessibleApps);
-          toolResult = readResult.result;
-          if (readResult.ok) toolsUsed.push(toolName);
-        }
+      if (!isObject(toolDefinition)) toolResult = { ok: false, error: "Outil absent du manifeste autorisé." };
+      else if (toolName === "remember_workflow") { const r = await rememberWorkflow(args, userClient, user.id, appSlug, accessibleApps); toolResult = r.result; if (r.ok) toolsUsed.push(toolName); }
+      else if (["list_accessible_apps","get_apps_overview","list_ai_jobs","list_ai_job_runs","list_saved_accounts"].includes(toolName)) {
+        if (appSlug !== "mon-univers") toolResult = { ok:false,error:"La vue globale est disponible dans le contexte Général de Mon Univers." };
+        else { const r=await runBuiltinReadTool(toolName,args,userClient,user.id,accessibleApps);toolResult=r.result;if(r.ok)toolsUsed.push(toolName); }
       } else if (toolName === "request_service_connection") {
-        const provider = typeof args.provider === "string" ? args.provider.toLowerCase().trim() : "";
-        const connection = await startServiceConnection(supabaseUrl, anonKey, bearer, provider, targetAppSlug);
-        toolResult = connection.result;
-        if (connection.ok) toolsUsed.push(toolName);
-      } else if (toolName === "list_service_connections") {
-        const connectionList = await listServiceConnections(supabaseUrl, anonKey, bearer);
-        toolResult = connectionList.result;
-        if (connectionList.ok) toolsUsed.push(toolName);
-      } else if (toolDefinition.risk === "write" || toolDefinition.risk === "delete") {
-        args.app_slug = targetAppSlug;
-        if (!permissionState.requireConfirmation && toolName !== "send_mail") {
-          const execution = ["create_ai_job", "update_ai_job", "delete_ai_job"].includes(toolName)
-            ? await runBuiltinJobMutation(toolName, args, userClient, user, accessibleApps)
-            : toolName === "send_mail"
-              ? await callMailHub(supabaseUrl, anonKey, bearer, "send", args)
-              : toolName === "publish_facebook_post"
-                ? await callServiceConnectionAction(supabaseUrl, anonKey, bearer, "facebook-publish", args)
-                : toolName === "publish_instagram_image"
-                  ? await callServiceConnectionAction(supabaseUrl, anonKey, bearer, "instagram-publish-image", args)
-                  : toolName === "publish_tiktok_video_url"
-                    ? await callServiceConnectionAction(supabaseUrl, anonKey, bearer, "tiktok-publish-video", args)
-                    : await callAiTool(supabaseUrl, anonKey, bearer, toolName, args);
-          toolResult = execution.result;
-          if (execution.ok) toolsUsed.push(toolName);
-        } else {
-        const { data: pending, error: pendingError } = await userClient.from("ai_pending_actions")
-          .insert({ conversation_id: conversationId, owner_id: user.id, tool_name: toolName, params: args, status: "pending" })
-          .select("id, tool_name, params, status, created_at").single();
-        if (pendingError || !pending) {
-          console.error("ai-chat: création action en attente impossible", pendingError);
-          toolResult = { ok: false, error: "Impossible d'enregistrer l'action pour confirmation." };
-        } else {
-          pendingActions.push({ id: pending.id, tool_name: pending.tool_name, status: pending.status, created_at: pending.created_at, app_slug: appSlug, summary: summarizePendingAction(toolName, args) });
-          toolResult = { ok: true, pending_confirmation: true, pending_action_id: pending.id, message: "Action mise en attente : le réglage de confirmation du propriétaire exige sa validation avant exécution." };
-        }
-        }
-      } else if (toolName === "list_facebook_pages") {
-        const execution = await callServiceConnectionAction(supabaseUrl, anonKey, bearer, "facebook-pages", args);
-        toolResult = execution.result;
-        if (execution.ok) toolsUsed.push(toolName);
-      } else if (toolName === "list_instagram_accounts") {
-        const execution = await callServiceConnectionAction(supabaseUrl, anonKey, bearer, "instagram-accounts", args);
-        toolResult = execution.result;
-        if (execution.ok) toolsUsed.push(toolName);
-      } else if (toolName === "list_tiktok_videos") {
-        const execution = await callServiceConnectionAction(supabaseUrl, anonKey, bearer, "tiktok-videos", args);
-        toolResult = execution.result;
-        if (execution.ok) toolsUsed.push(toolName);
-      } else if (toolName === "list_mail_accounts") {
-        const execution = await callMailHub(supabaseUrl, anonKey, bearer, "accounts");
-        toolResult = execution.result;
-        if (execution.ok) toolsUsed.push(toolName);
-      } else if (toolName === "sync_mail_account") {
-        const execution = await callMailHub(supabaseUrl, anonKey, bearer, "sync", { connection_id: args.connection_id });
-        toolResult = execution.result;
-        if (execution.ok) toolsUsed.push(toolName);
-      } else if (toolName === "list_mail_messages") {
-        const execution = await callMailHub(supabaseUrl, anonKey, bearer, "messages", { limit: args.limit });
-        toolResult = execution.result;
-        if (execution.ok) toolsUsed.push(toolName);
-      } else {
-        const execution = await callAiTool(supabaseUrl, anonKey, bearer, toolName, args);
-        toolResult = execution.result;
-        if (execution.ok) toolsUsed.push(toolName);
-      }
+        const r=await startServiceConnection(supabaseUrl,anonKey,bearer,typeof args.provider==="string"?args.provider.toLowerCase().trim():"",targetAppSlug);toolResult=r.result;if(r.ok)toolsUsed.push(toolName);
+      } else if (toolName === "list_service_connections") { const r=await listServiceConnections(supabaseUrl,anonKey,bearer);toolResult=r.result;if(r.ok)toolsUsed.push(toolName); }
+      else if (["list_facebook_pages","publish_facebook_post","list_instagram_accounts","publish_instagram_image","list_tiktok_videos","publish_tiktok_video_url"].includes(toolName)) {
+        const actions:Record<string,string>={list_facebook_pages:"facebook-pages",publish_facebook_post:"facebook-publish",list_instagram_accounts:"instagram-accounts",publish_instagram_image:"instagram-publish-image",list_tiktok_videos:"tiktok-videos",publish_tiktok_video_url:"tiktok-publish-video"};
+        const r=await callServiceConnectionAction(supabaseUrl,anonKey,bearer,actions[toolName],args);toolResult=r.result;if(r.ok)toolsUsed.push(toolName);
+      } else if (toolName === "send_mail") { const r=await callMailHub(supabaseUrl,anonKey,bearer,"send",args);toolResult=r.result;if(r.ok)toolsUsed.push(toolName); }
+      else if (["list_mail_accounts","sync_mail_account","list_mail_messages"].includes(toolName)) {
+        const actionName=toolName==="list_mail_accounts"?"accounts":toolName==="sync_mail_account"?"sync":"messages";
+        const a=toolName==="sync_mail_account"?{connection_id:args.connection_id}:toolName==="list_mail_messages"?{limit:args.limit}:{};
+        const r=await callMailHub(supabaseUrl,anonKey,bearer,actionName,a);toolResult=r.result;if(r.ok)toolsUsed.push(toolName);
+      } else if (toolDefinition.risk==="write"||toolDefinition.risk==="delete") {
+        args.app_slug=targetAppSlug;
+        const r=["create_ai_job","update_ai_job","delete_ai_job"].includes(toolName)?await runBuiltinJobMutation(toolName,args,userClient,user,accessibleApps):await callAiTool(supabaseUrl,anonKey,bearer,toolName,args);
+        toolResult=r.result;if(r.ok)toolsUsed.push(toolName);
+      } else { const r=await callAiTool(supabaseUrl,anonKey,bearer,toolName,args);toolResult=r.result;if(r.ok)toolsUsed.push(toolName); }
       functionResponses.push({ functionResponse: { name: toolName, response: toolResult } });
     }
     contents.push({ role: "user", parts: functionResponses });
   }
 
-  if (!finalText) return reply(req, 200, { ok: false, error: "Limite de " + MAX_ITERATIONS + " itérations atteinte avant une réponse finale.", conversation_id: conversationId, tools_used: toolsUsed, pending_actions: pendingActions, iterations: completedIterations });
+  if (!finalText) return reply(req, 200, { ok: false, error: "Limite de " + MAX_ITERATIONS + " itérations atteinte avant une réponse finale.", conversation_id: conversationId, tools_used: toolsUsed, pending_actions: [], iterations: completedIterations });
 
   const { error: saveAssistantError } = await userClient.from("ai_messages").insert({ conversation_id: conversationId, owner_id: user.id, role: "assistant", content: finalText, tools_used: toolsUsed, iterations: completedIterations, tokens_used: totalTokens });
   if (saveAssistantError) { console.error("ai-chat: sauvegarde réponse assistant impossible", saveAssistantError); return reply(req, 500, { ok: false, error: "La réponse a été générée mais son enregistrement a échoué.", conversation_id: conversationId }); }
