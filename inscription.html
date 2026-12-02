@@ -25,18 +25,17 @@ button{border:1px solid #85eaff55;border-radius:14px;padding:13px 16px;backgroun
 <div class="brand"><img src="assets/logos/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado"><div><strong>Mon Univers</strong><small>Votre espace personnel central</small></div></div>
 <h1>Créer votre compte</h1><p>Une seule inscription pour accéder à Mon Univers et créer automatiquement vos quatre espaces personnels : Mon Nuage, Ma Gestion Web, Mon Esprit Créatif et Ma Musique.</p>
 <section class="guide" aria-labelledby="guide-title">
-<strong id="guide-title">Votre assistant vous accompagne pour choisir votre mot de passe</strong>
-<p>Il peut vous expliquer les choix et vous guider à voix haute. Votre mot de passe reste dans les champs sécurisés de cette page : il n’est jamais envoyé à l’assistant.</p>
-<div class="guide-actions"><button type="button" id="start-guide">▶ Démarrer l’accompagnement vocal</button><button type="button" id="stop-guide" class="auth-secondary">Arrêter la voix</button></div>
-<p class="password-help" id="guide-status" role="status" aria-live="polite">Vous pouvez commencer par écouter les conseils, puis choisir ou générer votre mot de passe.</p>
+<strong id="guide-title">Deux mots de passe différents pour deux usages différents</strong>
+<p><b>1. Mot de passe Mon Univers :</b> vous le choisissez et le saisissez ici par écrit. Il sert uniquement à créer et ouvrir votre compte Mon Univers. L’assistant IA n’y a jamais accès.</p>
+<p><b>2. Secret personnel IA :</b> après la création et la première connexion à Mon Univers, vous le définirez dans le coffre-fort central, avec les explications de l’assistant. Il sert à déverrouiller vos données chiffrées et à autoriser l’assistant à travailler avec les informations accessibles à votre compte.</p>
+<p>Pour votre sécurité, ce second secret est vérifié dans votre navigateur et ne doit pas être communiqué au modèle IA. L’assistant reçoit uniquement la confirmation que le coffre est déverrouillé ; vos droits et les autorisations de chaque espace restent appliqués.</p>
 </section>
 <form id="signup-form">
 <label>Votre nom et prénom<input id="signup-name" type="text" autocomplete="name" placeholder="Votre nom et prénom" required></label>
 <label>Nom de votre entreprise (facultatif)<input id="signup-company" type="text" autocomplete="organization" placeholder="Votre entreprise"></label>
 <label>Adresse e-mail<input id="signup-email" type="email" autocomplete="email" placeholder="vous@exemple.fr" required></label>
 <label>Créer votre mot de passe Mon Univers<input id="signup-password" type="password" autocomplete="new-password" minlength="12" placeholder="12 caractères minimum" required></label>
-<div class="password-tools"><button type="button" id="generate-password">✧ Me proposer un mot de passe solide</button><button type="button" id="toggle-password">Afficher le mot de passe</button></div>
-<p class="password-help">Choisissez au moins 12 caractères. Vous pouvez saisir votre propre choix ou utiliser une proposition générée directement dans votre navigateur.</p>
+<p class="password-help">Choisissez un mot de passe personnel d’au moins 12 caractères et confirmez-le ci-dessous. Ce mot de passe concerne uniquement votre compte Mon Univers.</p>
 <label>Confirmer votre mot de passe<input id="signup-password-confirm" type="password" autocomplete="new-password" minlength="12" placeholder="Saisissez-le une seconde fois" required></label>
 <p class="password-match" id="password-match" aria-live="polite"></p>
 <button id="signup-submit" type="submit">Créer mon espace</button>
@@ -48,24 +47,7 @@ button{border:1px solid #85eaff55;border-radius:14px;padding:13px 16px;backgroun
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const form=document.getElementById('signup-form'),button=document.getElementById('signup-submit'),feedback=document.getElementById('signup-feedback');
-const password=document.getElementById('signup-password'),confirmation=document.getElementById('signup-password-confirm'),match=document.getElementById('password-match'),guideStatus=document.getElementById('guide-status');
-let guideUtterance=null;
-function speakGuide(message){if(!('speechSynthesis' in window)){guideStatus.textContent='La lecture vocale n’est pas disponible dans ce navigateur. Les conseils restent affichés à l’écran.';return;}window.speechSynthesis.cancel();guideUtterance=new SpeechSynthesisUtterance(message);guideUtterance.lang='fr-FR';guideUtterance.rate=.96;window.speechSynthesis.speak(guideUtterance);guideStatus.textContent=message;}
-document.getElementById('start-guide').addEventListener('click',()=>speakGuide('Bonjour et bienvenue dans Mon Univers. Je vais vous accompagner pour choisir votre mot de passe. Vous pouvez choisir vous-même une phrase secrète longue et facile à retenir, ou me demander une proposition solide avec le bouton prévu. Pour votre sécurité, ne prononcez pas votre mot de passe : saisissez-le directement dans le champ sécurisé. Je ne le vois pas et il ne m’est pas transmis.'));
-document.getElementById('stop-guide').addEventListener('click',()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();guideStatus.textContent='Accompagnement vocal arrêté. Vous pouvez continuer à votre rythme.';});
-document.getElementById('generate-password').addEventListener('click',()=>{
- const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%*-_';
- const bytes=new Uint8Array(20);crypto.getRandomValues(bytes);
- const generated=Array.from(bytes,b=>alphabet[b%alphabet.length]).join('');
- password.value=generated;confirmation.value=generated;password.type='text';confirmation.type='text';
- document.getElementById('toggle-password').textContent='Masquer le mot de passe';
- match.textContent='Une proposition solide a été créée dans votre navigateur. Pensez à la conserver dans un endroit sûr.';
- speakGuide('Je viens de créer une proposition de mot de passe directement dans votre navigateur. Elle est affichée dans les deux champs pour que vous puissiez la vérifier. Je ne la reçois pas et je ne la connais pas.');
-});
-document.getElementById('toggle-password').addEventListener('click',()=>{
- const visible=password.type==='password';password.type=visible?'text':'password';confirmation.type=visible?'text':'password';
- document.getElementById('toggle-password').textContent=visible?'Masquer le mot de passe':'Afficher le mot de passe';
-});
+const password=document.getElementById('signup-password'),confirmation=document.getElementById('signup-password-confirm'),match=document.getElementById('password-match');
 function checkMatch(){if(!confirmation.value){match.textContent='';return;}match.textContent=password.value===confirmation.value?'Les deux saisies correspondent.':'Les deux mots de passe ne correspondent pas.';}
 password.addEventListener('input',checkMatch);confirmation.addEventListener('input',checkMatch);
 form.addEventListener('submit',async event=>{event.preventDefault();if(password.value!==confirmation.value){feedback.hidden=false;feedback.classList.add('error');feedback.textContent='Les deux mots de passe ne correspondent pas.';confirmation.focus();return;}if(password.value.length<12){feedback.hidden=false;feedback.classList.add('error');feedback.textContent='Choisissez un mot de passe de 12 caractères minimum.';password.focus();return;}button.disabled=true;feedback.hidden=false;feedback.classList.remove('error');feedback.textContent='Création sécurisée de votre compte…';
