@@ -436,6 +436,11 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <a class="app app-link launch-link" href="agenda.html"><div class="app-icon">☾</div><h3>Agenda</h3><p>Votre agenda personnel intégré directement à Mon Univers.</p><div class="status"><i class="dot"></i>Ouvrir l’agenda</div></a>
   </div>
 </section>
+<section class="panel" id="mu-connected-services" style="margin-top:20px">
+ <div class="section-head"><div><h2>Services connectés à Mon Univers</h2><p>Les autorisations centralisées réutilisables par les applications et l’assistant.</p></div></div>
+ <div id="mu-connected-service-list" class="apps"><p class="connection-empty">Chargement des connexions centrales…</p></div>
+ <p class="notice">Une autorisation enregistrée ici est gérée par Mon Univers. Les actions disponibles dépendent des droits et des API du fournisseur.</p>
+</section>
 </main>
 <div id="mu-app-viewer" role="dialog" aria-modal="true" aria-label="Application ouverte dans Mon Univers">
  <div class="viewer-head"><strong id="mu-viewer-title">Application</strong><button id="mu-viewer-reload" type="button">↻ Actualiser</button><button id="mu-viewer-close" type="button">Fermer ✕</button></div>
@@ -474,7 +479,22 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
    frame.src=destination;
   }catch(error){status.textContent='Ouverture impossible : '+(error.message||'erreur inconnue');}
  }
+ async function loadConnectedServices(){
+  const target=document.getElementById('mu-connected-service-list');
+  try{
+   const {data:sessionData,error:sessionError}=await client.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(!sessionData.session){target.textContent='Connectez-vous à Mon Univers pour consulter les services connectés.';return;}
+   const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections',{method:'POST',headers:{apikey:'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',Authorization:'Bearer '+sessionData.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'list'})});
+   const data=await response.json();if(!response.ok)throw new Error(data.error||'Lecture des connexions impossible.');
+   target.replaceChildren();
+   const items=(data.connections||[]).filter(item=>item.status==='connected');
+   if(!items.length){const empty=document.createElement('p');empty.className='connection-empty';empty.textContent='Aucun service autorisé pour le moment. Les connexions seront affichées ici après leur validation dans Mon Univers.';target.append(empty);return;}
+   items.forEach(item=>{const card=document.createElement('article');card.className='app';const icon=document.createElement('div');icon.className='app-icon';icon.textContent='🔗';const h=document.createElement('h3');h.textContent=({facebook:'Facebook',instagram:'Instagram',google:'Google / Gmail',microsoft:'Microsoft / Outlook',tiktok:'TikTok',whatsapp:'WhatsApp Business',yahoo:'Yahoo Mail'}[item.provider]||item.provider);const p=document.createElement('p');p.textContent=item.account_label||'Compte autorisé';const st=document.createElement('div');st.className='status';st.textContent='Connecté à Mon Univers';card.append(icon,h,p,st);target.append(card);});
+  }catch(error){target.textContent=error.message||'Impossible de charger les services connectés.';}
+ }
  document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();openApp(link)}));
+ loadConnectedServices();
 })();
 </script><script src="/ai-panel.js"></script>
 </body></html>
