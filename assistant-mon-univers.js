@@ -30,5 +30,5 @@
   layer.addEventListener("click", event => { if (event.target === layer) close(); });
   document.addEventListener("keydown", event => { if (event.key === "Escape" && layer.classList.contains("mu-open")) close(); });
   document.body.append(launch,layer);
-  window.setTimeout(() => layer.classList.add("mu-open"), 650);
+  // Le panneau reste fermé à l’arrivée sur Mon Univers ; il s’ouvre uniquement au clic sur son icône.
 })();
