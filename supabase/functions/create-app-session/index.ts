@@ -1,16 +1,18 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const ORIGIN = "https://mon-univers.rodolphetorrestirado.com";
+const ALLOWED_ORIGINS = new Set(["https://mon-univers.rodolphetorrestirado.com", "https://mon-nuage.rodolphetorrestirado.com"]);
 
 Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("origin") || "";
+  const allowedOrigin = ALLOWED_ORIGINS.has(origin) ? origin : "https://mon-univers.rodolphetorrestirado.com";
   const cors = {
-    "Access-Control-Allow-Origin": ORIGIN,
+    "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Headers": "authorization, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
   };
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.headers.get("origin") !== ORIGIN) {
+  if (!ALLOWED_ORIGINS.has(origin)) {
     return Response.json({ error: "Origine refusée" }, { status: 403, headers: cors });
   }
   if (req.method !== "POST") return Response.json({ error: "Méthode refusée" }, { status: 405, headers: cors });
