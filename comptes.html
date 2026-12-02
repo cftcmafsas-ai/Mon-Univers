@@ -459,7 +459,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <a class="account account-link launch-link" href="https://go-pro.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><span class="account-mark">◆</span><strong>GoPro</strong><small>Accéder au site</small></a>
     <a class="account account-link launch-link" href="https://guerisseur-de-lame.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><span class="account-mark">✿</span><strong>Guérisseur de l’Âme</strong><small>Accéder au site</small></a>
     <a class="account account-link launch-link" href="https://espace-creatif.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><span class="account-mark">✧</span><strong>Espace Créatif</strong><small>Accéder au site</small></a>
-    <a class="account account-link launch-link" href="https://mon-espace-musique.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><span class="account-mark">♫</span><strong>Ma Musique</strong><small>Accéder directement au site musical</small></a>
+    <a class="account account-link launch-link" href="https://ma-musique.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><span class="account-mark">♫</span><strong>Ma Musique</strong><small>Accéder directement au site musical</small></a>
   </div>
   <div class="notice">Les accès aux applications Mon Univers restent centralisés ici. Les comptes de services externes sont gérés dans le coffre-fort chiffré ci-dessous.</div>
 </section>
@@ -534,7 +534,7 @@ document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('c
  const target=new URL(link.href);
  const app=target.hostname==='mon-nuage.rodolphetorrestirado.com'?'mon-nuage'
   :target.hostname==='ma-gestion-web.rodolphetorrestirado.com'?'ma-gestion-web'
-  :target.hostname==='mon-espace-musique.rodolphetorrestirado.com'?'ma-musique'
+  :target.hostname==='ma-musique.rodolphetorrestirado.com'?'ma-musique'
   :target.hostname==='espace-creatif.rodolphetorrestirado.com'?'espace-creatif':null;
  if(!app)return;
  event.preventDefault();
