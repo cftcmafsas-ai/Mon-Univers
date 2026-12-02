@@ -456,9 +456,14 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     destination=url.toString();
    }else{
     if(!app)throw new Error('Application non identifiée.');
-    const {data,error}=await client.functions.invoke('create-app-session',{body:{app}});
-    if(error)throw error;
-    if(!data?.target||!data?.token_hash)throw new Error('Le transfert sécurisé de session n’a pas été confirmé par Mon Univers.');
+    const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{
+     method:'POST',
+     headers:{'Content-Type':'text/plain'},
+     body:JSON.stringify({app,access_token:sessionData.session.access_token})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||'Le transfert sécurisé de session n’a pas été confirmé par Mon Univers.');
+    if(!data?.target||!data?.token_hash)throw new Error('Réponse de connexion centrale incomplète.');
     destination=data.target+(paths[app]||'/')+'#token_hash='+encodeURIComponent(data.token_hash)+'&type=magiclink';
    }
    targetWindow.location.replace(destination);
