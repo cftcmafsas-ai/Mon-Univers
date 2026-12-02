@@ -468,10 +468,20 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
    }
    targetWindow.location.replace(destination);
   }catch(error){
-   if(targetWindow!==window&&!targetWindow.closed)targetWindow.close();
+   const detail='Ouverture de '+(labels[app]||label)+' impossible : '+(error.message||'erreur inconnue');
+   if(targetWindow!==window&&!targetWindow.closed){
+    targetWindow.document.title='Connexion impossible — '+(labels[app]||label);
+    targetWindow.document.body.innerHTML='';
+    const panel=targetWindow.document.createElement('main');
+    panel.style.cssText='max-width:620px;margin:12vh auto;padding:28px;font:16px/1.55 system-ui;color:#18304b;background:#f7fbff;border:1px solid #c8d8eb;border-radius:20px;box-shadow:0 12px 40px #17365b22';
+    const title=targetWindow.document.createElement('h1');title.textContent='Connexion non terminée';
+    const message=targetWindow.document.createElement('p');message.textContent=detail;
+    const back=targetWindow.document.createElement('a');back.href='https://mon-univers.rodolphetorrestirado.com/applications.html';back.textContent='Retour aux applications Mon Univers';back.style.cssText='display:inline-block;margin-top:12px;color:#175b9a;font-weight:700';
+    panel.append(title,message,back);targetWindow.document.body.append(panel);
+   }
    const launchStatus=document.getElementById('mu-launch-status');
-   if(launchStatus){launchStatus.hidden=false;launchStatus.textContent='Ouverture de '+(labels[app]||label)+' impossible : '+(error.message||'erreur inconnue');}
-   else alert('Ouverture de '+(labels[app]||label)+' impossible : '+(error.message||'erreur inconnue'));
+   if(launchStatus){launchStatus.hidden=false;launchStatus.textContent=detail;}
+   else alert(detail);
   }
  }
  function launchFromClick(link,event){
