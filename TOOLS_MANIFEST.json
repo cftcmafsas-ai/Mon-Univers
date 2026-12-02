@@ -163,6 +163,77 @@
       },
       "permission": "viewer+",
       "risk": "read"
+    },
+    {
+      "name": "list_accessible_apps",
+      "description": "Liste les applications auxquelles le compte connecté a accès et le niveau de droit associé.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "list_accessible_apps",
+      "params": {},
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "get_apps_overview",
+      "description": "Présente une vue globale ou ciblée des applications accessibles : droits, adresse et volumes de données centralisées, sans exposer les contenus métier.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "get_apps_overview",
+      "params": {
+        "app_slug": "string?"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "list_ai_jobs",
+      "description": "Liste les automatisations planifiées du compte, éventuellement pour une application accessible.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "list_ai_jobs",
+      "params": {
+        "app_slug": "string?"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "create_ai_job",
+      "description": "Propose la création d'une automatisation récurrente pour une application accessible. L'exécution de la création exige une confirmation explicite.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "create_ai_job",
+      "params": {
+        "app_slug": "string",
+        "title": "string",
+        "prompt": "string",
+        "interval_minutes": "integer"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "update_ai_job",
+      "description": "Propose la modification d'une automatisation existante. L'exécution exige une confirmation explicite.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "update_ai_job",
+      "params": {
+        "job_id": "string",
+        "title": "string?",
+        "prompt": "string?",
+        "interval_minutes": "integer?",
+        "enabled": "boolean?"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "delete_ai_job",
+      "description": "Propose la suppression d'une automatisation existante. L'exécution exige une confirmation explicite.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "delete_ai_job",
+      "params": {
+        "job_id": "string"
+      },
+      "permission": "user+",
+      "risk": "delete"
     }
   ],
   "access_levels": {
@@ -180,5 +251,11 @@
   "authentication": "Chaque appel exige Authorization: Bearer <JWT Supabase valide>. Le routeur vérifie l'utilisateur et son accès app_access pour params.app_slug avant de transmettre le JWT à la fonction interne correspondante.",
   "logging": "Chaque appel authentifié est inscrit dans public.ai_tool_logs avec owner_id, tool_name, params, result_status, duration_ms et created_at. Les journaux ne sont accessibles qu'au serveur via service_role.",
   "response_format": "{ ok: boolean, tool_name: string, data?: any, error?: string, timestamp: string }",
-  "signed_urls": "Les URL retournées par upload_file et download_file sont signées et expirent après 3600 secondes."
+  "signed_urls": "Les URL retournées par upload_file et download_file sont signées et expirent après 3600 secondes.",
+  "global_access": {
+    "context_app_slug": "mon-univers",
+    "authorization": "Le contexte global authentifie le JWT, puis charge les applications via app_access et managed_apps. Chaque action ciblée reste vérifiée contre le slug et le niveau de droit de l'application.",
+    "scope": "La vue globale ne retourne que les métadonnées et les volumes des données centralisées, jamais les contenus métier d'une application non sélectionnée.",
+    "scheduled_jobs": "Les automatisations sont limitées à des réponses planifiées sans outils. Toute écriture ou suppression demandée ensuite par l'utilisateur repasse par ai_pending_actions et une confirmation explicite."
+  }
 }
