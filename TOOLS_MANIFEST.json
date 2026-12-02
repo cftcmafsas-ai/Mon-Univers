@@ -325,6 +325,30 @@
       },
       "permission": "user+",
       "risk": "write"
+    },
+    {
+      "name": "list_facebook_pages",
+      "description": "Liste les pages Facebook administrées par un compte Facebook déjà connecté à Mon Univers.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "list_facebook_pages",
+      "params": {
+        "connection_id": "string"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "publish_facebook_post",
+      "description": "Publie un texte sur une page Facebook autorisée et déjà reliée. L'envoi nécessite la permission de publication et la confirmation de sécurité configurée.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "publish_facebook_post",
+      "params": {
+        "connection_id": "string",
+        "page_id": "string",
+        "message": "string"
+      },
+      "permission": "user+",
+      "risk": "write"
     }
   ],
   "access_levels": {
