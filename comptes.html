@@ -434,12 +434,23 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 .vault-item strong{display:block;color:#f1f7ff;font-size:14px}.vault-item small{display:block;color:#9eb5d5;font-size:12px;margin-top:3px}
 .vault-item-actions{display:flex;gap:6px;flex-wrap:wrap}
 .vault-item-actions button{border:1px solid #6aa9d966;border-radius:9px;padding:7px 9px;background:#122d4e;color:#d9f3ff;font-size:11px;font-weight:700}
+
+.connections-catalog{display:grid;gap:15px;margin:18px 0}
+.connection-group{border:1px solid rgba(115,172,244,.18);border-radius:15px;padding:14px;background:rgba(5,15,34,.45)}
+.connection-group h3{margin:0 0 10px;color:#eaf5ff;font-size:14px}
+.connection-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px}
+.connection-choice{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid rgba(115,172,244,.2);border-radius:11px;background:rgba(12,29,55,.78);color:#eaf5ff}
+.connection-choice strong{font-size:12px}.connection-choice button{flex:none;border:1px solid rgba(105,216,255,.3);border-radius:9px;padding:7px 9px;background:linear-gradient(100deg,#168eb9,#6958c7);color:white;font-size:11px;font-weight:750;cursor:pointer}
+.connection-note{font-size:12px;color:#b5c9e6;margin:10px 0 0}
+.vault-item-main{min-width:0}.vault-open{display:inline-flex;margin-top:6px;color:#8fe5ff;font-size:11px;text-decoration:none}
+@media(max-width:620px){.connection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.connection-choice{align-items:flex-start;flex-direction:column}}
+
 #vault-editor{margin-top:17px;padding-top:17px;border-top:1px solid rgba(125,179,255,.2)}
 #vault-editor[hidden],#vault-unlock[hidden],#vault-setup[hidden],#vault-content[hidden]{display:none}
 .vault-security{font-size:12px;color:#b5c9e6;background:rgba(94,74,148,.15);border:1px solid rgba(157,130,255,.22);border-radius:12px;padding:12px;margin-top:14px}
 @media(max-width:620px){.vault-grid{grid-template-columns:1fr}.vault-item{align-items:flex-start;flex-direction:column}#account-vault{padding:17px}}
 </style>
-</head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Mes comptes personnels</h1></div></div><a href="index.html">← Retour à Mon Univers</a></header><p class="page-intro">Retrouvez les accès à vos espaces personnels. Les quatre applications raccordées s’ouvrent avec une session sécurisée délivrée par Mon Univers.</p><section class="panel" id="comptes" style="margin-top:18px">
+</head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Mes connexions</h1></div></div><a href="index.html">← Retour à Mon Univers</a></header><p class="page-intro">Retrouvez vos applications et tous vos comptes externes dans un seul espace centralisé, rattaché à votre compte Mon Univers.</p><section class="panel" id="comptes" style="margin-top:18px">
   <h2>Mes comptes personnels</h2><p>Vos comptes administrateur pour chacun de vos sites. Ils restent regroupés ici, sans créer un deuxième compte : Mon Univers reste le point central de connexion.</p>
   <div class="access-row"><div class="access-icon animated-mark">♙</div><div><strong>Administrateur principal</strong><span>Identité administrateur de référence</span><div class="admin-email">rodolphetorres@outlook.fr</div></div></div>
   <div class="account-grid">
@@ -453,9 +464,23 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
   <div class="notice">Les accès aux applications Mon Univers restent centralisés ici. Les comptes de services externes sont gérés dans le coffre-fort chiffré ci-dessous.</div>
 </section>
 
+
+ <section class="panel" id="connections-catalog" style="margin-top:18px">
+  <h2>Espace de connexions</h2>
+  <p>Choisissez les services que vous utilisez et ajoutez leurs comptes à votre coffre-fort Mon Univers. Vous pouvez enregistrer plusieurs comptes pour un même service : personnel, professionnel ou autre.</p>
+  <div class="connections-catalog">
+   <div class="connection-group"><h3>Réseaux sociaux et communautés</h3><div class="connection-grid" id="connection-social"></div></div>
+   <div class="connection-group"><h3>Messageries et communication</h3><div class="connection-grid" id="connection-messaging"></div></div>
+   <div class="connection-group"><h3>Courriels et identités</h3><div class="connection-grid" id="connection-email"></div></div>
+   <div class="connection-group"><h3>Stockage et travail</h3><div class="connection-grid" id="connection-work"></div></div>
+   <div class="connection-group"><h3>Création, musique et divertissement</h3><div class="connection-grid" id="connection-media"></div></div>
+   <div class="connection-group"><h3>Achats et services en ligne</h3><div class="connection-grid" id="connection-shopping"></div></div>
+  </div>
+  <p class="connection-note">Ajouter un service enregistre ses informations dans votre coffre-fort chiffré. La connexion automatique aux plateformes sera activée uniquement lorsqu'une autorisation officielle (OAuth ou API) est disponible et configurée. Mon Univers ne prétend pas être connecté à un service simplement parce que ses identifiants y sont enregistrés.</p>
+ </section>
  <section id="account-vault" aria-labelledby="vault-title">
-  <h2 id="vault-title">Coffre-fort central de vos comptes</h2>
-  <p>Enregistrez ici vos comptes personnels et professionnels : réseaux sociaux, messageries et autres services. Vous pourrez les modifier ou les supprimer à tout moment.</p>
+  <h2 id="vault-title">Coffre-fort chiffré de vos connexions</h2>
+  <p>Enregistrez les identifiants de vos comptes personnels et professionnels. Les informations sensibles sont chiffrées sur votre appareil avant leur enregistrement. Vous pouvez les modifier ou les supprimer à tout moment.</p>
   <div id="vault-setup" hidden>
    <h3>Créer le mot de passe principal de votre coffre</h3>
    <p>Ce secret personnel IA est votre protection privée avec votre assistant. Vous le créez avec lui et vous le saisissez pour déverrouiller votre espace. Il protège vos fichiers, vos comptes et vos données, même si votre session Mon Univers est déjà ouverte.</p>
@@ -478,7 +503,14 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
    <div id="vault-editor" hidden>
     <h3 id="vault-editor-title">Ajouter un compte</h3>
     <div class="vault-grid">
-     <label class="vault-field">Service<select id="vault-provider"><option value="WhatsApp">WhatsApp</option><option value="Facebook">Facebook</option><option value="Instagram">Instagram</option><option value="TikTok">TikTok</option><option value="Google">Google</option><option value="Microsoft">Microsoft</option><option value="Yahoo">Yahoo</option><option value="Autre">Autre service</option></select></label>
+     <label class="vault-field">Service<select id="vault-provider">
+<option value="Facebook">Facebook</option><option value="Instagram">Instagram</option><option value="Threads">Threads</option><option value="TikTok">TikTok</option><option value="X">X (Twitter)</option><option value="LinkedIn">LinkedIn</option><option value="Pinterest">Pinterest</option><option value="Snapchat">Snapchat</option><option value="YouTube">YouTube</option><option value="Reddit">Reddit</option><option value="Discord">Discord</option><option value="Twitch">Twitch</option>
+<option value="WhatsApp">WhatsApp</option><option value="Telegram">Telegram</option><option value="Signal">Signal</option><option value="Messenger">Messenger</option><option value="Slack">Slack</option><option value="Microsoft Teams">Microsoft Teams</option><option value="Zoom">Zoom</option>
+<option value="Google">Google</option><option value="Gmail">Gmail</option><option value="Outlook">Outlook</option><option value="Microsoft">Microsoft</option><option value="Yahoo">Yahoo</option><option value="Proton Mail">Proton Mail</option><option value="Apple">Apple</option><option value="iCloud">iCloud</option>
+<option value="Google Drive">Google Drive</option><option value="OneDrive">OneDrive</option><option value="Dropbox">Dropbox</option><option value="Box">Box</option><option value="Notion">Notion</option><option value="Canva">Canva</option><option value="GitHub">GitHub</option><option value="Trello">Trello</option>
+<option value="Spotify">Spotify</option><option value="Deezer">Deezer</option><option value="Apple Music">Apple Music</option><option value="Netflix">Netflix</option><option value="Prime Video">Prime Video</option><option value="Disney+">Disney+</option><option value="Tidal">Tidal</option>
+<option value="Amazon">Amazon</option><option value="eBay">eBay</option><option value="PayPal">PayPal</option><option value="Leboncoin">Leboncoin</option><option value="Vinted">Vinted</option><option value="Autre">Autre service</option>
+</select></label>
      <label class="vault-field">Nom du compte<input id="vault-label" maxlength="100" placeholder="Ex. Instagram personnel" required></label>
      <label class="vault-field">Identifiant / adresse e-mail<input id="vault-username" maxlength="240" autocomplete="off"></label>
      <label class="vault-field">Mot de passe du service<input id="vault-secret" type="password" maxlength="2000" autocomplete="new-password"></label>
@@ -533,6 +565,29 @@ const $=id=>document.getElementById(id);
 const setup=$('vault-setup'),unlock=$('vault-unlock'),content=$('vault-content'),feedback=$('vault-feedback'),list=$('vault-list'),editor=$('vault-editor');
 let session=null,cryptoKey=null,config=null,editingId=null,items=[];
 const iterations=310000,verifier='MON_UNIVERS_ACCOUNT_VAULT_V1';
+const providerCatalog={
+ social:[['Facebook','https://www.facebook.com/'],['Instagram','https://www.instagram.com/'],['Threads','https://www.threads.net/'],['TikTok','https://www.tiktok.com/'],['X','https://x.com/'],['LinkedIn','https://www.linkedin.com/'],['Pinterest','https://www.pinterest.com/'],['Snapchat','https://www.snapchat.com/'],['YouTube','https://www.youtube.com/'],['Reddit','https://www.reddit.com/'],['Discord','https://discord.com/'],['Twitch','https://www.twitch.tv/']],
+ messaging:[['WhatsApp','https://web.whatsapp.com/'],['Telegram','https://web.telegram.org/'],['Signal','https://signal.org/'],['Messenger','https://www.messenger.com/'],['Slack','https://slack.com/'],['Microsoft Teams','https://teams.microsoft.com/'],['Zoom','https://zoom.us/']],
+ email:[['Google','https://accounts.google.com/'],['Gmail','https://mail.google.com/'],['Outlook','https://outlook.live.com/'],['Microsoft','https://login.microsoftonline.com/'],['Yahoo','https://login.yahoo.com/'],['Proton Mail','https://mail.proton.me/'],['Apple','https://account.apple.com/'],['iCloud','https://www.icloud.com/']],
+ work:[['Google Drive','https://drive.google.com/'],['OneDrive','https://onedrive.live.com/'],['Dropbox','https://www.dropbox.com/'],['Box','https://www.box.com/'],['Notion','https://www.notion.so/'],['Canva','https://www.canva.com/'],['GitHub','https://github.com/'],['Trello','https://trello.com/']],
+ media:[['Spotify','https://open.spotify.com/'],['Deezer','https://www.deezer.com/'],['Apple Music','https://music.apple.com/'],['Netflix','https://www.netflix.com/'],['Prime Video','https://www.primevideo.com/'],['Disney+','https://www.disneyplus.com/'],['Tidal','https://tidal.com/']],
+ shopping:[['Amazon','https://www.amazon.fr/'],['eBay','https://www.ebay.fr/'],['PayPal','https://www.paypal.com/'],['Leboncoin','https://www.leboncoin.fr/'],['Vinted','https://www.vinted.fr/']]
+};
+const providerUrls=Object.fromEntries(Object.values(providerCatalog).flat().map(([name,url])=>[name,url]));
+function renderConnectionCatalog(){
+ for(const [group,entries] of Object.entries(providerCatalog)){
+  const target=document.getElementById('connection-'+group);if(!target)continue;
+  target.replaceChildren();
+  for(const [name,url] of entries){
+   const card=document.createElement('div');card.className='connection-choice';
+   const label=document.createElement('strong');label.textContent=name;
+   const button=document.createElement('button');button.type='button';button.textContent='＋ Ajouter';
+   button.addEventListener('click',()=>{if(!cryptoKey){message('Déverrouillez d’abord votre coffre-fort pour ajouter un compte.',true);$('vault-unlock').scrollIntoView({behavior:'smooth',block:'center'});return;}openEditor({provider:name,website:url,label:name});});
+   card.append(label,button);target.append(card);
+  }
+ }
+}
+
 const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)));
 const unb64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
 function message(text,error=false){feedback.hidden=false;feedback.textContent=text;feedback.classList.toggle('error',error);}
@@ -541,6 +596,7 @@ async function derive(password,salt,rounds=iterations){const material=await cryp
 async function encrypt(value,key){const iv=randomBytes(12),data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(value)));return {iv:b64(iv),ciphertext:b64(data)};}
 async function decrypt(ciphertext,iv,key){const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(iv)},key,unb64(ciphertext));return JSON.parse(new TextDecoder().decode(data));}
 function showState(){setup.hidden=!!config;unlock.hidden=!config||!!cryptoKey;content.hidden=!cryptoKey;}
+renderConnectionCatalog();
 async function start(){const {data,error}=await supabase.auth.getSession();if(error)throw error;session=data.session;if(!session){setup.hidden=true;unlock.hidden=true;content.hidden=true;message('Connectez-vous à Mon Univers pour ouvrir votre coffre-fort.',true);return;}const {data:row,error:readError}=await supabase.from('account_vault_config').select('salt,check_iv,check_ciphertext,kdf_iterations').eq('owner_id',session.user.id).maybeSingle();if(readError)throw readError;config=row;showState();}
 $('vault-generate').addEventListener('click',()=>{const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%*-_+';const random=randomBytes(28);let value='';for(const n of random)value+=alphabet[n%alphabet.length];$('vault-new-password').value=value;$('vault-confirm-password').value=value;$('vault-new-password').type='text';$('vault-confirm-password').type='text';message('Mot de passe robuste proposé par Mon Univers. Conservez-le dans un endroit sûr : il ne pourra pas être récupéré par le serveur.');});
 $('vault-create').addEventListener('click',async()=>{const password=$('vault-new-password').value,confirm=$('vault-confirm-password').value;if(password.length<14)return message('Choisissez au moins 14 caractères.',true);if(password!==confirm)return message('Les deux mots de passe ne correspondent pas.',true);const button=$('vault-create');button.disabled=true;try{const salt=randomBytes(16),key=await derive(password,salt),sealed=await encrypt(verifier,key);const {error}=await supabase.from('account_vault_config').insert({owner_id:session.user.id,salt:b64(salt),check_iv:sealed.iv,check_ciphertext:sealed.ciphertext,kdf_iterations:iterations});if(error)throw error;cryptoKey=key;sessionStorage.setItem('mu_ai_unlocked_user',session.user.id);config={salt:b64(salt),check_iv:sealed.iv,check_ciphertext:sealed.ciphertext,kdf_iterations:iterations};$('vault-new-password').value='';$('vault-confirm-password').value='';showState();message('Votre coffre-fort est créé et déverrouillé.');await loadItems();}catch(error){message('Création impossible : '+error.message,true);}finally{button.disabled=false;}});
@@ -548,9 +604,9 @@ $('vault-unlock-button').addEventListener('click',async()=>{const password=$('va
 $('vault-lock').addEventListener('click',()=>{cryptoKey=null;sessionStorage.removeItem('mu_ai_unlocked_user');items=[];list.replaceChildren();editor.hidden=true;showState();message('Coffre-fort verrouillé.');});
 $('vault-add').addEventListener('click',()=>openEditor());
 $('vault-cancel').addEventListener('click',()=>{editor.hidden=true;editingId=null;});
-function openEditor(item=null){editingId=item?.id||null;$('vault-editor-title').textContent=item?'Modifier le compte':'Ajouter un compte';$('vault-provider').value=item?.provider||'WhatsApp';$('vault-label').value=item?.label||'';$('vault-username').value='';$('vault-secret').value='';$('vault-website').value=item?.website||'';$('vault-notes').value='';if(item){decrypt(item.ciphertext,item.iv,cryptoKey).then(data=>{$('vault-username').value=data.username||'';$('vault-secret').value=data.password||'';$('vault-notes').value=data.notes||'';}).catch(()=>message('Impossible de déchiffrer cet enregistrement.',true));}editor.hidden=false;editor.scrollIntoView({behavior:'smooth',block:'nearest'});}
+function openEditor(item=null){editingId=item?.id||null;$('vault-editor-title').textContent=item?'Modifier le compte':'Ajouter un compte';$('vault-provider').value=item?.provider||'WhatsApp';$('vault-label').value=item?.label||'';$('vault-username').value='';$('vault-secret').value='';$('vault-website').value=item?.website||(item?.provider?providerUrls[item.provider]||'':'');$('vault-notes').value='';if(item){decrypt(item.ciphertext,item.iv,cryptoKey).then(data=>{$('vault-username').value=data.username||'';$('vault-secret').value=data.password||'';$('vault-notes').value=data.notes||'';}).catch(()=>message('Impossible de déchiffrer cet enregistrement.',true));}editor.hidden=false;editor.scrollIntoView({behavior:'smooth',block:'nearest'});}
 async function loadItems(){const {data,error}=await supabase.from('account_vault_items').select('id,provider,label,login_hint,website,ciphertext,iv,created_at,updated_at').eq('owner_id',session.user.id).order('updated_at',{ascending:false});if(error)throw error;items=data||[];render();}
-function render(){list.replaceChildren();if(!items.length){const p=document.createElement('p');p.textContent='Aucun compte enregistré pour le moment. Ajoutez votre premier compte.';list.append(p);return;}for(const item of items){const row=document.createElement('div');row.className='vault-item';const details=document.createElement('div');const title=document.createElement('strong');title.textContent=item.label;const meta=document.createElement('small');meta.textContent=item.provider+' · '+(item.login_hint||'Identifiant chiffré');details.append(title,meta);const actions=document.createElement('div');actions.className='vault-item-actions';const edit=document.createElement('button');edit.type='button';edit.textContent='Modifier';edit.addEventListener('click',()=>openEditor(item));const remove=document.createElement('button');remove.type='button';remove.textContent='Supprimer';remove.addEventListener('click',()=>deleteItem(item));actions.append(edit,remove);row.append(details,actions);list.append(row);}}
+function render(){list.replaceChildren();if(!items.length){const p=document.createElement('p');p.textContent='Aucun compte enregistré pour le moment. Ajoutez votre premier compte.';list.append(p);return;}for(const item of items){const row=document.createElement('div');row.className='vault-item';const details=document.createElement('div');const title=document.createElement('strong');title.textContent=item.label;const meta=document.createElement('small');meta.textContent=item.provider+' · '+(item.login_hint||'Identifiant chiffré');details.append(title,meta);if(item.website){const open=document.createElement('a');open.className='vault-open';open.href=item.website;open.target='_blank';open.rel='noopener noreferrer';open.textContent='Ouvrir le service ↗';details.append(open);}const actions=document.createElement('div');actions.className='vault-item-actions';const edit=document.createElement('button');edit.type='button';edit.textContent='Modifier';edit.addEventListener('click',()=>openEditor(item));const remove=document.createElement('button');remove.type='button';remove.textContent='Supprimer';remove.addEventListener('click',()=>deleteItem(item));actions.append(edit,remove);row.append(details,actions);list.append(row);}}
 $('vault-save').addEventListener('click',async()=>{const label=$('vault-label').value.trim(),provider=$('vault-provider').value,username=$('vault-username').value.trim(),password=$('vault-secret').value,website=$('vault-website').value.trim(),notes=$('vault-notes').value;if(!label)return message('Donnez un nom à ce compte.',true);if(!editingId&&!password)return message('Saisissez le mot de passe du service.',true);if(website&&!/^https:\/\//i.test(website))return message('Utilisez une adresse HTTPS.',true);const button=$('vault-save');button.disabled=true;try{const sealed=await encrypt({username,password,notes},cryptoKey);const payload={owner_id:session.user.id,provider,label,login_hint:username?username.replace(/^(.{2}).*(@.*)?$/,'$1•••$2'):'',website:website||null,ciphertext:sealed.ciphertext,iv:sealed.iv};let result;if(editingId){result=await supabase.from('account_vault_items').update(payload).eq('id',editingId).eq('owner_id',session.user.id);}else{result=await supabase.from('account_vault_items').insert(payload);}if(result.error)throw result.error;editor.hidden=true;editingId=null;await loadItems();message('Compte enregistré et chiffré sur votre appareil avant envoi.');}catch(error){message('Enregistrement impossible : '+error.message,true);}finally{button.disabled=false;}});
 async function deleteItem(item){if(!confirm('Supprimer le compte « '+item.label+' » du coffre-fort ?'))return;const {error}=await supabase.from('account_vault_items').delete().eq('id',item.id).eq('owner_id',session.user.id);if(error)return message('Suppression impossible : '+error.message,true);await loadItems();message('Compte supprimé du coffre-fort.');}
 supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){sessionStorage.removeItem('mu_ai_unlocked_user');cryptoKey=null;session=null;config=null;items=[];list.replaceChildren();setup.hidden=true;unlock.hidden=true;content.hidden=true;editor.hidden=true;message('Session Mon Univers fermée. Le coffre-fort est verrouillé.',true);}});
