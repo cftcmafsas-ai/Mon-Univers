@@ -483,7 +483,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
  <section class="panel" id="connections-catalog" style="margin-top:18px">
   <h2>Espace de connexions</h2>
   <p>Recherchez le service. Pour les fournisseurs compatibles, Mon Univers ouvre leur autorisation officielle et enregistre la connexion automatiquement. Pour les autres, le site s’ouvre directement sans formulaire d’identifiants dans Mon Univers.</p>
-  <details class="manual-connection-fallback"><summary>Accès direct aux sites</summary><div class="universal-search">
+  <details class="manual-connection-fallback" id="connections-catalog-details"><summary>Rechercher et ajouter un service</summary><div class="universal-search">
    <label class="sr-only" for="connection-search">Rechercher un service</label>
    <div class="universal-search-box"><span aria-hidden="true">⌕</span><input id="connection-search" type="search" autocomplete="off" placeholder="Je cherche Facebook, TikTok, ma banque…"><button id="connection-search-clear" type="button" aria-label="Effacer la recherche">×</button></div>
    <p class="connection-note">Saisissez le nom d’un réseau social, d’une messagerie, d’un service administratif, d’une banque ou de n’importe quelle plateforme.</p>
@@ -642,10 +642,10 @@ function renderConnectionSearch(){
  const input=$("connection-search"),results=$("connection-search-results");
  if(!input||!results)return;
  const all=Object.values(providerCatalog).flat();
- const supported={"facebook":"facebook","instagram":"instagram","tiktok":"tiktok","whatsapp":"whatsapp","yahoo":"yahoo","gmail":"gmail","google":"google","outlook":"microsoft","microsoft":"microsoft","hotmail":"microsoft"};
+ const supported={"facebook":"facebook","messenger":"facebook","instagram":"instagram","tiktok":"tiktok","whatsapp":"whatsapp","yahoo":"yahoo","gmail":"google","google":"google","outlook":"microsoft","microsoft":"microsoft","hotmail":"microsoft"};
  const draw=()=>{
   const query=input.value.trim();results.replaceChildren();
-  if(!query){const empty=document.createElement("p");empty.className="connection-empty";empty.textContent="La connexion se fait d’abord depuis votre assistant Mon Univers. La recherche ci-dessous est le mode manuel de secours.";results.append(empty);return;}
+  if(!query){const empty=document.createElement("p");empty.className="connection-empty";empty.textContent="Recherchez un service puis ajoutez-le à Mon Univers lorsqu’une connexion officielle est disponible.";results.append(empty);return;}
   const normalized=normalizeServiceName(query);
   const matches=all.filter(([name])=>normalizeServiceName(name).includes(normalized)).slice(0,10);
   for(const [name,url] of matches){
@@ -653,15 +653,15 @@ function renderConnectionSearch(){
    const card=document.createElement("article");card.className="connection-result";
    const details=document.createElement("div");details.className="connection-result-details";
    const title=document.createElement("strong");title.textContent=name;
-   const subtitle=document.createElement("span");subtitle.textContent=provider?"Connexion officielle par autorisation":"Ouverture du service officiel";
+   const subtitle=document.createElement("span");subtitle.textContent=provider?(key==="messenger"?"Connexion officielle Meta pour Facebook et Messenger":"Connexion officielle par autorisation"):"Aucune connexion API officielle n’est configurée pour ce service dans Mon Univers.";
    details.append(title,subtitle);
    const actions=document.createElement("div");actions.className="connection-result-actions";
    if(provider){
-    const connect=document.createElement("button");connect.type="button";connect.className="connection-action";connect.textContent="Relier à Mon Univers";
+    const connect=document.createElement("button");connect.type="button";connect.className="connection-action";connect.textContent="Ajouter à Mon Univers";
     connect.addEventListener("click",async()=>{connect.disabled=true;connect.textContent="Préparation…";try{await beginOfficialConnection(provider);}catch(e){message(e.message||"Connexion impossible.",true);connect.disabled=false;connect.textContent="Réessayer";}});
     actions.append(connect);
    }
-   card.append(details,actions);results.append(card);
+   if(!provider){const open=document.createElement("a");open.className="connection-action secondary";open.href=url;open.target="_blank";open.rel="noopener noreferrer";open.textContent="Ouvrir le site officiel";actions.append(open);}\n   card.append(details,actions);results.append(card);
   }
   if(!matches.length){
    const card=document.createElement("article");card.className="connection-result";
@@ -783,7 +783,7 @@ $('vault-change-save').addEventListener('click',async()=>{
 });
 $('vault-unlock-button').addEventListener('click',async()=>{const password=$('vault-unlock-password').value;if(!password)return message('Saisissez votre mot de passe principal.',true);const button=$('vault-unlock-button');button.disabled=true;try{const key=await derive(password,unb64(config.salt),config.kdf_iterations||iterations);const value=await decrypt(config.check_ciphertext,config.check_iv,key);if(value!==verifier)throw new Error('Mot de passe incorrect.');await activateTrust(password,'unlock');cryptoKey=key;sessionStorage.setItem('mu_ai_unlocked_user',session.user.id);$('vault-unlock-password').value='';showState();message('Coffre-fort déverrouillé.');await loadItems();}catch{message('Mot de passe incorrect ou coffre illisible.',true);}finally{button.disabled=false;}});
 $('vault-lock').addEventListener('click',()=>{cryptoKey=null;sessionStorage.removeItem('mu_ai_unlocked_user');sessionStorage.removeItem('mu_ai_trust_token');items=[];list.replaceChildren();editor.hidden=true;showState();message('Coffre-fort verrouillé.');});
-$('vault-add').addEventListener('click',()=>openEditor());
+$('vault-add').addEventListener('click',()=>{const catalog=$('connections-catalog-details'),input=$('connection-search');if(catalog)catalog.open=true;$('connections-catalog')?.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>input?.focus({preventScroll:true}),180);});
 $('vault-provider').addEventListener('change',()=>{$('vault-custom-provider-wrap').hidden=$('vault-provider').value!=='Autre';if($('vault-provider').value==='Autre')$('vault-custom-provider').focus();});
 
 $('vault-cancel').addEventListener('click',()=>{editor.hidden=true;editingId=null;});
