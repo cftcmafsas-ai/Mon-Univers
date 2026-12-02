@@ -23,7 +23,7 @@ root.innerHTML=\`
 const $=s=>root.querySelector(s),drawer=$(".drawer"),messages=$(".messages"),input=$("textarea"),send=$(".send"),select=$("#ai-context"),recent=$("#ai-recent"),login=$(".login"),compose=$(".compose-row"),hint=$(".hint");
 $(".page-note").textContent="Page actuelle : "+page;if(page!=="Général")select.value="general";
 let client=null,token=null,uid=null,busy=false,history=[],conversationId=null,conversations=[],pendingActions=[],voiceEnabled=true,recognition=null;const voiceState=$(".voice-state"),micButton=$(".mic"),speakerButton=$(".speak-toggle");
-const store=()=> "mon-univers-ai-chat:"+uid+":"+sid;
+
 function save(){}
 function scroll(){messages.scrollTop=messages.scrollHeight}
 function add(role,content,used){const el=document.createElement("div");el.className="msg "+role;el.textContent=content;if(role==="assistant"&&used&&used.length){const meta=document.createElement("div");meta.className="tools";const title=document.createElement("strong");title.textContent="Outils utilisés";meta.append(title);used.forEach(x=>{const tag=document.createElement("span");tag.textContent=x;meta.append(tag)});el.append(meta)}messages.append(el);scroll()}
