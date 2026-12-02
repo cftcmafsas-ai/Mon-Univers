@@ -696,6 +696,16 @@ async function loadCentralConnections(){
   }
  }catch(error){target.textContent=error.message||"Impossible de charger les connexions centrales.";}
 }
+window.addEventListener("message",event=>{
+ const allowedOrigins=["https://mon-univers.rodolphetorrestirado.com","https://www.mon-univers.rodolphetorrestirado.com"];
+ if(!allowedOrigins.includes(event.origin)||event.data?.type!=="MON_UNIVERS_OAUTH_COMPLETE")return;
+ if(event.data.ok){
+  message("Connexion "+(event.data.account_label||"du service")+" établie dans Mon Univers.");
+  loadCentralConnections();
+ }else{
+  message(event.data.error||"La connexion a été interrompue. Mon Univers est resté ouvert.",true);
+ }
+});
 function providerPermissionSlug(provider,custom=false){const slug=String(provider||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return custom?'service-'+slug:slug;}
 const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)));
 const unb64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
