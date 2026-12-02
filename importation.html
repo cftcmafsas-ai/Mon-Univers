@@ -26,6 +26,15 @@ main{width:min(1120px,100%);margin:0 auto}.top{display:flex;align-items:center;j
   <div class="status">Stockage cloud central configuré</div>
   <div class="notice">La synchronisation bidirectionnelle avec un SSD SMB nécessite un connecteur local compatible. Cette page prépare sa configuration ; elle ne prétend pas encore communiquer avec un partage SMB.</div>
  </section>
+
+ <section class="panel full" id="external-storage-providers">
+  <h2>Stockages externes disponibles</h2>
+  <p class="muted">Ajoute ces fournisseurs dans tes connexions Mon Univers. Leurs identifiants seront conservés dans le coffre-fort chiffré. La synchronisation réelle ne sera active qu’après la configuration des autorisations et du connecteur correspondant.</p>
+  <div class="field-grid">
+   <div class="field"><strong>Cloudflare R2</strong><p class="fine">Stockage objet compatible S3. Prépare l’identifiant du compte, le nom du bucket, l’endpoint R2, l’Access Key ID et la Secret Access Key.</p><a class="btn" href="comptes.html#connections-catalog">Ajouter Cloudflare R2 dans Mes connexions</a><a class="fine" href="https://developers.cloudflare.com/r2/get-started/s3/" target="_blank" rel="noopener noreferrer">Documentation officielle R2</a></div>
+   <div class="field"><strong>TeraBox</strong><p class="fine">Connexion par la plateforme d’intégration officielle et autorisation OAuth. Elle nécessite des identifiants d’application TeraBox ; le mot de passe du site seul ne suffit pas pour une synchronisation automatisée.</p><a class="btn" href="comptes.html#connections-catalog">Ajouter TeraBox dans Mes connexions</a><a class="fine" href="https://www.terabox.com/integrations?from=blog" target="_blank" rel="noopener noreferrer">Plateforme d’intégration officielle</a></div>
+  </div>
+ </section>
  <section class="panel full">
   <h2>Importer un dossier depuis cet appareil</h2>
   <p class="muted">Sélectionne un dossier de ton téléphone, de ta tablette ou de ton ordinateur. Mon Univers enregistre son inventaire, conserve les chemins des dossiers et repère les fichiers identiques grâce à leur empreinte lorsque le calcul est possible.</p>
