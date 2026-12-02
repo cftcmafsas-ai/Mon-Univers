@@ -527,6 +527,7 @@ Deno.serve(async (req: Request) => {
           if (readResult.ok) toolsUsed.push(toolName);
         }
       } else if (toolDefinition.risk === "write" || toolDefinition.risk === "delete") {
+        args.app_slug = appSlug;
         const { data: pending, error: pendingError } = await userClient.from("ai_pending_actions")
           .insert({ conversation_id: conversationId, owner_id: user.id, tool_name: toolName, params: args, status: "pending" })
           .select("id, tool_name, params, status, created_at").single();
