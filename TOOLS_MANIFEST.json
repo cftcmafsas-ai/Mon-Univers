@@ -374,6 +374,19 @@
       },
       "permission": "user+",
       "risk": "write"
+    },
+    {
+      "name": "list_tiktok_videos",
+      "description": "Consulte les vidéos du compte TikTok déjà connecté, avec leurs informations publiques et leurs statistiques disponibles.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "list_tiktok_videos",
+      "params": {
+        "connection_id": "string",
+        "limit": "number?",
+        "cursor": "string?"
+      },
+      "permission": "viewer+",
+      "risk": "read"
     }
   ],
   "access_levels": {
