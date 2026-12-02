@@ -164,56 +164,40 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // Les droits de l'assistant sont distincts des droits d'accès de la personne.
+
   const permissionByTool: Record<string, string> = {
-    list_records: "can_read", get_record: "can_read",
-    list_files: "can_read", download_file: "can_read",
-    get_preference: "can_read", list_preferences: "can_read",
+    list_records: "can_read", get_record: "can_read", list_files: "can_read",
+    download_file: "can_read", get_preference: "can_read", list_preferences: "can_read",
     create_record: "can_create", upload_file: "can_create",
     update_record: "can_update", set_preference: "can_update",
-    delete_file: "can_delete", delete_record: "can_delete",
+    delete_record: "can_delete", delete_file: "can_delete",
   };
   const requiredPermission = permissionByTool[toolName];
   if (!requiredPermission) {
-    return response(req, 403, {
-      ok: false, tool_name: toolName, error: "Cette action n'est pas autorisée pour l'assistant.",
-      timestamp: new Date().toISOString(),
-    });
+    return response(req, 403, { ok: false, tool_name: toolName, error: "Action non autorisée pour l'assistant.", timestamp: new Date().toISOString() });
   }
   const { data: aiPermission, error: aiPermissionError } = await serviceClient
     .from("ai_app_permissions")
-    .select("enabled, can_read, can_create, can_update, can_delete")
-    .eq("owner_id", user.id)
-    .eq("app_slug", appSlug)
-    .maybeSingle();
-  if (aiPermissionError) {
-    console.error("ai-tools: lecture des autorisations IA impossible:", aiPermissionError);
-    return response(req, 500, {
-      ok: false, tool_name: toolName, error: "Vérification des autorisations de l'assistant impossible.",
-      timestamp: new Date().toISOString(),
-    });
+    .select("enabled, can_read, can_create, can_update, can_delete, can_send, can_publish")
+    .eq("owner_id", user.id).eq("app_slug", appSlug).maybeSingle();
+  if (aiPermissionError || !aiPermission || aiPermission.enabled !== true || aiPermission[requiredPermission] !== true) {
+    return response(req, 403, { ok: false, tool_name: toolName, error: "Autorisation IA absente, désactivée ou retirée.", timestamp: new Date().toISOString() });
   }
-  if (!aiPermission?.enabled || aiPermission[requiredPermission] !== true) {
-    return response(req, 403, {
-      ok: false, tool_name: toolName, error: "L'assistant n'a pas reçu cette autorisation dans Mon Univers.",
-      timestamp: new Date().toISOString(),
-    });
-  }
-
-
   const writeTools = new Set(["create_record", "update_record", "delete_record", "upload_file", "delete_file", "set_preference"]);
   if (writeTools.has(toolName)) {
     const confirmationId = typeof body.confirmation_id === "string" ? body.confirmation_id : "";
-    if (!confirmationId) return response(req, 403, { ok: false, tool_name: toolName, error: "Une confirmation explicite dans Mon Univers est obligatoire avant cette action.", timestamp: new Date().toISOString() });
-    const { data: pendingAction, error: pendingError } = await serviceClient.from("ai_pending_actions")
-      .select("id, tool_name, params, status").eq("id", confirmationId).eq("owner_id", user.id).eq("status", "confirmed").maybeSingle();
+    if (!confirmationId) return response(req, 403, { ok: false, tool_name: toolName, error: "Confirmation explicite obligatoire dans Mon Univers.", timestamp: new Date().toISOString() });
+    const { data: pending, error: pendingError } = await serviceClient.from("ai_pending_actions")
+      .select("id, tool_name, params, status").eq("id", confirmationId)
+      .eq("owner_id", user.id).eq("status", "confirmed").maybeSingle();
     const stable = (value: unknown): string => {
       if (Array.isArray(value)) return "[" + value.map(stable).join(",") + "]";
-      if (isObject(value)) return "{" + Object.keys(value).sort().map((key) => JSON.stringify(key) + ":" + stable(value[key])).join(",") + "}";
+      if (isObject(value)) return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + stable(value[key])).join(",") + "}";
       return JSON.stringify(value);
     };
-    if (pendingError || !pendingAction || pendingAction.tool_name !== toolName || stable(pendingAction.params) !== stable(params))
-      return response(req, 403, { ok: false, tool_name: toolName, error: "La confirmation est absente ou ne correspond pas exactement à cette action.", timestamp: new Date().toISOString() });
+    if (pendingError || !pending || pending.tool_name !== toolName || stable(pending.params) !== stable(params)) {
+      return response(req, 403, { ok: false, tool_name: toolName, error: "Confirmation absente ou non correspondante à cette action.", timestamp: new Date().toISOString() });
+    }
   }
 
   // Crée d'abord une trace : aucun outil n'est exécuté si l'audit ne peut pas être initialisé.
