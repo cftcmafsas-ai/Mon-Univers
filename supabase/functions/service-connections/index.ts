@@ -23,7 +23,7 @@ const hex=(b:Uint8Array)=>Array.from(b).map(x=>x.toString(16).padStart(2,"0")).j
 async function encryptionKey(){const raw=env("SERVICE_CONNECTION_ENCRYPTION_KEY")||env("MAIL_ENCRYPTION_KEY");if(!raw)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_MISSING");let b:Uint8Array;if(/^[0-9a-f]{64}$/i.test(raw))b=Uint8Array.from(raw.match(/.{2}/g)!,x=>parseInt(x,16));else{const s=raw.replace(/-/g,"+").replace(/_/g,"/");b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));}if(b.length!==32)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_INVALID");return crypto.subtle.importKey("raw",b,{name:"AES-GCM"},false,["encrypt","decrypt"]);}
 async function encrypt(value:unknown){const iv=bytes(12),plain=new TextEncoder().encode(JSON.stringify(value)),cipher=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await encryptionKey(),plain));const packed=new Uint8Array(iv.length+cipher.length);packed.set(iv);packed.set(cipher,iv.length);return "\\x"+hex(packed);}
 async function decryptCredentials(value: unknown): Promise<any> {
-  const packedHex=String(value||"").replace(/^\\\\x/,"");
+  const packedHex=String(value||"").replace(/^\\x/,"");
   if(!/^[0-9a-f]+$/i.test(packedHex)||packedHex.length<56||packedHex.length%2!==0)throw new Error("CREDENTIALS_INVALID");
   const packed=Uint8Array.from(packedHex.match(/.{2}/g)!,x=>parseInt(x,16));
   const iv=packed.slice(0,12),cipher=packed.slice(12);
