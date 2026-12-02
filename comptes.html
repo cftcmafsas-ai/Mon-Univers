@@ -631,7 +631,7 @@ async function beginOfficialConnection(provider){
  if(!session?.access_token){message("Connectez-vous à Mon Univers pour démarrer la connexion.",true);return;}
  const centralProvider=({gmail:"google",outlook:"microsoft",hotmail:"microsoft"}[provider]||provider);
  // La fenêtre est créée immédiatement depuis le clic utilisateur : Mon Univers reste ouvert.
- const authWindow=window.open("about:blank","mon-univers-autorisation","popup=yes,width=560,height=760,resizable=yes,scrollbars=yes");
+ const authWindow=window.open("about:blank","_blank");
  if(!authWindow){throw new Error("Autorisez les fenêtres contextuelles pour Mon Univers, puis relancez la connexion. Votre page Mon Univers restera ouverte.");}
  authWindow.document.write("<!doctype html><html lang='fr'><meta charset='utf-8'><title>Autorisation sécurisée</title><body style='margin:0;background:#09152e;color:#eef8ff;font:16px system-ui;display:grid;place-items:center;min-height:100vh'><p>Préparation de l’autorisation officielle…</p></body></html>");
  try{
@@ -656,17 +656,18 @@ function renderConnectionSearch(){
  if(!input||!results)return;
  const all=Object.values(providerCatalog).flat();
  const supported={"facebook":"facebook","messenger":"facebook","instagram":"instagram","tiktok":"tiktok","whatsapp":"whatsapp","yahoo":"yahoo","gmail":"google","google":"google","outlook":"microsoft","microsoft":"microsoft","hotmail":"microsoft"};
+ const oauthOnly=new Set(["facebook","messenger","instagram","tiktok","whatsapp","yahoo","gmail","google","outlook","microsoft","hotmail"]);
  const draw=()=>{
   const query=input.value.trim();results.replaceChildren();
   if(!query){const empty=document.createElement("p");empty.className="connection-empty";empty.textContent="Recherchez un service puis ajoutez-le à Mon Univers lorsqu’une connexion officielle est disponible.";results.append(empty);return;}
   const normalized=normalizeServiceName(query);
   const matches=all.filter(([name])=>normalizeServiceName(name).includes(normalized)).slice(0,10);
   for(const [name,url] of matches){
-   const key=normalizeServiceName(name),provider=supported[key];
+   const key=normalizeServiceName(name),provider=supported[key]||null;
    const card=document.createElement("article");card.className="connection-result";
    const details=document.createElement("div");details.className="connection-result-details";
    const title=document.createElement("strong");title.textContent=name;
-   const subtitle=document.createElement("span");subtitle.textContent=provider?(key==="messenger"?"Connexion officielle Meta pour Facebook et Messenger":"Connexion officielle par autorisation"):"Aucune connexion API officielle n’est configurée pour ce service dans Mon Univers.";
+   const subtitle=document.createElement("span");subtitle.textContent=provider?(key==="messenger"?"Connexion officielle Meta pour Facebook et Messenger":"Connexion officielle par autorisation"):"Ce service ne sera pas ouvert sur son site public : sa connexion intégrée doit d’abord être configurée dans Mon Univers.";
    details.append(title,subtitle);
    const actions=document.createElement("div");actions.className="connection-result-actions";
    if(provider){
@@ -674,7 +675,7 @@ function renderConnectionSearch(){
     connect.addEventListener("click",async()=>{connect.disabled=true;connect.textContent="Préparation…";try{await beginOfficialConnection(provider);}catch(e){message(e.message||"Connexion impossible.",true);connect.disabled=false;connect.textContent="Réessayer";}});
     actions.append(connect);
    }
-   if(!provider){const open=document.createElement("a");open.className="connection-action secondary";open.href=url;open.target="_blank";open.rel="noopener noreferrer";open.textContent="Ouvrir le site officiel";actions.append(open);}
+   if(!provider){const unavailable=document.createElement("span");unavailable.className="connection-action secondary";unavailable.setAttribute("aria-disabled","true");unavailable.textContent=oauthOnly.has(key)?"Connexion officielle indisponible pour le moment":"Connexion intégrée non configurée";actions.append(unavailable);}
    card.append(details,actions);results.append(card);
   }
   if(!matches.length){
