@@ -473,6 +473,13 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 </section>
 
 
+  <section class="panel" id="assistant-global-preferences" style="margin-top:18px;border:1px solid rgba(105,216,255,.35);background:linear-gradient(120deg,rgba(13,31,61,.96),rgba(31,27,73,.92))">
+   <h2>Intelligence personnelle · réglage général</h2><p>Choisissez le comportement de confirmation de votre assistant pour l’ensemble de vos applications et services connectés.</p>
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;padding:14px;border:1px solid rgba(105,216,255,.24);border-radius:14px;background:#07152d">
+    <div><strong id="assistant-confirm-label" style="display:block;color:#f1f7ff">Confirmation demandée avant les actions sensibles</strong><small id="assistant-confirm-description" style="color:#a9bfdf">Réglage recommandé · activé par défaut</small></div>
+    <button id="assistant-confirm-toggle" type="button" aria-pressed="true" style="min-width:112px;border:1px solid #6bdcff;border-radius:999px;padding:10px 15px;background:linear-gradient(100deg,#168eb9,#6958c7);color:white;font-weight:800;cursor:pointer">✓ Activée</button>
+   </div><p id="assistant-confirm-status" role="status" aria-live="polite" style="margin-top:10px;color:#a9bfdf;font-size:12px">Ce réglage s’applique à l’assistant central, pas aux demandes d’autorisation officielles des fournisseurs.</p>
+  </section>
  <section class="panel" id="connections-catalog" style="margin-top:18px">
   <h2>Espace de connexions</h2>
   <p>Recherchez le service que vous utilisez. Mon Univers vous aide à retrouver son accès officiel et à enregistrer votre compte dans votre coffre-fort personnel.</p>
@@ -486,13 +493,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
   </div>
   <p class="connection-note">La connexion par l’assistant est prioritaire. La recherche et l’enregistrement dans le coffre restent disponibles uniquement comme solution manuelle de secours.</p></details></section>
  <section class="panel" id="central-service-connections" style="margin-top:18px"><h2>Services connectés à Mon Univers</h2><p>Une connexion acceptée ici est partagée automatiquement avec les applications de votre univers.</p><div id="central-service-list" class="connection-results" aria-live="polite"><p class="connection-empty">Chargement des connexions…</p></div></section>
-  <section class="panel" id="assistant-global-preferences" style="margin-top:18px;border:1px solid rgba(105,216,255,.35);background:linear-gradient(120deg,rgba(13,31,61,.96),rgba(31,27,73,.92))">
-   <h2>Intelligence personnelle · réglage général</h2><p>Choisissez le comportement de confirmation de votre assistant pour l’ensemble de vos applications et services connectés.</p>
-   <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;padding:14px;border:1px solid rgba(105,216,255,.24);border-radius:14px;background:#07152d">
-    <div><strong id="assistant-confirm-label" style="display:block;color:#f1f7ff">Confirmation demandée avant les actions sensibles</strong><small id="assistant-confirm-description" style="color:#a9bfdf">Réglage recommandé · activé par défaut</small></div>
-    <button id="assistant-confirm-toggle" type="button" aria-pressed="true" style="min-width:112px;border:1px solid #6bdcff;border-radius:999px;padding:10px 15px;background:linear-gradient(100deg,#168eb9,#6958c7);color:white;font-weight:800;cursor:pointer">✓ Activée</button>
-   </div><p id="assistant-confirm-status" role="status" aria-live="polite" style="margin-top:10px;color:#a9bfdf;font-size:12px">Ce réglage s’applique à l’assistant central, pas aux demandes d’autorisation officielles des fournisseurs.</p>
-  </section>
+
   <section id="account-vault" aria-labelledby="vault-title">
   <h2 id="vault-title">Coffre-fort chiffré de vos connexions</h2>
   <p>Enregistrez les identifiants de vos comptes personnels et professionnels. Les informations sensibles sont chiffrées sur votre appareil avant leur enregistrement. Vous pouvez les modifier ou les supprimer à tout moment.</p>
