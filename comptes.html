@@ -632,7 +632,7 @@ function renderConnectionSearch(){
  const input=$("connection-search"),results=$("connection-search-results");
  if(!input||!results)return;
  const all=Object.values(providerCatalog).flat();
- const supported={"facebook":"facebook","instagram":"instagram","tiktok":"tiktok","whatsapp":"whatsapp","gmail":"gmail","google":"google","outlook":"microsoft","microsoft":"microsoft","hotmail":"microsoft"};
+ const supported={"facebook":"facebook","instagram":"instagram","tiktok":"tiktok","whatsapp":"whatsapp","yahoo":"yahoo","gmail":"gmail","google":"google","outlook":"microsoft","microsoft":"microsoft","hotmail":"microsoft"};
  const draw=()=>{
   const query=input.value.trim();results.replaceChildren();
   if(!query){const empty=document.createElement("p");empty.className="connection-empty";empty.textContent="La connexion se fait d’abord depuis votre assistant Mon Univers. La recherche ci-dessous est le mode manuel de secours.";results.append(empty);return;}
@@ -682,7 +682,7 @@ async function loadCentralConnections(){
   for(const item of connections){
    const card=document.createElement("article");card.className="connection-result";
    const details=document.createElement("div");details.className="connection-result-details";
-   const title=document.createElement("strong");title.textContent=({facebook:"Facebook",instagram:"Instagram",google:"Google / Gmail",microsoft:"Microsoft / Outlook",tiktok:"TikTok"}[item.provider]||item.provider);
+   const title=document.createElement("strong");title.textContent=({facebook:"Facebook",instagram:"Instagram",google:"Google / Gmail",microsoft:"Microsoft / Outlook",tiktok:"TikTok",whatsapp:"WhatsApp Business",yahoo:"Yahoo Mail"}[item.provider]||item.provider);
    const subtitle=document.createElement("span");subtitle.textContent=item.account_label||"Compte connecté";
    details.append(title,subtitle);card.append(details);
    const actions=document.createElement("div");actions.className="connection-result-actions";
