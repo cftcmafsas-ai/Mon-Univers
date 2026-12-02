@@ -35,6 +35,10 @@ jobs:
       - name: Deploy register-managed-app
         run: supabase functions deploy register-managed-app --project-ref "$SUPABASE_PROJECT_ID" --yes
 
+      - name: Deploy manage-espace-creatif-access
+        run: supabase functions deploy manage-espace-creatif-access --project-ref "$SUPABASE_PROJECT_ID" --yes
+
+
       - name: Deploy app-records
         run: supabase functions deploy app-records --project-ref "$SUPABASE_PROJECT_ID" --yes
 
