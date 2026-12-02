@@ -600,7 +600,7 @@ const providerCatalog={
  messaging:[['WhatsApp','https://web.whatsapp.com/'],['Telegram','https://web.telegram.org/'],['Signal','https://signal.org/'],['Messenger','https://www.messenger.com/'],['Slack','https://slack.com/'],['Microsoft Teams','https://teams.microsoft.com/'],['Zoom','https://zoom.us/']],
  email:[['Google','https://accounts.google.com/'],['Gmail','https://mail.google.com/'],['Outlook','https://outlook.live.com/'],['Microsoft','https://login.microsoftonline.com/'],['Yahoo','https://login.yahoo.com/'],['Proton Mail','https://mail.proton.me/'],['Apple','https://account.apple.com/'],['iCloud','https://www.icloud.com/']],
  work:[['Google Drive','https://drive.google.com/'],['OneDrive','https://onedrive.live.com/'],['Dropbox','https://www.dropbox.com/'],['Box','https://www.box.com/'],['TeraBox','https://www.terabox.com/'],['Cloudflare R2','https://dash.cloudflare.com/'],['Notion','https://www.notion.so/'],['Canva','https://www.canva.com/'],['GitHub','https://github.com/'],['Trello','https://trello.com/']],
- media:[['Spotify','https://open.spotify.com/'],['Deezer','https://www.deezer.com/'],['Apple Music','https://music.apple.com/'],['Netflix','https://www.netflix.com/'],['Prime Video','https://www.primevideo.com/'],['Disney+','https://www.disneyplus.com/'],['Tidal','https://tidal.com/']],
+ media:[['Spotify','https://open.spotify.com/'],['Deezer','https://www.deezer.com/'],['Apple Music','https://music.apple.com/'],['Netflix','https://www.netflix.com/fr/'],['Free TV','https://tv.free.fr/'],['Prime Video','https://www.primevideo.com/'],['Disney+','https://www.disneyplus.com/'],['Tidal','https://tidal.com/']],
  shopping:[['Amazon','https://www.amazon.fr/'],['eBay','https://www.ebay.fr/'],['PayPal','https://www.paypal.com/'],['Leboncoin','https://www.leboncoin.fr/'],['Vinted','https://www.vinted.fr/']]
 };
 const providerUrls=Object.fromEntries(Object.values(providerCatalog).flat().map(([name,url])=>[name,url]));
@@ -647,11 +647,13 @@ function renderConnectionSearch(){
    const card=document.createElement("article");card.className="connection-result";
    const details=document.createElement("div");details.className="connection-result-details";
    const title=document.createElement("strong");title.textContent=name;
-   const subtitle=document.createElement("span");subtitle.textContent=provider?"Connexion officielle par autorisation":"Accès manuel de secours";
+   const subtitle=document.createElement("span");subtitle.textContent=provider?"Connexion officielle par autorisation":"Ouverture du service officiel";
    details.append(title,subtitle);
    const actions=document.createElement("div");actions.className="connection-result-actions";
+   const direct=document.createElement("a");direct.className="connection-action";direct.href=url;direct.target="_blank";direct.rel="noopener noreferrer";direct.textContent="Ouvrir le service officiel";
+   actions.append(direct);
    if(provider){
-    const connect=document.createElement("button");connect.type="button";connect.className="connection-action";connect.textContent="Connecter automatiquement";
+    const connect=document.createElement("button");connect.type="button";connect.className="connection-action";connect.textContent="Relier à Mon Univers";
     connect.addEventListener("click",async()=>{connect.disabled=true;connect.textContent="Préparation…";try{await beginOfficialConnection(provider);}catch(e){message(e.message||"Connexion impossible.",true);connect.disabled=false;connect.textContent="Réessayer";}});
     actions.append(connect);
    }
