@@ -105,7 +105,7 @@ async function completeOAuth(admin: any, body: Record<string, unknown>, origin: 
  if(saved.error)throw saved.error;
  if((flow.provider==="google"||flow.provider==="microsoft")&&email){
   const mailProvider=flow.provider==="google"?"gmail":"microsoft";
-  const mailKeyRaw=env("MAIL_ENCRYPTION_KEY");if(!mailKeyRaw)throw new Error("MAIL_ENCRYPTION_KEY_MISSING");
+  const mailKeyRaw=env("MAIL_ENCRYPTION_KEY")||env("SERVICE_CONNECTION_ENCRYPTION_KEY");if(!mailKeyRaw)throw new Error("MAIL_ENCRYPTION_KEY_MISSING");
   let keyBytes:Uint8Array;if(/^[0-9a-f]{64}$/i.test(mailKeyRaw))keyBytes=Uint8Array.from(mailKeyRaw.match(/.{2}/g)!,x=>parseInt(x,16));else{const s=mailKeyRaw.replace(/-/g,"+").replace(/_/g,"/");keyBytes=Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
   if(keyBytes.length!==32)throw new Error("MAIL_ENCRYPTION_KEY_INVALID");
   const key=await crypto.subtle.importKey("raw",keyBytes,{name:"AES-GCM"},false,["encrypt"]),iv=bytes(12);
