@@ -142,7 +142,16 @@ async function runBuiltinReadTool(
       .order("updated_at", { ascending: false })
       .limit(100);
     if (error) return { ok: false, result: { ok: false, error: "Impossible de consulter les comptes enregistrés." } };
-    return { ok: true, result: { ok: true, accounts: data ?? [], note: "Seules les métadonnées sont accessibles à l'IA. Les identifiants et mots de passe restent chiffrés côté utilisateur." } };
+    const { data: permissions, error: permissionError } = await userClient.from("ai_app_permissions")
+      .select("app_slug, enabled, can_read").eq("owner_id", userId);
+    if (permissionError) return { ok: false, result: { ok: false, error: "Impossible de vérifier les autorisations des comptes." } };
+    const permissionMap = new Map((permissions ?? []).map((row: {app_slug:string;enabled:boolean;can_read:boolean}) => [row.app_slug, row]));
+    const allowedAccounts = (data ?? []).filter((account) => {
+      const slug = String(account.provider ?? "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const permission = permissionMap.get(slug) ?? permissionMap.get("service-" + slug);
+      return permission?.enabled === true && permission?.can_read === true;
+    });
+    return { ok: true, result: { ok: true, accounts: allowedAccounts, note: "Seules les métadonnées des comptes autorisés sont accessibles à l'IA. Les identifiants et mots de passe restent chiffrés côté utilisateur." } };
   }
   if (toolName === "get_apps_overview") {
     const requested = typeof args.app_slug === "string" ? args.app_slug : "";
@@ -513,6 +522,7 @@ Deno.serve(async (req: Request) => {
       const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
       const requiredPermission = isObject(toolDefinition) ? permissionForTool(toolName, toolDefinition.risk) : "can_read";
       const permissionOk = ["list_accessible_apps"].includes(toolName) ||
+        (toolName === "list_saved_accounts" && appSlug === "mon-univers") ||
         await checkAssistantPermission(user.id, targetAppSlug, requiredPermission);
       if (!isObject(toolDefinition)) {
         toolResult = { ok: false, error: "Outil absent du manifeste autorisé." };
