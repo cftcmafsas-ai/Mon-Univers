@@ -270,6 +270,18 @@
       },
       "permission": "viewer+",
       "risk": "read"
+    },
+    {
+      "name": "request_service_connection",
+      "description": "Démarre la connexion officielle d'un service externe demandé par le propriétaire. Retourne le lien d'autorisation du fournisseur ; le propriétaire l'accepte une seule fois et la connexion est ensuite partagée centralement.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "request_service_connection",
+      "params": {
+        "provider": "string",
+        "app_slug": "string?"
+      },
+      "permission": "user+",
+      "risk": "write"
     }
   ],
   "access_levels": {
