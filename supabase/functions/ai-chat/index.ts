@@ -345,7 +345,7 @@ async function transitionPendingAction(pendingId: string, ownerId: string, expec
 }
 function permissionForTool(toolName: string, risk: unknown): string {
   if (toolName === "remember_workflow") return "can_update";
-  if (["list_accessible_apps", "get_apps_overview", "list_saved_accounts", "list_ai_jobs", "list_ai_job_runs"].includes(toolName)) return "can_read";
+  if (["list_accessible_apps", "get_apps_overview", "list_saved_accounts", "list_ai_jobs", "list_ai_job_runs", "list_service_connections"].includes(toolName)) return "can_read";
   if (toolName === "create_ai_job") return "can_create";
   if (toolName === "update_ai_job") return "can_update";
   if (toolName === "delete_ai_job") return "can_delete";
@@ -397,6 +397,20 @@ async function startServiceConnection(supabaseUrl: string, anonKey: string, bear
   }
 }
 
+async function listServiceConnections(supabaseUrl: string, anonKey: string, bearer: string): Promise<{ ok: boolean; result: JsonObject }> {
+  try {
+    const response = await fetch(supabaseUrl + "/functions/v1/service-connections", {
+      method: "POST", headers: { Authorization: bearer, apikey: anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "list" })
+    });
+    const parsed: unknown = await response.json();
+    const result: JsonObject = isObject(parsed) ? parsed : { ok: false, error: "Réponse de connexions invalide." };
+    return { ok: response.ok, result: { ...result, ok: response.ok } };
+  } catch (error) {
+    console.error("ai-chat: lecture connexions centrales impossible", error);
+    return { ok: false, result: { ok: false, error: "Impossible de consulter les connexions centrales." } };
+  }
+}
 async function verifyAiTrustToken(userId: string, token: string): Promise<boolean> {
   if (!/^[A-Za-z0-9_+\/=\-]{40,60}$/.test(token)) return false;
   const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -624,7 +638,10 @@ Deno.serve(async (req: Request) => {
         const provider = typeof args.provider === "string" ? args.provider.toLowerCase().trim() : "";
         const connection = await startServiceConnection(supabaseUrl, anonKey, bearer, provider, targetAppSlug);
         toolResult = connection.result;
-        if (connection.ok) toolsUsed.push(toolName);
+        if (connection.ok) toolsUsed.push(toolName);      } else if (toolName === "list_service_connections") {
+        const connectionList = await listServiceConnections(supabaseUrl, anonKey, bearer);
+        toolResult = connectionList.result;
+        if (connectionList.ok) toolsUsed.push(toolName);
       } else if (toolDefinition.risk === "write" || toolDefinition.risk === "delete") {
         args.app_slug = targetAppSlug;
         if (!permissionState.requireConfirmation) {
