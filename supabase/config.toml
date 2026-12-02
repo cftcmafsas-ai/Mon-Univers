@@ -8,3 +8,5 @@ verify_jwt = false
 # Le déclencheur planifié vérifie lui-même sa signature et son secret côté serveur.
 [functions.ai-jobs-runner]
 verify_jwt = false
+
+# Configuration centralisée versionnée avec le code source.
