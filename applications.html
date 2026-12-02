@@ -421,7 +421,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <a class="app app-link launch-link" href="https://go-pro.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">◆</div><h3>GoPro</h3><p>Votre espace professionnel.</p><div class="status"><i class="dot"></i>Accéder à GoPro</div></a>
     <a class="app app-link launch-link" href="https://guerisseur-de-lame.rodolphetorrestirado.com/" target="_blank" rel="noopener noreferrer"><div class="app-icon">✿</div><h3>Guérisseur de l’Âme</h3><p>Votre site et votre espace d’accompagnement.</p><div class="status"><i class="dot"></i>Accéder à Guérisseur de l’Âme</div></a>
     <a class="app app-link launch-link" href="https://espace-creatif.rodolphetorrestirado.com/index.html" data-central-app="espace-creatif" target="_blank" rel="noopener noreferrer"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre environnement de création.</p><div class="status"><i class="dot"></i>Accéder à Espace Créatif</div></a>
-    <a class="app app-link launch-link" href="https://mon-espace-musique.rodolphetorrestirado.com/index.html" data-central-app="ma-musique" target="_blank" rel="noopener noreferrer"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace d’écoute et vos bibliothèques musicales.</p><div class="status"><i class="dot"></i>Accéder directement à Ma Musique</div></a>
+    <a class="app app-link launch-link" href="https://ma-musique.rodolphetorrestirado.com/index.html" data-central-app="ma-musique" target="_blank" rel="noopener noreferrer"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace d’écoute et vos bibliothèques musicales.</p><div class="status"><i class="dot"></i>Accéder directement à Ma Musique</div></a>
   </div>
 </section>
 </main>
@@ -445,7 +445,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     const {data,error}=await client.functions.invoke('create-app-session',{body:{app}});
     if(error)throw error;
     if(!data?.target||!data?.token_hash)throw new Error('Le transfert sécurisé n’a pas été confirmé.');
-    const destination=data.target+targetPath+'#token_hash='+encodeURIComponent(data.token_hash)+'&type=email';
+    const destination=data.target+targetPath+'#token_hash='+encodeURIComponent(data.token_hash)+'&type=magiclink';
     tab.location.replace(destination);
    }catch(error){
     tab.close();
