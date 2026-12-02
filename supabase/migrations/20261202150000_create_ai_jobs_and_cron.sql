@@ -138,7 +138,9 @@ create trigger set_ai_jobs_updated_at
 
 -- Cron/pg_net sont activés uniquement ici ; aucune clé privée n'est stockée dans la migration.
 create extension if not exists pg_cron with schema pg_catalog;
-create extension if not exists pg_net with schema extensions;
+create extension if not exists pg_net;
+grant usage on schema cron to postgres;
+grant all privileges on all tables in schema cron to postgres;
 
 create or replace function public.dispatch_ai_jobs()
 returns void
