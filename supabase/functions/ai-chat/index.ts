@@ -1,3 +1,4 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { authorizeRequest } from "../_shared/auth.ts";
 import { corsHeaders, isAllowedOrigin } from "../_shared/cors.ts";
 
@@ -70,6 +71,154 @@ function summarizePendingAction(toolName: string, rawParams: unknown): string {
   return Object.entries(params).filter(([key, value]) => !/base64|password|token|secret|key/i.test(key) && ["string", "number", "boolean"].includes(typeof value))
     .slice(0, 6).map(([key, value]) => key + " : " + String(value).slice(0, 120)).join(" · ");
 }
+
+type AccessibleApp = { slug: string; name: string; base_url?: string | null; access_level: "admin" | "user" | "viewer" };
+
+async function authorizeGlobalRequest(req: Request) {
+  const authorization = req.headers.get("Authorization") ?? "";
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
+  if (!match) return { ok: false as const, response: reply(req, 401, { ok: false, error: "Authentification requise." }) };
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !anonKey || !serviceRoleKey) return { ok: false as const, response: reply(req, 500, { ok: false, error: "Configuration serveur incomplète." }) };
+  const userClient = createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: authorization } }
+  });
+  const { data: userData, error: userError } = await userClient.auth.getUser(match[1]);
+  if (userError || !userData.user) return { ok: false as const, response: reply(req, 401, { ok: false, error: "Session invalide ou expirée." }) };
+  const serviceClient = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: rows, error } = await serviceClient
+    .from("app_access")
+    .select("access_level, managed_apps!inner(slug, name, base_url)")
+    .eq("user_id", userData.user.id);
+  if (error) {
+    console.error("ai-chat: lecture du périmètre global impossible", error);
+    return { ok: false as const, response: reply(req, 500, { ok: false, error: "Impossible de déterminer les applications accessibles." }) };
+  }
+  const accessibleApps: AccessibleApp[] = (rows ?? []).map((row: JsonObject) => {
+    const app = row.managed_apps as JsonObject;
+    return {
+      slug: String(app.slug), name: String(app.name),
+      base_url: typeof app.base_url === "string" ? app.base_url : null,
+      access_level: row.access_level as AccessibleApp["access_level"]
+    };
+  });
+  if (!accessibleApps.length) return { ok: false as const, response: reply(req, 403, { ok: false, error: "Aucune application n'est accessible à ce compte." }) };
+  return { ok: true as const, context: { user: userData.user, userClient, accessibleApps, accessLevel: "admin" as const } };
+}
+
+async function runBuiltinReadTool(
+  toolName: string, args: JsonObject, userClient: ReturnType<typeof createClient>,
+  userId: string, accessibleApps: AccessibleApp[]
+): Promise<{ ok: boolean; result: JsonObject }> {
+  if (toolName === "list_accessible_apps") return { ok: true, result: { ok: true, apps: accessibleApps } };
+  if (toolName === "get_apps_overview") {
+    const requested = typeof args.app_slug === "string" ? args.app_slug : "";
+    const apps = requested ? accessibleApps.filter((app) => app.slug === requested) : accessibleApps;
+    if (requested && !apps.length) return { ok: false, result: { ok: false, error: "Cette application ne fait pas partie de vos accès." } };
+    const overview: JsonObject[] = [];
+    for (const app of apps) {
+      const [records, preferences] = await Promise.all([
+        userClient.from("app_records").select("id", { count: "exact", head: true }).eq("owner_id", userId).eq("app_slug", app.slug),
+        userClient.from("app_preferences").select("id", { count: "exact", head: true }).eq("owner_id", userId).eq("app_slug", app.slug)
+      ]);
+      if (records.error || preferences.error) return { ok: false, result: { ok: false, error: "Impossible de lire les indicateurs de l'application " + app.name + "." } };
+      overview.push({
+        slug: app.slug, name: app.name, access_level: app.access_level,
+        records_count: records.count ?? 0, preferences_count: preferences.count ?? 0,
+        base_url: app.base_url ?? null
+      });
+    }
+    return { ok: true, result: { ok: true, apps: overview, scope: "Métadonnées et volumes uniquement ; aucun contenu métier n'est exposé par cette vue." } };
+  }
+  if (toolName === "list_ai_jobs") {
+    const requested = typeof args.app_slug === "string" ? args.app_slug : "";
+    if (requested && !accessibleApps.some((app) => app.slug === requested)) return { ok: false, result: { ok: false, error: "Cette application ne fait pas partie de vos accès." } };
+    let query = userClient.from("ai_jobs")
+      .select("id, app_slug, title, prompt, interval_minutes, enabled, next_run_at, last_run_at, created_at, updated_at")
+      .eq("owner_id", userId).order("next_run_at", { ascending: true }).limit(50);
+    if (requested) query = query.eq("app_slug", requested);
+    const { data, error } = await query;
+    if (error) return { ok: false, result: { ok: false, error: "Impossible de lire les automatisations." } };
+    return { ok: true, result: { ok: true, jobs: data ?? [] } };
+  }
+  return { ok: false, result: { ok: false, error: "Outil de lecture globale inconnu." } };
+}
+
+async function runBuiltinJobMutation(
+  toolName: string, args: JsonObject, userClient: ReturnType<typeof createClient>,
+  user: { id: string }, accessibleApps: AccessibleApp[]
+): Promise<{ ok: boolean; result: JsonObject }> {
+  const jobId = typeof args.job_id === "string" ? args.job_id : "";
+  let targetSlug = typeof args.app_slug === "string" ? args.app_slug : "";
+  if (toolName !== "create_ai_job") {
+    if (!jobId) return { ok: false, result: { ok: false, error: "Identifiant d'automatisation manquant." } };
+    const { data: existing, error } = await userClient.from("ai_jobs")
+      .select("id, owner_id, app_slug").eq("id", jobId).eq("owner_id", user.id).maybeSingle();
+    if (error || !existing) return { ok: false, result: { ok: false, error: "Automatisation introuvable ou inaccessible." } };
+    targetSlug = String(existing.app_slug);
+  }
+  const app = accessibleApps.find((item) => item.slug === targetSlug);
+  if (!app) return { ok: false, result: { ok: false, error: "Aucun accès à l'application cible." } };
+  if (app.access_level === "viewer") return { ok: false, result: { ok: false, error: "Votre niveau viewer autorise la lecture, pas la gestion des automatisations." } };
+
+  if (toolName === "create_ai_job") {
+    const title = typeof args.title === "string" ? args.title.trim() : "";
+    const prompt = typeof args.prompt === "string" ? args.prompt.trim() : "";
+    const interval = Number(args.interval_minutes);
+    if (!title || title.length > 120 || !prompt || prompt.length > 20000 || !Number.isInteger(interval) || interval < 15 || interval > 43200) {
+      return { ok: false, result: { ok: false, error: "Paramètres invalides. Titre (120 caractères), consigne (20 000 caractères) et intervalle de 15 à 43 200 minutes requis." } };
+    }
+    const nextRun = new Date(Date.now() + interval * 60000).toISOString();
+    const { data, error } = await userClient.from("ai_jobs").insert({
+      owner_id: user.id, app_slug: targetSlug, title, prompt,
+      interval_minutes: interval, enabled: true, next_run_at: nextRun
+    }).select("id, app_slug, title, interval_minutes, enabled, next_run_at").single();
+    if (error || !data) return { ok: false, result: { ok: false, error: "Impossible de créer cette automatisation." } };
+    return { ok: true, result: { ok: true, job: data } };
+  }
+
+  if (toolName === "update_ai_job") {
+    const patch: JsonObject = {};
+    if (typeof args.title === "string") {
+      const title = args.title.trim();
+      if (!title || title.length > 120) return { ok: false, result: { ok: false, error: "Le titre doit contenir de 1 à 120 caractères." } };
+      patch.title = title;
+    }
+    if (typeof args.prompt === "string") {
+      const prompt = args.prompt.trim();
+      if (!prompt || prompt.length > 20000) return { ok: false, result: { ok: false, error: "La consigne doit contenir de 1 à 20 000 caractères." } };
+      patch.prompt = prompt;
+    }
+    if (args.interval_minutes !== undefined) {
+      const interval = Number(args.interval_minutes);
+      if (!Number.isInteger(interval) || interval < 15 || interval > 43200) return { ok: false, result: { ok: false, error: "Intervalle de 15 à 43 200 minutes requis." } };
+      patch.interval_minutes = interval;
+      patch.next_run_at = new Date(Date.now() + interval * 60000).toISOString();
+    }
+    if (typeof args.enabled === "boolean") {
+      patch.enabled = args.enabled;
+      if (args.enabled && !patch.next_run_at) patch.next_run_at = new Date(Date.now() + 15 * 60000).toISOString();
+    }
+    if (!Object.keys(patch).length) return { ok: false, result: { ok: false, error: "Aucune modification fournie." } };
+    const { data, error } = await userClient.from("ai_jobs").update(patch)
+      .eq("id", jobId).eq("owner_id", user.id)
+      .select("id, app_slug, title, interval_minutes, enabled, next_run_at").maybeSingle();
+    if (error || !data) return { ok: false, result: { ok: false, error: "Impossible de modifier cette automatisation." } };
+    return { ok: true, result: { ok: true, job: data } };
+  }
+
+  if (toolName === "delete_ai_job") {
+    const { data, error } = await userClient.from("ai_jobs").delete()
+      .eq("id", jobId).eq("owner_id", user.id).select("id").maybeSingle();
+    if (error || !data) return { ok: false, result: { ok: false, error: "Impossible de supprimer cette automatisation." } };
+    return { ok: true, result: { ok: true, deleted_job_id: jobId } };
+  }
+  return { ok: false, result: { ok: false, error: "Action d'automatisation inconnue." } };
+}
+
 async function callAiTool(supabaseUrl: string, anonKey: string, bearer: string, toolName: string, params: JsonObject): Promise<{ ok: boolean; result: JsonObject }> {
   try {
     const response = await fetch(supabaseUrl + "/functions/v1/ai-tools", {
