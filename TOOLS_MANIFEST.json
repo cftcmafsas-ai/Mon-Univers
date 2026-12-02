@@ -1,0 +1,177 @@
+{
+  "version": "1.0",
+  "tools": [
+    {
+      "name": "list_records",
+      "description": "Liste les enregistrements d'une application, éventuellement filtrés par module.",
+      "endpoint": "/functions/v1/app-records",
+      "action": "list",
+      "params": {
+        "app_slug": "string",
+        "module_key": "string?",
+        "record_key": "string?",
+        "limit": "number?",
+        "offset": "number?"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "get_record",
+      "description": "Récupère un enregistrement précis d'une application.",
+      "endpoint": "/functions/v1/app-records",
+      "action": "get",
+      "params": {
+        "app_slug": "string",
+        "module_key": "string",
+        "record_key": "string"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "create_record",
+      "description": "Crée un enregistrement dans une application.",
+      "endpoint": "/functions/v1/app-records",
+      "action": "create",
+      "params": {
+        "app_slug": "string",
+        "module_key": "string",
+        "record_key": "string?",
+        "payload": "object"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "update_record",
+      "description": "Modifie le contenu d'un enregistrement existant.",
+      "endpoint": "/functions/v1/app-records",
+      "action": "update",
+      "params": {
+        "app_slug": "string",
+        "module_key": "string",
+        "record_key": "string",
+        "payload": "object"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "delete_record",
+      "description": "Supprime un enregistrement existant.",
+      "endpoint": "/functions/v1/app-records",
+      "action": "delete",
+      "params": {
+        "app_slug": "string",
+        "module_key": "string",
+        "record_key": "string"
+      },
+      "permission": "admin",
+      "risk": "delete"
+    },
+    {
+      "name": "list_preferences",
+      "description": "Liste les préférences enregistrées pour une application.",
+      "endpoint": "/functions/v1/app-preferences",
+      "action": "list",
+      "params": {
+        "app_slug": "string"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "get_preference",
+      "description": "Récupère une préférence par sa clé.",
+      "endpoint": "/functions/v1/app-preferences",
+      "action": "get",
+      "params": {
+        "app_slug": "string",
+        "preference_key": "string"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "set_preference",
+      "description": "Crée ou remplace la valeur d'une préférence.",
+      "endpoint": "/functions/v1/app-preferences",
+      "action": "set",
+      "params": {
+        "app_slug": "string",
+        "preference_key": "string",
+        "value": "any JSON value"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "list_files",
+      "description": "Liste les fichiers du dossier de l'utilisateur dans le bucket associé à l'application.",
+      "endpoint": "/functions/v1/app-storage",
+      "action": "list",
+      "params": {
+        "app_slug": "string",
+        "folder": "string?",
+        "limit": "number?",
+        "offset": "number?"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "upload_file",
+      "description": "Envoie un fichier encodé en base64 dans le bucket privé de l'application et retourne une URL signée valable une heure.",
+      "endpoint": "/functions/v1/app-storage",
+      "action": "upload",
+      "params": {
+        "app_slug": "string",
+        "folder": "string?",
+        "file_name": "string",
+        "content_base64": "string",
+        "content_type": "string?"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "download_file",
+      "description": "Génère une URL signée temporaire valable une heure pour télécharger un fichier de l'espace de l'utilisateur.",
+      "endpoint": "/functions/v1/app-storage",
+      "action": "download",
+      "params": {
+        "app_slug": "string",
+        "file_path": "string"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "delete_file",
+      "description": "Supprime un fichier de l'espace de l'utilisateur.",
+      "endpoint": "/functions/v1/app-storage",
+      "action": "delete",
+      "params": {
+        "app_slug": "string",
+        "file_path": "string"
+      },
+      "permission": "admin",
+      "risk": "delete"
+    }
+  ],
+  "access_levels": {
+    "viewer+": "viewer, user ou admin",
+    "user+": "user ou admin",
+    "admin": "admin uniquement"
+  },
+  "storage_buckets": {
+    "mon-nuage": "mon-nuage-private",
+    "ma-gestion-web": "ma-gestion-web-private",
+    "ma-musique": "ma-musique-private",
+    "espace-creatif": "espace-creatif-private",
+    "nave-messagerie": "mon-univers-mail-private"
+  },
+  "authentication": "Toutes les requêtes nécessitent Authorization: Bearer <JWT Supabase valide> et un corps JSON avec action et app_slug. Les opérations de fichiers sont limitées au préfixe du dossier de l'utilisateur authentifié.",
+  "signed_urls": "Les URL retournées par upload et download sont signées et expirent après 3600 secondes."
+}
