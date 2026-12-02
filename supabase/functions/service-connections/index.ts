@@ -155,7 +155,7 @@ Deno.serve(async(req:Request)=>{
    const params=new URLSearchParams({[p.clientParam]:p.clientId(),response_type:"code",redirect_uri:CALLBACK,scope:p.scopes.join(" "),state});
    if(providerId==="google"||providerId==="microsoft"){params.set("code_challenge",challenge);params.set("code_challenge_method","S256");}
    if(providerId==="google"){params.set("access_type","offline");params.set("prompt","consent");}
-   if(providerId==="facebook"||providerId==="instagram")params.set("auth_type","rerequest");
+   if(providerId==="facebook"||providerId==="instagram"||providerId==="whatsapp"){params.set("auth_type","rerequest");params.set("display","popup");}
    if(providerId==="tiktok"){params.set("client_key",p.clientId());params.set("code_challenge",challenge);params.set("code_challenge_method","S256");}
    return response({ok:true,provider:providerId,label:p.label,authorization_url:p.authorize+"?"+params.toString(),expires_at:expires},200,origin);
   }
