@@ -178,13 +178,13 @@ Deno.serve(async (req: Request) => {
   }
   const { data: aiPermission, error: aiPermissionError } = await serviceClient
     .from("ai_app_permissions")
-    .select("enabled, can_read, can_create, can_update, can_delete, can_send, can_publish")
+    .select("enabled, require_confirmation, can_read, can_create, can_update, can_delete, can_send, can_publish")
     .eq("owner_id", user.id).eq("app_slug", appSlug).maybeSingle();
   if (aiPermissionError || !aiPermission || aiPermission.enabled !== true || aiPermission[requiredPermission] !== true) {
     return response(req, 403, { ok: false, tool_name: toolName, error: "Autorisation IA absente, désactivée ou retirée.", timestamp: new Date().toISOString() });
   }
   const writeTools = new Set(["create_record", "update_record", "delete_record", "upload_file", "delete_file", "set_preference"]);
-  if (writeTools.has(toolName)) {
+  if (writeTools.has(toolName) && aiPermission.require_confirmation !== false) {
     const confirmationId = typeof body.confirmation_id === "string" ? body.confirmation_id : "";
     if (!confirmationId) return response(req, 403, { ok: false, tool_name: toolName, error: "Confirmation explicite obligatoire dans Mon Univers.", timestamp: new Date().toISOString() });
     const { data: pending, error: pendingError } = await serviceClient.from("ai_pending_actions")
