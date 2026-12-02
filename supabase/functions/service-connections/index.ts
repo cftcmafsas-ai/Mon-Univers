@@ -31,7 +31,7 @@ async function decryptCredentials(value: unknown): Promise<any> {
   return JSON.parse(new TextDecoder().decode(plain));
 }
 async function loadServiceCredentials(admin: any, connection: any): Promise<any> {
-  const credentials=await loadServiceCredentials(admin, connection);
+  const credentials=await decryptCredentials(connection.encrypted_credentials);
   const expiresAt=Number(credentials.expires_at||0);
   if(!expiresAt||expiresAt>Date.now()+120000)return credentials;
   const provider=String(connection.provider||"");
