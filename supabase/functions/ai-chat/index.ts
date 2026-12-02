@@ -150,7 +150,7 @@ Deno.serve(async (req: Request) => {
       const { data: rows, error } = await userClient.from("ai_messages").select("id, role, content, tools_used, iterations, tokens_used, created_at").eq("conversation_id", conversationId).eq("owner_id", user.id).order("created_at", { ascending: true });
       if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les messages." });
       const { data: pendingActions, error: pendingError } = await userClient.from("ai_pending_actions")
-        .select("id, tool_name, params, status, created_at")
+        .select("id, tool_name, status, created_at")
         .eq("conversation_id", conversationId).eq("owner_id", user.id).eq("status", "pending").order("created_at", { ascending: true });
       if (pendingError) return reply(req, 500, { ok: false, error: "Impossible de charger les actions en attente." });
       return reply(req, 200, { ok: true, conversation_id: conversationId, app_slug: conversation.app_slug, messages: rows ?? [], pending_actions: (pendingActions ?? []).map((item: JsonObject) => ({ ...item, app_slug: conversation.app_slug })) });
@@ -238,14 +238,14 @@ Deno.serve(async (req: Request) => {
           console.error("ai-chat: création action en attente impossible", pendingError);
           toolResult = { ok: false, error: "Impossible d'enregistrer l'action pour confirmation." };
         } else {
-          pendingActions.push({ ...(pending as JsonObject), app_slug: appSlug });
+          pendingActions.push({ id: pending.id, tool_name: pending.tool_name, status: pending.status, created_at: pending.created_at, app_slug: appSlug });
           toolResult = { ok: true, pending_confirmation: true, pending_action_id: pending.id, message: "Action mise en attente : l'utilisateur doit la confirmer explicitement avant exécution." };
         }
       } else {
         const execution = await callAiTool(supabaseUrl, anonKey, bearer, toolName, args);
         toolResult = execution.result;
+        toolsUsed.push(toolName);
       }
-      toolsUsed.push(toolName);
       functionResponses.push({ functionResponse: { name: toolName, response: toolResult } });
     }
     contents.push({ role: "user", parts: functionResponses });
