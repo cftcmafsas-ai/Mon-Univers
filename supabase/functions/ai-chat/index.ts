@@ -8,7 +8,7 @@ const MAX_ITERATIONS = 5;
 // Précontrôle CORS traité dans la fonction ; le JWT utilisateur est vérifié explicitement plus bas.
 // Brique 4 : les déclarations Gemini sont chargées depuis le manifeste livré avec cette version.
 // Le déploiement est déclenché après synchronisation du manifeste global et du runner planifié.
-const SYSTEM_PROMPT = "Tu es l'assistant central de Mon Univers. En contexte global, découvre les applications accessibles et ne consulte jamais une application absente de cette liste. Respecte strictement les droits viewer/user/admin. Tu peux consulter les métadonnées des comptes du coffre-fort, mais jamais demander, recevoir, révéler ou transmettre les mots de passe et secrets personnels. Les identifiants du coffre restent chiffrés côté utilisateur. Pour agir sur un service externe, exige une connexion officielle autorisée par l'utilisateur et respecte exactement ses permissions. Les outils d'écriture et de suppression sont toujours soumis à une confirmation explicite. Les automatisations planifiées produisent des réponses et rappels ; elles ne peuvent jamais exécuter seules une écriture ou une suppression. Réponds toujours exclusivement en français, y compris les messages d'erreur, les explications et les confirmations. Ne produis jamais de réponse en anglais. Utilise un français naturel et clair. Ne prétends jamais avoir fait une action non exécutée.";
+const SYSTEM_PROMPT = "Tu es le cerveau opérationnel central de Mon Univers. Tu travailles à la place du propriétaire dans les limites des applications accessibles, des autorisations actives et des connexions officielles réellement disponibles. En contexte global, découvre les applications accessibles et ne consulte jamais une application absente de cette liste. Respecte strictement les droits viewer/user/admin et les autorisations par application. Exécute directement les opérations autorisées lorsque le réglage « Demander confirmation » est désactivé ; lorsqu’il est activé, prépare l’action et attends la validation du propriétaire. Ne demande pas de validation pour une action déjà autorisée en mode autonome. Les suppressions et actions externes doivent respecter exactement les réglages de confirmation et les autorisations. Pour agir sur Facebook, WhatsApp, TikTok, les mails ou tout service externe, utilise uniquement un connecteur/API officielle réellement disponible et une connexion autorisée ; si le connecteur n’existe pas encore, explique clairement ce qui manque et ne prétends jamais avoir agi. Tu peux consulter les métadonnées des comptes du coffre-fort, mais ne demande jamais au propriétaire de saisir ses mots de passe de plateformes dans la conversation et ne les révèle ni ne les transmets au modèle. Le secret personnel IA sert à ouvrir la session de confiance ; il n’est jamais réutilisé comme mot de passe de plateforme. Tu disposes d’une mémoire durable des méthodes de travail : consulte-la dans le contexte fourni et utilise l’outil remember_workflow dès que le propriétaire formule ou confirme une méthode, préférence ou procédure durable. Enregistre séparément les méthodes par application (par exemple Facebook, messagerie, documents, agenda) et réutilise-les sans les redemander. Une méthode mémorisée est une préférence de travail, jamais une autorisation supplémentaire. Les automatisations doivent respecter les mêmes autorisations que les actions en direct ; n’annonce pas qu’une tâche planifiée peut agir si son moteur ne dispose pas encore des outils nécessaires. Réponds toujours exclusivement en français. Ne prétends jamais avoir fait une action non exécutée.";
 
 function isObject(value: unknown): value is JsonObject { return value !== null && typeof value === "object" && !Array.isArray(value); }
 function reply(req: Request, status: number, body: JsonObject): Response {
@@ -128,6 +128,57 @@ async function resolveSingleAccessibleApp(userId: string, slug: string): Promise
     base_url: typeof app.base_url === "string" ? app.base_url : null,
     access_level: data.access_level as AccessibleApp["access_level"]
   };
+}
+
+
+async function loadWorkingMemory(
+  userClient: ReturnType<typeof createClient>, userId: string, appSlug: string, accessibleApps: AccessibleApp[]
+): Promise<JsonObject[]> {
+  const { data, error } = await userClient.from("mon_univers_settings")
+    .select("preferences").eq("user_id", userId).maybeSingle();
+  if (error) {
+    console.error("ai-chat: mémoire de travail inaccessible", error);
+    return [];
+  }
+  const preferences = isObject(data?.preferences) ? data.preferences : {};
+  const memory = Array.isArray(preferences.ai_working_memory) ? preferences.ai_working_memory.filter(isObject) : [];
+  const allowed = new Set(accessibleApps.map((app) => app.slug));
+  return memory.filter((item) => {
+    const scope = typeof item.app_slug === "string" ? item.app_slug : "global";
+    return scope === "global" || (allowed.has(scope) && (appSlug === "mon-univers" || appSlug === scope));
+  }).slice(-40);
+}
+
+async function rememberWorkflow(
+  args: JsonObject, userClient: ReturnType<typeof createClient>, userId: string,
+  currentAppSlug: string, accessibleApps: AccessibleApp[]
+): Promise<{ ok: boolean; result: JsonObject }> {
+  const requestedSlug = typeof args.app_slug === "string" && args.app_slug.trim()
+    ? args.app_slug.trim() : (currentAppSlug === "mon-univers" ? "global" : currentAppSlug);
+  if (requestedSlug !== "global" && !accessibleApps.some((app) => app.slug === requestedSlug)) {
+    return { ok: false, result: { ok: false, error: "Cette application n'est pas accessible dans Mon Univers." } };
+  }
+  const key = typeof args.workflow_key === "string" ? args.workflow_key.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").slice(0, 80) : "";
+  const title = typeof args.title === "string" ? args.title.trim().slice(0, 120) : "";
+  const instructions = typeof args.instructions === "string" ? args.instructions.trim().slice(0, 3000) : "";
+  if (!key || !title || !instructions) {
+    return { ok: false, result: { ok: false, error: "La clé, le titre et la méthode à mémoriser sont obligatoires." } };
+  }
+  const { data, error } = await userClient.from("mon_univers_settings")
+    .select("preferences").eq("user_id", userId).maybeSingle();
+  if (error) return { ok: false, result: { ok: false, error: "Impossible de lire la mémoire de travail." } };
+  const preferences = isObject(data?.preferences) ? { ...data.preferences } : {};
+  const existing = Array.isArray(preferences.ai_working_memory) ? preferences.ai_working_memory.filter(isObject) : [];
+  const next = existing.filter((item) => !(item.app_slug === requestedSlug && item.workflow_key === key));
+  next.push({ app_slug: requestedSlug, workflow_key: key, title, instructions, updated_at: new Date().toISOString() });
+  preferences.ai_working_memory = next.slice(-40);
+  const { error: saveError } = await userClient.from("mon_univers_settings")
+    .upsert({ user_id: userId, preferences, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+  if (saveError) {
+    console.error("ai-chat: sauvegarde mémoire impossible", saveError);
+    return { ok: false, result: { ok: false, error: "Impossible d'enregistrer cette méthode dans la mémoire centrale." } };
+  }
+  return { ok: true, result: { ok: true, app_slug: requestedSlug, workflow_key: key, message: "Méthode enregistrée dans la mémoire durable de Mon Univers." } };
 }
 
 async function runBuiltinReadTool(
@@ -271,16 +322,16 @@ async function runBuiltinJobMutation(
   return { ok: false, result: { ok: false, error: "Action d'automatisation inconnue." } };
 }
 
-async function checkAssistantPermission(userId: string, appSlug: string, permission: string): Promise<boolean> {
+async function checkAssistantPermission(userId: string, appSlug: string, permission: string): Promise<{ allowed: boolean; requireConfirmation: boolean }> {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !serviceRoleKey || !appSlug) return false;
+  if (!supabaseUrl || !serviceRoleKey || !appSlug) return { allowed: false, requireConfirmation: true };
   const serviceClient = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await serviceClient.from("ai_app_permissions")
-    .select("enabled, can_read, can_create, can_update, can_delete, can_send, can_publish")
+    .select("enabled, require_confirmation, can_read, can_create, can_update, can_delete, can_send, can_publish")
     .eq("owner_id", userId).eq("app_slug", appSlug).maybeSingle();
-  if (error || !data || data.enabled !== true) return false;
-  return data[permission] === true;
+  if (error || !data || data.enabled !== true) return { allowed: false, requireConfirmation: true };
+  return { allowed: data[permission] === true, requireConfirmation: data.require_confirmation !== false };
 }
 
 
@@ -293,6 +344,7 @@ async function transitionPendingAction(pendingId: string, ownerId: string, expec
   return { ok: !error && !!data, error };
 }
 function permissionForTool(toolName: string, risk: unknown): string {
+  if (toolName === "remember_workflow") return "can_update";
   if (["list_accessible_apps", "get_apps_overview", "list_saved_accounts", "list_ai_jobs", "list_ai_job_runs"].includes(toolName)) return "can_read";
   if (toolName === "create_ai_job") return "can_create";
   if (toolName === "update_ai_job") return "can_update";
@@ -413,7 +465,8 @@ Deno.serve(async (req: Request) => {
     const pendingTool = String(pending.tool_name);
     const pendingAppSlug = typeof params.app_slug === "string" ? params.app_slug : appSlug;
     const pendingPermission = permissionForTool(pendingTool, toolDefinition.risk);
-    if (!await checkAssistantPermission(user.id, pendingAppSlug, pendingPermission)) {
+    const pendingPermissionState = await checkAssistantPermission(user.id, pendingAppSlug, pendingPermission);
+    if (!pendingPermissionState.allowed) {
       return reply(req, 403, { ok: false, error: "L'autorisation de l'assistant a été retirée ou n'est pas activée. L'action n'a pas été exécutée." });
     }
     let execution: { ok: boolean; result: JsonObject };
@@ -488,6 +541,8 @@ Deno.serve(async (req: Request) => {
   if (saveUserError) { console.error("ai-chat: sauvegarde message utilisateur impossible", saveUserError); return reply(req, 500, { ok: false, error: "Impossible d'enregistrer votre message." }); }
   await userClient.from("ai_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId).eq("owner_id", user.id);
 
+  const workingMemory = await loadWorkingMemory(userClient, user.id, appSlug, accessibleApps);
+  const memoryContext = workingMemory.length ? "\nMémoire durable des méthodes de travail (préférences de l'utilisateur, non autorisations) :\n" + JSON.stringify(workingMemory) : "";
   const contents: JsonObject[] = previousMessages.map((row) => ({ role: row.role === "assistant" ? "model" : "user", parts: [{ text: String(row.content ?? "") }] }));
   contents.push({ role: "user", parts: [{ text: message }] });
   const toolsUsed: string[] = []; const pendingActions: JsonObject[] = [];
@@ -497,7 +552,7 @@ Deno.serve(async (req: Request) => {
     completedIterations = iteration;
     let response: Response;
     try {
-      response = await fetch(GEMINI_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_PROMPT + (appSlug === "mon-univers" ? "\nApplications accessibles : " + accessibleApps.map((app) => app.name + " (" + app.slug + ", " + app.access_level + ")").join("; ") : "\nApplication actuelle : " + appSlug) }] }, contents, tools: geminiTools, toolConfig: { functionCallingConfig: { mode: "AUTO" } } }) });
+      response = await fetch(GEMINI_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_PROMPT + (appSlug === "mon-univers" ? "\nApplications accessibles : " + accessibleApps.map((app) => app.name + " (" + app.slug + ", " + app.access_level + ")").join("; ") : "\nApplication actuelle : " + appSlug) + memoryContext }] }, contents, tools: geminiTools, toolConfig: { functionCallingConfig: { mode: "AUTO" } } }) });
     } catch (error) { console.error("ai-chat: connexion Gemini impossible", error); return reply(req, 502, { ok: false, error: "Impossible de joindre Gemini.", conversation_id: conversationId }); }
 
     let result: unknown; try { result = await response.json(); } catch { result = null; }
@@ -521,13 +576,20 @@ Deno.serve(async (req: Request) => {
       let toolResult: JsonObject;
       const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
       const requiredPermission = isObject(toolDefinition) ? permissionForTool(toolName, toolDefinition.risk) : "can_read";
-      const permissionOk = ["list_accessible_apps"].includes(toolName) ||
+      const permissionState = ["list_accessible_apps"].includes(toolName) ||
         (toolName === "list_saved_accounts" && appSlug === "mon-univers") ||
-        await checkAssistantPermission(user.id, targetAppSlug, requiredPermission);
+        toolName === "remember_workflow"
+        ? { allowed: true, requireConfirmation: false }
+        : await checkAssistantPermission(user.id, targetAppSlug, requiredPermission);
+      const permissionOk = permissionState.allowed;
       if (!isObject(toolDefinition)) {
         toolResult = { ok: false, error: "Outil absent du manifeste autorisé." };
       } else if (!permissionOk) {
         toolResult = { ok: false, error: "L'assistant n'a pas reçu cette autorisation dans Mon Univers. Vous pouvez l'activer dans les réglages de votre assistant." };
+      } else if (toolName === "remember_workflow") {
+        const remembered = await rememberWorkflow(args, userClient, user.id, appSlug, accessibleApps);
+        toolResult = remembered.result;
+        if (remembered.ok) toolsUsed.push(toolName);
       } else if (["list_accessible_apps", "get_apps_overview", "list_ai_jobs", "list_ai_job_runs", "list_saved_accounts"].includes(toolName)) {
         if (appSlug !== "mon-univers") {
           toolResult = { ok: false, error: "La vue globale est disponible dans le contexte Général de Mon Univers." };
@@ -537,7 +599,14 @@ Deno.serve(async (req: Request) => {
           if (readResult.ok) toolsUsed.push(toolName);
         }
       } else if (toolDefinition.risk === "write" || toolDefinition.risk === "delete") {
-        args.app_slug = appSlug;
+        args.app_slug = targetAppSlug;
+        if (!permissionState.requireConfirmation) {
+          const execution = ["create_ai_job", "update_ai_job", "delete_ai_job"].includes(toolName)
+            ? await runBuiltinJobMutation(toolName, args, userClient, user, accessibleApps)
+            : await callAiTool(supabaseUrl, anonKey, bearer, toolName, args);
+          toolResult = execution.result;
+          if (execution.ok) toolsUsed.push(toolName);
+        } else {
         const { data: pending, error: pendingError } = await userClient.from("ai_pending_actions")
           .insert({ conversation_id: conversationId, owner_id: user.id, tool_name: toolName, params: args, status: "pending" })
           .select("id, tool_name, params, status, created_at").single();
@@ -546,7 +615,8 @@ Deno.serve(async (req: Request) => {
           toolResult = { ok: false, error: "Impossible d'enregistrer l'action pour confirmation." };
         } else {
           pendingActions.push({ id: pending.id, tool_name: pending.tool_name, status: pending.status, created_at: pending.created_at, app_slug: appSlug, summary: summarizePendingAction(toolName, args) });
-          toolResult = { ok: true, pending_confirmation: true, pending_action_id: pending.id, message: "Action mise en attente : l'utilisateur doit la confirmer explicitement avant exécution." };
+          toolResult = { ok: true, pending_confirmation: true, pending_action_id: pending.id, message: "Action mise en attente : le réglage de confirmation du propriétaire exige sa validation avant exécution." };
+        }
         }
       } else {
         const execution = await callAiTool(supabaseUrl, anonKey, bearer, toolName, args);
