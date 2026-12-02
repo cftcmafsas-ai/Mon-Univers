@@ -282,6 +282,15 @@
       },
       "permission": "user+",
       "risk": "write"
+    },
+    {
+      "name": "list_service_connections",
+      "description": "Consulte les services déjà connectés au compte central Mon Univers et les pages associées. À utiliser avant de demander une nouvelle connexion afin de ne pas la répéter.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "list_service_connections",
+      "params": {},
+      "permission": "viewer+",
+      "risk": "read"
     }
   ],
   "access_levels": {
