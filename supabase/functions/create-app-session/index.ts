@@ -20,7 +20,7 @@ Deno.serve(async (req: Request) => {
     const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const authorization = req.headers.get("Authorization") || "";
-    const token = authorization.replace(/^Bearer\\s+/i, "");
+    const token = authorization.replace(/^Bearer\s+/i, "");
     if (!token) return Response.json({ error: "Session centrale absente" }, { status: 401, headers: cors });
 
     const userClient = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -48,7 +48,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const appInfo = Array.isArray(access.managed_apps) ? access.managed_apps[0] : access.managed_apps;
-    if (!appInfo?.base_url || appInfo.owner_id !== userData.user.id) {
+    if (!appInfo?.base_url) {
       return Response.json({ error: "Destination centrale non configurée" }, { status: 403, headers: cors });
     }
     const destination = new URL(appInfo.base_url);
