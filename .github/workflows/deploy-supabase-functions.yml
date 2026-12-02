@@ -23,6 +23,12 @@ jobs:
         with:
           version: v2.stable
 
+      - name: Deploy create-app-session
+        run: supabase functions deploy create-app-session --project-ref "$SUPABASE_PROJECT_ID" --yes
+
+      - name: Deploy register-managed-app
+        run: supabase functions deploy register-managed-app --project-ref "$SUPABASE_PROJECT_ID" --yes
+
       - name: Deploy app-records
         run: supabase functions deploy app-records --project-ref "$SUPABASE_PROJECT_ID" --yes
 
