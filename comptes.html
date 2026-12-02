@@ -561,9 +561,9 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 </main><script>try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v1')||'dark'}catch(e){}</script><script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const centralSessionBridge=new BroadcastChannel('mu-central-session-bridge-v1');
+const centralSessionBridge=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('mu-central-session-bridge-v1'):null;
 function requestCentralSession(){
- if(typeof BroadcastChannel==='undefined')return Promise.resolve(null);
+ if(!centralSessionBridge)return Promise.resolve(null);
  return new Promise(resolve=>{
   const nonce=crypto.randomUUID();let settled=false;
   const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);centralSessionBridge.removeEventListener('message',onMessage);resolve(value);};
@@ -611,9 +611,9 @@ document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('c
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const centralSessionBridge=new BroadcastChannel('mu-central-session-bridge-v1');
+const centralSessionBridge=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('mu-central-session-bridge-v1'):null;
 function requestCentralSession(){
- if(typeof BroadcastChannel==='undefined')return Promise.resolve(null);
+ if(!centralSessionBridge)return Promise.resolve(null);
  return new Promise(resolve=>{
   const nonce=crypto.randomUUID();let settled=false;
   const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);centralSessionBridge.removeEventListener('message',onMessage);resolve(value);};
