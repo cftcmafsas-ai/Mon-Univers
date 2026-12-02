@@ -19,7 +19,7 @@ const ORIGINS = new Set([
 ]);
 const REDIRECT_URI = "https://mon-univers.rodolphetorrestirado.com/messagerie.html";
 const GOOGLE_SCOPES = ["openid","email","profile","https://www.googleapis.com/auth/gmail.readonly","https://www.googleapis.com/auth/gmail.send"];
-const MICROSOFT_SCOPES = ["openid","email","profile","offline_access","User.Read","Mail.Read","Mail.Send"];
+const MICROSOFT_SCOPES = ["openid","email","profile","offline_access","User.Read","Mail.Read","Mail.ReadWrite","Mail.Send"];
 
 const PROVIDERS: Record<string, any> = {
   gmail: { label:"Gmail / Google Workspace", domains:["gmail.com","googlemail.com"], imap:{host:"imap.gmail.com",port:993,security:"SSL/TLS"}, smtp:{host:"smtp.gmail.com",port:465,security:"SSL/TLS"}, auth:"oauth2" },
