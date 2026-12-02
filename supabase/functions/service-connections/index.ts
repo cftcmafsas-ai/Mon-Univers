@@ -10,7 +10,7 @@ type Provider = {label:string; clientId:()=>string; clientSecret:()=>string; aut
 const env=(key:string)=>Deno.env.get(key)?.trim()||"";
 const providers:Record<string,Provider>={
  facebook:{label:"Facebook",clientId:()=>env("META_CLIENT_ID"),clientSecret:()=>env("META_CLIENT_SECRET"),authorize:"https://www.facebook.com/v27.0/dialog/oauth",token:"https://graph.facebook.com/v27.0/oauth/access_token",scopes:["public_profile","email","pages_show_list","pages_read_engagement","pages_manage_posts","pages_manage_engagement"],clientParam:"client_id",profile:async t=>{const r=await fetch("https://graph.facebook.com/v27.0/me?fields=id,name&access_token="+encodeURIComponent(t));const d=await r.json();if(!r.ok||!d.id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(d.id),label:String(d.name||"Facebook")};}},
- instagram:{label:"Instagram",clientId:()=>env("META_CLIENT_ID"),clientSecret:()=>env("META_CLIENT_SECRET"),authorize:"https://www.facebook.com/v27.0/dialog/oauth",token:"https://graph.facebook.com/v27.0/oauth/access_token",scopes:["instagram_basic","instagram_content_publish","pages_show_list"],clientParam:"client_id",profile:async t=>{const r=await fetch("https://graph.facebook.com/me?fields=id,name&access_token="+encodeURIComponent(t));const d=await r.json();if(!r.ok||!d.id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(d.id),label:String(d.name||"Meta")};}},
+ instagram:{label:"Instagram",clientId:()=>env("META_CLIENT_ID"),clientSecret:()=>env("META_CLIENT_SECRET"),authorize:"https://www.facebook.com/v27.0/dialog/oauth",token:"https://graph.facebook.com/v27.0/oauth/access_token",scopes:["instagram_basic","instagram_content_publish","pages_show_list","pages_read_engagement"],clientParam:"client_id",profile:async t=>{const r=await fetch("https://graph.facebook.com/me?fields=id,name&access_token="+encodeURIComponent(t));const d=await r.json();if(!r.ok||!d.id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(d.id),label:String(d.name||"Meta")};}},
  tiktok:{label:"TikTok",clientId:()=>env("TIKTOK_CLIENT_KEY"),clientSecret:()=>env("TIKTOK_CLIENT_SECRET"),authorize:"https://www.tiktok.com/v2/auth/authorize/",token:"https://open.tiktokapis.com/v2/oauth/token/",scopes:["user.info.basic","video.list"],clientParam:"client_key",tokenAuth:"body",profile:async t=>{const r=await fetch("https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name",{headers:{Authorization:"Bearer "+t}});const d=await r.json();const u=d.data?.user;if(!r.ok||!u?.open_id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(u.open_id),label:String(u.display_name||"TikTok")};}},
  google:{label:"Google",clientId:()=>env("SERVICE_GOOGLE_CLIENT_ID")||env("MAIL_GOOGLE_CLIENT_ID"),clientSecret:()=>env("SERVICE_GOOGLE_CLIENT_SECRET")||env("MAIL_GOOGLE_CLIENT_SECRET"),authorize:"https://accounts.google.com/o/oauth2/v2/auth",token:"https://oauth2.googleapis.com/token",scopes:["openid","email","profile","https://www.googleapis.com/auth/gmail.readonly","https://www.googleapis.com/auth/gmail.send"],clientParam:"client_id",profile:async t=>{const r=await fetch("https://www.googleapis.com/oauth2/v2/userinfo",{headers:{Authorization:"Bearer "+t}});const d=await r.json();if(!r.ok||!d.id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(d.id),label:String(d.name||d.email||"Google")};}},
  microsoft:{label:"Microsoft",clientId:()=>env("SERVICE_MICROSOFT_CLIENT_ID")||env("MICROSOFT_CLIENT_ID")||env("MAIL_MICROSOFT_CLIENT_ID"),clientSecret:()=>env("SERVICE_MICROSOFT_CLIENT_SECRET")||env("MICROSOFT_CLIENT_SECRET")||env("MAIL_MICROSOFT_CLIENT_SECRET"),authorize:"https://login.microsoftonline.com/common/oauth2/v2.0/authorize",token:"https://login.microsoftonline.com/common/oauth2/v2.0/token",scopes:["openid","profile","email","offline_access","User.Read","Mail.Read","Mail.Send"],clientParam:"client_id",profile:async t=>{const r=await fetch("https://graph.microsoft.com/v1.0/me?$select=id,displayName,userPrincipalName",{headers:{Authorization:"Bearer "+t}});const d=await r.json();if(!r.ok||!d.id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(d.id),label:String(d.displayName||d.userPrincipalName||"Microsoft")};}}
@@ -56,13 +56,13 @@ async function completeOAuth(admin: any, body: Record<string, unknown>, origin: 
  if(flow.provider==="google"){const r=await fetch("https://www.googleapis.com/oauth2/v2/userinfo",{headers:{Authorization:"Bearer "+access}});const d=await r.json();email=String(d.email||"").toLowerCase();}
  if(flow.provider==="microsoft"){const r=await fetch("https://graph.microsoft.com/v1.0/me?$select=mail,userPrincipalName,displayName",{headers:{Authorization:"Bearer "+access}});const d=await r.json();email=String(d.mail||d.userPrincipalName||"").toLowerCase();}
  let providerData:Record<string,unknown>={};
- if(flow.provider==="facebook"){const r=await fetch("https://graph.facebook.com/v27.0/me/accounts?fields=id,name,category,access_token&access_token="+encodeURIComponent(access));const d=await r.json();if(!r.ok)throw new Error("FACEBOOK_PAGES_LOOKUP_FAILED");providerData={pages:(d.data||[]).map((page:Record<string,unknown>)=>({id:String(page.id||""),name:String(page.name||""),category:String(page.category||""),access_token:String(page.access_token||"")}))};}
+ if(flow.provider==="facebook"||flow.provider==="instagram"){const fields=flow.provider==="instagram"?"id,name,category,access_token,instagram_business_account{id,username}":"id,name,category,access_token";const r=await fetch("https://graph.facebook.com/v27.0/me/accounts?fields="+encodeURIComponent(fields)+"&access_token="+encodeURIComponent(access));const d=await r.json();if(!r.ok)throw new Error("FACEBOOK_PAGES_LOOKUP_FAILED");providerData={pages:(d.data||[]).map((page:Record<string,unknown>)=>({id:String(page.id||""),name:String(page.name||""),category:String(page.category||""),access_token:String(page.access_token||""),instagram_business_account:page.instagram_business_account||null}))};}
  const expiresAt=new Date(Date.now()+expirySeconds*1000).toISOString();
  const scopes=Array.isArray(flow.scopes)?flow.scopes:p.scopes;
  const encrypted=await encrypt({access_token:access,refresh_token:tokens.refresh_token||tokens.data?.refresh_token||null,token_type:tokens.token_type||tokens.data?.token_type||"Bearer",expires_at:Date.now()+expirySeconds*1000,provider_data:providerData});
  const {data:existing,error:findError}=await admin.from("service_connections").select("id").eq("owner_id",flow.owner_id).eq("provider",flow.provider).eq("provider_account_id",profile.id).maybeSingle();
  if(findError)throw findError;
- const metadata=flow.provider==="facebook"?{pages:(providerData.pages as Array<Record<string,unknown>>).map(page=>({id:page.id,name:page.name,category:page.category}))}:{};
+ const metadata=(flow.provider==="facebook"||flow.provider==="instagram")?{pages:(providerData.pages as Array<Record<string,unknown>>).map(page=>({id:page.id,name:page.name,category:page.category,instagram_business_account:page.instagram_business_account?{id:String((page.instagram_business_account as Record<string,unknown>).id||""),username:String((page.instagram_business_account as Record<string,unknown>).username||"")}:null}))}:{};
  const payload={owner_id:flow.owner_id,provider:flow.provider,provider_account_id:profile.id,account_label:profile.label,status:"connected",scopes,provider_metadata:metadata,encrypted_credentials:encrypted,token_expires_at:expiresAt,connected_at:new Date().toISOString(),revoked_at:null,updated_at:new Date().toISOString()};
  const saved=existing?await admin.from("service_connections").update(payload).eq("id",existing.id).select("id").single():await admin.from("service_connections").insert(payload).select("id").single();
  if(saved.error)throw saved.error;
@@ -139,6 +139,33 @@ Deno.serve(async(req:Request)=>{
     const result=await published.json();
     if(!published.ok||!result.id)return response({error:"FACEBOOK_PUBLISH_FAILED",provider_error:result.error?.code||null},502,origin);
     return response({published:true,post_id:String(result.id),page_id:pageId},200,origin);
+  }
+  if(action==="instagram-accounts"){
+    const id=String(body.connection_id||"");
+    const {data:connection,error}=await admin.from("service_connections").select("id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","instagram").eq("status","connected").maybeSingle();
+    if(error||!connection)return response({error:"INSTAGRAM_CONNECTION_NOT_FOUND"},404,origin);
+    const credentials=await decryptCredentials(connection.encrypted_credentials);
+    const pages=Array.isArray(credentials.provider_data?.pages)?credentials.provider_data.pages:[];
+    return response({accounts:pages.filter((page:Record<string,unknown>)=>!!page.instagram_business_account).map((page:Record<string,unknown>)=>({page_id:String(page.id||""),page_name:String(page.name||""),instagram_account_id:String((page.instagram_business_account as Record<string,unknown>).id||""),username:String((page.instagram_business_account as Record<string,unknown>).username||"")}))},200,origin);
+  }
+  if(action==="instagram-publish-image"){
+    const id=String(body.connection_id||""),accountId=String(body.instagram_account_id||""),imageUrl=String(body.image_url||""),caption=String(body.caption||"").trim();
+    let parsedUrl:URL|null=null;try{parsedUrl=new URL(imageUrl);}catch{}
+    if(!id||!accountId||!parsedUrl||parsedUrl.protocol!=="https:"||!caption||caption.length>2200)return response({error:"INSTAGRAM_POST_INVALID"},400,origin);
+    const {data:connection,error}=await admin.from("service_connections").select("id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","instagram").eq("status","connected").maybeSingle();
+    if(error||!connection)return response({error:"INSTAGRAM_CONNECTION_NOT_FOUND"},404,origin);
+    const credentials=await decryptCredentials(connection.encrypted_credentials);
+    const pages=Array.isArray(credentials.provider_data?.pages)?credentials.provider_data.pages:[];
+    const page=pages.find((item:Record<string,unknown>)=>String((item.instagram_business_account as Record<string,unknown>|undefined)?.id||"")===accountId);
+    if(!page||!page.access_token)return response({error:"INSTAGRAM_ACCOUNT_NOT_AUTHORIZED"},403,origin);
+    const token=String(page.access_token);
+    const containerRes=await fetch("https://graph.facebook.com/v27.0/"+encodeURIComponent(accountId)+"/media",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({image_url:imageUrl,caption,access_token:token})});
+    const container=await containerRes.json();
+    if(!containerRes.ok||!container.id)return response({error:"INSTAGRAM_MEDIA_CREATE_FAILED",provider_error:container.error?.code||null},502,origin);
+    const publishRes=await fetch("https://graph.facebook.com/v27.0/"+encodeURIComponent(accountId)+"/media_publish",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({creation_id:String(container.id),access_token:token})});
+    const published=await publishRes.json();
+    if(!publishRes.ok||!published.id)return response({error:"INSTAGRAM_PUBLISH_FAILED",provider_error:published.error?.code||null},502,origin);
+    return response({published:true,media_id:String(published.id),instagram_account_id:accountId},200,origin);
   }
   if(action==="revoke"){
    const id=String(body.connection_id||"");const {error}=await admin.from("service_connections").update({status:"revoked",revoked_at:new Date().toISOString(),encrypted_credentials:null,updated_at:new Date().toISOString()}).eq("id",id).eq("owner_id",user.id);
