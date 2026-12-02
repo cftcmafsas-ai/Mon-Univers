@@ -517,7 +517,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
    <h3>Déverrouiller Mon Univers et l’accès de l’assistant</h3>
    <p>Prononcez votre mot de passe commun à l’assistant, ou saisissez-le ici. Il ne sera pas envoyé à la conversation avec l’IA.</p>
    <div class="vault-grid"><label class="vault-field">Mot de passe commun<input id="vault-unlock-password" type="password" autocomplete="off"></label></div>
-   <div class="vault-actions"><button class="vault-btn" id="vault-unlock-button" type="button">Déverrouiller</button></div>
+   <div class="vault-actions"><button class="vault-btn" id="vault-unlock-button" type="button">Déverrouiller</button><button class="vault-btn secondary" id="vault-unlock-voice" type="button">Prononcer mon mot de passe</button></div><p id="vault-voice-status" role="status" aria-live="polite"></p>
   </div>
   <div id="vault-content" hidden>
    <section class="vault-password-change" style="margin:18px 0;padding:16px;border:1px solid rgba(105,216,255,.28);border-radius:16px;background:rgba(9,24,49,.55)">
@@ -796,6 +796,16 @@ $('vault-change-save').addEventListener('click',async()=>{
   await supabase.from('account_vault_config').update({salt:oldConfig.salt,check_iv:oldConfig.check_iv,check_ciphertext:oldConfig.check_ciphertext,kdf_iterations:oldConfig.kdf_iterations,updated_at:new Date().toISOString()}).eq('owner_id',session.user.id);
   cryptoKey=oldKey;config=oldConfig;report('Modification non terminée : '+error.message,true);
  }finally{button.disabled=false;}
+});
+$('vault-unlock-voice').addEventListener('click',()=>{
+ const status=$('vault-voice-status'),Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){status.textContent='La reconnaissance vocale n’est pas disponible. Saisissez votre mot de passe dans le champ sécurisé.';return;}
+ const recognition=new Recognition();recognition.lang='fr-FR';recognition.continuous=false;recognition.interimResults=false;recognition.maxAlternatives=1;
+ status.textContent='Autorisez le microphone et prononcez votre mot de passe commun. Il sera utilisé uniquement dans ce champ sécurisé.';
+ recognition.onresult=event=>{const spoken=String(event.results?.[0]?.[0]?.transcript||'').trim();if(!spoken){status.textContent='Je n’ai pas reconnu le mot de passe. Vous pouvez réessayer ou le saisir.';return;}$('vault-unlock-password').value=spoken;status.textContent='Mot de passe reconnu localement. Vérification en cours…';$('vault-unlock-button').click();};
+ recognition.onerror=event=>{status.textContent=event.error==='not-allowed'?'Autorisez le microphone pour utiliser la saisie vocale.':'Reconnaissance vocale indisponible. Saisissez le mot de passe.';};
+ recognition.onend=()=>{if(!$('vault-unlock-password').value)status.textContent='Écoute terminée. Vous pouvez réessayer ou saisir le mot de passe.';};
+ try{recognition.start();}catch{status.textContent='Impossible de démarrer le microphone. Saisissez le mot de passe.';}
 });
 $('vault-unlock-button').addEventListener('click',async()=>{if(!aiAccessGranted)return message('L’accès de l’assistant n’a pas été autorisé.',true);const password=$('vault-unlock-password').value;if(!password)return message('Saisissez votre mot de passe principal.',true);const button=$('vault-unlock-button');button.disabled=true;try{const key=await derive(password,unb64(config.salt),config.kdf_iterations||iterations);const value=await decrypt(config.check_ciphertext,config.check_iv,key);if(value!==verifier)throw new Error('Mot de passe incorrect.');await activateTrust(password,'unlock');cryptoKey=key;sessionStorage.setItem('mu_ai_unlocked_user',session.user.id);$('vault-unlock-password').value='';showState();message('Coffre-fort déverrouillé.');await loadItems();}catch{message('Mot de passe incorrect ou coffre illisible.',true);}finally{button.disabled=false;}});
 $('vault-lock').addEventListener('click',()=>{cryptoKey=null;sessionStorage.removeItem('mu_ai_unlocked_user');sessionStorage.removeItem('mu_ai_trust_token');items=[];list.replaceChildren();editor.hidden=true;showState();message('Coffre-fort verrouillé.');});
