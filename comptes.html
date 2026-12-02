@@ -527,7 +527,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <div class="vault-actions"><button class="vault-btn secondary" id="vault-change-generate" type="button">Proposer un mot de passe robuste</button><button class="vault-btn secondary" id="vault-change-copy" type="button">Copier le mot de passe</button><button class="vault-btn" id="vault-change-save" type="button">Enregistrer le nouveau mot de passe</button></div>
     <p id="vault-change-status" role="status" aria-live="polite"></p>
    </section>
-   <div class="vault-actions"><button class="vault-btn" id="vault-add" type="button">＋ Ajouter un compte</button><button class="vault-btn secondary" id="vault-lock" type="button">Verrouiller le coffre</button><a class="vault-btn secondary" href="index.html?assistant=1" style="text-decoration:none;display:inline-flex;align-items:center">Continuer vers l’assistant Mon Univers</a></div>
+   <div class="vault-actions"><button class="vault-btn" id="vault-add" type="button">＋ Ajouter un compte</button><button class="vault-btn secondary" id="vault-lock" type="button">Verrouiller le coffre</button><button class="vault-btn danger" id="ai-consent-revoke" type="button">Retirer l’autorisation IA</button><a class="vault-btn secondary" href="index.html?assistant=1" style="text-decoration:none;display:inline-flex;align-items:center">Continuer vers l’assistant Mon Univers</a></div>
    <div id="vault-list" class="vault-list" aria-live="polite"></div>
    <div id="vault-editor" hidden>
     <h3 id="vault-editor-title">Ajouter un compte</h3>
@@ -808,6 +808,13 @@ $('vault-unlock-voice').addEventListener('click',()=>{
  try{recognition.start();}catch{status.textContent='Impossible de démarrer le microphone. Saisissez le mot de passe.';}
 });
 $('vault-unlock-button').addEventListener('click',async()=>{if(!aiAccessGranted)return message('L’accès de l’assistant n’a pas été autorisé.',true);const password=$('vault-unlock-password').value;if(!password)return message('Saisissez votre mot de passe principal.',true);const button=$('vault-unlock-button');button.disabled=true;try{const key=await derive(password,unb64(config.salt),config.kdf_iterations||iterations);const value=await decrypt(config.check_ciphertext,config.check_iv,key);if(value!==verifier)throw new Error('Mot de passe incorrect.');await activateTrust(password,'unlock');cryptoKey=key;sessionStorage.setItem('mu_ai_unlocked_user',session.user.id);$('vault-unlock-password').value='';showState();message('Coffre-fort déverrouillé.');await loadItems();}catch{message('Mot de passe incorrect ou coffre illisible.',true);}finally{button.disabled=false;}});
+$('ai-consent-revoke').addEventListener('click',async()=>{
+ if(!confirm('Retirer l’accès de l’assistant à votre environnement Mon Univers ? Le coffre restera chiffré, mais l’assistant ne pourra plus l’utiliser.'))return;
+ const button=$('ai-consent-revoke');button.disabled=true;
+ try{const now=new Date().toISOString();const {error}=await supabase.from('ai_assistant_profiles').update({workspace_ai_access_revoked_at:now,updated_at:now}).eq('owner_id',session.user.id);if(error)throw error;aiAccessGranted=false;cryptoKey=null;sessionStorage.removeItem('mu_ai_trust_token');sessionStorage.removeItem('mu_ai_unlocked_user');items=[];list.replaceChildren();showAfterConsent();message('Autorisation IA retirée. Le coffre est verrouillé.');}
+ catch(error){message('Impossible de retirer l’autorisation : '+error.message,true);}
+ finally{button.disabled=false;}
+});
 $('vault-lock').addEventListener('click',()=>{cryptoKey=null;sessionStorage.removeItem('mu_ai_unlocked_user');sessionStorage.removeItem('mu_ai_trust_token');items=[];list.replaceChildren();editor.hidden=true;showState();message('Coffre-fort verrouillé.');});
 $('vault-add').addEventListener('click',()=>{const catalog=$('connections-catalog-details'),input=$('connection-search');if(catalog)catalog.open=true;$('connections-catalog')?.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>input?.focus({preventScroll:true}),180);});
 $('vault-provider').addEventListener('change',()=>{$('vault-custom-provider-wrap').hidden=$('vault-provider').value!=='Autre';if($('vault-provider').value==='Autre')$('vault-custom-provider').focus();});
