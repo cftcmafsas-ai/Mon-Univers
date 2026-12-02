@@ -1,14 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 function isOfficialApplicationOrigin(origin: string): boolean {
-  try {
-    const parsed = new URL(origin);
-    return parsed.protocol === "https:" &&
-      (parsed.hostname === "rodolphetorrestirado.com" ||
-       /^(?:www\\.)?[a-z0-9-]+\\.rodolphetorrestirado\\.com$/i.test(parsed.hostname));
-  } catch {
-    return false;
-  }
+  return origin === "https://mon-univers.rodolphetorrestirado.com";
 }
 
 Deno.serve(async (req: Request) => {
