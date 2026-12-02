@@ -314,65 +314,12 @@ async function runBuiltinJobMutation(
   return { ok: false, result: { ok: false, error: "Action d'automatisation inconnue." } };
 }
 
-async function checkAssistantPermission(userId: string, appSlug: string, permission: string): Promise<{ allowed: boolean; requireConfirmation: boolean }> {
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !serviceRoleKey || !appSlug) return { allowed: false, requireConfirmation: true };
-  const serviceClient = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data, error } = await serviceClient.from("ai_app_permissions")
-    .select("enabled, require_confirmation, can_read, can_create, can_update, can_delete, can_send, can_publish")
-    .eq("owner_id", userId).eq("app_slug", appSlug).maybeSingle();
-  if (error || !data || data.enabled !== true) return { allowed: false, requireConfirmation: true };
-  return { allowed: data[permission] === true, requireConfirmation: data.require_confirmation !== false };
-}
-
-
-async function transitionPendingAction(pendingId: string, ownerId: string, expectedStatus: string, nextStatus: string, resolvedAt: string | null = null): Promise<{ ok: boolean; error?: unknown }> {
-  const supabaseUrl = Deno.env.get("SUPABASE_URL"), serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !serviceRoleKey) return { ok: false, error: "Configuration serveur indisponible." };
-  const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data, error } = await admin.from("ai_pending_actions").update({ status: nextStatus, resolved_at: resolvedAt })
-    .eq("id", pendingId).eq("owner_id", ownerId).eq("status", expectedStatus).select("id").maybeSingle();
-  return { ok: !error && !!data, error };
-}
-function permissionAppForTool(toolName: string, args: JsonObject, defaultAppSlug: string): string {
-  const fixed: Record<string,string> = {
-    list_mail_accounts: "nave-messagerie", list_mail_messages: "nave-messagerie", sync_mail_account: "nave-messagerie", send_mail: "nave-messagerie",
-    list_facebook_pages: "facebook", publish_facebook_post: "facebook",
-    list_instagram_accounts: "instagram", publish_instagram_image: "instagram",
-    list_tiktok_videos: "tiktok", publish_tiktok_video_url: "tiktok"
-  };
-  if (fixed[toolName]) return fixed[toolName];
-  if (toolName === "request_service_connection") {
-    const provider = String(args.provider || "").toLowerCase().trim();
-    if (["gmail","google"].includes(provider)) return "gmail";
-    if (["outlook","hotmail","microsoft"].includes(provider)) return "microsoft";
-    if (["facebook","instagram","tiktok"].includes(provider)) return provider;
-  }
-  return defaultAppSlug;
-}
-
-function permissionForTool(toolName: string, risk: unknown): string {
-  if (toolName === "remember_workflow") return "can_update";
-  if (["list_accessible_apps", "get_apps_overview", "list_saved_accounts", "list_ai_jobs", "list_ai_job_runs", "list_service_connections"].includes(toolName)) return "can_read";
-  if (toolName === "create_ai_job") return "can_create";
-  if (toolName === "update_ai_job") return "can_update";
-  if (toolName === "delete_ai_job") return "can_delete";
-  const name = toolName.toLowerCase();
-  if (name.includes("send")) return "can_send";
-  if (name.includes("publish")) return "can_publish";
-  if (risk === "delete" || name.startsWith("delete_")) return "can_delete";
-  if (name.startsWith("create_") || name.startsWith("upload_")) return "can_create";
-  if (risk === "read" || name.startsWith("list_") || name.startsWith("get_") || name.startsWith("download_")) return "can_read";
-  return "can_update";
-}
-
-async function callAiTool(supabaseUrl: string, anonKey: string, bearer: string, toolName: string, params: JsonObject, confirmationId?: string): Promise<{ ok: boolean; result: JsonObject }> {
+async function callAiTool(supabaseUrl: string, anonKey: string, bearer: string, toolName: string, params: JsonObject): Promise<{ ok: boolean; result: JsonObject }> {
   try {
     const response = await fetch(supabaseUrl + "/functions/v1/ai-tools", {
       method: "POST",
       headers: { Authorization: bearer, apikey: anonKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ tool_name: toolName, params, ...(confirmationId ? { confirmation_id: confirmationId } : {}) })
+      body: JSON.stringify({ tool_name: toolName, params })
     });
     const parsed: unknown = await response.json();
     const result: JsonObject = isObject(parsed) ? parsed : { ok: false, error: "Réponse d'outil invalide." };
