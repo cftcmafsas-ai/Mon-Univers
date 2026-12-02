@@ -40,8 +40,13 @@ Deno.serve(async (req: Request) => {
   if (!/^[A-Za-z0-9_+\/=\-]{40,60}$/.test(proof)) return json(req, 400, { ok: false, error: "Preuve de secret invalide." });
 
   const { data: profile, error: profileError } = await admin.from("ai_assistant_profiles")
-    .select("secret_salt,secret_verifier,secret_configured").eq("owner_id", user.id).maybeSingle();
+    .select("secret_salt,secret_verifier,secret_configured,workspace_ai_access_granted_at,workspace_ai_access_revoked_at").eq("owner_id", user.id).maybeSingle();
   if (profileError || !profile) return json(req, 404, { ok: false, error: "Profil assistant introuvable." });
+  const grantedAt = profile.workspace_ai_access_granted_at ? new Date(profile.workspace_ai_access_granted_at).getTime() : 0;
+  const revokedAt = profile.workspace_ai_access_revoked_at ? new Date(profile.workspace_ai_access_revoked_at).getTime() : 0;
+  if (!grantedAt || revokedAt >= grantedAt) {
+    return json(req, 403, { ok: false, error: "L’accès de l’assistant à votre environnement n’a pas été autorisé. Donnez votre accord dans Mon Univers avant de déverrouiller." });
+  }
 
   if (action === "setup") {
     const salt = typeof body.salt === "string" ? body.salt : "";
