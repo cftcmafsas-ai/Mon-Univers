@@ -10,6 +10,7 @@ begin
     create table public.ai_jobs (
       id uuid primary key default gen_random_uuid(),
       owner_id uuid not null references auth.users(id) on delete cascade,
+      app_id uuid not null references public.managed_apps(id) on delete cascade,
       app_slug text not null,
       title text not null check (length(btrim(title)) between 1 and 120),
       prompt text not null check (length(btrim(prompt)) between 1 and 20000),
@@ -30,6 +31,7 @@ begin
       id uuid primary key default gen_random_uuid(),
       job_id uuid not null references public.ai_jobs(id) on delete cascade,
       owner_id uuid not null references auth.users(id) on delete cascade,
+      app_id uuid not null references public.managed_apps(id) on delete cascade,
       app_slug text not null,
       conversation_id uuid references public.ai_conversations(id) on delete set null,
       status text not null default 'queued'
@@ -75,9 +77,8 @@ begin
         and exists (
           select 1
           from public.app_access aa
-          join public.managed_apps ma on ma.id = aa.app_id
           where aa.user_id = (select auth.uid())
-            and ma.slug = app_slug
+            and aa.app_id = ai_jobs.app_id
         )
       )
       with check (
@@ -85,9 +86,8 @@ begin
         and exists (
           select 1
           from public.app_access aa
-          join public.managed_apps ma on ma.id = aa.app_id
           where aa.user_id = (select auth.uid())
-            and ma.slug = app_slug
+            and aa.app_id = ai_job_runs.app_id
         )
       );
   end if;
