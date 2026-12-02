@@ -288,6 +288,18 @@ if(action==="oauth-start"){
    await admin.from("mail_connections").update({encrypted_credentials:await encrypt(creds),access_token_expires_at:creds.expires_at?new Date(Number(creds.expires_at)).toISOString():null,updated_at:new Date().toISOString()}).eq("id",id).eq("owner_id",user.id);
    return json({sent:true,account_id:id},200,origin);
   }
+  if(action==="list-attachments"){
+   const messageId=String(body.message_id||"");
+   const limit=Math.min(Math.max(Number(body.limit)||100,1),200);
+   let query=admin.from("mail_attachments").select("id,message_id,file_name,mime_type,size_bytes,created_at").eq("owner_id",user.id).eq("is_inline",false).order("created_at",{ascending:false}).limit(limit);
+   if(messageId)query=query.eq("message_id",messageId);
+   const {data:attachments,error}=await query;if(error)throw error;
+   const ids=[...new Set((attachments||[]).map((a:any)=>a.message_id))];
+   const {data:messages,error:messageError}=ids.length?await admin.from("mail_messages").select("id,connection_id,subject,from_name,from_email,received_at").eq("owner_id",user.id).in("id",ids):{data:[],error:null};
+   if(messageError)throw messageError;
+   const byId=new Map((messages||[]).map((m:any)=>[m.id,m]));
+   return json({attachments:(attachments||[]).map((a:any)=>({...a,message:byId.get(a.message_id)||null}))},200,origin);
+  }
   if(action==="attachment-link"){
    const attachmentId=String(body.attachment_id||"");
    const {data:attachment,error}=await admin.from("mail_attachments").select("id,storage_bucket,storage_path,file_name").eq("id",attachmentId).eq("owner_id",user.id).maybeSingle();
