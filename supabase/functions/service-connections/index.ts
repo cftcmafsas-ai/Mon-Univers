@@ -30,6 +30,43 @@ async function decryptCredentials(value: unknown): Promise<any> {
   const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv},await encryptionKey(),cipher);
   return JSON.parse(new TextDecoder().decode(plain));
 }
+async function loadServiceCredentials(admin: any, connection: any): Promise<any> {
+  const credentials=await loadServiceCredentials(admin, connection);
+  const expiresAt=Number(credentials.expires_at||0);
+  if(!expiresAt||expiresAt>Date.now()+120000)return credentials;
+  const provider=String(connection.provider||"");
+  let tokenData:any;
+  if(provider==="google"||provider==="microsoft"){
+    const google=provider==="google";
+    const clientId=google?(env("SERVICE_GOOGLE_CLIENT_ID")||env("MAIL_GOOGLE_CLIENT_ID")):(env("SERVICE_MICROSOFT_CLIENT_ID")||env("MICROSOFT_CLIENT_ID")||env("MAIL_MICROSOFT_CLIENT_ID"));
+    const clientSecret=google?(env("SERVICE_GOOGLE_CLIENT_SECRET")||env("MAIL_GOOGLE_CLIENT_SECRET")):(env("SERVICE_MICROSOFT_CLIENT_SECRET")||env("MICROSOFT_CLIENT_SECRET")||env("MAIL_MICROSOFT_CLIENT_SECRET"));
+    if(!clientId||!clientSecret||!credentials.refresh_token)throw new Error("SERVICE_REAUTH_REQUIRED");
+    const body=new URLSearchParams({client_id:clientId,client_secret:clientSecret,grant_type:"refresh_token",refresh_token:String(credentials.refresh_token),...(google?{}:{scope:["openid","profile","email","offline_access","User.Read","Mail.Read","Mail.Send"].join(" ")})});
+    const response=await fetch(google?"https://oauth2.googleapis.com/token":"https://login.microsoftonline.com/common/oauth2/v2.0/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body});
+    tokenData=await response.json();if(!response.ok||!tokenData.access_token)throw new Error("SERVICE_TOKEN_REFRESH_FAILED");
+  }else if(provider==="tiktok"){
+    if(!credentials.refresh_token||!env("TIKTOK_CLIENT_KEY")||!env("TIKTOK_CLIENT_SECRET"))throw new Error("SERVICE_REAUTH_REQUIRED");
+    const body=new URLSearchParams({client_key:env("TIKTOK_CLIENT_KEY"),client_secret:env("TIKTOK_CLIENT_SECRET"),grant_type:"refresh_token",refresh_token:String(credentials.refresh_token)});
+    const response=await fetch("https://open.tiktokapis.com/v2/oauth/token/",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body});
+    tokenData=await response.json();tokenData=tokenData.data||tokenData;if(!response.ok||!tokenData.access_token)throw new Error("SERVICE_TOKEN_REFRESH_FAILED");
+  }else if(provider==="facebook"||provider==="instagram"){
+    if(!credentials.access_token||!env("META_CLIENT_ID")||!env("META_CLIENT_SECRET"))throw new Error("SERVICE_REAUTH_REQUIRED");
+    const url="https://graph.facebook.com/v27.0/oauth/access_token?"+new URLSearchParams({grant_type:"fb_exchange_token",client_id:env("META_CLIENT_ID"),client_secret:env("META_CLIENT_SECRET"),fb_exchange_token:String(credentials.access_token)});
+    const response=await fetch(url);tokenData=await response.json();if(!response.ok||!tokenData.access_token)throw new Error("SERVICE_TOKEN_REFRESH_FAILED");
+    const fields=provider==="instagram"?"id,name,category,access_token,instagram_business_account{id,username}":"id,name,category,access_token";
+    const pagesResponse=await fetch("https://graph.facebook.com/v27.0/me/accounts?fields="+encodeURIComponent(fields)+"&access_token="+encodeURIComponent(String(tokenData.access_token)));
+    const pages=await pagesResponse.json();if(!pagesResponse.ok)throw new Error("SERVICE_PAGE_REFRESH_FAILED");
+    credentials.provider_data={...(credentials.provider_data||{}),pages:(pages.data||[]).map((page:Record<string,unknown>)=>({id:String(page.id||""),name:String(page.name||""),category:String(page.category||""),access_token:String(page.access_token||""),instagram_business_account:page.instagram_business_account||null}))};
+  }else{
+    throw new Error("SERVICE_REAUTH_REQUIRED");
+  }
+  const expiry=Date.now()+Number(tokenData.expires_in||3600)*1000;
+  const updated={...credentials,access_token:String(tokenData.access_token),refresh_token:tokenData.refresh_token||credentials.refresh_token||null,token_type:tokenData.token_type||credentials.token_type||"Bearer",expires_at:expiry};
+  const metadata=(provider==="facebook"||provider==="instagram")?{pages:(updated.provider_data?.pages||[]).map((page:Record<string,unknown>)=>({id:page.id,name:page.name,category:page.category,instagram_business_account:page.instagram_business_account?{id:String((page.instagram_business_account as Record<string,unknown>).id||""),username:String((page.instagram_business_account as Record<string,unknown>).username||"")}:null}))}:connection.provider_metadata;
+  const {error}=await admin.from("service_connections").update({encrypted_credentials:await encrypt(updated),token_expires_at:new Date(expiry).toISOString(),provider_metadata:metadata,updated_at:new Date().toISOString()}).eq("id",connection.id).eq("owner_id",connection.owner_id);
+  if(error)throw error;
+  return updated;
+}
 async function completeOAuth(admin: any, body: Record<string, unknown>, origin: string, ownerId: string): Promise<Response> {
  const state=String(body.state||""),code=String(body.code||"");
  if(!state||!code)return response({error:"RETOUR_OAUTH_INCOMPLET"},400,origin);
@@ -123,7 +160,7 @@ Deno.serve(async(req:Request)=>{
     const id=String(body.connection_id||"");
     const {data:connection,error}=await admin.from("service_connections").select("id,provider,provider_metadata,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","facebook").eq("status","connected").maybeSingle();
     if(error||!connection)return response({error:"FACEBOOK_CONNECTION_NOT_FOUND"},404,origin);
-    const credentials=await decryptCredentials(connection.encrypted_credentials);
+    const credentials=await loadServiceCredentials(admin, connection);
     const pages=Array.isArray(credentials.provider_data?.pages)?credentials.provider_data.pages:[];
     return response({pages:pages.map((page:Record<string,unknown>)=>({id:String(page.id||""),name:String(page.name||""),category:String(page.category||"")}))},200,origin);
   }
@@ -132,7 +169,7 @@ Deno.serve(async(req:Request)=>{
     if(!id||!pageId||!message||message.length>63206)return response({error:"FACEBOOK_POST_INVALID"},400,origin);
     const {data:connection,error}=await admin.from("service_connections").select("id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","facebook").eq("status","connected").maybeSingle();
     if(error||!connection)return response({error:"FACEBOOK_CONNECTION_NOT_FOUND"},404,origin);
-    const credentials=await decryptCredentials(connection.encrypted_credentials);
+    const credentials=await loadServiceCredentials(admin, connection);
     const page=(Array.isArray(credentials.provider_data?.pages)?credentials.provider_data.pages:[]).find((item:Record<string,unknown>)=>String(item.id||"")===pageId);
     if(!page||!page.access_token)return response({error:"FACEBOOK_PAGE_NOT_AUTHORIZED"},403,origin);
     const published=await fetch("https://graph.facebook.com/v27.0/"+encodeURIComponent(pageId)+"/feed",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({message,access_token:String(page.access_token)})});
@@ -144,7 +181,7 @@ Deno.serve(async(req:Request)=>{
     const id=String(body.connection_id||"");
     const {data:connection,error}=await admin.from("service_connections").select("id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","instagram").eq("status","connected").maybeSingle();
     if(error||!connection)return response({error:"INSTAGRAM_CONNECTION_NOT_FOUND"},404,origin);
-    const credentials=await decryptCredentials(connection.encrypted_credentials);
+    const credentials=await loadServiceCredentials(admin, connection);
     const pages=Array.isArray(credentials.provider_data?.pages)?credentials.provider_data.pages:[];
     return response({accounts:pages.filter((page:Record<string,unknown>)=>!!page.instagram_business_account).map((page:Record<string,unknown>)=>({page_id:String(page.id||""),page_name:String(page.name||""),instagram_account_id:String((page.instagram_business_account as Record<string,unknown>).id||""),username:String((page.instagram_business_account as Record<string,unknown>).username||"")}))},200,origin);
   }
@@ -154,7 +191,7 @@ Deno.serve(async(req:Request)=>{
     if(!id||!accountId||!parsedUrl||parsedUrl.protocol!=="https:"||!caption||caption.length>2200)return response({error:"INSTAGRAM_POST_INVALID"},400,origin);
     const {data:connection,error}=await admin.from("service_connections").select("id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","instagram").eq("status","connected").maybeSingle();
     if(error||!connection)return response({error:"INSTAGRAM_CONNECTION_NOT_FOUND"},404,origin);
-    const credentials=await decryptCredentials(connection.encrypted_credentials);
+    const credentials=await loadServiceCredentials(admin, connection);
     const pages=Array.isArray(credentials.provider_data?.pages)?credentials.provider_data.pages:[];
     const page=pages.find((item:Record<string,unknown>)=>String((item.instagram_business_account as Record<string,unknown>|undefined)?.id||"")===accountId);
     if(!page||!page.access_token)return response({error:"INSTAGRAM_ACCOUNT_NOT_AUTHORIZED"},403,origin);
@@ -171,7 +208,7 @@ Deno.serve(async(req:Request)=>{
     const id=String(body.connection_id||""),limit=Math.min(Math.max(Number(body.limit)||20,1),20),cursor=String(body.cursor||"");
     const {data:connection,error}=await admin.from("service_connections").select("id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","tiktok").eq("status","connected").maybeSingle();
     if(error||!connection)return response({error:"TIKTOK_CONNECTION_NOT_FOUND"},404,origin);
-    const credentials=await decryptCredentials(connection.encrypted_credentials);
+    const credentials=await loadServiceCredentials(admin, connection);
     if(!credentials.access_token)return response({error:"TIKTOK_TOKEN_MISSING"},409,origin);
     const fields="id,title,video_description,create_time,share_url,embed_link,cover_image_url,duration,like_count,comment_count,share_count,view_count";
     const url="https://open.tiktokapis.com/v2/video/list/?fields="+encodeURIComponent(fields);
@@ -188,7 +225,7 @@ Deno.serve(async(req:Request)=>{
     const {data:connection,error}=await admin.from("service_connections").select("id,encrypted_credentials,status,scopes").eq("id",id).eq("owner_id",user.id).eq("provider","tiktok").eq("status","connected").maybeSingle();
     if(error||!connection)return response({error:"TIKTOK_CONNECTION_NOT_FOUND"},404,origin);
     if(!Array.isArray(connection.scopes)||!connection.scopes.includes("video.publish"))return response({error:"TIKTOK_PUBLISH_SCOPE_MISSING"},403,origin);
-    const credentials=await decryptCredentials(connection.encrypted_credentials);
+    const credentials=await loadServiceCredentials(admin, connection);
     if(!credentials.access_token)return response({error:"TIKTOK_TOKEN_MISSING"},409,origin);
     const api=await fetch("https://open.tiktokapis.com/v2/post/publish/video/init/",{method:"POST",headers:{Authorization:"Bearer "+String(credentials.access_token),"content-type":"application/json"},body:JSON.stringify({post_info:{title,privacy_level:privacy,disable_duet:false,disable_comment:false,disable_stitch:false},source_info:{source:"PULL_FROM_URL",video_url:videoUrl}})});
     const result=await api.json();
