@@ -8,7 +8,7 @@ Mon Univers est un véritable environnement numérique intelligent conçu pour c
 
 Bien plus qu'un simple espace de gestion, Mon Univers dispose d'un cerveau central intelligent capable de comprendre la démarche de l'utilisateur, de reconnaître ses données, d'anticiper ses besoins et d'automatiser ses opérations.
 
-Grâce à son intelligence centrale, il coordonne les fichiers, les appareils, les documents, les applications et les espaces de stockage des quatre applications.
+Grâce à son intelligence centrale, il coordonne les fichiers, les appareils, les documents, les applications et les espaces de stockage de tous les espaces fonctionnels.
 
 Ses fonctions comprennent notamment :
 - importation intelligente et classement automatique ;
@@ -26,21 +26,21 @@ Mon Univers est l'environnement numérique personnel et professionnel qui évolu
 
 ## Architecture obligatoire
 
-Mon Univers est l'unique infrastructure centrale de données et de fonctionnement. Les quatre applications sont des interfaces/vitrines connectées à cette infrastructure. Elles permettent de consulter, saisir, modifier et utiliser les contenus, mais ne possèdent aucun stockage, aucune base de données, aucun programme métier ni aucun système de sauvegarde indépendant.
+Mon Univers est l'unique infrastructure centrale de données et de fonctionnement. Les applications fonctionnelles sont des interfaces connectées à cette infrastructure ; les sites de présentation restent hors du registre applicatif. Elles permettent de consulter, saisir, modifier et utiliser les contenus, mais ne possèdent aucun stockage, aucune base de données, aucun programme métier ni aucun système de sauvegarde indépendant.
 
 | Interface | Domaine fonctionnel | Espace central exclusif |
 |---|---|---|
 | Mon Nuage | Vie personnelle et documents personnels | Mon Univers — espace `mon-nuage` |
 | Ma Gestion Web | Travail et activité professionnelle | Mon Univers — espace `ma-gestion-web` |
 | Ma Musique | Bibliothèque, titres, playlists et musique | Mon Univers — espace `ma-musique` |
-| Espace Créatif | Contenus et activités de l'espace créatif | Mon Univers — espace `espace-creatif` |
+| Espace Créatif | Contenus et activités de l'espace créatif | Mon Univers — espace `espace-creatif` |\n| NAVE Navigateur | Navigation, favoris, historique et préférences | Mon Univers — espace `nave-navigateur` et `preferences.nave` |\n| NAVE Messagerie | Comptes, messages, dossiers et pièces jointes | Mon Univers — espace `nave-messagerie` et service `mail-hub` |\n| Agenda | Rendez-vous, tâches, notes et rappels | Module Mon Univers — `preferences.agenda.events` |
 
 Les espaces restent séparés logiquement et par autorisations : une application ne doit jamais accéder aux données d'une autre. Cette séparation logique ne crée pas quatre infrastructures autonomes : tout réside dans le projet central Mon Univers.
 
 
 ## Paramètres centraux Mon Univers
 
-Les préférences générales de Mon Univers sont conservées dans `public.mon_univers_settings`, séparément des quatre espaces applicatifs. Une ligne par utilisateur contient un objet JSON `preferences` et un horodatage `updated_at`. La table est protégée par RLS : chaque utilisateur authentifié ne peut lire, créer, modifier ou supprimer que sa propre ligne. Le thème du centre de contrôle est le premier réglage raccordé à ce stockage ; les réglages détaillés du NAS, de NAVE et des applications restent à raccorder et ne doivent pas être présentés comme opérationnels avant leurs tests.
+Les préférences générales de Mon Univers sont conservées dans `public.mon_univers_settings`, séparément des espaces applicatifs. Une ligne par utilisateur contient un objet JSON `preferences` et un horodatage `updated_at`. La table est protégée par RLS : chaque utilisateur authentifié ne peut lire, créer, modifier ou supprimer que sa propre ligne. Le thème du centre de contrôle est le premier réglage raccordé à ce stockage ; les réglages détaillés du NAS, de NAVE et des applications restent à raccorder et ne doivent pas être présentés comme opérationnels avant leurs tests.
 
 Le transfert de session entre Mon Univers et les applications utilise un lien temporaire Supabase de type `magiclink`. La fonction `create-app-session` contrôle le jeton de l’utilisateur et son droit d’accès, puis génère le jeton temporaire ; chaque application le valide avec `verifyOtp` de type `magiclink`. Les interfaces utilisent `sessionStorage` afin que la session de l’application ne soit pas conservée comme une connexion persistante dans le stockage local du navigateur. Les ouvertures doivent être testées dans un navigateur réel après chaque évolution du flux.
 
@@ -52,14 +52,14 @@ Les sources des fonctions Edge déployées doivent être versionnées dans `supa
 
 1. Un seul projet Supabase central : `lsvfgknxxbhpsgptfxwt`.
 2. Tous les enregistrements, fichiers, programmes de gestion, paramètres, sauvegardes et autorisations sont centralisés dans Mon Univers.
-3. Les quatre applications ne doivent créer ni conserver de base de données, de stockage cloud, de sauvegarde, de compte ou de programme métier autonome.
+3. Aucune application fonctionnelle ne doit créer ni conserver de base de données, de stockage cloud, de sauvegarde, de compte ou de programme métier autonome.
 4. Toute lecture ou modification depuis une application passe par les services centraux Mon Univers et respecte son identifiant d'espace (`app_slug`).
 5. Les fichiers sont stockés dans les espaces privés centraux dédiés à chaque application. Aucun partage implicite entre espaces n'est permis.
 6. Le stockage navigateur (IndexedDB, Cache API, localStorage) ne doit jamais devenir une source persistante de fichiers, de données métier ou de sauvegardes. Un cache temporaire non autoritaire peut être utilisé uniquement si sa synchronisation centrale est garantie et documentée.
 7. L'authentification, les sessions, les permissions, les sauvegardes, l'indexation, la recherche universelle et les automatisations sont pilotés par Mon Univers.
 8. Ne jamais couper un ancien stockage ou une fonction locale avant d'avoir vérifié la migration, l'intégrité et l'accès aux données utiles.
 9. Ne jamais supprimer un projet, une table, un bucket ou un objet historique sans inventaire, vérification des dépendances et validation explicite.
-10. Toute évolution doit préserver le cloisonnement des quatre espaces et la capacité de consulter/travailler depuis Mon Univers comme depuis l'interface correspondante.
+10. Toute évolution doit préserver le cloisonnement de chaque espace et la capacité de consulter/travailler depuis Mon Univers comme depuis l'interface correspondante.
 
 ## Contrôle avant toute modification
 
@@ -80,7 +80,7 @@ Les sources sont gérées dans GitHub. La publication se fait par le déploiemen
 
 Cette directive prévaut sur toute ancienne consigne ambiguë.
 
-- Mon Univers est le seul système autorisé à conserver durablement les fichiers, données, programmes métier, paramètres, comptes et sauvegardes des quatre applications.
+- Mon Univers est le seul système autorisé à conserver durablement les fichiers, données, programmes métier, paramètres, comptes et sauvegardes des applications fonctionnelles.
 - Les quatre sites ne sont que des vitrines/interfaces : ils transmettent les lectures et écritures aux services centraux de Mon Univers. Ils ne créent aucun stockage autonome, aucune base séparée et aucune sauvegarde locale persistante.
 - Tout nouvel ajout ou toute modification doit être enregistré immédiatement dans l'espace central correspondant (mon-nuage, ma-gestion-web, ma-musique ou espace-creatif). L'interface ne doit annoncer un enregistrement réussi qu'après confirmation du service central.
 - Les données d'essai de l'ancien stockage Mon Nuage, dont les 68 objets physiques, sont à abandonner et supprimer via l'API Storage officielle. Elles ne doivent pas être réimportées ni conservées comme données de référence.
@@ -111,3 +111,14 @@ La messagerie est un service central de Mon Univers. Les interfaces Mon Univers,
 - Les URI de retour OAuth doivent être enregistrées exactement : `https://mon-univers.rodolphetorrestirado.com/messagerie.html`.
 
 La synchronisation inter-applications repose sur le registre central : les interfaces Ma Gestion Web et Mon Nuage affichent le nombre et l'état des comptes reliés au même utilisateur. L'authentification initiale auprès du fournisseur reste obligatoire : une adresse e-mail seule ne prouve pas la propriété de la boîte et ne peut pas autoriser l'accès.
+
+
+## NAVE, Agenda et registre extensible
+
+NAVE Navigateur et NAVE Messagerie sont des applications fonctionnelles intégrées à Mon Univers. Elles utilisent la session centrale et les services centraux ; elles ne créent pas de compte Supabase autonome. Le navigateur conserve ses favoris, son historique et ses préférences dans `mon_univers_settings.preferences.nave`. La messagerie utilise exclusivement `mail-hub` et les tables centrales `mail_*`.
+
+L'Agenda reste un module intégré directement à Mon Univers, sans domaine indépendant. Ses éléments sont conservés dans `mon_univers_settings.preferences.agenda.events`.
+
+Le registre `managed_apps` et les autorisations `app_access` sont la source de vérité pour toutes les applications fonctionnelles. Les services `app-records`, `app-preferences`, `app-storage` et `create-app-session` doivent se baser sur ce registre, jamais sur une liste figée des applications. La fonction `register-managed-app` prépare automatiquement l'entrée du registre, le droit administrateur du créateur et le bucket privé `<slug>-private`. Elle limite les destinations aux sous-domaines HTTPS officiels.
+
+GoPro et Guérisseur de l'Âme sont des sites de présentation et d'information : ils ne doivent pas être inscrits dans `managed_apps`, ne reçoivent pas de bucket privé central et ne sont pas traités comme des applications fonctionnelles.
