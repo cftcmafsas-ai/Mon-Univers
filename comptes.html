@@ -617,20 +617,26 @@ function prepareService(name,url=''){
 async function beginOfficialConnection(provider){
  if(!session?.access_token){message("Connectez-vous à Mon Univers pour démarrer la connexion.",true);return;}
  const centralProvider=({gmail:"google",outlook:"microsoft",hotmail:"microsoft"}[provider]||provider);
- const endpoint="service-connections";
- const payload={action:"start",provider:centralProvider,app_slug:"mon-univers"};
- const response=await fetch("https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/"+endpoint,{
-  method:"POST",
-  headers:{apikey:"sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM",Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
-  body:JSON.stringify(payload)
- });
- const result=await response.json();
- if(!response.ok||!result.authorization_url){
-  if(centralProvider==="yahoo"&&result.error==="FOURNISSEUR_NON_CONFIGURE")throw new Error("Yahoo nécessite les clés OAuth YAHOO_CLIENT_ID et YAHOO_CLIENT_SECRET ainsi que l’autorisation d’accès Mail accordée par Yahoo. Le parcours de connexion est prêt, mais ces accès développeur ne sont pas encore configurés.");
-  if(centralProvider==="whatsapp"&&result.error==="FOURNISSEUR_NON_CONFIGURE")throw new Error("La connexion WhatsApp Business nécessite la configuration de l’application Meta officielle de Mon Univers.");
-  throw new Error(result.error||"Connexion officielle indisponible.");
- }
- location.assign(result.authorization_url);
+ // La fenêtre est créée immédiatement depuis le clic utilisateur : Mon Univers reste ouvert.
+ const authWindow=window.open("about:blank","mon-univers-autorisation","popup=yes,width=560,height=760,resizable=yes,scrollbars=yes");
+ if(!authWindow){throw new Error("Autorisez les fenêtres contextuelles pour Mon Univers, puis relancez la connexion. Votre page Mon Univers restera ouverte.");}
+ authWindow.document.write("<!doctype html><html lang='fr'><meta charset='utf-8'><title>Autorisation sécurisée</title><body style='margin:0;background:#09152e;color:#eef8ff;font:16px system-ui;display:grid;place-items:center;min-height:100vh'><p>Préparation de l’autorisation officielle…</p></body></html>");
+ try{
+  const response=await fetch("https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections",{
+   method:"POST",
+   headers:{apikey:"sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM",Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
+   body:JSON.stringify({action:"start",provider:centralProvider,app_slug:"mon-univers"})
+  });
+  const result=await response.json();
+  if(!response.ok||!result.authorization_url){
+   authWindow.close();
+   if(centralProvider==="yahoo"&&result.error==="FOURNISSEUR_NON_CONFIGURE")throw new Error("Yahoo nécessite la configuration de ses clés OAuth et l’autorisation de ses accès Mail. Aucun site externe n’a été ouvert.");
+   if(centralProvider==="whatsapp"&&result.error==="FOURNISSEUR_NON_CONFIGURE")throw new Error("WhatsApp Business nécessite la configuration de l’application Meta officielle de Mon Univers.");
+   throw new Error(result.error||"Connexion officielle indisponible.");
+  }
+  authWindow.location.replace(result.authorization_url);
+  message("La fenêtre d’autorisation officielle est ouverte. Mon Univers reste disponible ici.");
+ }catch(error){if(!authWindow.closed)authWindow.close();throw error;}
 }
 function renderConnectionSearch(){
  const input=$("connection-search"),results=$("connection-search-results");
@@ -650,8 +656,6 @@ function renderConnectionSearch(){
    const subtitle=document.createElement("span");subtitle.textContent=provider?"Connexion officielle par autorisation":"Ouverture du service officiel";
    details.append(title,subtitle);
    const actions=document.createElement("div");actions.className="connection-result-actions";
-   const direct=document.createElement("a");direct.className="connection-action";direct.href=url;direct.target="_blank";direct.rel="noopener noreferrer";direct.textContent="Ouvrir le service officiel";
-   actions.append(direct);
    if(provider){
     const connect=document.createElement("button");connect.type="button";connect.className="connection-action";connect.textContent="Relier à Mon Univers";
     connect.addEventListener("click",async()=>{connect.disabled=true;connect.textContent="Préparation…";try{await beginOfficialConnection(provider);}catch(e){message(e.message||"Connexion impossible.",true);connect.disabled=false;connect.textContent="Réessayer";}});
@@ -663,12 +667,8 @@ function renderConnectionSearch(){
    const card=document.createElement("article");card.className="connection-result";
    const details=document.createElement("div");details.className="connection-result-details";
    const title=document.createElement("strong");title.textContent=query;
-   const subtitle=document.createElement("span");subtitle.textContent="Connexion directe au site officiel. La liaison automatique à Mon Univers demande une autorisation technique du fournisseur.";
-   details.append(title,subtitle);
-   const actions=document.createElement("div");actions.className="connection-result-actions";
-   const direct=all.find(([name])=>normalizeServiceName(name)===normalizeServiceName(query));const knownUrl=direct?.[1]||(/^[a-z0-9.-]+[.][a-z]{2,}$/i.test(query)?"https://"+query:"");
-   if(knownUrl){const open=document.createElement("a");open.className="connection-action";open.href=knownUrl;open.target="_blank";open.rel="noopener noreferrer";open.textContent="Ouvrir le site officiel";actions.append(open);}
-   card.append(details,actions);results.append(card);
+   const subtitle=document.createElement("span");subtitle.textContent="Cette plateforme ne dispose pas encore d’une connexion autorisée intégrée à Mon Univers. Aucun renvoi vers un site externe ne sera effectué.";
+   details.append(title,subtitle);card.append(details);results.append(card);
   }
  };
  input.addEventListener("input",draw);
@@ -691,23 +691,7 @@ async function loadCentralConnections(){
    const subtitle=document.createElement("span");subtitle.textContent=item.account_label||"Compte connecté";
    details.append(title,subtitle);card.append(details);
    const actions=document.createElement("div");actions.className="connection-result-actions";
-   if(item.provider==="facebook"){
-    const profile=document.createElement("a");profile.className="connection-action";profile.href="https://www.facebook.com/profile.php?id="+encodeURIComponent(item.provider_account_id);profile.target="_blank";profile.rel="noopener noreferrer";profile.textContent="Ouvrir mon Facebook";actions.append(profile);
-    for(const page of (item.provider_metadata?.pages||[])){
-     if(!page.id)continue;const link=document.createElement("a");link.className="connection-action secondary";link.href="https://www.facebook.com/"+encodeURIComponent(page.id);link.target="_blank";link.rel="noopener noreferrer";link.textContent="Ouvrir "+(page.name||"ma page");actions.append(link);
-    }
-   }else if(item.provider==="instagram"){
-    for(const page of (item.provider_metadata?.pages||[])){
-     const account=page.instagram_business_account;if(!account?.username)continue;
-     const link=document.createElement("a");link.className="connection-action";link.href="https://www.instagram.com/"+encodeURIComponent(account.username)+"/";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Ouvrir @"+account.username;actions.append(link);
-    }
-    if(!actions.childElementCount){const note=document.createElement("span");note.className="connection-empty";note.textContent="Aucun compte professionnel Instagram associé à une page Facebook n’a été détecté.";actions.append(note);}
-   }else if(item.provider==="google"||item.provider==="microsoft"){
-    const link=document.createElement("a");link.className="connection-action";link.href="messagerie.html";link.textContent="Ouvrir NAVE Messagerie";actions.append(link);
-   }else if(item.provider==="tiktok"){
-    const link=document.createElement("a");link.className="connection-action";link.href="https://www.tiktok.com/";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Ouvrir TikTok";actions.append(link);
-    const note=document.createElement("span");note.className="connection-empty";note.textContent="Consultation des vidéos disponible depuis l’assistant Mon Univers.";actions.append(note);
-   }
+   const note=document.createElement("span");note.className="connection-empty";note.textContent="Compte autorisé et relié à Mon Univers. Les fonctions disponibles sont accessibles depuis les outils intégrés, sans quitter cet espace.";actions.append(note);
    card.append(actions);target.append(card);
   }
  }catch(error){target.textContent=error.message||"Impossible de charger les connexions centrales.";}
