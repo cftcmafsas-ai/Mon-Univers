@@ -490,19 +490,19 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
   <h2 id="vault-title">Coffre-fort chiffré de vos connexions</h2>
   <p>Enregistrez les identifiants de vos comptes personnels et professionnels. Les informations sensibles sont chiffrées sur votre appareil avant leur enregistrement. Vous pouvez les modifier ou les supprimer à tout moment.</p>
   <div id="vault-setup" hidden>
-   <h3>Créer le mot de passe principal de votre coffre</h3>
-   <p>Ce secret personnel IA est votre protection privée avec votre assistant. Vous le créez avec lui et vous le saisissez pour déverrouiller votre espace. Il protège vos fichiers, vos comptes et vos données, même si votre session Mon Univers est déjà ouverte.</p>
+   <h3>Créer votre secret personnel IA</h3>
+   <p>Ce mot de passe est le deuxième mot de passe de votre compte. Il est différent de celui de connexion à Mon Univers. Créez-le ici une seule fois : il servira à déverrouiller votre coffre-fort et à autoriser votre assistant IA. Le mot de passe Mon Univers reste indépendant et n’est jamais transmis à l’assistant.</p>
    <div class="vault-grid">
-    <label class="vault-field">Mot de passe principal<input id="vault-new-password" type="password" minlength="14" autocomplete="new-password" placeholder="14 caractères minimum"></label>
-    <label class="vault-field">Confirmer le mot de passe<input id="vault-confirm-password" type="password" minlength="14" autocomplete="new-password" placeholder="Confirmez le mot de passe"></label>
+    <label class="vault-field">Secret personnel IA<input id="vault-new-password" type="password" minlength="14" autocomplete="new-password" placeholder="14 caractères minimum"></label>
+    <label class="vault-field">Confirmer le secret personnel IA<input id="vault-confirm-password" type="password" minlength="14" autocomplete="new-password" placeholder="Confirmez le mot de passe"></label>
    </div>
    <div class="vault-actions"><button class="vault-btn secondary" id="vault-generate" type="button">Proposer un mot de passe robuste</button><button class="vault-btn" id="vault-create" type="button">Créer mon coffre-fort</button></div>
    <div class="vault-security">Votre secret personnel IA n'est jamais transmis en clair au modèle d'intelligence artificielle ni enregistré en clair sur le serveur. Il déverrouille localement la clé qui chiffre vos données. Si vous le perdez, les données chiffrées ne pourront pas être récupérées.</div>
   </div>
   <div id="vault-unlock" hidden>
-   <h3>Déverrouiller votre coffre-fort</h3>
-   <p>Saisissez votre secret personnel IA pour ouvrir votre espace privé et autoriser votre assistant.</p>
-   <div class="vault-grid"><label class="vault-field">Mot de passe principal<input id="vault-unlock-password" type="password" autocomplete="current-password"></label></div>
+   <h3>Déverrouiller votre espace avec le secret personnel IA</h3>
+   <p>Saisissez le deuxième mot de passe que vous avez créé ici. N’utilisez pas le mot de passe de connexion à Mon Univers.</p>
+   <div class="vault-grid"><label class="vault-field">Secret personnel IA<input id="vault-unlock-password" type="password" autocomplete="current-password"></label></div>
    <div class="vault-actions"><button class="vault-btn" id="vault-unlock-button" type="button">Déverrouiller</button></div>
   </div>
   <div id="vault-content" hidden>
