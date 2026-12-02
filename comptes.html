@@ -666,8 +666,8 @@ function renderConnectionSearch(){
    const key=normalizeServiceName(name),provider=supported[key]||null;
    const card=document.createElement("article");card.className="connection-result";
    const details=document.createElement("div");details.className="connection-result-details";
-   const title=document.createElement("strong");title.textContent=name;
-   const subtitle=document.createElement("span");subtitle.textContent=provider?(key==="messenger"?"Connexion officielle Meta pour Facebook et Messenger":"Connexion officielle par autorisation"):"Ce service ne sera pas ouvert sur son site public : sa connexion intégrée doit d’abord être configurée dans Mon Univers.";
+   const title=document.createElement("strong");title.textContent=key==="whatsapp"?"WhatsApp Business":name;
+   const subtitle=document.createElement("span");subtitle.textContent=provider?(key==="messenger"?"Connexion officielle Meta pour Facebook et Messenger":key==="whatsapp"?"Connexion Meta réservée à WhatsApp Business ; WhatsApp personnel ne propose pas cette autorisation API":"Connexion officielle par autorisation"):"Ce service ne sera pas ouvert sur son site public : sa connexion intégrée doit d’abord être configurée dans Mon Univers.";
    details.append(title,subtitle);
    const actions=document.createElement("div");actions.className="connection-result-actions";
    if(provider){
