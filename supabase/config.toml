@@ -10,3 +10,6 @@ verify_jwt = false
 verify_jwt = false
 
 # Configuration centralisée versionnée avec le code source.
+
+[functions.service-connections]
+verify_jwt = true
