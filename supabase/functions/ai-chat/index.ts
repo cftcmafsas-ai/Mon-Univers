@@ -313,6 +313,19 @@ async function callAiTool(supabaseUrl: string, anonKey: string, bearer: string, 
   }
 }
 
+
+async function verifyAiTrustToken(userId: string, token: string): Promise<boolean> {
+  if (!/^[A-Za-z0-9_+\/=\-]{40,60}$/.test(token)) return false;
+  const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) return false;
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
+  const hash = Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
+  const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await admin.from("ai_trust_sessions").select("id")
+    .eq("owner_id", userId).eq("token_hash", hash).gt("expires_at", new Date().toISOString()).maybeSingle();
+  return !error && !!data;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     if (!isAllowedOrigin(req)) return reply(req, 403, { ok: false, error: "Origine refusée." });
@@ -338,6 +351,10 @@ Deno.serve(async (req: Request) => {
     return reply(req, auth.response.status, { ok: false, error });
   }
   const { user, userClient } = auth.context;
+  const trustToken = typeof body.ai_trust_token === "string" ? body.ai_trust_token : "";
+  if (!await verifyAiTrustToken(user.id, trustToken)) {
+    return reply(req, 403, { ok: false, error: "Déverrouillez votre coffre-fort avec votre secret personnel IA avant d'utiliser l'assistant." });
+  }
   let accessibleApps: AccessibleApp[];
   if ("accessibleApps" in auth.context) {
     accessibleApps = auth.context.accessibleApps;
