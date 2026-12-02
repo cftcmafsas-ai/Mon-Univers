@@ -913,11 +913,13 @@ loadCentralTheme(session);
 supabase.auth.onAuthStateChange((_event,currentSession)=>{updateAccountState(currentSession);loadCentralTheme(currentSession);});
 backdrop.hidden=true;document.body.style.overflow='';if(new URLSearchParams(location.search).get('connexion')==='1'){history.replaceState(null,'',location.pathname);openAuth('login');}
 document.addEventListener('click',event=>{
- const link=event.target.closest('a.launch-link[href*="mon-nuage"],a.launch-link[href*="ma-gestion-web"],a.launch-link[href*="mon-espace-musique"],a.launch-link[href*="espace-creatif"]');
+ const link=event.target.closest('a.launch-link[href*="mon-nuage"],a.launch-link[href*="ma-gestion-web"],a.launch-link[href*="mon-espace-musique"],a.launch-link[href*="espace-creatif"],a.shortcut-bubble[href*="applications.html?open="]');
  if(!link)return;
  event.preventDefault();
- const app=link.href.includes('mon-nuage')?'mon-nuage':link.href.includes('ma-gestion-web')?'ma-gestion-web':link.href.includes('mon-espace-musique')?'ma-musique':'espace-creatif';
- location.href='applications.html?open='+encodeURIComponent(app);
+ const requested=new URL(link.href,location.href);
+ const app=requested.searchParams.get('open')||(link.href.includes('mon-nuage')?'mon-nuage':link.href.includes('ma-gestion-web')?'ma-gestion-web':link.href.includes('mon-espace-musique')?'ma-musique':'espace-creatif');
+ const launch=window.open('applications.html?open='+encodeURIComponent(app),'_blank');
+ if(!launch){const notice=document.getElementById('bubble-editor-status');if(notice)notice.textContent='Autorisez les nouvelles fenêtres pour ouvrir cette application.';}
 });
 </script>
 
