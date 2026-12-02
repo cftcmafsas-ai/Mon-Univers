@@ -1,11 +1,16 @@
 {
-  "version": "1.0",
+  "version": "2.0",
+  "endpoint": "/functions/v1/ai-tools",
+  "request_format": {
+    "tool_name": "string",
+    "params": "object contenant les paramètres de l'outil, dont app_slug"
+  },
   "tools": [
     {
       "name": "list_records",
       "description": "Liste les enregistrements d'une application, éventuellement filtrés par module.",
-      "endpoint": "/functions/v1/app-records",
-      "action": "list",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "list_records",
       "params": {
         "app_slug": "string",
         "module_key": "string?",
@@ -19,8 +24,8 @@
     {
       "name": "get_record",
       "description": "Récupère un enregistrement précis d'une application.",
-      "endpoint": "/functions/v1/app-records",
-      "action": "get",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "get_record",
       "params": {
         "app_slug": "string",
         "module_key": "string",
@@ -32,8 +37,8 @@
     {
       "name": "create_record",
       "description": "Crée un enregistrement dans une application.",
-      "endpoint": "/functions/v1/app-records",
-      "action": "create",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "create_record",
       "params": {
         "app_slug": "string",
         "module_key": "string",
@@ -46,8 +51,8 @@
     {
       "name": "update_record",
       "description": "Modifie le contenu d'un enregistrement existant.",
-      "endpoint": "/functions/v1/app-records",
-      "action": "update",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "update_record",
       "params": {
         "app_slug": "string",
         "module_key": "string",
@@ -60,8 +65,8 @@
     {
       "name": "delete_record",
       "description": "Supprime un enregistrement existant.",
-      "endpoint": "/functions/v1/app-records",
-      "action": "delete",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "delete_record",
       "params": {
         "app_slug": "string",
         "module_key": "string",
@@ -71,46 +76,10 @@
       "risk": "delete"
     },
     {
-      "name": "list_preferences",
-      "description": "Liste les préférences enregistrées pour une application.",
-      "endpoint": "/functions/v1/app-preferences",
-      "action": "list",
-      "params": {
-        "app_slug": "string"
-      },
-      "permission": "viewer+",
-      "risk": "read"
-    },
-    {
-      "name": "get_preference",
-      "description": "Récupère une préférence par sa clé.",
-      "endpoint": "/functions/v1/app-preferences",
-      "action": "get",
-      "params": {
-        "app_slug": "string",
-        "preference_key": "string"
-      },
-      "permission": "viewer+",
-      "risk": "read"
-    },
-    {
-      "name": "set_preference",
-      "description": "Crée ou remplace la valeur d'une préférence.",
-      "endpoint": "/functions/v1/app-preferences",
-      "action": "set",
-      "params": {
-        "app_slug": "string",
-        "preference_key": "string",
-        "value": "any JSON value"
-      },
-      "permission": "user+",
-      "risk": "write"
-    },
-    {
       "name": "list_files",
-      "description": "Liste les fichiers du dossier de l'utilisateur dans le bucket associé à l'application.",
-      "endpoint": "/functions/v1/app-storage",
-      "action": "list",
+      "description": "Liste les fichiers du dossier de l'utilisateur.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "list_files",
       "params": {
         "app_slug": "string",
         "folder": "string?",
@@ -122,9 +91,9 @@
     },
     {
       "name": "upload_file",
-      "description": "Envoie un fichier encodé en base64 dans le bucket privé de l'application et retourne une URL signée valable une heure.",
-      "endpoint": "/functions/v1/app-storage",
-      "action": "upload",
+      "description": "Envoie un fichier dans le bucket privé associé à l'application.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "upload_file",
       "params": {
         "app_slug": "string",
         "folder": "string?",
@@ -137,9 +106,9 @@
     },
     {
       "name": "download_file",
-      "description": "Génère une URL signée temporaire valable une heure pour télécharger un fichier de l'espace de l'utilisateur.",
-      "endpoint": "/functions/v1/app-storage",
-      "action": "download",
+      "description": "Génère une URL signée temporaire pour télécharger un fichier.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "download_file",
       "params": {
         "app_slug": "string",
         "file_path": "string"
@@ -150,14 +119,50 @@
     {
       "name": "delete_file",
       "description": "Supprime un fichier de l'espace de l'utilisateur.",
-      "endpoint": "/functions/v1/app-storage",
-      "action": "delete",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "delete_file",
       "params": {
         "app_slug": "string",
         "file_path": "string"
       },
       "permission": "admin",
       "risk": "delete"
+    },
+    {
+      "name": "get_preference",
+      "description": "Récupère une préférence par sa clé.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "get_preference",
+      "params": {
+        "app_slug": "string",
+        "preference_key": "string"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "set_preference",
+      "description": "Crée ou remplace la valeur d'une préférence.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "set_preference",
+      "params": {
+        "app_slug": "string",
+        "preference_key": "string",
+        "value": "any JSON value"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "list_preferences",
+      "description": "Liste les préférences d'une application.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "list_preferences",
+      "params": {
+        "app_slug": "string"
+      },
+      "permission": "viewer+",
+      "risk": "read"
     }
   ],
   "access_levels": {
@@ -172,6 +177,8 @@
     "espace-creatif": "espace-creatif-private",
     "nave-messagerie": "mon-univers-mail-private"
   },
-  "authentication": "Toutes les requêtes nécessitent Authorization: Bearer <JWT Supabase valide> et un corps JSON avec action et app_slug. Les opérations de fichiers sont limitées au préfixe du dossier de l'utilisateur authentifié.",
-  "signed_urls": "Les URL retournées par upload et download sont signées et expirent après 3600 secondes."
+  "authentication": "Chaque appel exige Authorization: Bearer <JWT Supabase valide>. Le routeur vérifie l'utilisateur et son accès app_access pour params.app_slug avant de transmettre le JWT à la fonction interne correspondante.",
+  "logging": "Chaque appel authentifié est inscrit dans public.ai_tool_logs avec owner_id, tool_name, params, result_status, duration_ms et created_at. Les journaux ne sont accessibles qu'au serveur via service_role.",
+  "response_format": "{ ok: boolean, tool_name: string, data?: any, error?: string, timestamp: string }",
+  "signed_urls": "Les URL retournées par upload_file et download_file sont signées et expirent après 3600 secondes."
 }

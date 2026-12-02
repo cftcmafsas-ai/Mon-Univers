@@ -1,0 +1,220 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { authorizeRequest } from "../_shared/auth.ts";
+import { corsHeaders, isAllowedOrigin } from "../_shared/cors.ts";
+
+type JsonObject = Record<string, unknown>;
+
+type ToolRoute = {
+  functionName: "app-records" | "app-storage" | "app-preferences";
+  action: string;
+};
+
+const TOOL_ROUTES: Record<string, ToolRoute> = {
+  list_records: { functionName: "app-records", action: "list" },
+  get_record: { functionName: "app-records", action: "get" },
+  create_record: { functionName: "app-records", action: "create" },
+  update_record: { functionName: "app-records", action: "update" },
+  delete_record: { functionName: "app-records", action: "delete" },
+  list_files: { functionName: "app-storage", action: "list" },
+  upload_file: { functionName: "app-storage", action: "upload" },
+  download_file: { functionName: "app-storage", action: "download" },
+  delete_file: { functionName: "app-storage", action: "delete" },
+  get_preference: { functionName: "app-preferences", action: "get" },
+  set_preference: { functionName: "app-preferences", action: "set" },
+  list_preferences: { functionName: "app-preferences", action: "list" },
+};
+
+function isObject(value: unknown): value is JsonObject {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function requiredString(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function response(
+  req: Request,
+  status: number,
+  body: { ok: boolean; tool_name: string; data?: unknown; error?: string; timestamp: string },
+): Response {
+  return new Response(JSON.stringify(body), { status, headers: corsHeaders(req) });
+}
+
+function errorMessage(value: unknown, fallback: string): string {
+  if (isObject(value) && typeof value.error === "string") return value.error;
+  return fallback;
+}
+
+Deno.serve(async (req: Request) => {
+  const startedAt = performance.now();
+  let toolName = "unknown";
+
+  if (req.method === "OPTIONS") {
+    if (!isAllowedOrigin(req)) {
+      return response(req, 403, {
+        ok: false, tool_name: toolName, error: "Origine refusée.", timestamp: new Date().toISOString(),
+      });
+    }
+    return new Response("ok", { status: 200, headers: corsHeaders(req) });
+  }
+
+  if (!isAllowedOrigin(req)) {
+    return response(req, 403, {
+      ok: false, tool_name: toolName, error: "Origine refusée.", timestamp: new Date().toISOString(),
+    });
+  }
+
+  if (req.method !== "POST") {
+    return response(req, 405, {
+      ok: false, tool_name: toolName, error: "Méthode non autorisée.", timestamp: new Date().toISOString(),
+    });
+  }
+
+  let body: JsonObject;
+  try {
+    const parsed: unknown = await req.json();
+    if (!isObject(parsed)) throw new Error("invalid_json");
+    body = parsed;
+  } catch {
+    return response(req, 400, {
+      ok: false, tool_name: toolName, error: "Corps JSON invalide.", timestamp: new Date().toISOString(),
+    });
+  }
+
+  toolName = requiredString(body.tool_name) ? body.tool_name : "unknown";
+  const params = body.params;
+  if (!isObject(params)) {
+    return response(req, 400, {
+      ok: false, tool_name: toolName, error: "params doit être un objet JSON.", timestamp: new Date().toISOString(),
+    });
+  }
+
+  const appSlug = params.app_slug;
+  if (!requiredString(appSlug)) {
+    return response(req, 400, {
+      ok: false, tool_name: toolName, error: "params.app_slug est obligatoire.", timestamp: new Date().toISOString(),
+    });
+  }
+
+  // Authentification et contrôle app_access avant tout appel ou journalisation.
+  const authorization = await authorizeRequest(req, appSlug);
+  if (!authorization.ok) {
+    let authError = "Authentification ou autorisation refusée.";
+    try {
+      authError = errorMessage(await authorization.response.clone().json(), authError);
+    } catch { /* conserve le message générique */ }
+    return response(req, authorization.response.status, {
+      ok: false, tool_name: toolName, error: authError, timestamp: new Date().toISOString(),
+    });
+  }
+
+  const { user } = authorization.context;
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const authorizationHeader = req.headers.get("Authorization") ?? "";
+
+  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
+    return response(req, 500, {
+      ok: false, tool_name: toolName, error: "Configuration serveur indisponible.", timestamp: new Date().toISOString(),
+    });
+  }
+
+  const serviceClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  // Crée d'abord une trace : aucun outil n'est exécuté si l'audit ne peut pas être initialisé.
+  const { data: logRow, error: logInsertError } = await serviceClient
+    .from("ai_tool_logs")
+    .insert({
+      owner_id: user.id,
+      tool_name: toolName,
+      params,
+      result_status: "error",
+      duration_ms: 0,
+    })
+    .select("id")
+    .single();
+
+  if (logInsertError || !logRow) {
+    console.error("ai-tools: création du journal impossible:", logInsertError);
+    return response(req, 500, {
+      ok: false, tool_name: toolName, error: "Journalisation indisponible : l'outil n'a pas été exécuté.",
+      timestamp: new Date().toISOString(),
+    });
+  }
+
+  const route = TOOL_ROUTES[toolName];
+  if (!route) {
+    const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
+    await serviceClient.from("ai_tool_logs")
+      .update({ result_status: "error", duration_ms: durationMs })
+      .eq("id", logRow.id).eq("owner_id", user.id);
+
+    return response(req, 400, {
+      ok: false, tool_name: toolName, error: "Outil inconnu ou non autorisé dans le manifeste.",
+      timestamp: new Date().toISOString(),
+    });
+  }
+
+  try {
+    const childResponse = await fetch(
+      `${supabaseUrl}/functions/v1/${route.functionName}`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: authorizationHeader,
+          apikey: anonKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ...params, action: route.action }),
+      },
+    );
+
+    let childBody: unknown;
+    try {
+      childBody = await childResponse.json();
+    } catch {
+      childBody = null;
+    }
+
+    const childOk = childResponse.ok && !(isObject(childBody) && childBody.ok === false);
+    const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
+    const { error: logUpdateError } = await serviceClient.from("ai_tool_logs")
+      .update({ result_status: childOk ? "success" : "error", duration_ms: durationMs })
+      .eq("id", logRow.id).eq("owner_id", user.id);
+
+    if (logUpdateError) {
+      // La trace initiale reste présente avec result_status=error si sa mise à jour échoue.
+      console.error("ai-tools: mise à jour du journal impossible:", logUpdateError);
+    }
+
+    if (childOk) {
+      const data = isObject(childBody) && Object.prototype.hasOwnProperty.call(childBody, "data")
+        ? childBody.data
+        : childBody;
+      return response(req, childResponse.status, {
+        ok: true, tool_name: toolName, data, timestamp: new Date().toISOString(),
+      });
+    }
+
+    return response(req, childResponse.status, {
+      ok: false,
+      tool_name: toolName,
+      error: errorMessage(childBody, "L'outil appelé a renvoyé une erreur."),
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
+    const { error: logUpdateError } = await serviceClient.from("ai_tool_logs")
+      .update({ result_status: "error", duration_ms: durationMs })
+      .eq("id", logRow.id).eq("owner_id", user.id);
+    if (logUpdateError) console.error("ai-tools: journalisation de l'erreur impossible:", logUpdateError);
+    console.error("ai-tools:", error);
+    return response(req, 502, {
+      ok: false, tool_name: toolName, error: "Impossible de joindre l'outil demandé.",
+      timestamp: new Date().toISOString(),
+    });
+  }
+});
