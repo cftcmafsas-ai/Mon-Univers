@@ -7,7 +7,12 @@ on:
     paths:
       - "supabase/functions/**"
       - "supabase/config.toml"
+      - ".github/workflows/deploy-supabase-functions.yml"
   workflow_dispatch:
+
+concurrency:
+  group: supabase-functions-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   deploy:
@@ -38,6 +43,18 @@ jobs:
 
       - name: Deploy app-storage
         run: supabase functions deploy app-storage --project-ref "$SUPABASE_PROJECT_ID" --yes
+
+      - name: Deploy storage-sync-manifest
+        run: supabase functions deploy storage-sync-manifest --project-ref "$SUPABASE_PROJECT_ID" --yes
+
+      - name: Deploy ai-trust
+        run: supabase functions deploy ai-trust --project-ref "$SUPABASE_PROJECT_ID" --yes
+
+      - name: Deploy mail-hub
+        run: supabase functions deploy mail-hub --project-ref "$SUPABASE_PROJECT_ID" --yes
+
+      - name: Deploy service-connections
+        run: supabase functions deploy service-connections --project-ref "$SUPABASE_PROJECT_ID" --yes
 
       - name: Deploy ai-tools
         run: supabase functions deploy ai-tools --project-ref "$SUPABASE_PROJECT_ID" --yes
