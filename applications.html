@@ -423,16 +423,19 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 #mu-app-viewer .viewer-status{color:#b9d8f6;font-size:12px;padding:0 4px 10px}
 @media(max-width:600px){#mu-app-viewer{padding:5px}#mu-app-viewer .viewer-head{padding:6px 3px 9px}#mu-app-viewer .viewer-head button{padding:9px 10px}}
 </style><style>.page-actions{display:flex;gap:8px;flex-wrap:wrap}.page-actions a{display:inline-flex;padding:9px 13px;border:1px solid rgba(112,164,255,.3);border-radius:999px;color:#cceeff;text-decoration:none;background:#10203c;font-size:13px;font-weight:700}</style></head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Mes applications</h1></div></div><nav class="page-actions"><a href="index.html">← Mon Univers</a><a href="assistant.html">✦ Intelligence artificielle</a><a href="settings.html">⚙ Paramètres</a></nav></header><p class="page-intro">Retrouvez tous vos espaces dans un seul environnement. Chaque application s’ouvre ici, dans Mon Univers, et les accès sont pilotés par votre compte central.</p><section id="applications">
-  <div class="section-head"><div><h2>Mes applications</h2><p>Vos cinq accès principaux et les autres applications réellement connectées à Mon Univers.</p></div></div>
+  <div class="section-head"><div><h2>Applications principales</h2><p>Les six espaces essentiels de votre environnement Mon Univers.</p></div></div>
   <div class="apps" id="mu-core-apps">
-    <a class="app app-link launch-link" href="https://mon-nuage.rodolphetorrestirado.com/home.html" data-central-app="mon-nuage"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Votre espace personnel, vos fichiers et vos documents.</p><div class="status"><i class="dot"></i>Ouvrir Mon Nuage</div></a>
-    <a class="app app-link launch-link" href="https://ma-gestion-web.rodolphetorrestirado.com/login.html" data-central-app="ma-gestion-web"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre espace de gestion professionnelle.</p><div class="status"><i class="dot"></i>Ouvrir Ma Gestion Web</div></a>
-    <a class="app app-link launch-link" href="navigateur.html?v=nave-electric-violet-20261130e" data-nave-launch><div class="app-icon">◉</div><h3>NAVE Navigation</h3><p>Votre navigateur intégré à la session centrale.</p><div class="status"><i class="dot"></i>Ouvrir NAVE Navigation</div></a>
-    <a class="app app-link launch-link" href="messagerie.html"><div class="app-icon">✉</div><h3>NAVE Messagerie</h3><p>Vos comptes et messages réunis dans la messagerie centrale.</p><div class="status"><i class="dot"></i>Ouvrir NAVE Messagerie</div></a>
-    <a class="app app-link launch-link" href="agenda.html"><div class="app-icon">☾</div><h3>Agenda</h3><p>Votre agenda personnel intégré à Mon Univers.</p><div class="status"><i class="dot"></i>Ouvrir Agenda</div></a>
+    <a class="app app-link launch-link" href="https://mon-nuage.rodolphetorrestirado.com/home.html" data-central-app="mon-nuage"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Votre espace personnel, vos fichiers et vos documents.</p><div class="status"><i class="dot"></i>Ouvrir dans Mon Univers</div></a>
+    <a class="app app-link launch-link" href="https://ma-gestion-web.rodolphetorrestirado.com/login.html" data-central-app="ma-gestion-web"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre espace de gestion professionnelle.</p><div class="status"><i class="dot"></i>Ouvrir dans Mon Univers</div></a>
+    <a class="app app-link launch-link" href="navigateur.html?v=nave-electric-violet-20261130e" data-nave-launch><div class="app-icon">◉</div><h3>NAVE Navigation</h3><p>Votre navigateur intégré à la session centrale.</p><div class="status"><i class="dot"></i>Ouvrir dans Mon Univers</div></a>
+    <a class="app app-link launch-link" href="messagerie.html"><div class="app-icon">✉</div><h3>NAVE Messagerie</h3><p>Vos comptes et messages réunis dans la messagerie centrale.</p><div class="status"><i class="dot"></i>Ouvrir dans Mon Univers</div></a>
+    <a class="app app-link launch-link" href="https://espace-creatif.rodolphetorrestirado.com/" data-central-app="espace-creatif"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre atelier de création et vos projets.</p><div class="status"><i class="dot"></i>Ouvrir dans Mon Univers</div></a>
+    <a class="app app-link launch-link" href="https://mon-espace-musique.rodolphetorrestirado.com/" data-central-app="ma-musique"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace musical et vos bibliothèques.</p><div class="status"><i class="dot"></i>Ouvrir dans Mon Univers</div></a>
    </div>
-   <div class="section-head" id="mu-other-apps-heading" style="margin-top:24px"><div><h2>Autres applications connectées</h2><p>Seules les applications enregistrées et autorisées dans Mon Univers apparaissent ici.</p></div></div>
-   <div class="apps" id="mu-connected-app-list"><p class="connection-empty">Chargement des applications connectées…</p></div>
+   <div class="section-head" id="mu-other-apps-heading" style="margin-top:24px"><div><h2>Applications complémentaires</h2><p>Les autres applications enregistrées et autorisées apparaissent automatiquement dans votre environnement.</p></div></div>
+   <div class="apps" id="mu-connected-app-list"><p class="connection-empty">Chargement des applications complémentaires…</p></div>
+   <div class="section-head" id="mu-connected-services-heading" style="margin-top:24px"><div><h2>Services connectés</h2><p>Facebook, Instagram, Google, Microsoft et les autres services autorisés restent gérés depuis Mon Univers.</p></div></div>
+   <div class="apps" id="mu-connected-service-list"><p class="connection-empty">Chargement des services connectés…</p></div>
 </section>
 
 </main>
@@ -493,7 +496,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     if(!ids.length){target.textContent='Aucune autre application n’est encore autorisée.';return;}
     const {data:registeredApps,error:appsError}=await client.from('managed_apps').select('id,slug,name,base_url').in('id',ids).order('name');
     if(appsError)throw appsError;
-    const excluded=new Set(['mon-nuage','ma-gestion-web','nave-navigateur','nave-messagerie','mon-univers-agenda','go-pro','guerisseur-de-lame']);
+    const excluded=new Set(['mon-nuage','ma-gestion-web','nave-navigateur','nave-messagerie','espace-creatif','ma-musique','mon-univers-agenda']);
     const items=(registeredApps||[]).filter(item=>item.slug&&!excluded.has(item.slug)&&item.base_url);
     target.replaceChildren();
     if(!items.length){target.textContent='Aucune autre application fonctionnelle connectée pour le moment.';return;}
@@ -508,8 +511,36 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     });
    }catch(error){target.textContent='Chargement des applications connectées impossible : '+(error.message||'erreur inconnue');}
   }
-   document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();openApp(link)}));
+ async function loadConnectedServices(){
+  const target=document.getElementById('mu-connected-service-list');
+  try{
+   const {data:sessionData,error:sessionError}=await client.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(!sessionData.session){target.textContent='Connectez-vous à Mon Univers pour afficher les services connectés.';return;}
+   const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+sessionData.session.access_token},
+    body:JSON.stringify({action:'list'})
+   });
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(result.error||'Lecture des services connectés impossible.');
+   const connections=(result.connections||[]).filter(item=>item.status==='connected');
+   target.replaceChildren();
+   if(!connections.length){target.textContent='Aucun service externe connecté pour le moment.';return;}
+   const labels={facebook:'Facebook',instagram:'Instagram',google:'Google / Gmail',microsoft:'Microsoft / Outlook',tiktok:'TikTok',whatsapp:'WhatsApp Business',yahoo:'Yahoo Mail'};
+   connections.forEach(item=>{
+    const card=document.createElement('article');card.className='app';
+    const icon=document.createElement('div');icon.className='app-icon';icon.textContent=({facebook:'f',instagram:'◎',google:'G',microsoft:'▦',tiktok:'♪',whatsapp:'◉',yahoo:'Y'}[item.provider]||'↔');
+    const heading=document.createElement('h3');heading.textContent=labels[item.provider]||item.provider;
+    const description=document.createElement('p');description.textContent=item.account_label||'Compte autorisé';
+    const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Connecté et géré dans Mon Univers';
+    card.append(icon,heading,description,statusLine);target.append(card);
+   });
+  }catch(error){target.textContent='Chargement des services connectés impossible : '+(error.message||'erreur inconnue');}
+ }
+ document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();openApp(link)}));
  loadConnectedApps();
+ loadConnectedServices();
 })();
 </script><script src="/ai-panel.js"></script>
 </body></html>
