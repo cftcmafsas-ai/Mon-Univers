@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test des fonctions Mon Univers</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+    body{margin:0;padding:24px;background:linear-gradient(145deg,#10152e,#21143b 60%,#102b46);color:#f5f4ff;min-height:100vh;box-sizing:border-box}
+    main{max-width:680px;margin:0 auto}
+    h1{font-size:1.55rem;margin:0 0 8px}
+    p{color:#c9c8df;line-height:1.5}
+    .panel{background:#ffffff12;border:1px solid #ffffff2b;border-radius:18px;padding:18px;margin:18px 0;backdrop-filter:blur(10px)}
+    label{display:block;margin:12px 0 6px}
+    input{box-sizing:border-box;width:100%;padding:13px;border-radius:10px;border:1px solid #77749d;background:#10152e;color:white;font-size:16px}
+    button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:12px;font-size:16px;font-weight:700;color:#10152e;background:linear-gradient(90deg,#8de8ff,#c9a5ff);cursor:pointer}
+    button:disabled{opacity:.55;cursor:wait}
+    #status{font-weight:700;margin-top:12px}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080d20;padding:14px;border-radius:12px;min-height:80px;color:#d9f7ff}
+    .small{font-size:.88rem;color:#aaa9c6}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Test des fonctions Mon Univers</h1>
+  <p>Connectez-vous avec votre compte Mon Univers. Cette page utilise votre session pour tester les deux fonctions en lecture seule. Votre mot de passe et votre jeton ne sont jamais affichés.</p>
+
+  <section class="panel" id="loginPanel">
+    <h2>Connexion à Mon Univers</h2>
+    <form id="loginForm">
+      <label for="email">Adresse e-mail</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button type="submit" id="loginButton">Se connecter</button>
+    </form>
+    <div id="loginStatus" role="status"></div>
+  </section>
+
+  <section class="panel" id="testPanel" hidden>
+    <p id="sessionInfo">Session Mon Univers détectée.</p>
+    <button id="recordsButton" type="button">Tester app-records</button>
+    <button id="preferencesButton" type="button">Tester app-preferences</button>
+    <p class="small">Les deux tests demandent uniquement la liste des données de l’application Mon Nuage (app_slug : mon-nuage). Aucune donnée n’est créée, modifiée ou supprimée.</p>
+    <button id="logoutButton" type="button">Se déconnecter</button>
+  </section>
+
+  <section class="panel">
+    <h2>Résultat</h2>
+    <div id="status" role="status">En attente d’un test.</div>
+    <pre id="output">La réponse JSON apparaîtra ici.</pre>
+  </section>
+</main>
+<script>
+(() => {
+  const SUPABASE_URL = 'https://lsvfgknxxbhpsgptfxwt.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM';
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true }
+  });
+
+  const $ = (id) => document.getElementById(id);
+  const loginPanel = $('loginPanel');
+  const testPanel = $('testPanel');
+
+  function showResult(ok, message, data) {
+    $('status').textContent = ok ? '✅ Fonctionne' : '❌ Erreur : ' + message;
+    $('status').style.color = ok ? '#8ff0b2' : '#ff9baf';
+    $('output').textContent = JSON.stringify(data, null, 2);
+  }
+
+  async function refreshSession() {
+    const { data, error } = await client.auth.getSession();
+    if (error) {
+      $('loginStatus').textContent = 'Erreur de session : ' + error.message;
+      return;
+    }
+    const connected = Boolean(data.session);
+    loginPanel.hidden = connected;
+    testPanel.hidden = !connected;
+    $('sessionInfo').textContent = connected
+      ? 'Connecté à Mon Univers : ' + (data.session.user.email || 'compte authentifié')
+      : 'Aucune session active.';
+  }
+
+  $('loginForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    $('loginButton').disabled = true;
+    $('loginStatus').textContent = 'Connexion en cours…';
+    try {
+      const { error } = await client.auth.signInWithPassword({
+        email: $('email').value.trim(),
+        password: $('password').value
+      });
+      if (error) throw error;
+      $('password').value = '';
+      $('loginStatus').textContent = 'Connexion réussie.';
+      await refreshSession();
+    } catch (error) {
+      $('loginStatus').textContent = '❌ Erreur : ' + (error.message || String(error));
+    } finally {
+      $('loginButton').disabled = false;
+    }
+  });
+
+  async function testFunction(name, button) {
+    button.disabled = true;
+    $('status').textContent = 'Test en cours…';
+    $('output').textContent = '';
+    try {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error('Aucune session active. Connectez-vous à Mon Univers.');
+      const response = await fetch(SUPABASE_URL + '/functions/v1/' + name, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token,
+          'apikey': SUPABASE_ANON_KEY
+        },
+        body: JSON.stringify({ action: 'list', app_slug: 'mon-nuage' })
+      });
+      const raw = await response.text();
+      let json;
+      try { json = JSON.parse(raw); } catch { json = { response_brute: raw }; }
+      showResult(response.ok && json.ok !== false, response.status + ' ' + response.statusText + (json.error ? ' — ' + json.error : ''), {
+        http_status: response.status,
+        http_status_text: response.statusText,
+        response: json
+      });
+    } catch (error) {
+      showResult(false, error.message || String(error), { error: error.message || String(error) });
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  $('recordsButton').addEventListener('click', () => testFunction('app-records', $('recordsButton')));
+  $('preferencesButton').addEventListener('click', () => testFunction('app-preferences', $('preferencesButton')));
+  $('logoutButton').addEventListener('click', async () => {
+    const { error } = await client.auth.signOut();
+    $('loginStatus').textContent = error ? 'Erreur de déconnexion : ' + error.message : 'Déconnexion effectuée.';
+    await refreshSession();
+  });
+
+  client.auth.onAuthStateChange(() => refreshSession());
+  refreshSession();
+})();
+</script>
+</body>
+</html>
