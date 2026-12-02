@@ -84,7 +84,7 @@ async function completeOAuth(admin: any, body: Record<string, unknown>, origin: 
  if(!tokenRes.ok||!(tokens.access_token||tokens.data?.access_token))return response({error:"ECHANGE_JETON_ECHOUE"},400,origin);
  let access=String(tokens.access_token||tokens.data.access_token);
  let expirySeconds=Number(tokens.expires_in||tokens.data?.expires_in||3600);
- if(flow.provider==="facebook"||flow.provider==="instagram"){
+ if(flow.provider==="facebook"||flow.provider==="instagram"||flow.provider==="whatsapp"){
   const longRes=await fetch("https://graph.facebook.com/v27.0/oauth/access_token?"+new URLSearchParams({grant_type:"fb_exchange_token",client_id:p.clientId(),client_secret:p.clientSecret(),fb_exchange_token:access}));
   const longTokens=await longRes.json();
   if(longRes.ok&&longTokens.access_token){access=String(longTokens.access_token);expirySeconds=Number(longTokens.expires_in||5184000);}
