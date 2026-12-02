@@ -51,6 +51,15 @@ Deno.serve(async (req: Request) => {
       secret_salt: salt, secret_verifier: verifier, secret_configured: true, updated_at: new Date().toISOString(),
     }).eq("owner_id", user.id);
     if (error) return json(req, 500, { ok: false, error: "Enregistrement du secret de confiance impossible." });
+  } else if (action === "rotate") {
+    const salt = typeof body.salt === "string" ? body.salt : "";
+    if (!/^[A-Za-z0-9_+\/=\-]{20,30}$/.test(salt)) return json(req, 400, { ok: false, error: "Sel de sécurité invalide." });
+    const verifier = await digest(proof);
+    const { error } = await admin.from("ai_assistant_profiles").update({
+      secret_salt: salt, secret_verifier: verifier, secret_configured: true, updated_at: new Date().toISOString(),
+    }).eq("owner_id", user.id);
+    if (error) return json(req, 500, { ok: false, error: "Modification du secret personnel IA impossible." });
+    await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id);
   } else if (action === "unlock") {
     if (!profile.secret_configured || !profile.secret_salt || !profile.secret_verifier) {
       return json(req, 409, { ok: false, error: "Le secret de confiance doit d'abord être configuré." });
