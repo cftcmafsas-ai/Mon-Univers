@@ -22,11 +22,11 @@ const hash=async(s:string)=>new Uint8Array(await crypto.subtle.digest("SHA-256",
 const hex=(b:Uint8Array)=>Array.from(b).map(x=>x.toString(16).padStart(2,"0")).join("");
 async function encryptionKey(){const raw=env("SERVICE_CONNECTION_ENCRYPTION_KEY")||env("MAIL_ENCRYPTION_KEY");if(!raw)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_MISSING");let b:Uint8Array;if(/^[0-9a-f]{64}$/i.test(raw))b=Uint8Array.from(raw.match(/.{2}/g)!,x=>parseInt(x,16));else{const s=raw.replace(/-/g,"+").replace(/_/g,"/");b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));}if(b.length!==32)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_INVALID");return crypto.subtle.importKey("raw",b,{name:"AES-GCM"},false,["encrypt"]);}
 async function encrypt(value:unknown){const iv=bytes(12),plain=new TextEncoder().encode(JSON.stringify(value)),cipher=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await encryptionKey(),plain));const packed=new Uint8Array(iv.length+cipher.length);packed.set(iv);packed.set(cipher,iv.length);return "\\x"+hex(packed);}
-async function completeOAuth(admin: any, body: Record<string, unknown>, origin: string): Promise<Response> {
+async function completeOAuth(admin: any, body: Record<string, unknown>, origin: string, ownerId: string): Promise<Response> {
  const state=String(body.state||""),code=String(body.code||"");
  if(!state||!code)return response({error:"RETOUR_OAUTH_INCOMPLET"},400,origin);
  const stateHash=hex(await hash(state));
- const {data:flow,error}=await admin.from("service_connection_oauth_states").update({used_at:new Date().toISOString()}).eq("state_hash",stateHash).is("used_at",null).gt("expires_at",new Date().toISOString()).select("*").maybeSingle();
+ const {data:flow,error}=await admin.from("service_connection_oauth_states").update({used_at:new Date().toISOString()}).eq("state_hash",stateHash).eq("owner_id",ownerId).is("used_at",null).gt("expires_at",new Date().toISOString()).select("*").maybeSingle();
  if(error||!flow)return response({error:"DEMANDE_OAUTH_EXPIREE"},400,origin);
  const p=providers[String(flow.provider)];
  if(!p||!p.clientId()||!p.clientSecret())return response({error:"FOURNISSEUR_NON_CONFIGURE"},503,origin);
@@ -84,13 +84,13 @@ Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return response({error:"METHOD_NOT_ALLOWED"},405,origin);
  try{
   const admin=createClient(URL,SERVICE,{auth:{persistSession:false,autoRefreshToken:false}}),body=await req.json().catch(()=>({})),action=String(body.action||"");
-  if(action==="complete")return await completeOAuth(admin,body,origin);
   const user=await getUser(req);
+  if(action==="complete")return await completeOAuth(admin,body,origin,user.id);
   if(action==="diagnostics"){
    return response({providers:{facebook:{configured:!!providers.facebook.clientId()&&!!providers.facebook.clientSecret()},google:{configured:!!providers.google.clientId()&&!!providers.google.clientSecret()},microsoft:{configured:!!providers.microsoft.clientId()&&!!providers.microsoft.clientSecret()}},encryption_key:!!(env("SERVICE_CONNECTION_ENCRYPTION_KEY")||env("MAIL_ENCRYPTION_KEY"))},200,origin);
   }
   if(action==="list"){
-   const {data,error}=await admin.from("service_connections").select("id,provider,provider_account_id,account_label,status,scopes,connected_at,created_at").eq("owner_id",user.id).order("created_at");
+   const {data,error}=await admin.from("service_connections").select("id,provider,provider_account_id,account_label,status,scopes,provider_metadata,token_expires_at,connected_at,created_at").eq("owner_id",user.id).order("created_at");
    if(error)throw error;return response({connections:data||[]},200,origin);
   }
   if(action==="start"){
