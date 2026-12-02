@@ -36,7 +36,7 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   const action = typeof body.action === "string" ? body.action : "";
   const proof = typeof body.proof === "string" ? body.proof : "";
-  if (!/^[A-Za-z0-9_\-=]{40,60}$/.test(proof)) return json(req, 400, { ok: false, error: "Preuve de secret invalide." });
+  if (!/^[A-Za-z0-9_+\/=\-]{40,60}$/.test(proof)) return json(req, 400, { ok: false, error: "Preuve de secret invalide." });
 
   const { data: profile, error: profileError } = await admin.from("ai_assistant_profiles")
     .select("secret_salt,secret_verifier,secret_configured").eq("owner_id", user.id).maybeSingle();
@@ -44,7 +44,7 @@ Deno.serve(async (req: Request) => {
 
   if (action === "setup") {
     const salt = typeof body.salt === "string" ? body.salt : "";
-    if (!/^[A-Za-z0-9_\-=]{20,30}$/.test(salt)) return json(req, 400, { ok: false, error: "Sel de sécurité invalide." });
+    if (!/^[A-Za-z0-9_+\/=\-]{20,30}$/.test(salt)) return json(req, 400, { ok: false, error: "Sel de sécurité invalide." });
     if (profile.secret_configured && profile.secret_verifier) return json(req, 409, { ok: false, error: "Le secret de confiance est déjà configuré. Déverrouillez-le." });
     const verifier = await digest(proof);
     const { error } = await admin.from("ai_assistant_profiles").update({
