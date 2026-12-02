@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { ImapFlow } from "npm:imapflow@1.0.164";
+import { simpleParser } from "npm:mailparser@3.9.0";
 import nodemailer from "npm:nodemailer@6.9.16";
 
 const PROJECT_URL = Deno.env.get("SUPABASE_URL")!;
@@ -132,7 +133,28 @@ async function syncMicrosoft(creds:any){
 
 async function verifyYahooImap(email:string,password:string){const client=new ImapFlow({host:"imap.mail.yahoo.com",port:993,secure:true,auth:{user:email,pass:password},logger:false,connectionTimeout:15000,greetingTimeout:15000});let connected=false;try{await client.connect();connected=true;const lock=await client.getMailboxLock("INBOX");try{const s=await client.status("INBOX",{messages:true,unseen:true});return {messages:Number(s.messages||0),unseen:Number(s.unseen||0)};}finally{lock.release();}}catch(e){const m=String((e as Error)?.message||"");if(/AUTHENTICATIONFAILED|Invalid credentials|authentication/i.test(m))throw new Error("IMAP_AUTH_FAILED");throw new Error("IMAP_CONNECTION_FAILED");}finally{if(connected)await client.logout().catch(()=>{});}}
 async function verifyYahooSmtp(email:string,password:string){const t=nodemailer.createTransport({host:"smtp.mail.yahoo.com",port:465,secure:true,auth:{user:email,pass:password},connectionTimeout:15000,greetingTimeout:15000,socketTimeout:20000});try{await t.verify();return true;}catch(e){const m=String((e as Error)?.message||"");if(/auth|535|invalid credentials/i.test(m))throw new Error("SMTP_AUTH_FAILED");throw new Error("SMTP_CONNECTION_FAILED");}finally{t.close();}}
-async function syncYahooImap(email:string,password:string){const c=new ImapFlow({host:"imap.mail.yahoo.com",port:993,secure:true,auth:{user:email,pass:password},logger:false,connectionTimeout:15000,greetingTimeout:15000});let connected=false;try{await c.connect();connected=true;const lock=await c.getMailboxLock("INBOX");try{const s=await c.status("INBOX",{messages:true,unseen:true,uidNext:true}),first=Math.max(1,Number(s.uidNext||1)-50),items=await c.fetchAll(first+":*",{uid:true,envelope:true,flags:true,internalDate:true},{uid:true});const messages=items.map((x:any)=>{const e=x.envelope||{},f=e.from?.[0]||{},d=x.internalDate instanceof Date?x.internalDate.toISOString():null;return {provider_message_id:"yahoo-"+String(x.uid),provider_thread_id:null,folder_name:"INBOX",folder_ids:["INBOX"],subject:String(e.subject||"(sans objet)"),from_name:String(f.name||""),from_email:String(f.address||email),to_addresses:(e.to||[]).map((a:any)=>({email:String(a.address||""),name:String(a.name||"")})).filter((a:any)=>a.email),cc_addresses:(e.cc||[]).map((a:any)=>({email:String(a.address||""),name:String(a.name||"")})).filter((a:any)=>a.email),preview:String(e.subject||"Message Yahoo"),body_text:"",received_at:d,is_read:!!x.flags?.has("\\Seen"),is_starred:!!x.flags?.has("\\Flagged"),has_attachments:false,provider_labels:["INBOX"]};});return {messages,folders:[{provider_folder_id:"INBOX",folder_name:"INBOX",folder_type:"system",total_count:Number(s.messages||0),unread_count:Number(s.unseen||0)}],attachments:[],has_more:false};}finally{lock.release();}}finally{if(connected)await c.logout().catch(()=>{});}}
+function bytesToBase64(value:Uint8Array){let binary="";for(let i=0;i<value.length;i+=0x8000)binary+=String.fromCharCode(...value.subarray(i,i+0x8000));return btoa(binary);}
+async function syncYahooImap(email:string,password:string){
+ const c=new ImapFlow({host:"imap.mail.yahoo.com",port:993,secure:true,auth:{user:email,pass:password},logger:false,connectionTimeout:15000,greetingTimeout:15000});
+ let connected=false;
+ try{
+  await c.connect();connected=true;
+  const lock=await c.getMailboxLock("INBOX");
+  try{
+   const status=await c.status("INBOX",{messages:true,unseen:true,uidNext:true}),first=Math.max(1,Number(status.uidNext||1)-50);
+   const items=await c.fetchAll(first+":*",{uid:true,envelope:true,flags:true,internalDate:true,source:true},{uid:true});
+   const messages:any[]=[],attachments:any[]=[];
+   for(const item of items){
+    const parsed= item.source ? await simpleParser(item.source) : null,env=item.envelope||{},from=parsed?.from?.value?.[0]||env.from?.[0]||{},date=parsed?.date||(item.internalDate instanceof Date?item.internalDate:null);
+    const providerId="yahoo-"+String(item.uid),subject=String(parsed?.subject||env.subject||"(sans objet)");
+    const fileAttachments=(parsed?.attachments||[]).filter((a:any)=>!a.related&&Number(a.size||0)<=50*1024*1024);
+    messages.push({provider_message_id:providerId,provider_thread_id:null,folder_name:"INBOX",folder_ids:["INBOX"],subject,from_name:String(from.name||""),from_email:String(from.address||email),to_addresses:(parsed?.to?.value||env.to||[]).map((a:any)=>({email:String(a.address||""),name:String(a.name||"")})).filter((a:any)=>a.email),cc_addresses:(parsed?.cc?.value||env.cc||[]).map((a:any)=>({email:String(a.address||""),name:String(a.name||"")})).filter((a:any)=>a.email),preview:String(parsed?.text||subject).replace(/\\s+/g," ").slice(0,320),body_text:String(parsed?.text||""),received_at:date instanceof Date?date.toISOString():null,is_read:!!item.flags?.has("\\Seen"),is_starred:!!item.flags?.has("\\Flagged"),has_attachments:fileAttachments.length>0,provider_labels:["INBOX"]});
+    for(const a of fileAttachments){const bytes=new Uint8Array(a.content);attachments.push({provider_message_id:providerId,file_name:String(a.filename||"piece-jointe"),mime_type:String(a.contentType||"application/octet-stream"),size_bytes:Number(a.size||bytes.length),content_id:a.cid||null,is_inline:false,content_bytes:bytesToBase64(bytes)});}
+   }
+   return {messages,folders:[{provider_folder_id:"INBOX",folder_name:"INBOX",folder_type:"system",total_count:Number(status.messages||0),unread_count:Number(status.unseen||0)}],attachments,has_more:false};
+  }finally{lock.release();}
+ }finally{if(connected)await c.logout().catch(()=>{});}
+}
 
 async function archiveMailAttachments(admin:any,ownerId:string,connectionId:string,items:any[]){
  if(!items.length)return 0;
