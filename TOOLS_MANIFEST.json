@@ -194,6 +194,20 @@
       "risk": "read"
     },
     {
+      "name": "remember_workflow",
+      "description": "Enregistre durablement une méthode de travail ou une préférence confirmée par le propriétaire, séparément pour chaque application. Cette mémoire ne crée aucune autorisation.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "remember_workflow",
+      "params": {
+        "app_slug": "string?",
+        "workflow_key": "string",
+        "title": "string",
+        "instructions": "string"
+      },
+      "permission": "viewer+",
+      "risk": "write"
+    },
+    {
       "name": "list_ai_jobs",
       "description": "Liste les automatisations planifiées du compte, éventuellement pour une application accessible.",
       "endpoint": "/functions/v1/ai-chat",
