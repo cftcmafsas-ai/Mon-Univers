@@ -167,6 +167,19 @@ Deno.serve(async(req:Request)=>{
     if(!publishRes.ok||!published.id)return response({error:"INSTAGRAM_PUBLISH_FAILED",provider_error:published.error?.code||null},502,origin);
     return response({published:true,media_id:String(published.id),instagram_account_id:accountId},200,origin);
   }
+  if(action==="tiktok-videos"){
+    const id=String(body.connection_id||""),limit=Math.min(Math.max(Number(body.limit)||20,1),20),cursor=String(body.cursor||"");
+    const {data:connection,error}=await admin.from("service_connections").select("id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","tiktok").eq("status","connected").maybeSingle();
+    if(error||!connection)return response({error:"TIKTOK_CONNECTION_NOT_FOUND"},404,origin);
+    const credentials=await decryptCredentials(connection.encrypted_credentials);
+    if(!credentials.access_token)return response({error:"TIKTOK_TOKEN_MISSING"},409,origin);
+    const fields="id,title,video_description,create_time,share_url,embed_link,cover_image_url,duration,like_count,comment_count,share_count,view_count";
+    const url="https://open.tiktokapis.com/v2/video/list/?fields="+encodeURIComponent(fields);
+    const api=await fetch(url,{method:"POST",headers:{Authorization:"Bearer "+String(credentials.access_token),"content-type":"application/json"},body:JSON.stringify({max_count:limit,...(cursor?{cursor:Number(cursor)}:{})})});
+    const result=await api.json();
+    if(!api.ok||result.error?.code&&result.error.code!=="ok")return response({error:"TIKTOK_VIDEO_LIST_FAILED",provider_error:result.error?.code||null},502,origin);
+    return response({videos:result.data?.videos||[],cursor:result.data?.cursor||null,has_more:!!result.data?.has_more},200,origin);
+  }
   if(action==="revoke"){
    const id=String(body.connection_id||"");const {error}=await admin.from("service_connections").update({status:"revoked",revoked_at:new Date().toISOString(),encrypted_credentials:null,updated_at:new Date().toISOString()}).eq("id",id).eq("owner_id",user.id);
    if(error)throw error;return response({ok:true,revoked:true},200,origin);
