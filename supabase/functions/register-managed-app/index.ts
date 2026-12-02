@@ -29,6 +29,7 @@ Deno.serve(async (req: Request) => {
     const name = String(body?.name || "").trim();
     const baseUrl = String(body?.base_url || "").trim();
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 48 ||
+        ["go-pro", "guerisseur-de-lame"].includes(slug) ||
         !textValue(name, 100) || !textValue(baseUrl, 300)) {
       return jsonResponse(req, 400, { ok: false, error: "Identifiant, nom ou adresse d’application invalide." });
     }
