@@ -28,3 +28,6 @@ jobs:
 
       - name: Deploy app-preferences
         run: supabase functions deploy app-preferences --project-ref "$SUPABASE_PROJECT_ID" --yes
+
+      - name: Deploy app-storage
+        run: supabase functions deploy app-storage --project-ref "$SUPABASE_PROJECT_ID" --yes
