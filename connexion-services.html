@@ -9,16 +9,12 @@
  const params=new URLSearchParams(location.search);
  const code=params.get('code'),state=params.get('state'),error=params.get('error_description')||params.get('error');
  const origin='https://mon-univers.rodolphetorrestirado.com';
- if(window.opener&&!window.opener.closed){
-  window.opener.postMessage(error?{type:'MON_UNIVERS_OAUTH_RETURN',error:'Le fournisseur a refusé ou interrompu l’autorisation.'}:{type:'MON_UNIVERS_OAUTH_RETURN',code,state},origin);
-  history.replaceState({},'',location.pathname);
-  status.textContent=error?'Autorisation interrompue.':'Retour transmis à Mon Univers.';
-  message.textContent='La page Mon Univers reste ouverte. Cette fenêtre va se fermer.';
-  setTimeout(()=>window.close(),700);
- }else{
-  status.textContent='Fenêtre Mon Univers introuvable.';
-  message.textContent='Pour terminer la connexion en sécurité, retournez dans Mon Univers et relancez l’autorisation depuis Mes connexions.';
-  const link=document.createElement('a');link.href=origin+'/comptes.html';link.textContent='Revenir à Mes connexions';link.style.display='inline-block';link.style.marginTop='14px';message.append(' ',link);
- }
+ const channel=new BroadcastChannel('mu-oauth-return-v1');
+ channel.postMessage(error?{type:'MON_UNIVERS_OAUTH_RETURN',error:'Le fournisseur a refusé ou interrompu l’autorisation.'}:{type:'MON_UNIVERS_OAUTH_RETURN',code,state});
+ channel.close();
+ history.replaceState({},'',location.pathname);
+ status.textContent=error?'Autorisation interrompue.':'Retour transmis à Mon Univers.';
+ message.textContent='La page Mon Univers reste ouverte. Cette fenêtre va se fermer.';
+ setTimeout(()=>window.close(),700);
 })();
 </script></body></html>
