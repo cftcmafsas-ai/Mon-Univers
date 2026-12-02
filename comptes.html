@@ -458,7 +458,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 .vault-security{font-size:12px;color:#b5c9e6;background:rgba(94,74,148,.15);border:1px solid rgba(157,130,255,.22);border-radius:12px;padding:12px;margin-top:14px}
 @media(max-width:620px){.vault-grid{grid-template-columns:1fr}.vault-item{align-items:flex-start;flex-direction:column}#account-vault{padding:17px}}
 </style>
-</head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Mes connexions</h1></div></div><a href="index.html">← Retour à Mon Univers</a></header><p class="page-intro">Retrouvez vos applications et tous vos comptes externes dans un seul espace centralisé, rattaché à votre compte Mon Univers.</p><section class="panel" id="comptes" style="margin-top:18px">
+\n<style>.manual-connection-fallback{margin-top:14px;border:1px solid #6f8edb66;border-radius:14px;padding:12px 15px;background:#10203c66}.manual-connection-fallback summary{cursor:pointer;color:#a9dfff;font-weight:700}.manual-connection-fallback[open] summary{margin-bottom:12px}</style>\n</head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Mes connexions</h1></div></div><a href="index.html">← Retour à Mon Univers</a></header><p class="page-intro">Retrouvez vos applications et tous vos comptes externes dans un seul espace centralisé, rattaché à votre compte Mon Univers.</p><section class="panel" id="comptes" style="margin-top:18px">
   <h2>Mes comptes personnels</h2><p>Vos comptes administrateur pour chacun de vos sites. Ils restent regroupés ici, sans créer un deuxième compte : Mon Univers reste le point central de connexion.</p>
   <div class="access-row"><div class="access-icon animated-mark">♙</div><div><strong>Administrateur principal</strong><span>Identité administrateur de référence</span><div class="admin-email">rodolphetorres@outlook.fr</div></div></div>
   <div class="account-grid">
@@ -476,7 +476,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
  <section class="panel" id="connections-catalog" style="margin-top:18px">
   <h2>Espace de connexions</h2>
   <p>Recherchez le service que vous utilisez. Mon Univers vous aide à retrouver son accès officiel et à enregistrer votre compte dans votre coffre-fort personnel.</p>
-  <div class="universal-search">
+  <details class="manual-connection-fallback"><summary>Connexion manuelle de secours</summary><div class="universal-search">
    <label class="sr-only" for="connection-search">Rechercher un service</label>
    <div class="universal-search-box"><span aria-hidden="true">⌕</span><input id="connection-search" type="search" autocomplete="off" placeholder="Je cherche Facebook, TikTok, ma banque…"><button id="connection-search-clear" type="button" aria-label="Effacer la recherche">×</button></div>
    <p class="connection-note">Saisissez le nom d’un réseau social, d’une messagerie, d’un service administratif, d’une banque ou de n’importe quelle plateforme.</p>
@@ -484,7 +484,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <p class="connection-empty">Commencez à taper le nom d’un service pour le retrouver.</p>
    </div>
   </div>
-  <p class="connection-note">La connexion par l’assistant est prioritaire. La recherche et l’enregistrement dans le coffre restent disponibles uniquement comme solution manuelle de secours.</p></section>
+  <p class="connection-note">La connexion par l’assistant est prioritaire. La recherche et l’enregistrement dans le coffre restent disponibles uniquement comme solution manuelle de secours.</p></details></section>
  <section id="account-vault" aria-labelledby="vault-title">
   <h2 id="vault-title">Coffre-fort chiffré de vos connexions</h2>
   <p>Enregistrez les identifiants de vos comptes personnels et professionnels. Les informations sensibles sont chiffrées sur votre appareil avant leur enregistrement. Vous pouvez les modifier ou les supprimer à tout moment.</p>
@@ -705,4 +705,4 @@ supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){sessionStorag
 start().catch(error=>message('Initialisation du coffre impossible : '+error.message,true));
 </script>
 <script src="/ai-panel.js"></script>
-</body></html>
+<script src="/assistant-mon-univers.js?v=20261202" defer></script>\n</body></html>
