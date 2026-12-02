@@ -651,8 +651,7 @@ function renderConnectionSearch(){
     connect.addEventListener("click",async()=>{connect.disabled=true;connect.textContent="Préparation…";try{await beginOfficialConnection(provider);}catch(e){message(e.message||"Connexion impossible.",true);connect.disabled=false;connect.textContent="Réessayer";}});
     actions.append(connect);
    }
-   const open=document.createElement("a");open.className="connection-action secondary";open.href=url;open.target="_blank";open.rel="noopener noreferrer";open.textContent="Ouvrir la page de connexion";
-   actions.append(open);card.append(details,actions);results.append(card);
+   card.append(details,actions);results.append(card);
   }
   if(!matches.length){
    const card=document.createElement("article");card.className="connection-result";
