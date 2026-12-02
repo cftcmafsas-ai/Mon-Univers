@@ -1,7 +1,18 @@
 -- Brique 4 : automatisations personnelles, historiques d'exécution et dispatcher Cron.
 -- Les tables sont créées uniquement après vérification de leur présence dans information_schema.
 
-do $$
+do $
+begin
+  if not exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'managed_apps')
+     or not exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'app_access')
+     or not exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'ai_conversations')
+     or not exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'ai_messages') then
+    raise exception 'Prerequis manquant : appliquer les migrations Mon Univers, ai_conversations et ai_messages avant ai_jobs.';
+  end if;
+end;
+$;
+
+do $
 begin
   if not exists (
     select 1 from information_schema.tables
