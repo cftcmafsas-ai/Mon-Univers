@@ -25,7 +25,7 @@
 <body>
 <main>
   <h1>Test des fonctions Mon Univers</h1>
-  <p>Connectez-vous avec votre compte Mon Univers. Cette page utilise votre session pour tester les deux fonctions en lecture seule. Votre mot de passe et votre jeton ne sont jamais affichés.</p>
+  <p>Connectez-vous avec votre compte Mon Univers. Cette page utilise votre session pour tester les fonctions de lecture et d’écriture. Votre mot de passe et votre jeton ne sont jamais affichés.</p>
 
   <section class="panel" id="loginPanel">
     <h2>Connexion à Mon Univers</h2>
@@ -43,7 +43,12 @@
     <p id="sessionInfo">Session Mon Univers détectée.</p>
     <button id="recordsButton" type="button">Tester app-records</button>
     <button id="preferencesButton" type="button">Tester app-preferences</button>
-    <p class="small">Les deux tests demandent uniquement la liste des données de l’application Mon Nuage (app_slug : mon-nuage). Aucune donnée n’est créée, modifiée ou supprimée.</p>
+    <hr>
+    <h3>Tests d’écriture app-records</h3>
+    <button id="createRecordButton" type="button">Créer un enregistrement test</button>
+    <button id="getRecordButton" type="button">Lire l’enregistrement créé</button>
+    <button id="deleteRecordButton" type="button">Supprimer l’enregistrement</button>
+    <p class="small">Ces trois boutons utilisent la clé fixe test-record-1 dans le module test de Mon Nuage. La suppression nécessite le niveau admin. Le niveau user permet la création et la lecture, mais pas la suppression.</p>
     <button id="logoutButton" type="button">Se déconnecter</button>
   </section>
 
@@ -105,7 +110,7 @@
     }
   });
 
-  async function testFunction(name, button) {
+  async function sendFunction(name, body, button) {
     button.disabled = true;
     $('status').textContent = 'Test en cours…';
     $('output').textContent = '';
@@ -121,12 +126,12 @@
           'Authorization': 'Bearer ' + token,
           'apikey': SUPABASE_ANON_KEY
         },
-        body: JSON.stringify({ action: 'list', app_slug: 'mon-nuage' })
+        body: JSON.stringify(body)
       });
       const raw = await response.text();
       let json;
       try { json = JSON.parse(raw); } catch { json = { response_brute: raw }; }
-      showResult(response.ok && json.ok !== false, response.status + ' ' + response.statusText + (json.error ? ' — ' + json.error : ''), {
+      const deleteDenied = name === 'app-records' && body.action === 'delete' && response.status === 403;\n      const message = deleteDenied\n        ? 'Votre niveau access_level sur mon-nuage ne permet pas la suppression : admin est requis. Avec le niveau user, la création et la lecture fonctionnent, mais pas la suppression.'\n        : response.status + ' ' + response.statusText + (json.error ? ' — ' + json.error : '');\n      showResult(response.ok && json.ok !== false, message, {
         http_status: response.status,
         http_status_text: response.statusText,
         response: json
