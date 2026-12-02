@@ -661,7 +661,7 @@ function renderConnectionSearch(){
    const subtitle=document.createElement("span");subtitle.textContent="Connexion directe au site officiel. La liaison automatique à Mon Univers demande une autorisation technique du fournisseur.";
    details.append(title,subtitle);
    const actions=document.createElement("div");actions.className="connection-result-actions";
-   const direct=all.find(([name])=>normalizeServiceName(name)===normalizeServiceName(query));const knownUrl=direct?.[1]||(/^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(query)?"https://"+query:"");
+   const direct=all.find(([name])=>normalizeServiceName(name)===normalizeServiceName(query));const knownUrl=direct?.[1]||(/^[a-z0-9.-]+[.][a-z]{2,}$/i.test(query)?"https://"+query:"");
    if(knownUrl){const open=document.createElement("a");open.className="connection-action";open.href=knownUrl;open.target="_blank";open.rel="noopener noreferrer";open.textContent="Ouvrir le site officiel";actions.append(open);}
    card.append(details,actions);results.append(card);
   }
