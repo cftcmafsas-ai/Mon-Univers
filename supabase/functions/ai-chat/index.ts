@@ -543,6 +543,12 @@ Deno.serve(async (req: Request) => {
     let execution: { ok: boolean; result: JsonObject };
     if (["create_ai_job", "update_ai_job", "delete_ai_job"].includes(pendingTool)) {
       execution = await runBuiltinJobMutation(pendingTool, params, userClient, user, accessibleApps);
+    } else if (pendingTool === "send_mail") {
+      execution = await callMailHub(supabaseUrl, anonKey, bearer, "send", params);
+    } else if (pendingTool === "publish_facebook_post") {
+      execution = await callServiceConnectionAction(supabaseUrl, anonKey, bearer, "facebook-publish", params);
+    } else if (pendingTool === "publish_instagram_image") {
+      execution = await callServiceConnectionAction(supabaseUrl, anonKey, bearer, "instagram-publish-image", params);
     } else {
       params.app_slug = pendingAppSlug;
       execution = await callAiTool(supabaseUrl, anonKey, bearer, pendingTool, params, pendingId);
