@@ -234,6 +234,19 @@
       },
       "permission": "user+",
       "risk": "delete"
+    },
+    {
+      "name": "list_ai_job_runs",
+      "description": "Consulte l'historique des exécutions des automatisations, avec résultat, statut et éventuelle conversation associée.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "list_ai_job_runs",
+      "params": {
+        "app_slug": "string?",
+        "job_id": "string?",
+        "limit": "integer?"
+      },
+      "permission": "viewer+",
+      "risk": "read"
     }
   ],
   "access_levels": {
