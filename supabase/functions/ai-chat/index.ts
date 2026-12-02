@@ -5,7 +5,7 @@ import { corsHeaders, isAllowedOrigin } from "../_shared/cors.ts";
 type JsonObject = Record<string, unknown>;
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent";
 const MAX_ITERATIONS = 5;
-const SYSTEM_PROMPT = "Tu es l'assistant de Mon Univers. Tu peux appeler les outils fournis pour agir sur les données, fichiers et préférences de l'utilisateur. Réponds en français. Ne prétends jamais avoir fait une action si tu ne l'as pas réellement faite via un outil.";
+const SYSTEM_PROMPT = "Tu es l'assistant central de Mon Univers. En contexte global, découvre les applications accessibles et ne consulte jamais une application absente de cette liste. Respecte strictement les droits viewer/user/admin. Les outils d'écriture et de suppression sont toujours soumis à une confirmation explicite. Les automatisations planifiées produisent des réponses et rappels ; elles ne peuvent jamais exécuter seules une écriture ou une suppression. Réponds en français et ne prétends jamais avoir fait une action non exécutée.";
 
 function isObject(value: unknown): value is JsonObject { return value !== null && typeof value === "object" && !Array.isArray(value); }
 function reply(req: Request, status: number, body: JsonObject): Response {
@@ -251,13 +251,18 @@ Deno.serve(async (req: Request) => {
   const appSlug = typeof body.app_slug === "string" ? body.app_slug.trim() : "";
   if (!appSlug) return reply(req, 400, { ok: false, error: "Le champ app_slug est obligatoire." });
 
-  const auth = await authorizeRequest(req, appSlug);
+  const auth = appSlug === "mon-univers"
+    ? await authorizeGlobalRequest(req)
+    : await authorizeRequest(req, appSlug);
   if (!auth.ok) {
     let error = "Authentification ou autorisation refusée.";
     try { const result: unknown = await auth.response.clone().json(); if (isObject(result) && typeof result.error === "string") error = result.error; } catch { /* message générique */ }
     return reply(req, auth.response.status, { ok: false, error });
   }
   const { user, userClient } = auth.context;
+  const accessibleApps: AccessibleApp[] = "accessibleApps" in auth.context
+    ? auth.context.accessibleApps
+    : [{ slug: appSlug, name: appSlug, access_level: auth.context.accessLevel }];
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
@@ -302,8 +307,14 @@ Deno.serve(async (req: Request) => {
     if (!claimed) return reply(req, 409, { ok: false, error: "Cette action a déjà été confirmée ou annulée." });
 
     const params: JsonObject = isObject(pending.params) ? { ...pending.params } : {};
-    params.app_slug = appSlug;
-    const execution = await callAiTool(supabaseUrl, anonKey, bearer, String(pending.tool_name), params);
+    const pendingTool = String(pending.tool_name);
+    let execution: { ok: boolean; result: JsonObject };
+    if (["create_ai_job", "update_ai_job", "delete_ai_job"].includes(pendingTool)) {
+      execution = await runBuiltinJobMutation(pendingTool, params, userClient, user, accessibleApps);
+    } else {
+      params.app_slug = appSlug;
+      execution = await callAiTool(supabaseUrl, anonKey, bearer, pendingTool, params);
+    }
     if (!execution.ok) {
       await userClient.from("ai_pending_actions").update({ status: "pending", resolved_at: null })
         .eq("id", pendingId).eq("owner_id", user.id).eq("status", "confirmed");
@@ -400,11 +411,19 @@ Deno.serve(async (req: Request) => {
       const call = part.functionCall;
       if (!isObject(call) || typeof call.name !== "string" || !call.name.trim()) return reply(req, 502, { ok: false, error: "Appel d'outil Gemini mal formé.", conversation_id: conversationId });
       const toolName = call.name; const args: JsonObject = isObject(call.args) ? { ...call.args } : {};
-      args.app_slug = appSlug;
+      if (appSlug !== "mon-univers" && !["create_ai_job", "update_ai_job", "delete_ai_job"].includes(toolName)) args.app_slug = appSlug;
       const toolDefinition = (manifest.tools as unknown[]).find((item) => isObject(item) && item.name === toolName);
       let toolResult: JsonObject;
       if (!isObject(toolDefinition)) {
         toolResult = { ok: false, error: "Outil absent du manifeste autorisé." };
+      } else if (["list_accessible_apps", "get_apps_overview", "list_ai_jobs"].includes(toolName)) {
+        if (appSlug !== "mon-univers") {
+          toolResult = { ok: false, error: "La vue globale est disponible dans le contexte Général de Mon Univers." };
+        } else {
+          const readResult = await runBuiltinReadTool(toolName, args, userClient, user.id, accessibleApps);
+          toolResult = readResult.result;
+          if (readResult.ok) toolsUsed.push(toolName);
+        }
       } else if (toolDefinition.risk === "write" || toolDefinition.risk === "delete") {
         const { data: pending, error: pendingError } = await userClient.from("ai_pending_actions")
           .insert({ conversation_id: conversationId, owner_id: user.id, tool_name: toolName, params: args, status: "pending" })
