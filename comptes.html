@@ -711,10 +711,9 @@ async function loadCentralConnections(){
   }
  }catch(error){target.textContent=error.message||"Impossible de charger les connexions centrales.";}
 }
-window.addEventListener("message",async event=>{
- const allowedOrigins=["https://mon-univers.rodolphetorrestirado.com"];
- if(!allowedOrigins.includes(event.origin)||event.data?.type!=="MON_UNIVERS_OAUTH_RETURN")return;
- const payload=event.data||{};
+const oauthReturnChannel=new BroadcastChannel("mu-oauth-return-v1");
+async function handleOAuthReturn(payload){
+ if(payload?.type!=="MON_UNIVERS_OAUTH_RETURN")return;
  if(payload.error){message(payload.error,true);return;}
  if(!payload.code||!payload.state||!session?.access_token){message("Le retour du fournisseur est incomplet ou la session centrale a expiré. Recommencez depuis Mon Univers.",true);return;}
  try{
@@ -729,6 +728,10 @@ window.addEventListener("message",async event=>{
   message("Connexion "+(result.account_label||result.provider)+" enregistrée dans Mon Univers.");
   await loadCentralConnections();
  }catch(error){message(error.message||"La finalisation de la connexion a échoué.",true);}
+}
+oauthReturnChannel.addEventListener("message",event=>handleOAuthReturn(event.data));
+window.addEventListener("message",event=>{
+ if(event.origin==="https://mon-univers.rodolphetorrestirado.com")handleOAuthReturn(event.data);
 });
 function providerPermissionSlug(provider,custom=false){const slug=String(provider||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return custom?'service-'+slug:slug;}
 const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)));
