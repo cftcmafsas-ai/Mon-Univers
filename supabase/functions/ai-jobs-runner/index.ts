@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 type Job = {
   id: string;
   owner_id: string;
+  app_id: string;
   app_slug: string;
   title: string;
   prompt: string;
@@ -86,7 +87,7 @@ Deno.serve(async (req: Request) => {
   const now = new Date();
   const { data: dueJobs, error: listError } = await admin
     .from("ai_jobs")
-    .select("id, owner_id, app_slug, title, prompt, interval_minutes, next_run_at")
+    .select("id, owner_id, app_id, app_slug, title, prompt, interval_minutes, next_run_at")
     .eq("enabled", true)
     .lte("next_run_at", now.toISOString())
     .order("next_run_at", { ascending: true })
@@ -123,9 +124,9 @@ Deno.serve(async (req: Request) => {
 
     const { data: access, error: accessError } = await admin
       .from("app_access")
-      .select("id, managed_apps!inner(slug)")
+      .select("id")
       .eq("user_id", job.owner_id)
-      .eq("managed_apps.slug", job.app_slug)
+      .eq("app_id", job.app_id)
       .maybeSingle();
 
     if (accessError || !access) {
@@ -133,6 +134,7 @@ Deno.serve(async (req: Request) => {
       await admin.from("ai_job_runs").insert({
         job_id: job.id,
         owner_id: job.owner_id,
+        app_id: job.app_id,
         app_slug: job.app_slug,
         status: "skipped",
         error_message: "Accès à l'application retiré : automatisation désactivée."
