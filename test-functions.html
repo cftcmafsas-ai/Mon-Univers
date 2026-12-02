@@ -131,7 +131,11 @@
       const raw = await response.text();
       let json;
       try { json = JSON.parse(raw); } catch { json = { response_brute: raw }; }
-      const deleteDenied = name === 'app-records' && body.action === 'delete' && response.status === 403;\n      const message = deleteDenied\n        ? 'Votre niveau access_level sur mon-nuage ne permet pas la suppression : admin est requis. Avec le niveau user, la création et la lecture fonctionnent, mais pas la suppression.'\n        : response.status + ' ' + response.statusText + (json.error ? ' — ' + json.error : '');\n      showResult(response.ok && json.ok !== false, message, {
+      const deleteDenied = name === 'app-records' && body.action === 'delete' && response.status === 403;
+      const message = deleteDenied
+        ? 'Votre niveau access_level sur mon-nuage ne permet pas la suppression : admin est requis. Avec le niveau user, la création et la lecture fonctionnent, mais pas la suppression.'
+        : response.status + ' ' + response.statusText + (json.error ? ' — ' + json.error : '');
+      showResult(response.ok && json.ok !== false, message, {
         http_status: response.status,
         http_status_text: response.statusText,
         response: json
