@@ -349,6 +349,31 @@
       },
       "permission": "user+",
       "risk": "write"
+    },
+    {
+      "name": "list_instagram_accounts",
+      "description": "Liste les comptes Instagram professionnels reliés aux pages Facebook d'une connexion Meta autorisée.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "list_instagram_accounts",
+      "params": {
+        "connection_id": "string"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "publish_instagram_image",
+      "description": "Publie une image sur un compte Instagram professionnel autorisé à partir d'une URL HTTPS publique et d'une légende. La publication nécessite une confirmation selon les réglages de sécurité.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "publish_instagram_image",
+      "params": {
+        "connection_id": "string",
+        "instagram_account_id": "string",
+        "image_url": "string",
+        "caption": "string"
+      },
+      "permission": "user+",
+      "risk": "write"
     }
   ],
   "access_levels": {
