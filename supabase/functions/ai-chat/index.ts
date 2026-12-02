@@ -72,7 +72,7 @@ function summarizePendingAction(toolName: string, rawParams: unknown): string {
     .slice(0, 6).map(([key, value]) => key + " : " + String(value).slice(0, 120)).join(" · ");
 }
 
-type AccessibleApp = { slug: string; name: string; base_url?: string | null; access_level: "admin" | "user" | "viewer" };
+type AccessibleApp = { id: string; slug: string; name: string; base_url?: string | null; access_level: "admin" | "user" | "viewer" };
 
 async function authorizeGlobalRequest(req: Request) {
   const authorization = req.headers.get("Authorization") ?? "";
@@ -91,7 +91,7 @@ async function authorizeGlobalRequest(req: Request) {
   const serviceClient = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: rows, error } = await serviceClient
     .from("app_access")
-    .select("access_level, managed_apps!inner(slug, name, base_url)")
+    .select("access_level, managed_apps!inner(id, slug, name, base_url)")
     .eq("user_id", userData.user.id);
   if (error) {
     console.error("ai-chat: lecture du périmètre global impossible", error);
@@ -100,13 +100,31 @@ async function authorizeGlobalRequest(req: Request) {
   const accessibleApps: AccessibleApp[] = (rows ?? []).map((row: JsonObject) => {
     const app = row.managed_apps as JsonObject;
     return {
-      slug: String(app.slug), name: String(app.name),
+      id: String(app.id), slug: String(app.slug), name: String(app.name),
       base_url: typeof app.base_url === "string" ? app.base_url : null,
       access_level: row.access_level as AccessibleApp["access_level"]
     };
   });
   if (!accessibleApps.length) return { ok: false as const, response: reply(req, 403, { ok: false, error: "Aucune application n'est accessible à ce compte." }) };
   return { ok: true as const, context: { user: userData.user, userClient, accessibleApps, accessLevel: "admin" as const } };
+}
+
+
+async function resolveSingleAccessibleApp(userId: string, slug: string): Promise<AccessibleApp | null> {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceRoleKey) return null;
+  const serviceClient = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await serviceClient.from("app_access")
+    .select("access_level, managed_apps!inner(id, slug, name, base_url)")
+    .eq("user_id", userId).eq("managed_apps.slug", slug).maybeSingle();
+  if (error || !data) return null;
+  const app = data.managed_apps as JsonObject;
+  return {
+    id: String(app.id), slug: String(app.slug), name: String(app.name),
+    base_url: typeof app.base_url === "string" ? app.base_url : null,
+    access_level: data.access_level as AccessibleApp["access_level"]
+  };
 }
 
 async function runBuiltinReadTool(
@@ -173,7 +191,7 @@ async function runBuiltinJobMutation(
     }
     const nextRun = new Date(Date.now() + interval * 60000).toISOString();
     const { data, error } = await userClient.from("ai_jobs").insert({
-      owner_id: user.id, app_slug: targetSlug, title, prompt,
+      owner_id: user.id, app_id: app.id, app_slug: targetSlug, title, prompt,
       interval_minutes: interval, enabled: true, next_run_at: nextRun
     }).select("id, app_slug, title, interval_minutes, enabled, next_run_at").single();
     if (error || !data) return { ok: false, result: { ok: false, error: "Impossible de créer cette automatisation." } };
@@ -262,7 +280,10 @@ Deno.serve(async (req: Request) => {
   const { user, userClient } = auth.context;
   const accessibleApps: AccessibleApp[] = "accessibleApps" in auth.context
     ? auth.context.accessibleApps
-    : [{ slug: appSlug, name: appSlug, access_level: auth.context.accessLevel }];
+    : (await resolveSingleAccessibleApp(user.id, appSlug))
+      ? [await resolveSingleAccessibleApp(user.id, appSlug) as AccessibleApp]
+      : [];
+  if (!accessibleApps.length) return reply(req, 403, { ok: false, error: "Aucun accès confirmé à cette application." });
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
