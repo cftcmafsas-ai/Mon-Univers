@@ -1,10 +1,19 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const ALLOWED_ORIGINS = new Set(["https://mon-univers.rodolphetorrestirado.com", "https://mon-nuage.rodolphetorrestirado.com"]);
+function isOfficialApplicationOrigin(origin: string): boolean {
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" &&
+      (parsed.hostname === "rodolphetorrestirado.com" ||
+       /^(?:www\\.)?[a-z0-9-]+\\.rodolphetorrestirado\\.com$/i.test(parsed.hostname));
+  } catch {
+    return false;
+  }
+}
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") || "";
-  const allowedOrigin = ALLOWED_ORIGINS.has(origin) ? origin : "https://mon-univers.rodolphetorrestirado.com";
+  const allowedOrigin = isOfficialApplicationOrigin(origin) ? origin : "https://mon-univers.rodolphetorrestirado.com";
   const cors = {
     "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Headers": "authorization, apikey, content-type",
@@ -12,7 +21,7 @@ Deno.serve(async (req: Request) => {
     "Vary": "Origin",
   };
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (!ALLOWED_ORIGINS.has(origin)) {
+  if (!isOfficialApplicationOrigin(origin)) {
     return Response.json({ error: "Origine refusée" }, { status: 403, headers: cors });
   }
   if (req.method !== "POST") return Response.json({ error: "Méthode refusée" }, { status: 405, headers: cors });
