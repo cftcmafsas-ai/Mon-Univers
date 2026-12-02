@@ -625,7 +625,11 @@ async function beginOfficialConnection(provider){
   body:JSON.stringify(payload)
  });
  const result=await response.json();
- if(!response.ok||!result.authorization_url)throw new Error(result.error||"Connexion officielle indisponible.");
+ if(!response.ok||!result.authorization_url){
+  if(centralProvider==="yahoo"&&result.error==="FOURNISSEUR_NON_CONFIGURE")throw new Error("Yahoo nécessite les clés OAuth YAHOO_CLIENT_ID et YAHOO_CLIENT_SECRET ainsi que l’autorisation d’accès Mail accordée par Yahoo. Le parcours de connexion est prêt, mais ces accès développeur ne sont pas encore configurés.");
+  if(centralProvider==="whatsapp"&&result.error==="FOURNISSEUR_NON_CONFIGURE")throw new Error("La connexion WhatsApp Business nécessite la configuration de l’application Meta officielle de Mon Univers.");
+  throw new Error(result.error||"Connexion officielle indisponible.");
+ }
  location.assign(result.authorization_url);
 }
 function renderConnectionSearch(){
