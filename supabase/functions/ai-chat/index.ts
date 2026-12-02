@@ -162,6 +162,19 @@ async function runBuiltinReadTool(
     if (error) return { ok: false, result: { ok: false, error: "Impossible de lire les automatisations." } };
     return { ok: true, result: { ok: true, jobs: data ?? [] } };
   }
+  if (toolName === "list_ai_job_runs") {
+    const requested = typeof args.app_slug === "string" ? args.app_slug : "";
+    if (requested && !accessibleApps.some((app) => app.slug === requested)) return { ok: false, result: { ok: false, error: "Cette application ne fait pas partie de vos accès." } };
+    let query = userClient.from("ai_job_runs")
+      .select("id, job_id, app_slug, status, output, error_message, started_at, finished_at, created_at, conversation_id")
+      .eq("owner_id", userId).order("created_at", { ascending: false })
+      .limit(Math.min(50, Math.max(1, Number(args.limit) || 20)));
+    if (requested) query = query.eq("app_slug", requested);
+    if (typeof args.job_id === "string") query = query.eq("job_id", args.job_id);
+    const { data, error } = await query;
+    if (error) return { ok: false, result: { ok: false, error: "Impossible de lire l'historique des automatisations." } };
+    return { ok: true, result: { ok: true, runs: data ?? [] } };
+  }
   return { ok: false, result: { ok: false, error: "Outil de lecture globale inconnu." } };
 }
 
@@ -415,7 +428,7 @@ Deno.serve(async (req: Request) => {
     completedIterations = iteration;
     let response: Response;
     try {
-      response = await fetch(GEMINI_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }, contents, tools: geminiTools, toolConfig: { functionCallingConfig: { mode: "AUTO" } } }) });
+      response = await fetch(GEMINI_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_PROMPT + (appSlug === "mon-univers" ? "\nApplications accessibles : " + accessibleApps.map((app) => app.name + " (" + app.slug + ", " + app.access_level + ")").join("; ") : "\nApplication actuelle : " + appSlug) }] }, contents, tools: geminiTools, toolConfig: { functionCallingConfig: { mode: "AUTO" } } }) });
     } catch (error) { console.error("ai-chat: connexion Gemini impossible", error); return reply(req, 502, { ok: false, error: "Impossible de joindre Gemini.", conversation_id: conversationId }); }
 
     let result: unknown; try { result = await response.json(); } catch { result = null; }
@@ -439,7 +452,7 @@ Deno.serve(async (req: Request) => {
       let toolResult: JsonObject;
       if (!isObject(toolDefinition)) {
         toolResult = { ok: false, error: "Outil absent du manifeste autorisé." };
-      } else if (["list_accessible_apps", "get_apps_overview", "list_ai_jobs"].includes(toolName)) {
+      } else if (["list_accessible_apps", "get_apps_overview", "list_ai_jobs", "list_ai_job_runs"].includes(toolName)) {
         if (appSlug !== "mon-univers") {
           toolResult = { ok: false, error: "La vue globale est disponible dans le contexte Général de Mon Univers." };
         } else {
