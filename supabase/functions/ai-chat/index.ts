@@ -395,10 +395,9 @@ async function callAiTool(supabaseUrl: string, anonKey: string, bearer: string, 
 async function startServiceConnection(supabaseUrl: string, anonKey: string, bearer: string, provider: string, appSlug: string): Promise<{ ok: boolean; result: JsonObject }> {
   try {
     const isMail = ["gmail", "google", "microsoft", "outlook", "hotmail"].includes(provider);
-    const endpoint = isMail ? "mail-hub" : "service-connections";
-    const payload = isMail
-      ? { action: "oauth-start", provider: ["gmail", "google"].includes(provider) ? "gmail" : "microsoft", mailbox_type: "personal" }
-      : { action: "start", provider, app_slug: appSlug };
+    const endpoint = "service-connections";
+    const centralProvider = ["gmail", "google"].includes(provider) ? "google" : ["microsoft", "outlook", "hotmail"].includes(provider) ? "microsoft" : provider;
+    const payload = { action: "start", provider: centralProvider, app_slug: appSlug };
     const response = await fetch(supabaseUrl + "/functions/v1/" + endpoint, {
       method: "POST", headers: { Authorization: bearer, apikey: anonKey, "Content-Type": "application/json" },
       body: JSON.stringify(payload)
