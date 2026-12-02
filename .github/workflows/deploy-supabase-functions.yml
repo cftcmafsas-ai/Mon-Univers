@@ -24,7 +24,7 @@ jobs:
           version: latest
 
       - name: Deploy app-records
-        run: supabase functions deploy app-records --project-ref "$SUPABASE_PROJECT_ID"
+        run: supabase functions deploy app-records --project-ref "$SUPABASE_PROJECT_ID" --yes
 
       - name: Deploy app-preferences
-        run: supabase functions deploy app-preferences --project-ref "$SUPABASE_PROJECT_ID"
+        run: supabase functions deploy app-preferences --project-ref "$SUPABASE_PROJECT_ID" --yes
