@@ -568,14 +568,14 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
  <aside class="control-rail">
   <div class="rail-brand"><span>Interface de pilotage / 01</span><strong>MON UNIVERS</strong></div>
   <div>
-   <div class="rail-group-label">Espaces et applications</div><nav class="rail-links" aria-label="Espaces et applications">
-    <a class="active" href="#cockpit"><span>⌘</span>Vue générale</a><a href="applications.html"><span>▦</span>Mes applications</a><a href="agenda.html"><span>☾</span>Agenda</a><a href="messagerie.html"><span>✉</span>Messagerie</a><a href="importation.html"><span>☁</span>Stockage</a>
+   <div class="rail-group-label">Pilotage</div><nav class="rail-links" aria-label="Pilotage">
+    <a class="active" href="#cockpit"><span>⌘</span>Vue générale</a><a href="applications.html"><span>▦</span>Mes applications</a><a href="assistant.html"><span>✦</span>Intelligence artificielle</a>
    </nav>
-   <div class="rail-group-label">Intelligence centrale</div><nav class="rail-links" aria-label="Intelligence et connexions">
-    <a href="assistant.html"><span>✦</span>Intelligence artificielle</a><a href="comptes.html"><span>◉</span>Connexions et services</a><a href="autorisations.html"><span>⛨</span>Autorisations</a>
+   <div class="rail-group-label">Entreprise</div><nav class="rail-links" aria-label="Entreprise">
+    <a href="entreprises.html"><span>⌂</span>Entreprise</a><a href="employes.html"><span>♙</span>Équipe et employés</a>
    </nav>
-   <div class="rail-group-label">Administration</div><nav class="rail-links" aria-label="Administration">
-    <a href="entreprises.html"><span>⌂</span>Entreprises</a><a href="employes.html"><span>♙</span>Équipe et employés</a><a href="securite.html"><span>⌁</span>Sécurité</a><a href="settings.html"><span>⚙</span>Paramètres généraux</a>
+   <div class="rail-group-label">Paramètres</div><nav class="rail-links" aria-label="Paramètres">
+    <a href="settings.html"><span>⚙</span>Paramètres</a>
    </nav>
   </div>
  </aside>
@@ -585,11 +585,20 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
    <div class="command-actions"><button class="cockpit-btn secondary" id="focus-toggle" type="button">Mode concentré</button><button class="cockpit-btn secondary" id="bubble-editor-toggle" type="button" aria-expanded="false">＋ Choisir mes bulles</button><button class="cockpit-btn" id="customize-toggle" type="button">✧ Personnaliser</button></div>
   </div>
   <div id="bubble-editor" class="bubble-editor" hidden>
-   <p>Choisissez jusqu’à 10 icônes-bulles qui circuleront autour de l’écran.</p>
+    <h3>Organiser ma vue générale</h3>
+    <p>Choisissez les panneaux à afficher dans votre interface de pilotage. Vous pourrez aussi les déplacer pour définir leur ordre.</p>
+    <div class="bubble-options" aria-label="Panneaux du tableau de bord">
+     <label><input type="checkbox" data-widget-choice="apps" checked> Mes applications</label>
+     <label><input type="checkbox" data-widget-choice="identity" checked> Profil administrateur</label>
+     <label><input type="checkbox" data-widget-choice="company" checked> Entreprise</label>
+     <label><input type="checkbox" data-widget-choice="shortcuts" checked> Mes raccourcis</label>
+    </div>
+    <div class="bubble-editor-divider"></div>
+    <p>Choisissez jusqu’à 10 icônes-bulles qui circuleront autour de l’écran.</p>
    <div class="bubble-options">
     <label><input type="checkbox" data-bubble-choice="mon-univers" checked disabled> Mon Univers</label>
-    <label><input type="checkbox" data-bubble-choice="nave"> NAVE</label>
-    <label><input type="checkbox" data-bubble-choice="mail" checked disabled> Messagerie</label>
+    <label><input type="checkbox" data-bubble-choice="nave"> NAVE Navigation</label>
+    <label><input type="checkbox" data-bubble-choice="mail" checked disabled> NAVE Messagerie</label>
     <label><input type="checkbox" data-bubble-choice="agenda"> Agenda</label>
     <label><input type="checkbox" data-bubble-choice="cloud"> Mon Nuage</label>
     <label><input type="checkbox" data-bubble-choice="apps"> Mes applications</label>
@@ -597,8 +606,6 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
     <label><input type="checkbox" data-bubble-choice="account"> Mon compte</label>
     <label><input type="checkbox" data-bubble-choice="management"> Ma Gestion Web</label>
     <label><input type="checkbox" data-bubble-choice="music"> Ma Musique</label>
-    <label><input type="checkbox" data-bubble-choice="gopro"> GoPro</label>
-    <label><input type="checkbox" data-bubble-choice="healer"> Guérisseur de l’Âme</label>
     <label><input type="checkbox" data-bubble-choice="creative"> Espace Créatif</label>
    </div>
    <p class="bubble-editor-status" id="bubble-editor-status" role="status">Vos choix sont enregistrés automatiquement sur cet appareil.</p>
@@ -612,78 +619,11 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
   </section>
   <div class="customize-note" id="customize-note">Mode personnalisation activé : fais glisser les panneaux pour les réorganiser. Utilise × pour masquer un panneau. Tes préférences seront conservées sur cet appareil.</div>
   <section class="dash-grid" id="dash-grid" aria-label="Widgets du tableau de bord personnalisable">
-   <article class="dash-widget wide" draggable="true" data-widget="apps"><div class="widget-head"><span>Vos univers numériques</span><div class="widget-symbol">▦</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">06 espaces</div><div class="widget-desc">Ma Musique · Mon Nuage · Ma Gestion Web · Espace Créatif · Guérisseur de l'Âme · GoPro</div><div class="widget-line"><i></i></div></article>
-   <article class="dash-widget" draggable="true" data-widget="identity"><div class="widget-head"><span>Profil administrateur</span><div class="widget-symbol">◉</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">Rodolphe</div><div class="widget-desc">Administrateur principal · compte à activer</div></article>
-   <article class="dash-widget" draggable="true" data-widget="company"><div class="widget-head"><span>Espace entreprise</span><div class="widget-symbol">⌂</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">À configurer</div><div class="widget-desc">Nom, logo et coordonnées personnalisables après activation.</div></article>
-   <article class="dash-widget" draggable="true" data-widget="team"><div class="widget-head"><span>Équipe & collaborateurs</span><div class="widget-symbol">♙</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">En préparation</div><div class="widget-desc">Invitations, fiches employés et gestion des rôles.</div></article>
-   <article class="dash-widget" draggable="true" data-widget="security"><div class="widget-head"><span>Protection des espaces</span><div class="widget-symbol">⛨</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">Architecture prévue</div><div class="widget-desc">Séparation des entreprises et permissions contrôlées côté serveur.</div></article>
-   <article class="dash-widget full" draggable="true" data-widget="shortcuts"><div class="widget-head"><span>Accès rapides</span><div class="widget-symbol">⌁</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-links"><a class="widget-link" href="applications.html"><b>▦</b>Mes applications</a><a class="widget-link" href="messagerie.html"><b>✉</b>Messagerie</a><a class="widget-link" href="importation.html"><b>⇄</b>Importation & stockage</a><a class="widget-link" href="outils.html"><b>✧</b>Outils numériques</a><a class="widget-link" href="comptes.html"><b>◉</b>Mes comptes</a><a class="widget-link" href="comptes.html"><b>♙</b>Profil administrateur</a><a class="widget-link" href="entreprises.html"><b>⌂</b>Espace entreprise</a><a class="widget-link" href="employes.html"><b>♧</b>Équipe et collaborateurs</a><a class="widget-link" href="securite.html"><b>⛨</b>Protection des espaces</a></div></article>
+   <article class="dash-widget wide" draggable="true" data-widget="apps"><div class="widget-head"><span>Mes applications</span><div class="widget-symbol">▦</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">5 accès principaux</div><div class="widget-desc">Mon Nuage · Ma Gestion Web · NAVE Navigation · NAVE Messagerie · Agenda. Les autres applications apparaissent lorsqu’elles sont connectées.</div><div class="widget-line"><i></i></div></article>
+   <article class="dash-widget" draggable="true" data-widget="identity"><div class="widget-head"><span>Profil administrateur</span><div class="widget-symbol">◉</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">Administrateur principal</div><div class="widget-desc">Votre profil et les informations du compte central.</div></article>
+   <article class="dash-widget" draggable="true" data-widget="company"><div class="widget-head"><span>Entreprise</span><div class="widget-symbol">⌂</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">Entreprise, équipe et employés</div><div class="widget-desc">Retrouvez ici l’organisation de l’entreprise, les collaborateurs et leurs accès.</div></article>
+   <article class="dash-widget full" draggable="true" data-widget="shortcuts"><div class="widget-head"><span>Mes raccourcis</span><div class="widget-symbol">⌁</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-links"><a class="widget-link" href="applications.html"><b>▦</b>Mes applications</a><a class="widget-link" href="entreprises.html"><b>⌂</b>Entreprise</a><a class="widget-link" href="employes.html"><b>♙</b>Équipe et employés</a><a class="widget-link" href="settings.html"><b>⚙</b>Paramètres</a><a class="widget-link" href="assistant.html"><b>✦</b>Intelligence artificielle</a></div></article>
   </section>
-  <div class="quick-access"><a href="importation.html">Importation & stockage ↗</a><a href="applications.html">Explorer mes espaces ↗</a><a href="outils.html">Découvrir mes outils ↗</a><a href="entreprises.html">Configurer mon entreprise ↗</a><a href="employes.html">Organiser mon équipe ↗</a></div>
- </div>
-</section>
-
-<nav class="nav" aria-label="Navigation principale">
-  <a href="#accueil">Accueil</a><a href="entreprises.html">Entreprises</a><a href="applications.html">Mes sites</a><a href="outils.html">Outils</a><a href="comptes.html">Mes comptes</a><a href="employes.html">Mes employés</a><a href="autorisations.html">Utilisateurs</a><a href="securite.html">Sécurité</a>
-</nav>
-<section class="hero" id="accueil">
-  <div class="eyebrow">Aperçu de votre futur tableau de bord</div>
-  <h1>Bonjour Rodolphe,<br>bienvenue chez vous.</h1>
-  <p>Cet espace est l’exemple de votre future page personnelle après inscription : votre identité en haut, votre entreprise et son logo juste en dessous, puis tous vos modules et vos sites à portée de main.</p>
-</section>
-<section class="panel" id="cerveau-central" style="margin-top:18px;border-color:rgba(101,218,255,.35);background:linear-gradient(145deg,rgba(13,28,58,.96),rgba(25,23,65,.92))">
-  <h2>Le cerveau central intelligent de Mon Univers</h2>
-  <p>Mon Univers est un véritable environnement numérique intelligent conçu pour centraliser, organiser, protéger et gérer l'ensemble de votre univers personnel et professionnel. Bien plus qu'un simple espace de gestion, Mon Univers dispose d'un cerveau central intelligent capable de comprendre votre démarche, reconnaître vos données, anticiper vos besoins et automatiser vos opérations.</p>
-  <p>Grâce à son intelligence centrale, il coordonne vos fichiers, vos appareils, vos documents, vos applications et vos espaces de stockage pour les quatre. Il communique avec Mon Nuage, Ma Gestion Web, Ma Musique et Espace Créatif afin de vous offrir un environnement unique, connecté et évolutif.</p>
-  <div class="employee-grid">
-    <div class="employee-item"><strong>Importation intelligente</strong><span>Reconnaissance et classement automatique des éléments</span></div>
-    <div class="employee-item"><strong>Recherche universelle</strong><span>Retrouver les contenus depuis un environnement central</span></div>
-    <div class="employee-item"><strong>Mémoire visuelle et auditive</strong><span>Une mémoire numérique qui aide à reconnaître les contenus</span></div>
-    <div class="employee-item"><strong>Assistance vocale</strong><span>Interagir avec votre environnement numérique</span></div>
-    <div class="employee-item"><strong>Sauvegarde synchronisée</strong><span>Automatique et personnalisée, pilotée par Mon Univers</span></div>
-    <div class="employee-item"><strong>Protection des données</strong><span>Des espaces séparés et protégés pour les quatre applications</span></div>
-  </div>
-  <div class="notice"><strong>Un seul univers, une seule intelligence centrale, tous vos outils réunis.</strong><br>Mon Univers est votre environnement numérique personnel et professionnel qui évolue avec vous et travaille intelligemment à vos côtés.</div>
-</section>
-<section class="panel" id="applications" style="margin-top:18px">
- <h2>Vos applications réunies</h2>
- <p>Un seul point d’entrée pour ouvrir vos espaces dans Mon Univers. Les connexions et les droits sont pilotés depuis le compte central.</p>
- <div class="quick-access"><a href="applications.html">▦ Voir toutes mes applications</a><a href="assistant.html">✦ Piloter avec l’intelligence artificielle</a><a href="settings.html">⚙ Gérer les paramètres centraux</a></div>
-</section>
-<section class="panel tenant-note" id="entreprises" style="margin-top:18px">
-  <h2>Mon entreprise et mes espaces entreprises</h2>
-  <p>Une base commune, des espaces totalement séparés : chaque entreprise gère ses propres sites, utilisateurs, employés, documents et paramètres sans accéder aux données des autres entreprises.</p>
-  <div class="employee-grid">
-    <div class="employee-item"><strong>Mon entreprise</strong><span>Après inscription, vous pourrez ajouter ou modifier le nom de votre société, son logo et ses coordonnées depuis votre espace.</span></div>
-    <div class="employee-item"><strong>Mon profil administrateur</strong><span>Votre nom « Rodolphe Torres Tirado » restera affiché en haut de votre espace, avec le nom de votre entreprise juste en dessous.</span></div>
-    <div class="employee-item"><strong>Logo et présentation</strong><span>Vous pourrez ajouter, remplacer ou retirer le logo de votre entreprise et personnaliser la présentation du tableau de bord.</span></div>
-    <div class="employee-item"><strong>Applications de base</strong><span>Mon Nuage et les modules communs sont proposés à chaque espace selon les droits activés.</span></div>
-    <div class="employee-item"><strong>Isolation des données</strong><span>Les dossiers RH, documents et réglages restent privés à chaque entreprise.</span></div>
-  </div>
-</section>
-<section class="panel" id="employes" style="margin-top:18px">
-  <h2>Mes employés — dossiers administratifs</h2><p>Un dossier individuel par employé, avec les informations professionnelles et administratives utiles.</p>
-  <div class="employee-grid">
-    <div class="employee-item"><strong>Identité et coordonnées</strong><span>Nom, prénom, coordonnées et informations de contact nécessaires.</span></div>
-    <div class="employee-item"><strong>Informations professionnelles</strong><span>Poste, fonction, service, responsable et date d’arrivée.</span></div>
-    <div class="employee-item"><strong>Contrats et documents</strong><span>Contrat, avenants, attestations et documents administratifs associés.</span></div>
-    <div class="employee-item"><strong>Suivi administratif</strong><span>Dates importantes, absences et éléments de suivi autorisés.</span></div>
-    <div class="employee-item"><strong>Accès aux applications</strong><span>Sites autorisés, rôle attribué et permissions de chaque employé.</span></div>
-    <div class="employee-item"><strong>Historique du dossier</strong><span>Modifications et actions administratives avec traçabilité.</span></div>
-  </div>
-  <span class="employee-tag">Structure du dossier définie · stockage sécurisé à mettre en place</span>
-  <div class="notice">Les dossiers employés peuvent contenir des données personnelles et des documents confidentiels. Leur enregistrement ne sera activé qu’avec une base sécurisée, des accès limités, une durée de conservation adaptée et une gestion conforme aux règles applicables. Aucun dossier réel n’est encore enregistré ici.</div>
-</section>
-<section class="grid-two">
-  <div class="panel" id="autorisations"><h2>Utilisateurs et autorisations</h2><p>Gérer les personnes invitées sur vos applications.</p>
-    <div class="access-row"><div class="access-icon">✉</div><div><strong>Invitations</strong><span>Inviter une personne et suivre son accès.</span></div></div>
-    <div class="access-row"><div class="access-icon">✓</div><div><strong>Autorisations par application</strong><span>Définir ce que chaque compte peut consulter, modifier ou administrer.</span></div></div>
-    <div class="access-row"><div class="access-icon">⊘</div><div><strong>Suspension et révocation</strong><span>Retirer un accès lorsque cela est nécessaire.</span></div></div>
-  </div>
-  <div class="panel" id="securite"><h2>Sécurité et centre de contrôle</h2><p>Mon Univers centralise les comptes, les autorisations, les données et les fichiers des quatre applications raccordées.</p>
-    <div class="access-row"><div class="access-icon">▦</div><div><strong>Un projet Supabase central</strong><span>Mon Nuage, Ma Gestion Web, Ma Musique et Espace Créatif utilisent le projet central Mon Univers, avec des espaces privés séparés.</span></div></div>
-    <div class="access-row"><div class="access-icon">⌁</div><div><strong>Vérification des accès</strong><span>Les accès aux applications sont contrôlés par les services centraux et les politiques de sécurité RLS.</span></div></div>
-    <div class="notice">Le projet central, les quatre applications déclarées et les fonctions de session et de stockage sont actifs. Les transferts complets, le matériel SSD et certaines fonctions de gestion restent à tester ou à terminer.</div>
   </div>
 </section>
 
@@ -712,17 +652,24 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
   widgets.forEach(w=>{w.hidden=(prefs.hidden||[]).includes(w.dataset.widget)});
  };
  const save=()=>window.dispatchEvent(new CustomEvent('mon-univers-dashboard-change',{detail:{order:[...(prefs.order||[])],hidden:[...(prefs.hidden||[])]}}));
- const setDashboardPrefs=value=>{
-  prefs={order:Array.isArray(value?.order)?value.order:[],hidden:Array.isArray(value?.hidden)?value.hidden:[]};
-  apply();
- };
+ const syncWidgetChoices=()=>document.querySelectorAll('[data-widget-choice]').forEach(input=>{input.checked=!(prefs.hidden||[]).includes(input.dataset.widgetChoice);});
+  const setDashboardPrefs=value=>{
+   prefs={order:Array.isArray(value?.order)?value.order:[],hidden:Array.isArray(value?.hidden)?value.hidden:[]};
+   apply();syncWidgetChoices();
+  };
  window.__monUniversDashboardPrefs={get:()=>({order:[...prefs.order],hidden:[...prefs.hidden]}),set:setDashboardPrefs};
  apply();
  document.querySelectorAll('.widget-hide').forEach(btn=>btn.addEventListener('click',()=>{
-  const id=btn.closest('[data-widget]')?.dataset.widget;
-  if(!id)return;
-  prefs.hidden=[...new Set([...(prefs.hidden||[]),id])];save();apply();
- }));
+   const id=btn.closest('[data-widget]')?.dataset.widget;
+   if(!id)return;
+   prefs.hidden=[...new Set([...(prefs.hidden||[]),id])];save();apply();syncWidgetChoices();
+  }));
+  document.querySelectorAll('[data-widget-choice]').forEach(input=>input.addEventListener('change',()=>{
+   const id=input.dataset.widgetChoice;
+   prefs.hidden=input.checked?(prefs.hidden||[]).filter(value=>value!==id):[...new Set([...(prefs.hidden||[]),id])];
+   save();apply();syncWidgetChoices();
+  }));
+  syncWidgetChoices();
  const customize=document.getElementById('customize-toggle');
  customize?.addEventListener('click',()=>{
   const active=document.body.classList.toggle('edit-mode');
@@ -958,17 +905,15 @@ document.addEventListener('click',async event=>{
  const storageKey='mon-univers-shortcut-bubbles-v1';
  const definitions=[
   {id:'mon-univers',label:'Mon Univers',icon:'✦',href:'#cockpit',entry:true},
-  {id:'nave',label:'NAVE',icon:'◉',href:'navigateur.html?v=nave-electric-violet-20261130e'},
+  {id:'nave',label:'NAVE Navigation',icon:'◉',href:'navigateur.html?v=nave-electric-violet-20261130e'},
   {id:'cloud',label:'Mon Nuage',icon:'☁',href:'https://mon-nuage.rodolphetorrestirado.com/',launch:true},
   {id:'apps',label:'Mes applications',icon:'▦',href:'applications.html'},
-  {id:'mail',label:'Messagerie',icon:'✉',href:'messagerie.html'},
+  {id:'mail',label:'NAVE Messagerie',icon:'✉',href:'messagerie.html'},
   {id:'agenda',label:'Agenda',icon:'☾',href:'agenda.html'},
   {id:'tools',label:'Mes outils',icon:'✧',href:'outils.html'},
   {id:'account',label:'Mon compte',icon:'◉',href:'comptes.html'},
   {id:'management',label:'Ma Gestion Web',icon:'⌘',href:'https://ma-gestion-web.rodolphetorrestirado.com/',launch:true},
   {id:'music',label:'Ma Musique',icon:'♫',href:'https://mon-espace-musique.rodolphetorrestirado.com/',launch:true},
-  {id:'gopro',label:'GoPro',icon:'➤',href:'https://go-pro.rodolphetorrestirado.com/'},
-  {id:'healer',label:'Guérisseur de l’Âme',icon:'✿',href:'https://guerisseur-de-lame.rodolphetorrestirado.com/'},
   {id:'creative',label:'Espace Créatif',icon:'✧',href:'https://espace-creatif.rodolphetorrestirado.com/',launch:true}
  ];
  const tray=document.getElementById('shortcut-bubbles'),editor=document.getElementById('bubble-editor');
