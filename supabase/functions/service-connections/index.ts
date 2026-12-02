@@ -5,15 +5,15 @@ const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const BASE = "https://mon-univers.rodolphetorrestirado.com";
 const CALLBACK = BASE + "/connexion-services.html";
-const ORIGINS = new Set([BASE,"https://www.mon-univers.rodolphetorrestirado.com","https://mon-nuage.rodolphetorrestirado.com","https://ma-gestion-web.rodolphetorrestirado.com","https://ma-musique.rodolphetorrestirado.com","https://espace-creatif.rodolphetorrestirado.com"]);
+const ORIGINS = new Set([BASE,"https://www.mon-univers.rodolphetorrestirado.com","https://mon-nuage.rodolphetorrestirado.com","https://ma-gestion-web.rodolphetorrestirado.com","https://ma-musique.rodolphetorrestirado.com","https://espace-creatif.rodolphetorrestirado.com","https://nave-messagerie.rodolphetorrestirado.com","https://nave-navigateur.rodolphetorrestirado.com"]);
 type Provider = {label:string; clientId:()=>string; clientSecret:()=>string; authorize:string; token:string; scopes:string[]; clientParam:string; tokenAuth?:"body"|"basic"; profile:(token:string)=>Promise<{id:string;label:string}>};
 const env=(key:string)=>Deno.env.get(key)?.trim()||"";
 const providers:Record<string,Provider>={
  facebook:{label:"Facebook",clientId:()=>env("META_CLIENT_ID"),clientSecret:()=>env("META_CLIENT_SECRET"),authorize:"https://www.facebook.com/v27.0/dialog/oauth",token:"https://graph.facebook.com/v27.0/oauth/access_token",scopes:["public_profile","email","pages_show_list","pages_read_engagement","pages_manage_posts","pages_manage_engagement"],clientParam:"client_id",profile:async t=>{const r=await fetch("https://graph.facebook.com/v27.0/me?fields=id,name&access_token="+encodeURIComponent(t));const d=await r.json();if(!r.ok||!d.id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(d.id),label:String(d.name||"Facebook")};}},
  instagram:{label:"Instagram",clientId:()=>env("META_CLIENT_ID"),clientSecret:()=>env("META_CLIENT_SECRET"),authorize:"https://www.facebook.com/v27.0/dialog/oauth",token:"https://graph.facebook.com/v27.0/oauth/access_token",scopes:["instagram_basic","instagram_content_publish","pages_show_list"],clientParam:"client_id",profile:async t=>{const r=await fetch("https://graph.facebook.com/me?fields=id,name&access_token="+encodeURIComponent(t));const d=await r.json();if(!r.ok||!d.id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(d.id),label:String(d.name||"Meta")};}},
  tiktok:{label:"TikTok",clientId:()=>env("TIKTOK_CLIENT_KEY"),clientSecret:()=>env("TIKTOK_CLIENT_SECRET"),authorize:"https://www.tiktok.com/v2/auth/authorize/",token:"https://open.tiktokapis.com/v2/oauth/token/",scopes:["user.info.basic","video.list"],clientParam:"client_key",tokenAuth:"body",profile:async t=>{const r=await fetch("https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name",{headers:{Authorization:"Bearer "+t}});const d=await r.json();const u=d.data?.user;if(!r.ok||!u?.open_id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(u.open_id),label:String(u.display_name||"TikTok")};}},
- google:{label:"Google",clientId:()=>env("SERVICE_GOOGLE_CLIENT_ID")||env("MAIL_GOOGLE_CLIENT_ID"),clientSecret:()=>env("SERVICE_GOOGLE_CLIENT_SECRET")||env("MAIL_GOOGLE_CLIENT_SECRET"),authorize:"https://accounts.google.com/o/oauth2/v2/auth",token:"https://oauth2.googleapis.com/token",scopes:["openid","email","profile"],clientParam:"client_id",profile:async t=>{const r=await fetch("https://www.googleapis.com/oauth2/v2/userinfo",{headers:{Authorization:"Bearer "+t}});const d=await r.json();if(!r.ok||!d.id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(d.id),label:String(d.name||d.email||"Google")};}},
- microsoft:{label:"Microsoft",clientId:()=>env("SERVICE_MICROSOFT_CLIENT_ID")||env("MICROSOFT_CLIENT_ID")||env("MAIL_MICROSOFT_CLIENT_ID"),clientSecret:()=>env("SERVICE_MICROSOFT_CLIENT_SECRET")||env("MICROSOFT_CLIENT_SECRET")||env("MAIL_MICROSOFT_CLIENT_SECRET"),authorize:"https://login.microsoftonline.com/common/oauth2/v2.0/authorize",token:"https://login.microsoftonline.com/common/oauth2/v2.0/token",scopes:["openid","profile","email","offline_access","User.Read"],clientParam:"client_id",profile:async t=>{const r=await fetch("https://graph.microsoft.com/v1.0/me?$select=id,displayName,userPrincipalName",{headers:{Authorization:"Bearer "+t}});const d=await r.json();if(!r.ok||!d.id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(d.id),label:String(d.displayName||d.userPrincipalName||"Microsoft")};}}
+ google:{label:"Google",clientId:()=>env("SERVICE_GOOGLE_CLIENT_ID")||env("MAIL_GOOGLE_CLIENT_ID"),clientSecret:()=>env("SERVICE_GOOGLE_CLIENT_SECRET")||env("MAIL_GOOGLE_CLIENT_SECRET"),authorize:"https://accounts.google.com/o/oauth2/v2/auth",token:"https://oauth2.googleapis.com/token",scopes:["openid","email","profile","https://www.googleapis.com/auth/gmail.readonly","https://www.googleapis.com/auth/gmail.send"],clientParam:"client_id",profile:async t=>{const r=await fetch("https://www.googleapis.com/oauth2/v2/userinfo",{headers:{Authorization:"Bearer "+t}});const d=await r.json();if(!r.ok||!d.id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(d.id),label:String(d.name||d.email||"Google")};}},
+ microsoft:{label:"Microsoft",clientId:()=>env("SERVICE_MICROSOFT_CLIENT_ID")||env("MICROSOFT_CLIENT_ID")||env("MAIL_MICROSOFT_CLIENT_ID"),clientSecret:()=>env("SERVICE_MICROSOFT_CLIENT_SECRET")||env("MICROSOFT_CLIENT_SECRET")||env("MAIL_MICROSOFT_CLIENT_SECRET"),authorize:"https://login.microsoftonline.com/common/oauth2/v2.0/authorize",token:"https://login.microsoftonline.com/common/oauth2/v2.0/token",scopes:["openid","profile","email","offline_access","User.Read","Mail.Read","Mail.Send"],clientParam:"client_id",profile:async t=>{const r=await fetch("https://graph.microsoft.com/v1.0/me?$select=id,displayName,userPrincipalName",{headers:{Authorization:"Bearer "+t}});const d=await r.json();if(!r.ok||!d.id)throw new Error("PROVIDER_PROFILE_FAILED");return{id:String(d.id),label:String(d.displayName||d.userPrincipalName||"Microsoft")};}}
 };
 const response=(body:unknown,status:number,origin:string)=>Response.json(body,{status,headers:{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin","Cache-Control":"no-store"}});
 const bytes=(n:number)=>crypto.getRandomValues(new Uint8Array(n));
@@ -22,6 +22,60 @@ const hash=async(s:string)=>new Uint8Array(await crypto.subtle.digest("SHA-256",
 const hex=(b:Uint8Array)=>Array.from(b).map(x=>x.toString(16).padStart(2,"0")).join("");
 async function encryptionKey(){const raw=env("SERVICE_CONNECTION_ENCRYPTION_KEY")||env("MAIL_ENCRYPTION_KEY");if(!raw)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_MISSING");let b:Uint8Array;if(/^[0-9a-f]{64}$/i.test(raw))b=Uint8Array.from(raw.match(/.{2}/g)!,x=>parseInt(x,16));else{const s=raw.replace(/-/g,"+").replace(/_/g,"/");b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));}if(b.length!==32)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_INVALID");return crypto.subtle.importKey("raw",b,{name:"AES-GCM"},false,["encrypt"]);}
 async function encrypt(value:unknown){const iv=bytes(12),plain=new TextEncoder().encode(JSON.stringify(value)),cipher=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await encryptionKey(),plain));const packed=new Uint8Array(iv.length+cipher.length);packed.set(iv);packed.set(cipher,iv.length);return "\\x"+hex(packed);}
+async function completeOAuth(admin: any, body: Record<string, unknown>, origin: string): Promise<Response> {
+ const state=String(body.state||""),code=String(body.code||"");
+ if(!state||!code)return response({error:"RETOUR_OAUTH_INCOMPLET"},400,origin);
+ const stateHash=hex(await hash(state));
+ const {data:flow,error}=await admin.from("service_connection_oauth_states").update({used_at:new Date().toISOString()}).eq("state_hash",stateHash).is("used_at",null).gt("expires_at",new Date().toISOString()).select("*").maybeSingle();
+ if(error||!flow)return response({error:"DEMANDE_OAUTH_EXPIREE"},400,origin);
+ const p=providers[String(flow.provider)];
+ if(!p||!p.clientId()||!p.clientSecret())return response({error:"FOURNISSEUR_NON_CONFIGURE"},503,origin);
+ const params=new URLSearchParams({client_id:p.clientId(),client_secret:p.clientSecret(),code,grant_type:"authorization_code",redirect_uri:flow.redirect_uri});
+ if(flow.provider==="tiktok"){params.set("client_key",p.clientId());params.set("code_verifier",flow.code_verifier);params.delete("client_id");}
+ else if(flow.provider==="google"||flow.provider==="microsoft")params.set("code_verifier",flow.code_verifier);
+ const tokenRes=await fetch(p.token,{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:params});
+ const tokens=await tokenRes.json();
+ if(!tokenRes.ok||!(tokens.access_token||tokens.data?.access_token))return response({error:"ECHANGE_JETON_ECHOUE"},400,origin);
+ let access=String(tokens.access_token||tokens.data.access_token);
+ let expirySeconds=Number(tokens.expires_in||tokens.data?.expires_in||3600);
+ if(flow.provider==="facebook"||flow.provider==="instagram"){
+  const longRes=await fetch("https://graph.facebook.com/v27.0/oauth/access_token?"+new URLSearchParams({grant_type:"fb_exchange_token",client_id:p.clientId(),client_secret:p.clientSecret(),fb_exchange_token:access}));
+  const longTokens=await longRes.json();
+  if(longRes.ok&&longTokens.access_token){access=String(longTokens.access_token);expirySeconds=Number(longTokens.expires_in||5184000);}
+ }
+ const profile=await p.profile(access);
+ let email="";
+ if(flow.provider==="google"){const r=await fetch("https://www.googleapis.com/oauth2/v2/userinfo",{headers:{Authorization:"Bearer "+access}});const d=await r.json();email=String(d.email||"").toLowerCase();}
+ if(flow.provider==="microsoft"){const r=await fetch("https://graph.microsoft.com/v1.0/me?$select=mail,userPrincipalName,displayName",{headers:{Authorization:"Bearer "+access}});const d=await r.json();email=String(d.mail||d.userPrincipalName||"").toLowerCase();}
+ let providerData:Record<string,unknown>={};
+ if(flow.provider==="facebook"){const r=await fetch("https://graph.facebook.com/v27.0/me/accounts?fields=id,name,category,access_token&access_token="+encodeURIComponent(access));const d=await r.json();if(!r.ok)throw new Error("FACEBOOK_PAGES_LOOKUP_FAILED");providerData={pages:(d.data||[]).map((page:Record<string,unknown>)=>({id:String(page.id||""),name:String(page.name||""),category:String(page.category||""),access_token:String(page.access_token||"")}))};}
+ const expiresAt=new Date(Date.now()+expirySeconds*1000).toISOString();
+ const scopes=Array.isArray(flow.scopes)?flow.scopes:p.scopes;
+ const encrypted=await encrypt({access_token:access,refresh_token:tokens.refresh_token||tokens.data?.refresh_token||null,token_type:tokens.token_type||tokens.data?.token_type||"Bearer",expires_at:Date.now()+expirySeconds*1000,provider_data:providerData});
+ const {data:existing,error:findError}=await admin.from("service_connections").select("id").eq("owner_id",flow.owner_id).eq("provider",flow.provider).eq("provider_account_id",profile.id).maybeSingle();
+ if(findError)throw findError;
+ const metadata=flow.provider==="facebook"?{pages:(providerData.pages as Array<Record<string,unknown>>).map(page=>({id:page.id,name:page.name,category:page.category}))}:{};
+ const payload={owner_id:flow.owner_id,provider:flow.provider,provider_account_id:profile.id,account_label:profile.label,status:"connected",scopes,provider_metadata:metadata,encrypted_credentials:encrypted,token_expires_at:expiresAt,connected_at:new Date().toISOString(),revoked_at:null,updated_at:new Date().toISOString()};
+ const saved=existing?await admin.from("service_connections").update(payload).eq("id",existing.id).select("id").single():await admin.from("service_connections").insert(payload).select("id").single();
+ if(saved.error)throw saved.error;
+ if((flow.provider==="google"||flow.provider==="microsoft")&&email){
+  const mailProvider=flow.provider==="google"?"gmail":"microsoft";
+  const mailKeyRaw=env("MAIL_ENCRYPTION_KEY");if(!mailKeyRaw)throw new Error("MAIL_ENCRYPTION_KEY_MISSING");
+  let keyBytes:Uint8Array;if(/^[0-9a-f]{64}$/i.test(mailKeyRaw))keyBytes=Uint8Array.from(mailKeyRaw.match(/.{2}/g)!,x=>parseInt(x,16));else{const s=mailKeyRaw.replace(/-/g,"+").replace(/_/g,"/");keyBytes=Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
+  if(keyBytes.length!==32)throw new Error("MAIL_ENCRYPTION_KEY_INVALID");
+  const key=await crypto.subtle.importKey("raw",keyBytes,{name:"AES-GCM"},false,["encrypt"]),iv=bytes(12);
+  const mailCredentials={access_token:access,refresh_token:tokens.refresh_token||null,expires_at:Date.now()+expirySeconds*1000};
+  const cipher=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(mailCredentials))));
+  const packed=new Uint8Array(iv.length+cipher.length);packed.set(iv);packed.set(cipher,iv.length);
+  const mailEncrypted="\\x"+hex(packed);
+  const {data:mailExisting,error:mailFindError}=await admin.from("mail_connections").select("id").eq("owner_id",flow.owner_id).eq("provider",mailProvider).eq("mailbox_type","personal").eq("account_email",email).maybeSingle();
+  if(mailFindError)throw mailFindError;
+  const mailPayload={owner_id:flow.owner_id,provider:mailProvider,account_email:email,display_name:profile.label,connection_status:"connected",encrypted_credentials:mailEncrypted,encryption_key_version:1,scopes,access_token_expires_at:expiresAt,last_error_code:null,mailbox_type:"personal",updated_at:new Date().toISOString()};
+  const mailSaved=mailExisting?await admin.from("mail_connections").update(mailPayload).eq("id",mailExisting.id):await admin.from("mail_connections").insert(mailPayload);
+  if(mailSaved.error)throw mailSaved.error;
+ }
+ return response({ok:true,connected:true,connection_id:saved.data.id,provider:flow.provider,account_label:profile.label,app_slug:flow.app_slug,mail_account:email||null},200,origin);
+}
 async function getUser(req:Request){const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");if(!token)throw new Error("AUTH_REQUIRED");const c=createClient(URL,ANON,{auth:{persistSession:false,autoRefreshToken:false}});const {data,error}=await c.auth.getUser(token);if(error||!data.user)throw new Error("AUTH_INVALID");return data.user;}
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get("origin")||BASE;
@@ -29,7 +83,9 @@ Deno.serve(async(req:Request)=>{
  if(!ORIGINS.has(origin))return response({error:"ORIGIN_DENIED"},403,origin);
  if(req.method!=="POST")return response({error:"METHOD_NOT_ALLOWED"},405,origin);
  try{
-  const user=await getUser(req),admin=createClient(URL,SERVICE,{auth:{persistSession:false,autoRefreshToken:false}}),body=await req.json().catch(()=>({})),action=String(body.action||"");
+  const admin=createClient(URL,SERVICE,{auth:{persistSession:false,autoRefreshToken:false}}),body=await req.json().catch(()=>({})),action=String(body.action||"");
+  if(action==="complete")return await completeOAuth(admin,body,origin);
+  const user=await getUser(req);
   if(action==="diagnostics"){
    return response({providers:{facebook:{configured:!!providers.facebook.clientId()&&!!providers.facebook.clientSecret()},google:{configured:!!providers.google.clientId()&&!!providers.google.clientSecret()},microsoft:{configured:!!providers.microsoft.clientId()&&!!providers.microsoft.clientSecret()}},encryption_key:!!(env("SERVICE_CONNECTION_ENCRYPTION_KEY")||env("MAIL_ENCRYPTION_KEY"))},200,origin);
   }
@@ -54,42 +110,6 @@ Deno.serve(async(req:Request)=>{
    if(providerId==="facebook"||providerId==="instagram")params.set("auth_type","rerequest");
    if(providerId==="tiktok"){params.set("client_key",p.clientId());params.set("code_challenge",challenge);params.set("code_challenge_method","S256");}
    return response({ok:true,provider:providerId,label:p.label,authorization_url:p.authorize+"?"+params.toString(),expires_at:expires},200,origin);
-  }
-  if(action==="complete"){
-   const state=String(body.state||""),code=String(body.code||"");if(!state||!code)return response({error:"RETOUR_OAUTH_INCOMPLET"},400,origin);
-   const stateHash=hex(await hash(state)),{data:flow,error}=await admin.from("service_connection_oauth_states").select("*").eq("state_hash",stateHash).eq("owner_id",user.id).is("used_at",null).gt("expires_at",new Date().toISOString()).maybeSingle();
-   if(error||!flow)return response({error:"DEMANDE_OAUTH_EXPIREE"},400,origin);
-   const p=providers[String(flow.provider)];if(!p||!p.clientId()||!p.clientSecret())return response({error:"FOURNISSEUR_NON_CONFIGURE"},503,origin);
-   const params=new URLSearchParams({client_id:p.clientId(),client_secret:p.clientSecret(),code,grant_type:"authorization_code",redirect_uri:flow.redirect_uri});
-   if(flow.provider==="tiktok") {params.set("client_key",p.clientId());params.set("code_verifier",flow.code_verifier);params.delete("client_id");}
-   else if(flow.provider==="google"||flow.provider==="microsoft")params.set("code_verifier",flow.code_verifier);
-   const tokenRes=await fetch(p.token,{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:params}),tokens=await tokenRes.json();
-   if(!tokenRes.ok||!(tokens.access_token||tokens.data?.access_token))return response({error:"ECHANGE_JETON_ECHOUE"},400,origin);
-   let access=String(tokens.access_token||tokens.data.access_token);
-   let expirySeconds=Number(tokens.expires_in||tokens.data?.expires_in||3600);
-   if(flow.provider==="facebook"||flow.provider==="instagram"){
-    const longRes=await fetch("https://graph.facebook.com/v27.0/oauth/access_token?"+new URLSearchParams({grant_type:"fb_exchange_token",client_id:p.clientId(),client_secret:p.clientSecret(),fb_exchange_token:access}));
-    const longTokens=await longRes.json();
-    if(longRes.ok&&longTokens.access_token){access=String(longTokens.access_token);expirySeconds=Number(longTokens.expires_in||5184000);}
-   }
-   const profile=await p.profile(access);
-   let providerData:Record<string,unknown>={};
-   if(flow.provider==="facebook"){
-    const pagesRes=await fetch("https://graph.facebook.com/v27.0/me/accounts?fields=id,name,category,access_token&access_token="+encodeURIComponent(access));
-    const pagesJson=await pagesRes.json();
-    if(!pagesRes.ok)throw new Error("FACEBOOK_PAGES_LOOKUP_FAILED");
-    providerData={pages:(pagesJson.data||[]).map((page:Record<string,unknown>)=>({id:String(page.id||""),name:String(page.name||""),category:String(page.category||""),access_token:String(page.access_token||"")}))};
-   }
-   const expiresAt=new Date(Date.now()+expirySeconds*1000).toISOString();
-   const encrypted=await encrypt({access_token:access,refresh_token:tokens.refresh_token||tokens.data?.refresh_token||null,token_type:tokens.token_type||tokens.data?.token_type||"Bearer",provider_data:providerData});
-   const scopes=Array.isArray(flow.scopes)?flow.scopes:(p.scopes);
-   const {data:existing,error:findError}=await admin.from("service_connections").select("id").eq("owner_id",user.id).eq("provider",flow.provider).eq("provider_account_id",profile.id).maybeSingle();
-   if(findError)throw findError;
-   const payload={owner_id:user.id,provider:flow.provider,provider_account_id:profile.id,account_label:profile.label,status:"connected",scopes,provider_metadata:flow.provider==="facebook"?{pages:(providerData.pages as Array<Record<string,unknown>>).map(page=>({id:page.id,name:page.name,category:page.category}))}:null,encrypted_credentials:encrypted,token_expires_at:expiresAt,connected_at:new Date().toISOString(),revoked_at:null,updated_at:new Date().toISOString()};
-   const saved=existing?await admin.from("service_connections").update(payload).eq("id",existing.id).select("id").single():await admin.from("service_connections").insert(payload).select("id").single();
-   if(saved.error)throw saved.error;
-   await admin.from("service_connection_oauth_states").update({used_at:new Date().toISOString()}).eq("state_hash",stateHash).eq("owner_id",user.id);
-   return response({ok:true,connected:true,connection_id:saved.data.id,provider:flow.provider,account_label:profile.label,app_slug:flow.app_slug},200,origin);
   }
   if(action==="revoke"){
    const id=String(body.connection_id||"");const {error}=await admin.from("service_connections").update({status:"revoked",revoked_at:new Date().toISOString(),encrypted_credentials:null,updated_at:new Date().toISOString()}).eq("id",id).eq("owner_id",user.id);
