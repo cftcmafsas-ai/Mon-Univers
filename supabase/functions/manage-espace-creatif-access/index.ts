@@ -23,7 +23,7 @@ Deno.serve(async(req:Request)=>{
  if(action==="list"){
   const {data:rows,error}=await admin.from("app_access").select("user_id,access_level,created_at").eq("app_id",app.id).order("created_at",{ascending:true});
   if(error)return reply(req,500,{error:"Lecture des accès impossible."});
-  const members=await Promise.all((rows||[]).map(async row=>{const {data}=await admin.auth.admin.getUserById(row.user_id);return {user_id:row.user_id,email:data.user?.email||"Adresse indisponible",access_level:row.access_level,created_at:row.created_at,is_owner:row.user_id===app.owner_id};}));
+  const members=await Promise.all((rows||[]).map(async row=>{const {data}=await admin.auth.admin.getUserById(row.user_id);return {user_id:row.user_id,email:data?.user?.email||"Adresse indisponible",access_level:row.access_level,created_at:row.created_at,is_owner:row.user_id===app.owner_id};}));
   return reply(req,200,{ok:true,members});
  }
  const userId=String(body.user_id||"");
@@ -31,11 +31,18 @@ Deno.serve(async(req:Request)=>{
   const email=String(body.email||"").trim().toLowerCase();const role=String(body.role||"user") as Role;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return reply(req,400,{error:"Adresse e-mail invalide."});
   if(!ROLES.includes(role))return reply(req,400,{error:"Rôle invalide."});
-  const {data:invited,error:inviteError}=await admin.auth.admin.inviteUserByEmail(email,{redirectTo:"https://mon-univers.rodolphetorrestirado.com/"});
-  if(inviteError||!invited.user)return reply(req,400,{error:inviteError?.message||"Invitation impossible."});
-  const {error:accessError}=await admin.from("app_access").upsert({app_id:app.id,user_id:invited.user.id,access_level:role},{onConflict:"app_id,user_id"});
-  if(accessError)return reply(req,500,{error:"Invitation envoyée, mais attribution du rôle impossible. Réessayez depuis la gestion des accès."});
-  return reply(req,200,{ok:true,invited:true,email,user_id:invited.user.id,role});
+  const {data:userList,error:listError}=await admin.auth.admin.listUsers({page:1,perPage:1000});
+  if(listError)return reply(req,500,{error:"Recherche du compte impossible."});
+  let target=(userList.users||[]).find(item=>String(item.email||"").toLowerCase()===email)||null;
+  let invited=false;
+  if(!target){
+    const {data:invitation,error:inviteError}=await admin.auth.admin.inviteUserByEmail(email,{redirectTo:"https://mon-univers.rodolphetorrestirado.com/"});
+    if(inviteError||!invitation.user)return reply(req,400,{error:inviteError?.message||"Invitation impossible."});
+    target=invitation.user;invited=true;
+  }
+  const {error:accessError}=await admin.from("app_access").upsert({app_id:app.id,user_id:target.id,access_level:role},{onConflict:"app_id,user_id"});
+  if(accessError)return reply(req,500,{error:invited?"Invitation envoyée, mais attribution du rôle impossible. Réessayez depuis la gestion des accès.":"Attribution du rôle impossible."});
+  return reply(req,200,{ok:true,invited,email,user_id:target.id,role});
  }
  if(!userId)return reply(req,400,{error:"Compte cible manquant."});
  if(userId===app.owner_id)return reply(req,403,{error:"Le compte propriétaire ne peut pas être modifié ici."});
