@@ -576,6 +576,13 @@ body:after{background:radial-gradient(ellipse at 20% 30%,rgba(0,220,255,.27),tra
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const naveHandoff=new URLSearchParams(location.hash.slice(1));
+const naveAccess=naveHandoff.get('mu_sso_access'),naveRefresh=naveHandoff.get('mu_sso_refresh');
+if(naveAccess&&naveRefresh){
+ history.replaceState(null,'',location.pathname+location.search);
+ const {error:naveHandoffError}=await supabase.auth.setSession({access_token:naveAccess,refresh_token:naveRefresh});
+ if(naveHandoffError){location.replace('index.html?connexion=1');throw naveHandoffError;}
+}
 const $=id=>document.getElementById(id);
 const folders={reception:['Boîte de réception','Les messages reçus de vos adresses connectées apparaîtront ici.'],starred:['Favoris','Les messages marqués comme favoris seront regroupés ici.'],sent:['Messages envoyés','Retrouvez ici les messages envoyés depuis vos comptes connectés.'],drafts:['Brouillons','Vos brouillons seront regroupés ici.'],spam:['Indésirables','Les messages indésirables seront classés ici.'],trash:['Corbeille','Les messages supprimés seront regroupés ici.']};
 let customFolders=[];let customFolderCategories=[{id:"rose",name:"Personnel",border:"#ff36c8",text:"#713b91"},{id:"orange",name:"Professionnel",border:"#ff8500",text:"#8a4b16"},{id:"bleu",name:"Bleu / Cyan",border:"#00bfff",text:"#155b8a"},{id:"vert",name:"Vert",border:"#00c875",text:"#176746"}];let activeMailbox="all",activeFolder="reception",activeAccountFilter="all",activeProviderFolderId=null;let mailPreferences={},signatureProfiles={};
