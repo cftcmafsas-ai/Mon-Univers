@@ -17,9 +17,22 @@ const status=document.getElementById('status'),message=document.getElementById('
   const res=await fetch(url+'/functions/v1/service-connections',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'complete',code,state})});
   const result=await res.json();if(!res.ok||!result.connected)throw new Error(result.error||'La connexion n’a pas pu être finalisée.');
   status.textContent='Connexion établie : '+(result.account_label||result.provider)+'.';
-  message.textContent='Votre compte est maintenant relié à Mon Univers et disponible dans les applications connectées.';
+  message.textContent='Votre compte est maintenant relié à Mon Univers.';
   history.replaceState({},'',location.pathname);
-  setTimeout(()=>location.replace('comptes.html?connexion=ok'),1100);
- }catch(e){status.textContent=e.message||'Une erreur est survenue.';message.textContent='Vous pouvez revenir à Mon Univers et réessayer.';}
+  if(window.opener&&!window.opener.closed){
+   window.opener.postMessage({type:'MON_UNIVERS_OAUTH_COMPLETE',ok:true,provider:result.provider,account_label:result.account_label||result.provider},'*');
+   setTimeout(()=>window.close(),650);
+  }else{
+   message.textContent='La connexion est terminée. Vous pouvez fermer cette fenêtre et revenir à Mon Univers.';
+   const link=document.createElement('a');link.href='comptes.html';link.textContent='Revenir à Mon Univers';link.style.display='inline-block';link.style.marginTop='14px';message.append(' ',link);
+  }
+ }catch(e){
+  status.textContent=e.message||'Une erreur est survenue.';
+  message.textContent='La connexion n’a pas abouti. Revenez à Mon Univers pour réessayer.';
+  if(window.opener&&!window.opener.closed){
+   window.opener.postMessage({type:'MON_UNIVERS_OAUTH_COMPLETE',ok:false,error:e.message||'La connexion a échoué.'},'*');
+   setTimeout(()=>window.close(),1200);
+  }
+ }
 })();
 </script></body></html>
