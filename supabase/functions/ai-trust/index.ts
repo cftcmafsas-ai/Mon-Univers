@@ -35,6 +35,7 @@ Deno.serve(async (req: Request) => {
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   const action = typeof body.action === "string" ? body.action : "";
+  let rotation: { salt: string; verifier: string } | null = null;
   const proof = typeof body.proof === "string" ? body.proof : "";
   if (!/^[A-Za-z0-9_+\/=\-]{40,60}$/.test(proof)) return json(req, 400, { ok: false, error: "Preuve de secret invalide." });
 
@@ -54,12 +55,7 @@ Deno.serve(async (req: Request) => {
   } else if (action === "rotate") {
     const salt = typeof body.salt === "string" ? body.salt : "";
     if (!/^[A-Za-z0-9_+\/=\-]{20,30}$/.test(salt)) return json(req, 400, { ok: false, error: "Sel de sécurité invalide." });
-    const verifier = await digest(proof);
-    const { error } = await admin.from("ai_assistant_profiles").update({
-      secret_salt: salt, secret_verifier: verifier, secret_configured: true, updated_at: new Date().toISOString(),
-    }).eq("owner_id", user.id);
-    if (error) return json(req, 500, { ok: false, error: "Modification du secret personnel IA impossible." });
-    await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id);
+    rotation = { salt, verifier: await digest(proof) };
   } else if (action === "unlock") {
     if (!profile.secret_configured || !profile.secret_salt || !profile.secret_verifier) {
       return json(req, 409, { ok: false, error: "Le secret de confiance doit d'abord être configuré." });
@@ -78,5 +74,15 @@ Deno.serve(async (req: Request) => {
   await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id).lt("expires_at", new Date().toISOString());
   const { error: insertError } = await admin.from("ai_trust_sessions").insert({ owner_id: user.id, token_hash: tokenHash, expires_at: expiresAt });
   if (insertError) return json(req, 500, { ok: false, error: "Impossible d'ouvrir la session de confiance." });
+  if (rotation) {
+    const { error: rotateError } = await admin.from("ai_assistant_profiles").update({
+      secret_salt: rotation.salt, secret_verifier: rotation.verifier, secret_configured: true, updated_at: new Date().toISOString(),
+    }).eq("owner_id", user.id);
+    if (rotateError) {
+      await admin.from("ai_trust_sessions").delete().eq("token_hash", tokenHash);
+      return json(req, 500, { ok: false, error: "Modification du secret personnel IA impossible." });
+    }
+    await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id).neq("token_hash", tokenHash);
+  }
   return json(req, 200, { ok: true, token: sessionToken, expires_at: expiresAt });
 });
