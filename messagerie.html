@@ -579,13 +579,19 @@ const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publi
 const naveHandoff=new URLSearchParams(location.hash.slice(1));
 const naveTokenHash=naveHandoff.get('token_hash'),naveTokenType=naveHandoff.get('type');
 const naveAccess=naveHandoff.get('mu_sso_access'),naveRefresh=naveHandoff.get('mu_sso_refresh');
-if(naveTokenHash&&naveTokenType==='magiclink'){
- history.replaceState(null,'',location.pathname+location.search);
- const {error:naveHandoffError}=await supabase.auth.verifyOtp({token_hash:naveTokenHash,type:naveTokenType});
- if(naveHandoffError){location.replace('index.html?connexion=1');throw naveHandoffError;}
+const {data:naveExisting,error:naveExistingError}=await supabase.auth.getSession();
+if(naveExistingError)throw naveExistingError;
+if(naveExisting.session?.user){
+ // Same-origin navigation already carries the Mon Univers session.
+ // Never replay the same refresh token: Supabase refresh tokens rotate.
+ if(naveTokenHash||naveAccess||naveRefresh)history.replaceState(null,'',location.pathname+location.search);
 }else if(naveAccess&&naveRefresh){
  history.replaceState(null,'',location.pathname+location.search);
  const {error:naveHandoffError}=await supabase.auth.setSession({access_token:naveAccess,refresh_token:naveRefresh});
+ if(naveHandoffError){location.replace('index.html?connexion=1');throw naveHandoffError;}
+}else if(naveTokenHash&&naveTokenType==='magiclink'){
+ history.replaceState(null,'',location.pathname+location.search);
+ const {error:naveHandoffError}=await supabase.auth.verifyOtp({token_hash:naveTokenHash,type:naveTokenType});
  if(naveHandoffError){location.replace('index.html?connexion=1');throw naveHandoffError;}
 }
 const $=id=>document.getElementById(id);
