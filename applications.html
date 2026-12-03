@@ -433,7 +433,6 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
    <div class="section-head" id="mu-connected-services-heading" style="margin-top:24px"><div><h2>Services connectés</h2></div></div>
    <form id="mu-service-search-form" role="search" style="max-width:720px;margin:0 0 14px;display:flex;gap:9px">
     <input id="mu-service-search" type="search" placeholder="Commencez à écrire : Facebook, WhatsApp, Google…" aria-label="Rechercher un service" autocomplete="off" style="flex:1;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);font:inherit">
-    <button class="cockpit-btn" type="submit">Rechercher</button>
    </form>
    <div id="mu-service-oauth-message" role="status" aria-live="polite" hidden></div>
    <div class="apps" id="mu-service-catalog" aria-live="polite"></div>
@@ -456,6 +455,37 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
  {id:'microsoft',label:'Microsoft / Outlook',icon:'▦',group:'Comptes et messagerie',desc:'Compte Microsoft et boîte Outlook',terms:'microsoft outlook hotmail office email e-mail courriel courrier mail',enabled:true},
  {id:'yahoo',label:'Yahoo Mail',icon:'Y',group:'Comptes et messagerie',desc:'Compte Yahoo et messagerie',terms:'yahoo mail email e-mail courriel courrier',enabled:true},
  {id:'tiktok',label:'TikTok',icon:'♪',group:'Réseaux sociaux',desc:'Compte TikTok et fonctions autorisées',terms:'tiktok vidéo',enabled:true},
+ {id:'freebox',label:'Freebox',icon:'F',group:'Internet et opérateurs',desc:'Espace Free et services Freebox',terms:'free freebox freebox pop delta revolution ultra fibre internet wifi opérateur',enabled:false,externalUrl:'https://subscribe.free.fr/login/'},
+ {id:'free-mobile',label:'Free Mobile',icon:'F',group:'Internet et opérateurs',desc:'Espace abonné Free Mobile',terms:'free mobile forfait mobile abonnement abonné',enabled:false,externalUrl:'https://mobile.free.fr/'},
+ {id:'orange',label:'Orange',icon:'O',group:'Internet et opérateurs',desc:'Espace client Orange',terms:'orange livebox fibre internet opérateur messagerie',enabled:false,externalUrl:'https://login.orange.fr/'},
+ {id:'sfr',label:'SFR',icon:'S',group:'Internet et opérateurs',desc:'Espace client SFR',terms:'sfr box fibre internet opérateur red',enabled:false,externalUrl:'https://www.sfr.fr/'},
+ {id:'bouygues',label:'Bouygues Telecom',icon:'B',group:'Internet et opérateurs',desc:'Espace client Bouygues Telecom',terms:'bouygues bouygues telecom bbox fibre internet opérateur',enabled:false,externalUrl:'https://www.bouyguestelecom.fr/'},
+ {id:'amazon',label:'Amazon',icon:'a',group:'Achats et services',desc:'Compte et boutique Amazon',terms:'amazon achats commande shopping',enabled:false,externalUrl:'https://www.amazon.fr/'},
+ {id:'google-drive',label:'Google Drive',icon:'△',group:'Google',desc:'Stockage Google Drive',terms:'google drive stockage documents fichiers cloud',enabled:false,externalUrl:'https://drive.google.com/'},
+ {id:'google-maps',label:'Google Maps',icon:'⌖',group:'Google',desc:'Cartes et itinéraires Google',terms:'google maps carte itinéraire navigation',enabled:false,externalUrl:'https://maps.google.com/'},
+ {id:'google-photos',label:'Google Photos',icon:'◉',group:'Google',desc:'Photos et albums Google',terms:'google photos images albums sauvegarde',enabled:false,externalUrl:'https://photos.google.com/'},
+ {id:'onedrive',label:'OneDrive',icon:'☁',group:'Microsoft',desc:'Stockage cloud Microsoft',terms:'microsoft onedrive stockage fichiers cloud',enabled:false,externalUrl:'https://onedrive.live.com/'},
+ {id:'outlook-calendar',label:'Outlook Calendrier',icon:'▦',group:'Microsoft',desc:'Calendrier Microsoft',terms:'outlook calendrier agenda microsoft',enabled:false,externalUrl:'https://outlook.live.com/calendar/'},
+ {id:'linkedin',label:'LinkedIn',icon:'in',group:'Réseaux sociaux',desc:'Réseau professionnel',terms:'linkedin emploi professionnel réseau carrière',enabled:false,externalUrl:'https://www.linkedin.com/'},
+ {id:'x-twitter',label:'X / Twitter',icon:'X',group:'Réseaux sociaux',desc:'Réseau social X',terms:'x twitter réseau social tweets',enabled:false,externalUrl:'https://x.com/'},
+ {id:'snapchat',label:'Snapchat',icon:'S',group:'Réseaux sociaux',desc:'Réseau social Snapchat',terms:'snapchat snap stories',enabled:false,externalUrl:'https://www.snapchat.com/'},
+ {id:'pinterest',label:'Pinterest',icon:'P',group:'Réseaux sociaux',desc:'Idées et inspirations',terms:'pinterest épingles inspiration images',enabled:false,externalUrl:'https://www.pinterest.fr/'},
+ {id:'reddit',label:'Reddit',icon:'r',group:'Réseaux sociaux',desc:'Communautés et discussions',terms:'reddit forum communautés discussion',enabled:false,externalUrl:'https://www.reddit.com/'},
+ {id:'discord',label:'Discord',icon:'◉',group:'Messagerie',desc:'Messagerie et communautés Discord',terms:'discord chat vocal communauté',enabled:false,externalUrl:'https://discord.com/app'},
+ {id:'telegram',label:'Telegram',icon:'➤',group:'Messagerie',desc:'Messagerie Telegram',terms:'telegram messages messagerie',enabled:false,externalUrl:'https://web.telegram.org/'},
+ {id:'signal',label:'Signal',icon:'◉',group:'Messagerie',desc:'Messagerie Signal',terms:'signal messages messagerie privée',enabled:false,externalUrl:'https://signal.org/'},
+ {id:'spotify',label:'Spotify',icon:'♫',group:'Musique',desc:'Musique et podcasts Spotify',terms:'spotify musique audio podcast',enabled:false,externalUrl:'https://open.spotify.com/'},
+ {id:'deezer',label:'Deezer',icon:'♫',group:'Musique',desc:'Musique et podcasts Deezer',terms:'deezer musique audio podcast',enabled:false,externalUrl:'https://www.deezer.com/'},
+ {id:'twitch',label:'Twitch',icon:'▣',group:'Vidéo',desc:'Diffusion en direct Twitch',terms:'twitch streaming direct jeux vidéo',enabled:false,externalUrl:'https://www.twitch.tv/'},
+ {id:'netflix',label:'Netflix',icon:'N',group:'Vidéo',desc:'Service de vidéo à la demande',terms:'netflix film série streaming',enabled:false,externalUrl:'https://www.netflix.com/'},
+ {id:'prime-video',label:'Prime Video',icon:'▶',group:'Vidéo',desc:'Service de vidéo à la demande',terms:'prime video amazon streaming film série',enabled:false,externalUrl:'https://www.primevideo.com/'},
+ {id:'disney-plus',label:'Disney+',icon:'D+',group:'Vidéo',desc:'Films et séries Disney+',terms:'disney disney+ disney plus streaming film série',enabled:false,externalUrl:'https://www.disneyplus.com/'},
+ {id:'canal-plus',label:'Canal+',icon:'+',group:'Vidéo',desc:'Service de télévision et de vidéo',terms:'canal canalplus canal+ canal plus mycanal',enabled:false,externalUrl:'https://www.canalplus.com/'},
+ {id:'apple-tv',label:'Apple TV',icon:'TV',group:'Vidéo',desc:'Service de vidéo à la demande',terms:'apple tv streaming film série',enabled:false,externalUrl:'https://tv.apple.com/'},
+ {id:'icloud',label:'iCloud',icon:'☁',group:'Apple',desc:'Stockage et services Apple',terms:'apple icloud photos fichiers stockage',enabled:false,externalUrl:'https://www.icloud.com/'},
+ {id:'dropbox',label:'Dropbox',icon:'◇',group:'Stockage',desc:'Stockage de fichiers Dropbox',terms:'dropbox stockage cloud fichiers documents',enabled:false,externalUrl:'https://www.dropbox.com/'},
+ {id:'paypal',label:'PayPal',icon:'P',group:'Paiement',desc:'Compte et portefeuille PayPal',terms:'paypal paiement portefeuille argent',enabled:false,externalUrl:'https://www.paypal.com/fr/home'},
+ {id:'steam',label:'Steam',icon:'S',group:'Jeux',desc:'Plateforme de jeux Steam',terms:'steam jeux gaming pc',enabled:false,externalUrl:'https://store.steampowered.com/'},
  {id:'youtube',label:'YouTube',icon:'▶',group:'Vidéo',desc:'Service vidéo Google',terms:'youtube vidéo',enabled:false,reason:'L’autorisation YouTube dédiée n’est pas encore configurée.'},
  {id:'netflix',label:'Netflix',icon:'N',group:'Vidéo',desc:'Service de vidéo à la demande',terms:'netflix film série',enabled:false,reason:'Netflix ne propose pas de connexion OAuth grand public intégrable ici.'},
  {id:'prime-video',label:'Prime Video',icon:'▶',group:'Vidéo',desc:'Service de vidéo à la demande',terms:'prime video amazon',enabled:false,reason:'Aucune autorisation officielle intégrable n’est configurée.'},
@@ -502,6 +532,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
    const button=document.createElement('button');button.type='button';button.className='cockpit-btn'+(item.enabled?'':' secondary');button.style.cssText='margin:0;padding:8px 13px;white-space:nowrap;font-size:12px;';
    if(connection){button.textContent='Déconnecter';button.addEventListener('click',()=>revokeServiceConnection(connection,button));}
    else if(item.enabled){button.textContent='Connecter';button.addEventListener('click',()=>startServiceConnection(item.id));}
+   else if(item.externalUrl){button.textContent='Ouvrir';button.addEventListener('click',()=>window.open(item.externalUrl,'_blank','noopener,noreferrer'));}
    else{button.textContent='Indisponible';button.disabled=true;}
    row.append(icon,heading,button);
    if(connection){const open=document.createElement('a');open.href='service-app.html?provider='+encodeURIComponent(item.id);open.textContent='Ouvrir';open.title='Ouvrir dans Mon Univers';open.style.cssText='color:#9deaff;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;';row.append(open);}
