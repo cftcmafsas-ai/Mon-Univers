@@ -477,7 +477,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   const node=document.getElementById('mu-service-oauth-message');if(!node)return;
   node.hidden=false;node.textContent=message;node.style.margin='10px 0 16px';node.style.padding='12px 15px';node.style.borderRadius='12px';node.style.border='1px solid '+(isError?'rgba(255,130,150,.45)':'rgba(100,207,255,.35)');node.style.background=isError?'rgba(120,25,55,.2)':'rgba(20,100,150,.16)';node.style.color=isError?'#ffc0cb':'#bcecff';
  }
- function normalizeServiceSearch(value){return String(value||'').toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+ function normalizeServiceSearch(value){return String(value||'').toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
  function editDistance(a,b){const row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const current=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=current;}}return row[b.length];}
  function serviceMatchScore(item,query){
   const q=normalizeServiceSearch(query);if(!q)return 999;
