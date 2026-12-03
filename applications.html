@@ -428,6 +428,15 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <a class="app app-link" href="https://go-pro.rodolphetorrestirado.com/"><div class="app-icon">✦</div><h3>GoPro</h3><p>Votre espace professionnel et vos outils.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
     <a class="app app-link" href="https://guerisseur-dame.rodolphetorrestirado.com/"><div class="app-icon">❀</div><h3>Guérisseur de l’Âme</h3><p>Votre espace spirituel et d’accompagnement.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
        </div>
+   <div class="section-head" id="mu-add-app-heading" style="margin-top:24px"><div><h2>Ajouter une application</h2><p>Recherchez un service et connectez-le directement à Mon Univers.</p></div></div>
+   <div class="apps" id="mu-app-catalog">
+    <article class="app" id="mu-facebook-catalog-card" data-app-search="facebook meta réseau social">
+     <div class="app-icon" style="font-weight:900;background:#1877f2;color:#fff">f</div>
+     <h3>Facebook</h3><p>Connectez votre compte Facebook avec la fenêtre officielle de Meta.</p>
+     <div class="status">Autorisation sécurisée via Meta</div>
+     <button type="button" class="cockpit-btn" id="mu-facebook-connect" style="margin-top:12px">Connecter Facebook</button>
+    </article>
+   </div>
    <div class="section-head" id="mu-other-apps-heading" style="margin-top:24px"><div><h2>Applications complémentaires</h2><p>Les autres applications enregistrées et autorisées apparaissent automatiquement dans votre environnement.</p></div></div>
    <div class="apps" id="mu-connected-app-list"><p class="connection-empty">Chargement des applications complémentaires…</p></div>
    <div class="section-head" id="mu-connected-services-heading" style="margin-top:24px"><div><h2>Services connectés</h2><p>Facebook, Instagram, Google, Microsoft et les autres services autorisés restent gérés depuis Mon Univers.</p></div></div>
@@ -440,6 +449,64 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v1')||'dark'}catch(e){}
 (()=>{
  const client=window.supabase.createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const serviceEndpoint='https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections';
+ let facebookPopup=null;
+ let facebookOAuthBusy=false;
+ const oauthChannel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('mu-oauth-return-v1'):null;
+ const facebookButton=document.getElementById('mu-facebook-connect');
+ const facebookCard=document.getElementById('mu-facebook-catalog-card');
+ function facebookMessage(message,isError=false){
+  let node=document.getElementById('mu-facebook-oauth-message');
+  if(!node){node=document.createElement('p');node.id='mu-facebook-oauth-message';node.setAttribute('role','status');node.style.marginTop='10px';facebookCard.append(node);}
+  node.textContent=message;node.style.color=isError?'#b42318':'#16805d';
+ }
+ async function serviceRequest(session,body){
+  const response=await fetch(serviceEndpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+session.access_token},body:JSON.stringify(body)});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'Le service a refusé la demande.');
+  return result;
+ }
+ async function connectFacebook(){
+  if(facebookOAuthBusy)return;
+  facebookOAuthBusy=true;facebookButton.disabled=true;facebookButton.textContent='Ouverture de Facebook…';
+  // Open synchronously from the click to avoid popup blocking.
+  facebookPopup=window.open('about:blank','mu-facebook-oauth','popup=yes,width=620,height=760');
+  if(!facebookPopup){facebookOAuthBusy=false;facebookButton.disabled=false;facebookButton.textContent='Réessayer';facebookMessage('La fenêtre a été bloquée. Autorisez les fenêtres pop-up pour Mon Univers.',true);return;}
+  try{
+   const {data,error}=await client.auth.getSession();if(error)throw error;
+   if(!data.session)throw new Error('Connectez-vous d’abord à Mon Univers.');
+   const result=await serviceRequest(data.session,{action:'start',provider:'facebook',app_slug:'mon-univers'});
+   if(!result.authorization_url)throw new Error('Meta n’a pas fourni son adresse d’autorisation.');
+   facebookPopup.location.href=result.authorization_url;
+   facebookMessage('Fenêtre officielle Facebook ouverte. Terminez l’autorisation pour revenir ici.');
+   facebookButton.textContent='Autorisation en cours…';
+  }catch(error){
+   if(facebookPopup&&!facebookPopup.closed)facebookPopup.close();
+   facebookPopup=null;facebookOAuthBusy=false;facebookButton.disabled=false;facebookButton.textContent='Connecter Facebook';
+   const messages={FOURNISSEUR_NON_CONFIGURE:'La connexion Facebook n’est pas encore configurée côté serveur Meta (identifiant ou secret manquant).',SERVICE_CONNECTION_ENCRYPTION_KEY_MISSING:'La clé de chiffrement des connexions n’est pas configurée côté serveur.',SERVICE_CONNECTION_ENCRYPTION_KEY_INVALID:'La clé de chiffrement des connexions est invalide.',APPLICATION_NON_AUTORISEE:'Mon Univers ne dispose pas des droits nécessaires pour lancer cette connexion.'};
+   facebookMessage(messages[error.message]||error.message||'Impossible de démarrer la connexion Facebook.',true);
+  }
+ }
+ if(facebookButton)facebookButton.addEventListener('click',connectFacebook);
+ if(oauthChannel)oauthChannel.addEventListener('message',async(event)=>{
+  const payload=event.data||{};
+  if(payload.type!=='MON_UNIVERS_OAUTH_RETURN'||!facebookOAuthBusy)return;
+  try{
+   if(payload.error)throw new Error(payload.error_description||payload.error);
+   const {data,error}=await client.auth.getSession();if(error)throw error;
+   if(!data.session)throw new Error('La session Mon Univers a expiré. Reconnectez-vous puis recommencez.');
+   await serviceRequest(data.session,{action:'complete',code:payload.code,state:payload.state});
+   facebookMessage('Facebook est connecté à Mon Univers.'); 
+   if(facebookPopup&&!facebookPopup.closed)facebookPopup.close();
+   facebookPopup=null;facebookOAuthBusy=false;facebookButton.disabled=false;facebookButton.textContent='Facebook connecté';
+   await Promise.all([loadConnectedApps(),loadConnectedServices()]);
+  }catch(error){
+   if(facebookPopup&&!facebookPopup.closed)facebookPopup.close();
+   facebookPopup=null;facebookOAuthBusy=false;facebookButton.disabled=false;facebookButton.textContent='Réessayer';
+   facebookMessage(error.message||'La validation de Facebook a échoué.',true);
+  }
+ });
+
  async function loadConnectedApps(){
    const target=document.getElementById('mu-connected-app-list');
    try{
