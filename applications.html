@@ -516,13 +516,16 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     const {data:accessRows,error:accessError}=await client.from('app_access').select('app_id').eq('user_id',sessionData.session.user.id);
     if(accessError)throw accessError;
     const ids=[...new Set((accessRows||[]).map(row=>row.app_id).filter(Boolean))];
-    if(!ids.length){target.textContent='Aucune autre application n’est encore autorisée.';return;}
-    const {data:registeredApps,error:appsError}=await client.from('managed_apps').select('id,slug,name,base_url').in('id',ids).order('name');
-    if(appsError)throw appsError;
-    const excluded=new Set(['mon-nuage','ma-gestion-web','nave-navigateur','nave-messagerie','espace-creatif','ma-musique','go-pro','guerisseur-de-lame','mon-univers-agenda']);
-    const items=(registeredApps||[]).filter(item=>item.slug&&!excluded.has(item.slug)&&item.base_url);
+    let items=[];
+    if(ids.length){
+     const {data:registeredApps,error:appsError}=await client.from('managed_apps').select('id,slug,name,base_url').in('id',ids).order('name');
+     if(appsError)throw appsError;
+     const excluded=new Set(['mon-nuage','ma-gestion-web','nave-navigateur','nave-messagerie','espace-creatif','ma-musique','go-pro','guerisseur-de-lame','mon-univers-agenda']);
+     items=(registeredApps||[]).filter(item=>item.slug&&!excluded.has(item.slug)&&item.base_url);
+    }
+    const services=await serviceRequest(sessionData.session,{action:'list'});
+    const facebookConnected=(services.connections||[]).some(item=>item.provider==='facebook'&&item.status==='connected');
     target.replaceChildren();
-    if(!items.length){target.textContent='Aucune autre application fonctionnelle connectée pour le moment.';return;}
     items.forEach(item=>{
      const link=document.createElement('a');link.className='app app-link';link.href=item.base_url;
      const icon=document.createElement('div');icon.className='app-icon';icon.textContent=item.slug==='ma-musique'?'♫':'✧';
@@ -531,6 +534,15 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
      const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Accéder directement';
      link.append(icon,heading,description,statusLine);target.append(link);
     });
+    if(facebookConnected){
+     const link=document.createElement('a');link.className='app app-link';link.href='https://www.facebook.com/';link.target='_blank';link.rel='noopener noreferrer';
+     const icon=document.createElement('div');icon.className='app-icon';icon.textContent='f';icon.style.background='#1877f2';icon.style.color='#fff';icon.style.fontWeight='900';
+     const heading=document.createElement('h3');heading.textContent='Facebook';
+     const description=document.createElement('p');description.textContent='Compte Facebook autorisé et relié à Mon Univers.';
+     const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Ouvrir Facebook';
+     link.append(icon,heading,description,statusLine);target.append(link);
+    }
+    if(!items.length&&!facebookConnected)target.textContent='Aucune autre application fonctionnelle connectée pour le moment.';
    }catch(error){target.textContent='Chargement des applications connectées impossible : '+(error.message||'erreur inconnue');}
   }
  async function loadConnectedServices(){
