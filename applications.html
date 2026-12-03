@@ -432,7 +432,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
    <div class="apps" id="mu-connected-app-list"><p class="connection-empty">Chargement des applications complémentaires…</p></div>
    <div class="section-head" id="mu-connected-services-heading" style="margin-top:24px"><div><h2>Services connectés</h2></div></div>
    <form id="mu-service-search-form" role="search" style="max-width:720px;margin:0 0 14px;display:flex;gap:9px">
-    <input id="mu-service-search" type="search" placeholder="Rechercher un service : Facebook, WhatsApp, Google…" aria-label="Rechercher un service" autocomplete="off" style="flex:1;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);font:inherit">
+    <input id="mu-service-search" type="search" placeholder="Commencez à écrire : Facebook, WhatsApp, Google…" aria-label="Rechercher un service" autocomplete="off" style="flex:1;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);font:inherit">
     <button class="cockpit-btn" type="submit">Rechercher</button>
    </form>
    <div id="mu-service-oauth-message" role="status" aria-live="polite" hidden></div>
@@ -449,7 +449,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
  let oauthPopup=null,oauthProvider=null,oauthBusy=false,connectedServices=[],lastServiceSearch='';
  const oauthChannel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('mu-oauth-return-v1'):null;
  const serviceCatalog=[
- {id:'facebook',label:'Facebook',icon:'f',group:'Réseaux sociaux',desc:'Compte Facebook personnel',terms:'facebook meta réseau social',enabled:true},
+ {id:'facebook',label:'Facebook',icon:'f',group:'Réseaux sociaux',desc:'Compte Facebook personnel',terms:'facebook face book fesse fessebook meta réseau social',enabled:true},
  {id:'instagram',label:'Instagram',icon:'◎',group:'Réseaux sociaux',desc:'Compte Instagram et fonctions autorisées',terms:'instagram meta photo',enabled:true},
  {id:'whatsapp',label:'WhatsApp Business',icon:'◉',group:'Messagerie',desc:'Connexion officielle à un compte WhatsApp Business',terms:'whatsapp messagerie business',enabled:true},
  {id:'google',label:'Google / Gmail',icon:'G',group:'Comptes et messagerie',desc:'Compte Google et boîte Gmail',terms:'google gmail email e-mail courriel courrier mail',enabled:true},
@@ -477,11 +477,21 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   const node=document.getElementById('mu-service-oauth-message');if(!node)return;
   node.hidden=false;node.textContent=message;node.style.margin='10px 0 16px';node.style.padding='12px 15px';node.style.borderRadius='12px';node.style.border='1px solid '+(isError?'rgba(255,130,150,.45)':'rgba(100,207,255,.35)');node.style.background=isError?'rgba(120,25,55,.2)':'rgba(20,100,150,.16)';node.style.color=isError?'#ffc0cb':'#bcecff';
  }
+ function normalizeServiceSearch(value){return String(value||'').toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+ function editDistance(a,b){const row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const current=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=current;}}return row[b.length];}
+ function serviceMatchScore(item,query){
+  const q=normalizeServiceSearch(query);if(!q)return 999;
+  const fields=normalizeServiceSearch(item.label+' '+item.group+' '+item.terms).split(' ');
+  if(fields.some(word=>word===q))return 0;
+  if(fields.some(word=>word.startsWith(q)))return 1;
+  if(fields.some(word=>word.includes(q)))return 2;
+  if(q.length>=3){const distance=Math.min(...fields.filter(word=>word.length>=q.length-1&&word.length<=q.length+3).map(word=>editDistance(q,word)),99);if(distance<=Math.min(2,Math.floor(q.length/3)))return 3+distance;}
+  return 999;
+ }
  function renderServiceCatalog(query=lastServiceSearch){
   const target=document.getElementById('mu-service-catalog');if(!target)return;
   lastServiceSearch=String(query||'').trim();target.replaceChildren();if(!lastServiceSearch)return;
-  const normalized=lastServiceSearch.toLocaleLowerCase('fr');
-  const matches=serviceCatalog.filter(item=>(item.label+' '+item.group+' '+item.terms).toLocaleLowerCase('fr').includes(normalized));
+  const matches=serviceCatalog.map(item=>({item,score:serviceMatchScore(item,lastServiceSearch)})).filter(match=>match.score<999).sort((a,b)=>a.score-b.score).map(match=>match.item);
   if(!matches.length){const empty=document.createElement('p');empty.className='connection-empty';empty.textContent='Aucun service ne correspond à cette recherche.';target.append(empty);return;}
   matches.forEach(item=>{
    const connection=connectedServices.find(row=>row.provider===item.id&&row.status==='connected');
@@ -511,7 +521,9 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   try{const {data,error}=await client.auth.getSession();if(error)throw error;if(!data.session)throw new Error('AUTH_REQUIRED');const result=await serviceRequest(data.session,{action:'start',provider,app_slug:'mon-univers'});if(!result.authorization_url)throw new Error('Le fournisseur n’a pas fourni son adresse d’autorisation.');oauthPopup.location.href=result.authorization_url;catalogMessage('La page officielle de '+(item?.label||provider)+' est ouverte. Terminez l’autorisation pour revenir dans Mon Univers.');}
   catch(error){if(oauthPopup&&!oauthPopup.closed)oauthPopup.close();oauthPopup=null;oauthBusy=false;oauthProvider=null;catalogMessage(serviceErrors[error.message]||error.message||'Impossible de démarrer la connexion.',true);}
  }
- document.getElementById('mu-service-search-form')?.addEventListener('submit',event=>{event.preventDefault();const query=document.getElementById('mu-service-search')?.value||'';if(!query.trim()){catalogMessage('Saisissez le nom du service à rechercher.',true);return;}catalogMessage('Résultats de recherche pour « '+query.trim()+' ».');renderServiceCatalog(query);});
+ const serviceSearchInput=document.getElementById('mu-service-search');
+ serviceSearchInput?.addEventListener('input',()=>{const query=serviceSearchInput.value||'';renderServiceCatalog(query);});
+ document.getElementById('mu-service-search-form')?.addEventListener('submit',event=>{event.preventDefault();const query=serviceSearchInput?.value||'';if(!query.trim()){catalogMessage('Saisissez le nom du service à rechercher.',true);return;}renderServiceCatalog(query);});
  if(oauthChannel)oauthChannel.addEventListener('message',async event=>{
   const payload=event.data||{};if(payload.type!=='MON_UNIVERS_OAUTH_RETURN'||!oauthBusy)return;
   try{if(payload.error)throw new Error('Le fournisseur a refusé ou interrompu l’autorisation.');const {data,error}=await client.auth.getSession();if(error)throw error;if(!data.session)throw new Error('AUTH_REQUIRED');await serviceRequest(data.session,{action:'complete',code:payload.code,state:payload.state});await refreshConnectedServices();catalogMessage((serviceCatalog.find(x=>x.id===oauthProvider)?.label||oauthProvider)+' est maintenant connecté à Mon Univers.');if(oauthPopup&&!oauthPopup.closed)oauthPopup.close();oauthPopup=null;oauthBusy=false;oauthProvider=null;await loadConnectedApps();renderServiceCatalog();}
