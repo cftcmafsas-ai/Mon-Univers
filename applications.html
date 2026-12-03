@@ -429,6 +429,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <a class="app app-link" href="https://guerisseur-dame.rodolphetorrestirado.com/"><div class="app-icon">❀</div><h3>Guérisseur de l’Âme</h3><p>Votre espace spirituel et d’accompagnement.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
        </div>
    <div class="section-head" id="mu-add-app-heading" style="margin-top:24px"><div><h2>Ajouter une application</h2><p>Recherchez un service et connectez-le directement à Mon Univers.</p></div></div>
+   <div style="max-width:520px;margin:0 0 14px"><input id="mu-app-search" type="search" placeholder="Rechercher une application…" aria-label="Rechercher une application" style="width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);font:inherit"></div>
    <div class="apps" id="mu-app-catalog">
     <article class="app" id="mu-facebook-catalog-card" data-app-search="facebook meta réseau social">
      <div class="app-icon" style="font-weight:900;background:#1877f2;color:#fff">f</div>
@@ -487,6 +488,13 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
    facebookMessage(messages[error.message]||error.message||'Impossible de démarrer la connexion Facebook.',true);
   }
  }
+ const appSearch=document.getElementById('mu-app-search');
+ if(appSearch)appSearch.addEventListener('input',()=>{
+  const query=appSearch.value.trim().toLocaleLowerCase('fr');
+  document.querySelectorAll('#mu-app-catalog [data-app-search]').forEach(card=>{
+   card.hidden=!!query&&!card.dataset.appSearch.toLocaleLowerCase('fr').includes(query);
+  });
+ });
  if(facebookButton)facebookButton.addEventListener('click',connectFacebook);
  if(oauthChannel)oauthChannel.addEventListener('message',async(event)=>{
   const payload=event.data||{};
