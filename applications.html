@@ -501,9 +501,11 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   const destination=new URL(link.href);
   const isMusic=destination.hostname==='ma-musique.rodolphetorrestirado.com';
   const isHealer=destination.hostname==='guerisseur-dame.rodolphetorrestirado.com';
-  // NAVE Messagerie shares the Mon Univers origin and sessionStorage:
-  // let the native same-origin navigation preserve its existing session.
-  if(!isMusic&&!isHealer)return;
+  const isNaveMessagerie=destination.origin===location.origin&&destination.pathname==='/messagerie.html';
+  // NAVE normally reuses the same-origin session. If its page does not see
+  // that session, provide a one-time fallback; messagerie.html checks for an
+  // already-valid session first and will never replay an active refresh token.
+  if(!isMusic&&!isHealer&&!isNaveMessagerie)return;
   event.preventDefault();
   if(link.dataset.launching==='true')return;
   link.dataset.launching='true';
