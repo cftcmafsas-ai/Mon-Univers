@@ -511,11 +511,15 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
  function editDistance(a,b){const row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const current=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=current;}}return row[b.length];}
  function serviceMatchScore(item,query){
   const q=normalizeServiceSearch(query);if(!q)return 999;
-  const fields=normalizeServiceSearch(item.label+' '+item.group+' '+item.terms).split(' ');
-  if(fields.some(word=>word===q))return 0;
-  if(fields.some(word=>word.startsWith(q)))return 1;
-  if(fields.some(word=>word.includes(q)))return 2;
-  if(q.length>=3){const distance=Math.min(...fields.filter(word=>word.length>=q.length-1&&word.length<=q.length+3).map(word=>editDistance(q,word)),99);if(distance<=Math.min(2,Math.floor(q.length/3)))return 3+distance;}
+  const label=normalizeServiceSearch(item.label),haystack=normalizeServiceSearch(item.label+' '+item.group+' '+item.terms),fields=haystack.split(' '),tokens=q.split(' ').filter(Boolean);
+  if(label===q)return 0;
+  if(label.startsWith(q))return 1;
+  if(fields.some(word=>word===q))return 2;
+  if(tokens.length>1&&tokens.every(token=>fields.some(word=>word.startsWith(token))))return 3;
+  if(haystack.includes(q))return 4;
+  if(fields.some(word=>word.startsWith(q)))return 5;
+  if(fields.some(word=>word.includes(q)))return 6;
+  if(q.length>=3){const distance=Math.min(...fields.filter(word=>word.length>=q.length-1&&word.length<=q.length+3).map(word=>editDistance(q,word)),99);if(distance<=Math.min(2,Math.floor(q.length/3)))return 7+distance;}
   return 999;
  }
  function renderServiceCatalog(query=lastServiceSearch){
