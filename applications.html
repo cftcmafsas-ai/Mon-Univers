@@ -500,9 +500,10 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   if(!link)return;
   const destination=new URL(link.href);
   const isMusic=destination.hostname==='ma-musique.rodolphetorrestirado.com';
-  const isNave=destination.hostname==='mon-univers.rodolphetorrestirado.com'&&destination.pathname==='/messagerie.html';
   const isHealer=destination.hostname==='guerisseur-dame.rodolphetorrestirado.com';
-  if(!isMusic&&!isNave&&!isHealer)return;
+  // NAVE Messagerie shares the Mon Univers origin and sessionStorage:
+  // let the native same-origin navigation preserve its existing session.
+  if(!isMusic&&!isHealer)return;
   event.preventDefault();
   if(link.dataset.launching==='true')return;
   link.dataset.launching='true';
