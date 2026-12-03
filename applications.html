@@ -430,7 +430,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
        </div>
    <div class="section-head" id="mu-other-apps-heading" style="margin-top:24px"><div><h2>Applications complémentaires</h2><p>Les autres applications enregistrées et autorisées apparaissent automatiquement dans votre environnement.</p></div></div>
    <div class="apps" id="mu-connected-app-list"><p class="connection-empty">Chargement des applications complémentaires…</p></div>
-   <div class="section-head" id="mu-connected-services-heading" style="margin-top:24px"><div><h2>Services connectés</h2><p>Recherchez ici les services externes, autorisez leur accès, puis retrouvez leurs applications dans votre bibliothèque.</p></div></div>
+   <div class="section-head" id="mu-connected-services-heading" style="margin-top:24px"><div><h2>Services connectés</h2></div></div>
    <form id="mu-service-search-form" role="search" style="max-width:720px;margin:0 0 14px;display:flex;gap:9px">
     <input id="mu-service-search" type="search" placeholder="Rechercher un service : Facebook, WhatsApp, Google…" aria-label="Rechercher un service" autocomplete="off" style="flex:1;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);font:inherit">
     <button class="cockpit-btn" type="submit">Rechercher</button>
@@ -503,20 +503,20 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
  async function revokeServiceConnection(connection,button){
   button.disabled=true;button.textContent='Déconnexion…';
   try{const {data,error}=await client.auth.getSession();if(error)throw error;await serviceRequest(data.session,{action:'revoke',connection_id:connection.id});await refreshConnectedServices();renderServiceCatalog();catalogMessage('Le service a été déconnecté de Mon Univers.');}
-  catch(error){button.disabled=false;button.textContent='Réessayer';catalogMessage(error.message||'La déconnexion a échoué.',true);}
+  catch(error){button.disabled=false;button.textContent='Réessayer';catalogMessage(serviceErrors[error.message]||error.message||'La déconnexion a échoué.',true);}
  }
  async function startServiceConnection(provider){
   if(oauthBusy)return;oauthBusy=true;oauthProvider=provider;const item=serviceCatalog.find(x=>x.id===provider);
   oauthPopup=window.open('about:blank','mu-service-oauth','popup=yes,width=620,height=760');
   if(!oauthPopup){oauthBusy=false;oauthProvider=null;catalogMessage('La fenêtre de connexion a été bloquée. Autorisez les fenêtres pop-up pour Mon Univers.',true);return;}
   try{const {data,error}=await client.auth.getSession();if(error)throw error;if(!data.session)throw new Error('AUTH_REQUIRED');const result=await serviceRequest(data.session,{action:'start',provider,app_slug:'mon-univers'});if(!result.authorization_url)throw new Error('Le fournisseur n’a pas fourni son adresse d’autorisation.');oauthPopup.location.href=result.authorization_url;catalogMessage('La page officielle de '+(item?.label||provider)+' est ouverte. Terminez l’autorisation pour revenir dans Mon Univers.');}
-  catch(error){if(oauthPopup&&!oauthPopup.closed)oauthPopup.close();oauthPopup=null;oauthBusy=false;oauthProvider=null;catalogMessage(error.message||'Impossible de démarrer la connexion.',true);}
+  catch(error){if(oauthPopup&&!oauthPopup.closed)oauthPopup.close();oauthPopup=null;oauthBusy=false;oauthProvider=null;catalogMessage(serviceErrors[error.message]||error.message||'Impossible de démarrer la connexion.',true);}
  }
  document.getElementById('mu-service-search-form')?.addEventListener('submit',event=>{event.preventDefault();const query=document.getElementById('mu-service-search')?.value||'';if(!query.trim()){catalogMessage('Saisissez le nom du service à rechercher.',true);return;}catalogMessage('Résultats de recherche pour « '+query.trim()+' ».');renderServiceCatalog(query);});
  if(oauthChannel)oauthChannel.addEventListener('message',async event=>{
   const payload=event.data||{};if(payload.type!=='MON_UNIVERS_OAUTH_RETURN'||!oauthBusy)return;
   try{if(payload.error)throw new Error('Le fournisseur a refusé ou interrompu l’autorisation.');const {data,error}=await client.auth.getSession();if(error)throw error;if(!data.session)throw new Error('AUTH_REQUIRED');await serviceRequest(data.session,{action:'complete',code:payload.code,state:payload.state});await refreshConnectedServices();catalogMessage((serviceCatalog.find(x=>x.id===oauthProvider)?.label||oauthProvider)+' est maintenant connecté à Mon Univers.');if(oauthPopup&&!oauthPopup.closed)oauthPopup.close();oauthPopup=null;oauthBusy=false;oauthProvider=null;await loadConnectedApps();renderServiceCatalog();}
-  catch(error){if(oauthPopup&&!oauthPopup.closed)oauthPopup.close();oauthPopup=null;oauthBusy=false;oauthProvider=null;catalogMessage(error.message||'La validation de la connexion a échoué.',true);}
+  catch(error){if(oauthPopup&&!oauthPopup.closed)oauthPopup.close();oauthPopup=null;oauthBusy=false;oauthProvider=null;catalogMessage(serviceErrors[error.message]||error.message||'La validation de la connexion a échoué.',true);}
  });
  async function loadConnectedApps(){
    const target=document.getElementById('mu-connected-app-list');
@@ -556,7 +556,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
      link.append(icon,heading,description,statusLine);target.append(link);
     });
     if(!items.length&&!connected.length)target.textContent='Aucune application complémentaire connectée pour le moment.';
-   }catch(error){target.textContent='Chargement des applications connectées impossible : '+(error.message||'erreur inconnue');}
+   }catch(error){target.textContent='Le chargement des applications complémentaires est momentanément impossible. Réessayez dans quelques instants.';}
   }
  async function loadConnectedServices(){try{await refreshConnectedServices();}catch(error){catalogMessage(error.message||'Le chargement des services connectés a échoué.',true);}}
 
