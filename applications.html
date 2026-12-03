@@ -428,19 +428,12 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <a class="app app-link" href="https://go-pro.rodolphetorrestirado.com/"><div class="app-icon">✦</div><h3>GoPro</h3><p>Votre espace professionnel et vos outils.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
     <a class="app app-link" href="https://guerisseur-dame.rodolphetorrestirado.com/"><div class="app-icon">❀</div><h3>Guérisseur de l’Âme</h3><p>Votre espace spirituel et d’accompagnement.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
        </div>
-   <div class="section-head" id="mu-add-app-heading" style="margin-top:24px"><div><h2>Ajouter une application</h2><p>Recherchez un service et connectez-le directement à Mon Univers.</p></div></div>
-   <div style="max-width:520px;margin:0 0 14px"><input id="mu-app-search" type="search" placeholder="Rechercher une application…" aria-label="Rechercher une application" style="width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);font:inherit"></div>
-   <div class="apps" id="mu-app-catalog">
-    <article class="app" id="mu-facebook-catalog-card" data-app-search="facebook meta réseau social">
-     <div class="app-icon" style="font-weight:900;background:#1877f2;color:#fff">f</div>
-     <h3>Facebook</h3><p>Connectez votre compte Facebook avec la fenêtre officielle de Meta.</p>
-     <div class="status">Autorisation sécurisée via Meta</div>
-     <button type="button" class="cockpit-btn" id="mu-facebook-connect" style="margin-top:12px">Connecter Facebook</button>
-    </article>
-   </div>
    <div class="section-head" id="mu-other-apps-heading" style="margin-top:24px"><div><h2>Applications complémentaires</h2><p>Les autres applications enregistrées et autorisées apparaissent automatiquement dans votre environnement.</p></div></div>
    <div class="apps" id="mu-connected-app-list"><p class="connection-empty">Chargement des applications complémentaires…</p></div>
-   <div class="section-head" id="mu-connected-services-heading" style="margin-top:24px"><div><h2>Services connectés</h2><p>Facebook, Instagram, Google, Microsoft et les autres services autorisés restent gérés depuis Mon Univers.</p></div></div>
+   <div class="section-head" id="mu-connected-services-heading" style="margin-top:24px"><div><h2>Services connectés</h2><p>Recherchez ici les services externes, autorisez leur accès, puis retrouvez leurs applications dans votre bibliothèque.</p></div></div>
+   <div style="max-width:620px;margin:0 0 14px"><input id="mu-service-search" type="search" placeholder="Rechercher Facebook, Google, Microsoft, WhatsApp…" aria-label="Rechercher un service" style="width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);font:inherit"></div>
+   <div class="apps" id="mu-service-catalog"></div>
+   <div class="section-head" style="margin-top:22px"><div><h2>Comptes actuellement connectés</h2><p>Les autorisations actives peuvent être révoquées depuis cette rubrique.</p></div></div>
    <div class="apps" id="mu-connected-service-list"><p class="connection-empty">Chargement des services connectés…</p></div>
 </section>
 
@@ -451,70 +444,86 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
 (()=>{
  const client=window.supabase.createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const serviceEndpoint='https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections';
- let facebookPopup=null;
- let facebookOAuthBusy=false;
+ let oauthPopup=null;
+ let oauthProvider=null;
+ let oauthBusy=false;
  const oauthChannel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('mu-oauth-return-v1'):null;
- const facebookButton=document.getElementById('mu-facebook-connect');
- const facebookCard=document.getElementById('mu-facebook-catalog-card');
- function facebookMessage(message,isError=false){
-  let node=document.getElementById('mu-facebook-oauth-message');
-  if(!node){node=document.createElement('p');node.id='mu-facebook-oauth-message';node.setAttribute('role','status');node.style.marginTop='10px';facebookCard.append(node);}
-  node.textContent=message;node.style.color=isError?'#b42318':'#16805d';
+ const serviceCatalog=[
+  {id:'facebook',label:'Facebook',icon:'f',group:'Réseaux sociaux',desc:'Compte Facebook personnel',terms:'facebook meta réseau social',enabled:true},
+  {id:'instagram',label:'Instagram',icon:'◎',group:'Réseaux sociaux',desc:'Compte Instagram et fonctions autorisées',terms:'instagram meta photo',enabled:true},
+  {id:'whatsapp',label:'WhatsApp Business',icon:'◉',group:'Messagerie',desc:'Connexion WhatsApp Business officielle',terms:'whatsapp messagerie business',enabled:true},
+  {id:'google',label:'Google / Gmail',icon:'G',group:'Comptes et messagerie',desc:'Compte Google et boîte Gmail',terms:'google gmail youtube',enabled:true},
+  {id:'microsoft',label:'Microsoft / Outlook',icon:'▦',group:'Comptes et messagerie',desc:'Compte Microsoft et boîte Outlook',terms:'microsoft outlook hotmail office',enabled:true},
+  {id:'yahoo',label:'Yahoo Mail',icon:'Y',group:'Comptes et messagerie',desc:'Compte Yahoo et messagerie',terms:'yahoo mail',enabled:true},
+  {id:'tiktok',label:'TikTok',icon:'♪',group:'Réseaux sociaux',desc:'Compte TikTok et vidéos autorisées',terms:'tiktok vidéo',enabled:true},
+  {id:'youtube',label:'YouTube',icon:'▶',group:'Vidéo',desc:'Application vidéo — intégration à construire',terms:'youtube vidéo google',enabled:false},
+  {id:'netflix',label:'Netflix',icon:'N',group:'Vidéo',desc:'Application vidéo — intégration à construire',terms:'netflix film série',enabled:false},
+  {id:'prime-video',label:'Prime Video',icon:'▶',group:'Vidéo',desc:'Application vidéo — intégration à construire',terms:'prime video amazon',enabled:false},
+  {id:'canal-plus',label:'Canal+',icon:'+',group:'Vidéo',desc:'Application vidéo — intégration à construire',terms:'canal canalplus',enabled:false},
+  {id:'apple-tv',label:'Apple TV',icon:'TV',group:'Vidéo',desc:'Application vidéo — intégration à construire',terms:'apple tv',enabled:false}
+ ];
+ function catalogMessage(message,isError=false){
+  let node=document.getElementById('mu-service-oauth-message');
+  if(!node){node=document.createElement('p');node.id='mu-service-oauth-message';node.setAttribute('role','status');node.style.margin='10px 0';document.getElementById('mu-service-catalog')?.before(node);}
+  node.textContent=message;node.style.color=isError?'#ff9b9b':'#8deeff';
  }
- async function serviceRequest(session,body){
-  const response=await fetch(serviceEndpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+session.access_token},body:JSON.stringify(body)});
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error||'Le service a refusé la demande.');
-  return result;
+ function renderServiceCatalog(){
+  const target=document.getElementById('mu-service-catalog');if(!target)return;
+  const query=(document.getElementById('mu-service-search')?.value||'').trim().toLocaleLowerCase('fr');
+  target.replaceChildren();
+  serviceCatalog.filter(item=>!query||(item.label+' '+item.group+' '+item.terms).toLocaleLowerCase('fr').includes(query)).forEach(item=>{
+   const card=document.createElement('article');card.className='app';card.dataset.provider=item.id;
+   const icon=document.createElement('div');icon.className='app-icon';icon.textContent=item.icon;
+   if(item.id==='facebook'){icon.style.background='#1877f2';icon.style.color='#fff';icon.style.fontWeight='900';}
+   const group=document.createElement('div');group.className='status';group.textContent=item.group;
+   const heading=document.createElement('h3');heading.textContent=item.label;
+   const desc=document.createElement('p');desc.textContent=item.desc;
+   const button=document.createElement('button');button.type='button';button.className='cockpit-btn'+(item.enabled?'':' secondary');button.style.marginTop='13px';
+   button.textContent=item.enabled?'Connecter':'Intégration à préparer';button.disabled=!item.enabled;
+   if(item.enabled)button.addEventListener('click',()=>startServiceConnection(item.id));
+   card.append(icon,group,heading,desc,button);target.append(card);
+  });
+  if(!target.children.length)target.textContent='Aucun service ne correspond à cette recherche.';
  }
- async function connectFacebook(){
-  if(facebookOAuthBusy)return;
-  facebookOAuthBusy=true;facebookButton.disabled=true;facebookButton.textContent='Ouverture de Facebook…';
-  // Open synchronously from the click to avoid popup blocking.
-  facebookPopup=window.open('about:blank','mu-facebook-oauth','popup=yes,width=620,height=760');
-  if(!facebookPopup){facebookOAuthBusy=false;facebookButton.disabled=false;facebookButton.textContent='Réessayer';facebookMessage('La fenêtre a été bloquée. Autorisez les fenêtres pop-up pour Mon Univers.',true);return;}
+ async function startServiceConnection(provider){
+  if(oauthBusy)return;
+  oauthBusy=true;oauthProvider=provider;
+  const item=serviceCatalog.find(x=>x.id===provider);
+  oauthPopup=window.open('about:blank','mu-service-oauth','popup=yes,width=620,height=760');
+  if(!oauthPopup){oauthBusy=false;oauthProvider=null;catalogMessage('La fenêtre de connexion a été bloquée. Autorisez les fenêtres pop-up pour Mon Univers.',true);return;}
   try{
    const {data,error}=await client.auth.getSession();if(error)throw error;
    if(!data.session)throw new Error('Connectez-vous d’abord à Mon Univers.');
-   const result=await serviceRequest(data.session,{action:'start',provider:'facebook',app_slug:'mon-univers'});
-   if(!result.authorization_url)throw new Error('Meta n’a pas fourni son adresse d’autorisation.');
-   facebookPopup.location.href=result.authorization_url;
-   facebookMessage('Fenêtre officielle Facebook ouverte. Terminez l’autorisation pour revenir ici.');
-   facebookButton.textContent='Autorisation en cours…';
+   const result=await serviceRequest(data.session,{action:'start',provider,app_slug:'mon-univers'});
+   if(!result.authorization_url)throw new Error('Le fournisseur n’a pas fourni son adresse d’autorisation.');
+   oauthPopup.location.href=result.authorization_url;
+   catalogMessage('Fenêtre officielle de '+(item?.label||provider)+' ouverte. Terminez l’autorisation pour revenir dans Mon Univers.');
   }catch(error){
-   if(facebookPopup&&!facebookPopup.closed)facebookPopup.close();
-   facebookPopup=null;facebookOAuthBusy=false;facebookButton.disabled=false;facebookButton.textContent='Connecter Facebook';
-   const messages={FOURNISSEUR_NON_CONFIGURE:'La connexion Facebook n’est pas encore configurée côté serveur Meta (identifiant ou secret manquant).',SERVICE_CONNECTION_ENCRYPTION_KEY_MISSING:'La clé de chiffrement des connexions n’est pas configurée côté serveur.',SERVICE_CONNECTION_ENCRYPTION_KEY_INVALID:'La clé de chiffrement des connexions est invalide.',APPLICATION_NON_AUTORISEE:'Mon Univers ne dispose pas des droits nécessaires pour lancer cette connexion.'};
-   facebookMessage(messages[error.message]||error.message||'Impossible de démarrer la connexion Facebook.',true);
+   if(oauthPopup&&!oauthPopup.closed)oauthPopup.close();
+   oauthPopup=null;oauthBusy=false;oauthProvider=null;
+   const messages={FOURNISSEUR_NON_CONFIGURE:'Ce fournisseur doit encore être configuré côté serveur (identifiant et secret OAuth).',SERVICE_CONNECTION_ENCRYPTION_KEY_MISSING:'La clé de chiffrement des connexions n’est pas configurée côté serveur.',SERVICE_CONNECTION_ENCRYPTION_KEY_INVALID:'La clé de chiffrement des connexions est invalide.',APPLICATION_NON_AUTORISEE:'Mon Univers ne dispose pas des droits nécessaires pour lancer cette connexion.',FOURNISSEUR_NON_PRIS_EN_CHARGE:'Ce fournisseur ne possède pas encore de connecteur OAuth dans Mon Univers.'};
+   catalogMessage(messages[error.message]||error.message||'Impossible de démarrer la connexion.',true);
   }
  }
- const appSearch=document.getElementById('mu-app-search');
- if(appSearch)appSearch.addEventListener('input',()=>{
-  const query=appSearch.value.trim().toLocaleLowerCase('fr');
-  document.querySelectorAll('#mu-app-catalog [data-app-search]').forEach(card=>{
-   card.hidden=!!query&&!card.dataset.appSearch.toLocaleLowerCase('fr').includes(query);
-  });
- });
- if(facebookButton)facebookButton.addEventListener('click',connectFacebook);
+ document.getElementById('mu-service-search')?.addEventListener('input',renderServiceCatalog);
  if(oauthChannel)oauthChannel.addEventListener('message',async(event)=>{
   const payload=event.data||{};
-  if(payload.type!=='MON_UNIVERS_OAUTH_RETURN'||!facebookOAuthBusy)return;
+  if(payload.type!=='MON_UNIVERS_OAUTH_RETURN'||!oauthBusy)return;
   try{
    if(payload.error)throw new Error(payload.error_description||payload.error);
    const {data,error}=await client.auth.getSession();if(error)throw error;
    if(!data.session)throw new Error('La session Mon Univers a expiré. Reconnectez-vous puis recommencez.');
    await serviceRequest(data.session,{action:'complete',code:payload.code,state:payload.state});
-   facebookMessage('Facebook est connecté à Mon Univers.'); 
-   if(facebookPopup&&!facebookPopup.closed)facebookPopup.close();
-   facebookPopup=null;facebookOAuthBusy=false;facebookButton.disabled=false;facebookButton.textContent='Facebook connecté';
+   catalogMessage((serviceCatalog.find(x=>x.id===oauthProvider)?.label||oauthProvider)+' est maintenant connecté à Mon Univers.');
+   if(oauthPopup&&!oauthPopup.closed)oauthPopup.close();
+   oauthPopup=null;oauthBusy=false;oauthProvider=null;
    await Promise.all([loadConnectedApps(),loadConnectedServices()]);
   }catch(error){
-   if(facebookPopup&&!facebookPopup.closed)facebookPopup.close();
-   facebookPopup=null;facebookOAuthBusy=false;facebookButton.disabled=false;facebookButton.textContent='Réessayer';
-   facebookMessage(error.message||'La validation de Facebook a échoué.',true);
+   if(oauthPopup&&!oauthPopup.closed)oauthPopup.close();
+   oauthPopup=null;oauthBusy=false;oauthProvider=null;
+   catalogMessage(error.message||'La validation de la connexion a échoué.',true);
   }
  });
-
  async function loadConnectedApps(){
    const target=document.getElementById('mu-connected-app-list');
    try{
@@ -532,25 +541,27 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
      items=(registeredApps||[]).filter(item=>item.slug&&!excluded.has(item.slug)&&item.base_url);
     }
     const services=await serviceRequest(sessionData.session,{action:'list'});
-    const facebookConnected=(services.connections||[]).some(item=>item.provider==='facebook'&&item.status==='connected');
+    const connected=(services.connections||[]).filter(item=>item.status==='connected');
     target.replaceChildren();
     items.forEach(item=>{
      const link=document.createElement('a');link.className='app app-link';link.href=item.base_url;
      const icon=document.createElement('div');icon.className='app-icon';icon.textContent=item.slug==='ma-musique'?'♫':'✧';
      const heading=document.createElement('h3');heading.textContent=item.name||item.slug;
-     const description=document.createElement('p');description.textContent='Application connectée et autorisée dans Mon Univers.';
-     const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Accéder directement';
+     const description=document.createElement('p');description.textContent='Application de votre environnement Mon Univers.';
+     const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Ouvrir l’application';
      link.append(icon,heading,description,statusLine);target.append(link);
     });
-    if(facebookConnected){
-     const link=document.createElement('a');link.className='app app-link';link.href='https://www.facebook.com/';link.target='_blank';link.rel='noopener noreferrer';
-     const icon=document.createElement('div');icon.className='app-icon';icon.textContent='f';icon.style.background='#1877f2';icon.style.color='#fff';icon.style.fontWeight='900';
-     const heading=document.createElement('h3');heading.textContent='Facebook';
-     const description=document.createElement('p');description.textContent='Compte Facebook autorisé et relié à Mon Univers.';
-     const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Ouvrir Facebook';
+    const serviceLabels={facebook:'Facebook',instagram:'Instagram',google:'Google / Gmail',microsoft:'Microsoft / Outlook',tiktok:'TikTok',whatsapp:'WhatsApp Business',yahoo:'Yahoo Mail'};
+    connected.forEach(item=>{
+     const link=document.createElement('a');link.className='app app-link';link.href='service-app.html?provider='+encodeURIComponent(item.provider);
+     const icon=document.createElement('div');icon.className='app-icon';icon.textContent=({facebook:'f',instagram:'◎',google:'G',microsoft:'▦',tiktok:'♪',whatsapp:'◉',yahoo:'Y'}[item.provider]||'↔');
+     if(item.provider==='facebook'){icon.style.background='#1877f2';icon.style.color='#fff';icon.style.fontWeight='900';}
+     const heading=document.createElement('h3');heading.textContent=serviceLabels[item.provider]||item.provider;
+     const description=document.createElement('p');description.textContent='Service autorisé et associé à votre environnement.';
+     const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Ouvrir dans Mon Univers';
      link.append(icon,heading,description,statusLine);target.append(link);
-    }
-    if(!items.length&&!facebookConnected)target.textContent='Aucune autre application fonctionnelle connectée pour le moment.';
+    });
+    if(!items.length&&!connected.length)target.textContent='Aucune application complémentaire connectée pour le moment.';
    }catch(error){target.textContent='Chargement des applications connectées impossible : '+(error.message||'erreur inconnue');}
   }
  async function loadConnectedServices(){
@@ -558,15 +569,14 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   try{
    const {data:sessionData,error:sessionError}=await client.auth.getSession();
    if(sessionError)throw sessionError;
-   if(!sessionData.session){target.textContent='Connectez-vous à Mon Univers pour afficher les services connectés.';return;}
-   const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+sessionData.session.access_token},
-    body:JSON.stringify({action:'list'})
-   });
-   const result=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(result.error||'Lecture des services connectés impossible.');
+   if(!sessionData.session){target.textContent='Connectez-vous à Mon Univers pour afficher et gérer les services connectés.';renderServiceCatalog();return;}
+   const result=await serviceRequest(sessionData.session,{action:'list'});
    const connections=(result.connections||[]).filter(item=>item.status==='connected');
+   const connectedIds=new Set(connections.map(item=>item.provider));
+   renderServiceCatalog();
+   document.querySelectorAll('#mu-service-catalog [data-provider]').forEach(card=>{
+    if(connectedIds.has(card.dataset.provider)){const button=card.querySelector('button');if(button){button.disabled=true;button.textContent='Déjà connecté';}}
+   });
    target.replaceChildren();
    if(!connections.length){target.textContent='Aucun service externe connecté pour le moment.';return;}
    const labels={facebook:'Facebook',instagram:'Instagram',google:'Google / Gmail',microsoft:'Microsoft / Outlook',tiktok:'TikTok',whatsapp:'WhatsApp Business',yahoo:'Yahoo Mail'};
@@ -575,12 +585,22 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     const icon=document.createElement('div');icon.className='app-icon';icon.textContent=({facebook:'f',instagram:'◎',google:'G',microsoft:'▦',tiktok:'♪',whatsapp:'◉',yahoo:'Y'}[item.provider]||'↔');
     const heading=document.createElement('h3');heading.textContent=labels[item.provider]||item.provider;
     const description=document.createElement('p');description.textContent=item.account_label||'Compte autorisé';
-    const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Connecté et géré dans Mon Univers';
-    const manage=document.createElement('a');manage.className='cockpit-btn secondary';manage.href='settings.html#settings-access-hub';manage.textContent='Gérer dans Mon Univers';manage.style.marginTop='12px';
-    card.append(icon,heading,description,statusLine,manage);target.append(card);
+    const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Connecté à Mon Univers';
+    const revoke=document.createElement('button');revoke.type='button';revoke.className='cockpit-btn secondary';revoke.style.marginTop='12px';revoke.textContent='Déconnecter';
+    revoke.addEventListener('click',async()=>{
+     revoke.disabled=true;revoke.textContent='Déconnexion…';
+     try{
+      const current=await client.auth.getSession();if(!current.data.session)throw new Error('Session Mon Univers absente.');
+      await serviceRequest(current.data.session,{action:'revoke',connection_id:item.id});
+      await Promise.all([loadConnectedApps(),loadConnectedServices()]);
+      catalogMessage((labels[item.provider]||item.provider)+' a été déconnecté de Mon Univers.');
+     }catch(error){revoke.disabled=false;revoke.textContent='Réessayer';catalogMessage(error.message||'La déconnexion a échoué.',true);}
+    });
+    card.append(icon,heading,description,statusLine,revoke);target.append(card);
    });
   }catch(error){target.textContent='Chargement des services connectés impossible : '+(error.message||'erreur inconnue');}
  }
+
 
  document.addEventListener('click',event=>{
   const link=event.target.closest('#mu-core-apps a.app-link, #mu-other-sites a.app-link');
@@ -638,6 +658,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   });
   if(launchLink)launchLink.click();
  }
+ renderServiceCatalog();
  loadConnectedApps();
  loadConnectedServices();
 })();
