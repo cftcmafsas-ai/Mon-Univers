@@ -9,7 +9,7 @@ Deno.serve(async (req: Request) => {
   const allowedOrigin = isOfficialApplicationOrigin(origin) ? origin : "https://mon-univers.rodolphetorrestirado.com";
   const cors = {
     "Access-Control-Allow-Origin": allowedOrigin,
-    "Access-Control-Allow-Headers": "authorization, content-type",
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
   };
