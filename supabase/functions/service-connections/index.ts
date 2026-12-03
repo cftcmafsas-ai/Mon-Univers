@@ -22,7 +22,7 @@ const bytes=(n:number)=>crypto.getRandomValues(new Uint8Array(n));
 const b64=(b:Uint8Array)=>btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
 const hash=async(s:string)=>new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));
 const hex=(b:Uint8Array)=>Array.from(b).map(x=>x.toString(16).padStart(2,"0")).join("");
-async function encryptionKey(){const raw=env("SERVICE_CONNECTION_ENCRYPTION_KEY")||env("MAIL_ENCRYPTION_KEY");if(!raw)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_MISSING");let b:Uint8Array;if(/^[0-9a-f]{64}$/i.test(raw))b=Uint8Array.from(raw.match(/.{2}/g)!,x=>parseInt(x,16));else{const s=raw.replace(/-/g,"+").replace(/_/g,"/");b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));}if(b.length!==32)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_INVALID");return crypto.subtle.importKey("raw",b,{name:"AES-GCM"},false,["encrypt","decrypt"]);}
+async function encryptionKey(){const raw=env("SERVICE_CONNECTION_ENCRYPTION_KEY")||env("MAIL_ENCRYPTION_KEY");let b:Uint8Array;if(raw){if(/^[0-9a-f]{64}$/i.test(raw))b=Uint8Array.from(raw.match(/.{2}/g)!,x=>parseInt(x,16));else{const s=raw.replace(/-/g,"+").replace(/_/g,"/");b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));}}else{const root=env("SUPABASE_SERVICE_ROLE_KEY");if(!root)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_MISSING");b=await hash("mon-univers/service-connections/v1:"+root);}if(b.length!==32)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_INVALID");return crypto.subtle.importKey("raw",b,{name:"AES-GCM"},false,["encrypt","decrypt"]);}
 async function encrypt(value:unknown){const iv=bytes(12),plain=new TextEncoder().encode(JSON.stringify(value)),cipher=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await encryptionKey(),plain));const packed=new Uint8Array(iv.length+cipher.length);packed.set(iv);packed.set(cipher,iv.length);return "\\x"+hex(packed);}
 async function decryptCredentials(value: unknown): Promise<any> {
   const packedHex=String(value||"").replace(/^\\x/,"");
@@ -108,8 +108,8 @@ async function completeOAuth(admin: any, body: Record<string, unknown>, origin: 
  if(saved.error)throw saved.error;
  if((flow.provider==="google"||flow.provider==="microsoft"||flow.provider==="yahoo")&&email){
   const mailProvider=flow.provider==="google"?"gmail":flow.provider==="yahoo"?"yahoo":"microsoft";
-  const mailKeyRaw=env("MAIL_ENCRYPTION_KEY")||env("SERVICE_CONNECTION_ENCRYPTION_KEY");if(!mailKeyRaw)throw new Error("MAIL_ENCRYPTION_KEY_MISSING");
-  let keyBytes:Uint8Array;if(/^[0-9a-f]{64}$/i.test(mailKeyRaw))keyBytes=Uint8Array.from(mailKeyRaw.match(/.{2}/g)!,x=>parseInt(x,16));else{const s=mailKeyRaw.replace(/-/g,"+").replace(/_/g,"/");keyBytes=Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
+  const mailKeyRaw=env("MAIL_ENCRYPTION_KEY")||env("SERVICE_CONNECTION_ENCRYPTION_KEY");
+  let keyBytes:Uint8Array;if(mailKeyRaw){if(/^[0-9a-f]{64}$/i.test(mailKeyRaw))keyBytes=Uint8Array.from(mailKeyRaw.match(/.{2}/g)!,x=>parseInt(x,16));else{const s=mailKeyRaw.replace(/-/g,"+").replace(/_/g,"/");keyBytes=Uint8Array.from(atob(s),c=>c.charCodeAt(0));}}else{const root=env("SUPABASE_SERVICE_ROLE_KEY");if(!root)throw new Error("MAIL_ENCRYPTION_KEY_MISSING");keyBytes=await hash("mon-univers/mail-connections/v1:"+root);}
   if(keyBytes.length!==32)throw new Error("MAIL_ENCRYPTION_KEY_INVALID");
   const key=await crypto.subtle.importKey("raw",keyBytes,{name:"AES-GCM"},false,["encrypt"]),iv=bytes(12);
   const mailCredentials={access_token:access,refresh_token:tokens.refresh_token||null,expires_at:Date.now()+expirySeconds*1000};
@@ -135,7 +135,7 @@ Deno.serve(async(req:Request)=>{
   const user=await getUser(req);
   if(action==="complete")return await completeOAuth(admin,body,origin,user.id);
   if(action==="diagnostics"){
-   return response({providers:Object.fromEntries(Object.entries(providers).map(([id,p])=>[id,{configured:!!p.clientId()&&!!p.clientSecret(),label:p.label,scopes:p.scopes}])),encryption_key:!!(env("SERVICE_CONNECTION_ENCRYPTION_KEY")||env("MAIL_ENCRYPTION_KEY"))},200,origin);
+   return response({providers:Object.fromEntries(Object.entries(providers).map(([id,p])=>[id,{configured:!!p.clientId()&&!!p.clientSecret(),label:p.label,scopes:p.scopes}])),encryption_key:!!(env("SERVICE_CONNECTION_ENCRYPTION_KEY")||env("MAIL_ENCRYPTION_KEY")||env("SUPABASE_SERVICE_ROLE_KEY"))},200,origin);
   }
   if(action==="list"){
    const {data,error}=await admin.from("service_connections").select("id,provider,provider_account_id,account_label,status,scopes,provider_metadata,token_expires_at,connected_at,created_at").eq("owner_id",user.id).order("created_at");
