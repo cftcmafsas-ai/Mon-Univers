@@ -14,7 +14,11 @@ Deno.serve(async (req: Request) => {
     "Vary": "Origin",
   };
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (!isOfficialApplicationOrigin(origin)) {
+  // Certains navigateurs / contextes de navigation peuvent omettre Origin.
+  // Dans ce cas, l'identité est tout de même vérifiée plus bas avec le JWT Supabase
+  // et l'accès à l'application est contrôlé dans app_access.
+  // Une origine présente mais différente de Mon Univers reste strictement refusée.
+  if (origin && !isOfficialApplicationOrigin(origin)) {
     return Response.json({ error: "Origine refusée" }, { status: 403, headers: cors });
   }
   if (req.method !== "POST") return Response.json({ error: "Méthode refusée" }, { status: 405, headers: cors });
