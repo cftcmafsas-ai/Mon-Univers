@@ -445,7 +445,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
 (()=>{
  const client=window.supabase.createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const serviceEndpoint='https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections';
- let oauthPopup=null,oauthProvider=null,oauthBusy=false,connectedServices=[],lastServiceSearch='';
+ let oauthPopup=null,oauthProvider=null,oauthBusy=false,oauthCompleting=false,connectedServices=[],lastServiceSearch='';
  const oauthChannel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('mu-oauth-return-v1'):null;
  const serviceCatalog=[
  {id:'facebook',label:'Facebook',icon:'f',group:'Réseaux sociaux',desc:'Compte Facebook personnel',terms:'facebook face book fesse fessebook meta réseau social',enabled:true},
@@ -559,10 +559,18 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
  const serviceSearchInput=document.getElementById('mu-service-search');
  serviceSearchInput?.addEventListener('input',()=>{const query=serviceSearchInput.value||'';renderServiceCatalog(query);});
  document.getElementById('mu-service-search-form')?.addEventListener('submit',event=>{event.preventDefault();const query=serviceSearchInput?.value||'';if(!query.trim()){catalogMessage('Saisissez le nom du service à rechercher.',true);return;}renderServiceCatalog(query);});
- if(oauthChannel)oauthChannel.addEventListener('message',async event=>{
-  const payload=event.data||{};if(payload.type!=='MON_UNIVERS_OAUTH_RETURN'||!oauthBusy)return;
+ async function handleServiceOAuthReturn(payload){
+  if(payload?.type!=='MON_UNIVERS_OAUTH_RETURN'||!oauthBusy||oauthCompleting)return;
+  oauthCompleting=true;
   try{if(payload.error)throw new Error('Le fournisseur a refusé ou interrompu l’autorisation.');const {data,error}=await client.auth.getSession();if(error)throw error;if(!data.session)throw new Error('AUTH_REQUIRED');await serviceRequest(data.session,{action:'complete',code:payload.code,state:payload.state});await refreshConnectedServices();catalogMessage((serviceCatalog.find(x=>x.id===oauthProvider)?.label||oauthProvider)+' est maintenant connecté à Mon Univers.');if(oauthPopup&&!oauthPopup.closed)oauthPopup.close();oauthPopup=null;oauthBusy=false;oauthProvider=null;await loadConnectedApps();renderServiceCatalog();}
   catch(error){if(oauthPopup&&!oauthPopup.closed)oauthPopup.close();oauthPopup=null;oauthBusy=false;oauthProvider=null;catalogMessage(serviceErrors[error.message]||error.message||'La validation de la connexion a échoué.',true);}
+  finally{oauthCompleting=false;}
+ }
+ if(oauthChannel)oauthChannel.addEventListener('message',event=>{void handleServiceOAuthReturn(event.data||{});});
+ window.addEventListener('message',event=>{
+  if(event.source!==oauthPopup)return;
+  if(!['https://mon-univers.rodolphetorrestirado.com','https://www.mon-univers.rodolphetorrestirado.com'].includes(event.origin))return;
+  void handleServiceOAuthReturn(event.data||{});
  });
  async function loadConnectedApps(){
    const target=document.getElementById('mu-connected-app-list');
