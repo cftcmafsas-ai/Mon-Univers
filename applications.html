@@ -422,12 +422,12 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <a class="app app-link" href="https://mon-univers.rodolphetorrestirado.com/messagerie.html"><div class="app-icon">✉</div><h3>NAVE Messagerie</h3><p>Vos comptes et messages réunis dans la messagerie centrale.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
     <a class="app app-link" href="https://espace-creatif.rodolphetorrestirado.com/"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre atelier de création et vos projets.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
     <a class="app app-link" href="https://ma-musique.rodolphetorrestirado.com/"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace musical et vos bibliothèques.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
+    <a class="app app-link" href="https://guerisseur-dame.rodolphetorrestirado.com/"><div class="app-icon">❀</div><h3>Guérisseur de l’Âme</h3><p>Votre espace spirituel et d’accompagnement.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
    </div>
    <div class="section-head" id="mu-other-sites-heading" style="margin-top:24px"><div><h3>Mes autres sites</h3><p>Vos deux autres sites officiels, rattachés au même compte central Mon Univers.</p></div></div>
    <div class="apps" id="mu-other-sites">
     <a class="app app-link" href="https://go-pro.rodolphetorrestirado.com/"><div class="app-icon">✦</div><h3>GoPro</h3><p>Votre espace professionnel et vos outils.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
-    <a class="app app-link" href="https://guerisseur-dame.rodolphetorrestirado.com/"><div class="app-icon">❀</div><h3>Guérisseur de l’Âme</h3><p>Votre espace spirituel et d’accompagnement.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
-   </div>
+       </div>
    <div class="section-head" id="mu-other-apps-heading" style="margin-top:24px"><div><h2>Applications complémentaires</h2><p>Les autres applications enregistrées et autorisées apparaissent automatiquement dans votre environnement.</p></div></div>
    <div class="apps" id="mu-connected-app-list"><p class="connection-empty">Chargement des applications complémentaires…</p></div>
    <div class="section-head" id="mu-connected-services-heading" style="margin-top:24px"><div><h2>Services connectés</h2><p>Facebook, Instagram, Google, Microsoft et les autres services autorisés restent gérés depuis Mon Univers.</p></div></div>
@@ -536,7 +536,21 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
    return;
   }
   if(destination.hostname==='mon-univers.rodolphetorrestirado.com'&&destination.pathname==='/messagerie.html'){
-   openManagedAppWithCentralSession(event,link,'nave-messagerie');
+   event.preventDefault();
+   (async()=>{
+    try{
+     const {data,error}=await client.auth.getSession();
+     if(error)throw error;
+     if(!data.session)throw new Error('La session Mon Univers est absente. Reconnectez-vous puis réessayez.');
+     const target=new URL(link.href);
+     target.hash=new URLSearchParams({mu_sso_access:data.session.access_token,mu_sso_refresh:data.session.refresh_token}).toString();
+     window.location.assign(target.toString());
+    }catch(error){
+     const status=link.querySelector('.status');
+     if(status)status.textContent=error.message||'Ouverture de NAVE Messagerie impossible.';
+     console.error('Transfert direct de session vers NAVE Messagerie impossible:',error);
+    }
+   })();
    return;
   }
   if(destination.hostname==='guerisseur-dame.rodolphetorrestirado.com'){
