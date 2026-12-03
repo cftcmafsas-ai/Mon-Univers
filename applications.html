@@ -513,7 +513,9 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   if(status)status.textContent='Ouverture sécurisée…';
   (async()=>{
    try{
-    const {data,error}=await client.auth.getSession();
+    const {data,error}=isNaveMessagerie
+     ?await client.auth.refreshSession()
+     :await client.auth.getSession();
     if(error)throw error;
     if(!data.session?.access_token)throw new Error('Votre connexion à Mon Univers a expiré. Reconnectez-vous.');
     if(isMusic){
