@@ -594,7 +594,7 @@ if(naveExisting.session?.user){
  const {error:naveHandoffError}=await supabase.auth.verifyOtp({token_hash:naveTokenHash,type:naveTokenType});
  if(naveHandoffError){console.error('Transfert de session Mon Univers vers NAVE impossible:',naveHandoffError);}
 }else if(!naveExisting.session){
- const centralUrl=new URL('https://www.mon-univers.rodolphetorrestirado.com/');
+ const centralUrl=new URL('https://mon-univers.rodolphetorrestirado.com/');
  centralUrl.searchParams.set('sso_return',location.href);
  location.replace(centralUrl.toString());
 }
