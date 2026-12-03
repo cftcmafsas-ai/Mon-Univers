@@ -24,7 +24,7 @@ main{width:min(980px,calc(100% - 32px));margin:0 auto;padding:24px 0 56px}.top{d
   const {data,error}=await client.auth.getSession();if(error)throw error;
   if(!data.session)throw new Error('Votre session Mon Univers est absente. Revenez à Mon Univers et reconnectez-vous.');
   const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},body:JSON.stringify({action:'list'})});
-  const result=await response.json();if(!response.ok)throw new Error(result.error||'Lecture de la connexion impossible.');
+  const result=await response.json();
   if(!response.ok) {
    const codes={AUTH_REQUIRED:'Votre session Mon Univers est absente. Reconnectez-vous.',AUTH_INVALID:'Votre session Mon Univers a expiré. Reconnectez-vous.',SERVICE_CONNECTION_ERROR:'Le serveur n’a pas pu lire cette connexion. Réessayez dans quelques instants.'};
    throw new Error(codes[result.code]||codes[result.error]||'La lecture de votre autorisation a échoué.');
