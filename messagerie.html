@@ -577,8 +577,13 @@ body:after{background:radial-gradient(ellipse at 20% 30%,rgba(0,220,255,.27),tra
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const naveHandoff=new URLSearchParams(location.hash.slice(1));
+const naveTokenHash=naveHandoff.get('token_hash'),naveTokenType=naveHandoff.get('type');
 const naveAccess=naveHandoff.get('mu_sso_access'),naveRefresh=naveHandoff.get('mu_sso_refresh');
-if(naveAccess&&naveRefresh){
+if(naveTokenHash&&naveTokenType==='magiclink'){
+ history.replaceState(null,'',location.pathname+location.search);
+ const {error:naveHandoffError}=await supabase.auth.verifyOtp({token_hash:naveTokenHash,type:naveTokenType});
+ if(naveHandoffError){location.replace('index.html?connexion=1');throw naveHandoffError;}
+}else if(naveAccess&&naveRefresh){
  history.replaceState(null,'',location.pathname+location.search);
  const {error:naveHandoffError}=await supabase.auth.setSession({access_token:naveAccess,refresh_token:naveRefresh});
  if(naveHandoffError){location.replace('index.html?connexion=1');throw naveHandoffError;}
