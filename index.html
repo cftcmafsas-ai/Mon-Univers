@@ -926,6 +926,19 @@ function updateAccountState(currentSession){
  if(profile)profile.textContent=authenticated?'◉ Profil principal · Administrateur propriétaire · Connecté':'◉ Profil principal · Administrateur propriétaire · Non connecté';
 }
 updateAccountState(session);
+const ssoReturnValue=new URLSearchParams(location.search).get('sso_return');
+if(ssoReturnValue){
+ try{
+  const ssoTarget=new URL(ssoReturnValue);
+  if(ssoTarget.protocol!=='https:'||ssoTarget.hostname!=='nave-messagerie.rodolphetorrestirado.com')throw new Error('Destination SSO refusée');
+  if(session){
+   ssoTarget.hash=new URLSearchParams({mu_sso_access:session.access_token,mu_sso_refresh:session.refresh_token}).toString();
+   location.replace(ssoTarget.toString());
+  }else{
+   openAuth('login');
+  }
+ }catch(error){console.warn('Retour SSO refusé:',error);}
+}
 loadCentralTheme(session);
 supabase.auth.onAuthStateChange((_event,currentSession)=>{updateAccountState(currentSession);loadCentralTheme(currentSession);});
 backdrop.hidden=true;document.body.style.overflow='';if(new URLSearchParams(location.search).get('connexion')==='1'){history.replaceState(null,'',location.pathname);openAuth('login');}
