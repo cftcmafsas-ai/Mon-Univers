@@ -532,7 +532,21 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   if(!link)return;
   const destination=new URL(link.href);
   if(destination.hostname==='ma-musique.rodolphetorrestirado.com'){
-   openManagedAppWithCentralSession(event,link,'ma-musique');
+   event.preventDefault();
+   (async()=>{
+    try{
+     const {data,error}=await client.auth.getSession();
+     if(error)throw error;
+     if(!data.session?.access_token||!data.session?.refresh_token)throw new Error('La session Mon Univers est absente. Reconnectez-vous puis réessayez.');
+     const target=new URL(link.href);
+     target.hash=new URLSearchParams({mu_sso_access:data.session.access_token,mu_sso_refresh:data.session.refresh_token}).toString();
+     window.location.assign(target.toString());
+    }catch(error){
+     const status=link.querySelector('.status');
+     if(status)status.textContent=error.message||'Ouverture de Ma Musique impossible.';
+     console.error('Transfert direct de session vers Ma Musique impossible:',error);
+    }
+   })();
    return;
   }
   if(destination.hostname==='mon-univers.rodolphetorrestirado.com'&&destination.pathname==='/messagerie.html'){
