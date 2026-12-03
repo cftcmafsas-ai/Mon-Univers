@@ -1,24 +1,34 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+const OFFICIAL_APPLICATION_ORIGINS = new Set([
+  "https://mon-univers.rodolphetorrestirado.com",
+  "https://www.mon-univers.rodolphetorrestirado.com",
+]);
+
 function isOfficialApplicationOrigin(origin: string): boolean {
-  return origin === "https://mon-univers.rodolphetorrestirado.com";
+  return OFFICIAL_APPLICATION_ORIGINS.has(origin);
 }
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") || "";
-  const allowedOrigin = isOfficialApplicationOrigin(origin) ? origin : "https://mon-univers.rodolphetorrestirado.com";
+  const originAllowed = !origin || isOfficialApplicationOrigin(origin);
+  const allowedOrigin = isOfficialApplicationOrigin(origin)
+    ? origin
+    : "https://mon-univers.rodolphetorrestirado.com";
   const cors = {
     "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Max-Age": "600",
     "Vary": "Origin",
   };
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  // Certains navigateurs / contextes de navigation peuvent omettre Origin.
-  // Dans ce cas, l'identité est tout de même vérifiée plus bas avec le JWT Supabase
-  // et l'accès à l'application est contrôlé dans app_access.
-  // Une origine présente mais différente de Mon Univers reste strictement refusée.
-  if (origin && !isOfficialApplicationOrigin(origin)) {
+  if (req.method === "OPTIONS") {
+    if (!originAllowed) return new Response("Origine refusée", { status: 403, headers: cors });
+    return new Response("ok", { headers: cors });
+  }
+  // L'absence d'Origin est tolérée pour les appels serveur à serveur :
+  // le JWT reste vérifié ci-dessous et l'accès à l'application est contrôlé dans app_access.
+  if (!originAllowed) {
     return Response.json({ error: "Origine refusée" }, { status: 403, headers: cors });
   }
   if (req.method !== "POST") return Response.json({ error: "Méthode refusée" }, { status: 405, headers: cors });
