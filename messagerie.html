@@ -593,6 +593,10 @@ if(naveExisting.session?.user){
  history.replaceState(null,'',location.pathname+location.search);
  const {error:naveHandoffError}=await supabase.auth.verifyOtp({token_hash:naveTokenHash,type:naveTokenType});
  if(naveHandoffError){console.error('Transfert de session Mon Univers vers NAVE impossible:',naveHandoffError);}
+}else if(!naveExisting.session){
+ const centralUrl=new URL('https://www.mon-univers.rodolphetorrestirado.com/');
+ centralUrl.searchParams.set('sso_return',location.href);
+ location.replace(centralUrl.toString());
 }
 const $=id=>document.getElementById(id);
 const folders={reception:['Boîte de réception','Les messages reçus de vos adresses connectées apparaîtront ici.'],starred:['Favoris','Les messages marqués comme favoris seront regroupés ici.'],sent:['Messages envoyés','Retrouvez ici les messages envoyés depuis vos comptes connectés.'],drafts:['Brouillons','Vos brouillons seront regroupés ici.'],spam:['Indésirables','Les messages indésirables seront classés ici.'],trash:['Corbeille','Les messages supprimés seront regroupés ici.']};
