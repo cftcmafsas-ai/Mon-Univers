@@ -452,7 +452,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
  {id:'facebook',label:'Facebook',icon:'f',group:'Réseaux sociaux',desc:'Compte Facebook personnel',terms:'facebook meta réseau social',enabled:true},
  {id:'instagram',label:'Instagram',icon:'◎',group:'Réseaux sociaux',desc:'Compte Instagram et fonctions autorisées',terms:'instagram meta photo',enabled:true},
  {id:'whatsapp',label:'WhatsApp Business',icon:'◉',group:'Messagerie',desc:'Connexion officielle à un compte WhatsApp Business',terms:'whatsapp messagerie business',enabled:true},
- {id:'google',label:'Google / Gmail',icon:'G',group:'Comptes et messagerie',desc:'Compte Google et boîte Gmail',terms:'google gmail youtube email e-mail courriel courrier mail',enabled:true},
+ {id:'google',label:'Google / Gmail',icon:'G',group:'Comptes et messagerie',desc:'Compte Google et boîte Gmail',terms:'google gmail email e-mail courriel courrier mail',enabled:true},
  {id:'microsoft',label:'Microsoft / Outlook',icon:'▦',group:'Comptes et messagerie',desc:'Compte Microsoft et boîte Outlook',terms:'microsoft outlook hotmail office email e-mail courriel courrier mail',enabled:true},
  {id:'yahoo',label:'Yahoo Mail',icon:'Y',group:'Comptes et messagerie',desc:'Compte Yahoo et messagerie',terms:'yahoo mail email e-mail courriel courrier',enabled:true},
  {id:'tiktok',label:'TikTok',icon:'♪',group:'Réseaux sociaux',desc:'Compte TikTok et fonctions autorisées',terms:'tiktok vidéo',enabled:true},
@@ -482,21 +482,17 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   if(!matches.length){const empty=document.createElement('p');empty.className='connection-empty';empty.textContent='Aucun service ne correspond à cette recherche.';target.append(empty);return;}
   matches.forEach(item=>{
    const connection=connectedServices.find(row=>row.provider===item.id&&row.status==='connected');
-   const card=document.createElement('article');card.className='app';card.dataset.provider=item.id;
-   const icon=document.createElement('div');icon.className='app-icon';icon.textContent=item.icon;if(item.id==='facebook'){icon.style.background='#1877f2';icon.style.color='#fff';icon.style.fontWeight='900';}
-   const group=document.createElement('div');group.className='status';group.textContent=item.group;
-   const heading=document.createElement('h3');heading.textContent=item.label;
-   const desc=document.createElement('p');desc.textContent=connection?(connection.account_label||'Compte autorisé'):item.desc;
-   const status=document.createElement('div');status.className='status';status.textContent=connection?'Déjà connecté à Mon Univers':item.enabled?'Connexion officielle disponible':'Connexion non disponible';
-   card.append(icon,group,heading,desc,status);
-   const button=document.createElement('button');button.type='button';button.className='cockpit-btn'+(item.enabled?'':' secondary');button.style.marginTop='13px';
+   const row=document.createElement('div');row.dataset.provider=item.id;
+   row.style.cssText='display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 10px;margin:0 0 7px;border:1px solid var(--line);border-radius:12px;background:rgba(10,25,52,.48);';
+   const icon=document.createElement('div');icon.className='app-icon';icon.textContent=item.icon;icon.style.cssText='width:36px;height:36px;min-width:36px;margin:0;display:grid;place-items:center;border-radius:10px;font-size:17px;';if(item.id==='facebook'){icon.style.background='#1877f2';icon.style.color='#fff';icon.style.fontWeight='900';}
+   const heading=document.createElement('strong');heading.textContent=item.label;heading.style.cssText='flex:1;min-width:0;font-size:14px;font-weight:650;';
+   const button=document.createElement('button');button.type='button';button.className='cockpit-btn'+(item.enabled?'':' secondary');button.style.cssText='margin:0;padding:8px 13px;white-space:nowrap;font-size:12px;';
    if(connection){button.textContent='Déconnecter';button.addEventListener('click',()=>revokeServiceConnection(connection,button));}
    else if(item.enabled){button.textContent='Connecter';button.addEventListener('click',()=>startServiceConnection(item.id));}
-   else{button.textContent='Non disponible';button.disabled=true;}
-   card.append(button);
-   if(connection){const open=document.createElement('a');open.className='app-service-open';open.href='service-app.html?provider='+encodeURIComponent(item.id);open.textContent='Ouvrir dans Mon Univers';open.style.display='inline-block';open.style.marginTop='10px';open.style.color='#9deaff';open.style.fontWeight='700';open.style.fontSize='13px';card.append(open);}
-   else if(!item.enabled){const reason=document.createElement('p');reason.textContent=item.reason;reason.style.marginTop='9px';reason.style.fontSize='12px';card.append(reason);}
-   target.append(card);
+   else{button.textContent='Indisponible';button.disabled=true;}
+   row.append(icon,heading,button);
+   if(connection){const open=document.createElement('a');open.href='service-app.html?provider='+encodeURIComponent(item.id);open.textContent='Ouvrir';open.title='Ouvrir dans Mon Univers';open.style.cssText='color:#9deaff;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;';row.append(open);}
+   target.append(row);
   });
  }
  async function refreshConnectedServices(){const {data,error}=await client.auth.getSession();if(error)throw error;if(!data.session){connectedServices=[];return;}const result=await serviceRequest(data.session,{action:'list'});connectedServices=(result.connections||[]).filter(item=>item.status==='connected');}
