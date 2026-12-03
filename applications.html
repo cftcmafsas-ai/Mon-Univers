@@ -501,11 +501,9 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   const destination=new URL(link.href);
   const isMusic=destination.hostname==='ma-musique.rodolphetorrestirado.com';
   const isHealer=destination.hostname==='guerisseur-dame.rodolphetorrestirado.com';
-  const isNaveMessagerie=destination.origin===location.origin&&destination.pathname==='/messagerie.html';
-  // NAVE normally reuses the same-origin session. If its page does not see
-  // that session, provide a one-time fallback; messagerie.html checks for an
-  // already-valid session first and will never replay an active refresh token.
-  if(!isMusic&&!isHealer&&!isNaveMessagerie)return;
+  // NAVE is same-origin: let the browser navigate normally so sessionStorage
+  // is reused in the same tab. Do not refresh or replay its rotating tokens.
+  if(!isMusic&&!isHealer)return;
   event.preventDefault();
   if(link.dataset.launching==='true')return;
   link.dataset.launching='true';
@@ -513,9 +511,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   if(status)status.textContent='Ouverture sécurisée…';
   (async()=>{
    try{
-    const {data,error}=isNaveMessagerie
-     ?await client.auth.refreshSession()
-     :await client.auth.getSession();
+    const {data,error}=await client.auth.getSession();
     if(error)throw error;
     if(!data.session?.access_token)throw new Error('Votre connexion à Mon Univers a expiré. Reconnectez-vous.');
     if(isMusic){
