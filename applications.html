@@ -498,7 +498,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   let response;try{response=await fetch(serviceEndpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+session.access_token},body:JSON.stringify(payload),cache:'no-store'});}catch(_){throw new Error('Le serveur de connexions est momentanément inaccessible.');}
   const result=await response.json().catch(()=>({}));
   if(!response.ok||result.error){
-   if((result.code||result.error)==='FOURNISSEUR_NON_CONFIGURE'&&['facebook','instagram','whatsapp'].includes(result.provider))throw new Error('Les identifiants OAuth Meta ne sont pas configurés dans Supabase. Facebook, Instagram et WhatsApp Business ne peuvent pas encore être connectés.');
+   if((result.code||result.error)==='FOURNISSEUR_NON_CONFIGURE'&&['facebook','instagram','whatsapp'].includes(result.provider))throw new Error('La connexion Facebook est bloquée côté serveur : les secrets META_CLIENT_ID et META_CLIENT_SECRET sont absents ou vides dans Supabase. L’autorisation ne peut pas démarrer tant qu’ils ne sont pas renseignés.');
    throw new Error(serviceErrors[result.code||result.error]||'La connexion n’a pas abouti. Vérifiez les paramètres du service puis réessayez.');
   }
   return result;
