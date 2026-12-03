@@ -10,7 +10,9 @@
  const code=params.get('code'),state=params.get('state'),error=params.get('error_description')||params.get('error');
  const origin='https://mon-univers.rodolphetorrestirado.com';
  const channel=new BroadcastChannel('mu-oauth-return-v1');
- channel.postMessage(error?{type:'MON_UNIVERS_OAUTH_RETURN',error:'Le fournisseur a refusé ou interrompu l’autorisation.'}:{type:'MON_UNIVERS_OAUTH_RETURN',code,state});
+ const payload=error?{type:'MON_UNIVERS_OAUTH_RETURN',error:'Le fournisseur a refusé ou interrompu l’autorisation.'}:{type:'MON_UNIVERS_OAUTH_RETURN',code,state};
+ channel.postMessage(payload);
+ try{if(window.opener&&!window.opener.closed)window.opener.postMessage(payload,'*');}catch(e){console.warn('Transmission du retour OAuth à la fenêtre principale impossible.',e);}
  channel.close();
  history.replaceState({},'',location.pathname);
  status.textContent=error?'Autorisation interrompue.':'Retour transmis à Mon Univers.';
