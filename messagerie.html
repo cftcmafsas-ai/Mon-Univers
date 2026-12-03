@@ -575,7 +575,7 @@ body:after{background:radial-gradient(ellipse at 20% 30%,rgba(0,220,255,.27),tra
 </div>
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
-const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const naveHandoff=new URLSearchParams(location.hash.slice(1));
 const naveTokenHash=naveHandoff.get('token_hash'),naveTokenType=naveHandoff.get('type');
 const naveAccess=naveHandoff.get('mu_sso_access'),naveRefresh=naveHandoff.get('mu_sso_refresh');
@@ -588,11 +588,11 @@ if(naveExisting.session?.user){
 }else if(naveAccess&&naveRefresh){
  history.replaceState(null,'',location.pathname+location.search);
  const {error:naveHandoffError}=await supabase.auth.setSession({access_token:naveAccess,refresh_token:naveRefresh});
- if(naveHandoffError){location.replace('index.html?connexion=1');throw naveHandoffError;}
+ if(naveHandoffError){console.error('Transfert de session Mon Univers vers NAVE impossible:',naveHandoffError);}
 }else if(naveTokenHash&&naveTokenType==='magiclink'){
  history.replaceState(null,'',location.pathname+location.search);
  const {error:naveHandoffError}=await supabase.auth.verifyOtp({token_hash:naveTokenHash,type:naveTokenType});
- if(naveHandoffError){location.replace('index.html?connexion=1');throw naveHandoffError;}
+ if(naveHandoffError){console.error('Transfert de session Mon Univers vers NAVE impossible:',naveHandoffError);}
 }
 const $=id=>document.getElementById(id);
 const folders={reception:['Boîte de réception','Les messages reçus de vos adresses connectées apparaîtront ici.'],starred:['Favoris','Les messages marqués comme favoris seront regroupés ici.'],sent:['Messages envoyés','Retrouvez ici les messages envoyés depuis vos comptes connectés.'],drafts:['Brouillons','Vos brouillons seront regroupés ici.'],spam:['Indésirables','Les messages indésirables seront classés ici.'],trash:['Corbeille','Les messages supprimés seront regroupés ici.']};
@@ -962,7 +962,7 @@ $('search').addEventListener('input',()=>renderCentralMessages());
 
 const hasMailProviderCallback=new URLSearchParams(location.search).has('code')&&new URLSearchParams(location.search).has('state')&&!!window.opener;
 const {data:{session},error}=await supabase.auth.getSession();
-if((error||!session)&&!hasMailProviderCallback){location.replace('index.html?connexion=1');}
+if((error||!session)&&!hasMailProviderCallback){showMailAlert('La session Mon Univers n’a pas été récupérée. Revenez dans Mon Univers et relancez NAVE Messagerie.');}
 else if(session){const {data:userData,error:userError}=await supabase.auth.getUser();if(userError||!userData?.user){if(!hasMailProviderCallback)location.replace('index.html?connexion=1');}else{try{const {data,error:loadError}=await supabase.from('messagerie_preferences').select('settings,signatures').eq('owner_id',userData.user.id).maybeSingle();if(loadError)throw loadError;mailPreferences=data?.settings?.messagerie||{};signatureProfiles=data?.signatures||{};customFolderCategories=Array.isArray(mailPreferences.customFolderCategories)&&mailPreferences.customFolderCategories.length?mailPreferences.customFolderCategories:customFolderCategories;customFolders=Array.isArray(mailPreferences.customFolders)?mailPreferences.customFolders.map(x=>typeof x==="string"?{name:x,categoryId:"rose"}:x).filter(x=>x&&typeof x.name==="string"):[];renderCustomFolders();renderFolderCategories();}catch(loadError){toast('Préférences non chargées : '+loadError.message);}}}
 else if(hasMailProviderCallback){/* La fenêtre OAuth n'a pas son propre sessionStorage : elle demandera le jeton à la fenêtre principale par postMessage. */}
 window.addEventListener('message',async event=>{
