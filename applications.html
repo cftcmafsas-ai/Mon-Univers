@@ -450,7 +450,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
  const serviceCatalog=[
  {id:'facebook',label:'Facebook',icon:'f',group:'Réseaux sociaux',desc:'Compte Facebook personnel',terms:'facebook face book fesse fessebook meta réseau social',enabled:true},
  {id:'instagram',label:'Instagram',icon:'◎',group:'Réseaux sociaux',desc:'Compte Instagram et fonctions autorisées',terms:'instagram meta photo',enabled:true},
- {id:'whatsapp',label:'WhatsApp Business',icon:'◉',group:'Messagerie',desc:'Connexion officielle à un compte WhatsApp Business',terms:'whatsapp messagerie business',enabled:true},
+ {id:'whatsapp',label:'WhatsApp',icon:'◉',group:'Messagerie',desc:'Ouvrir WhatsApp personnel',terms:'whatsapp whatsapp web messagerie personnel messages',enabled:false,externalUrl:'https://web.whatsapp.com/'},
  {id:'google',label:'Google / Gmail',icon:'G',group:'Comptes et messagerie',desc:'Compte Google et boîte Gmail',terms:'google gmail email e-mail courriel courrier mail',enabled:true},
  {id:'microsoft',label:'Microsoft / Outlook',icon:'▦',group:'Comptes et messagerie',desc:'Compte Microsoft et boîte Outlook',terms:'microsoft outlook hotmail office email e-mail courriel courrier mail',enabled:true},
  {id:'yahoo',label:'Yahoo Mail',icon:'Y',group:'Comptes et messagerie',desc:'Compte Yahoo et messagerie',terms:'yahoo mail email e-mail courriel courrier',enabled:true},
@@ -591,7 +591,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
      const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Ouvrir l’application';
      link.append(icon,heading,description,statusLine);target.append(link);
     });
-    const serviceLabels={facebook:'Facebook',instagram:'Instagram',google:'Google / Gmail',microsoft:'Microsoft / Outlook',tiktok:'TikTok',whatsapp:'WhatsApp Business',yahoo:'Yahoo Mail'};
+    const serviceLabels={facebook:'Facebook',instagram:'Instagram',google:'Google / Gmail',microsoft:'Microsoft / Outlook',tiktok:'TikTok',whatsapp:'WhatsApp',yahoo:'Yahoo Mail'};
     connected.forEach(item=>{
      const link=document.createElement('a');link.className='app app-link';link.href='service-app.html?provider='+encodeURIComponent(item.provider);
      const icon=document.createElement('div');icon.className='app-icon';icon.textContent=({facebook:'f',instagram:'◎',google:'G',microsoft:'▦',tiktok:'♪',whatsapp:'◉',yahoo:'Y'}[item.provider]||'↔');
