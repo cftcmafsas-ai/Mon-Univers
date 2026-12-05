@@ -1,0 +1,31 @@
+/* Couche additive : identite, palettes et fonctions conservees. */
+body.md-interface{background:radial-gradient(ellipse at 0 0,var(--soft),transparent 55%),var(--bg)}
+.md-interface .panel,.md-interface .auth-card,.md-interface .duplicate-card{border-color:var(--line);box-shadow:0 8px 28px rgba(25,61,67,.045);border-radius:22px}
+.md-interface .topbar{border-bottom-color:var(--line);background:var(--card)}
+.md-interface h1{font-weight:750;line-height:1.2;letter-spacing:-.035em}
+.md-interface h2{line-height:1.35;letter-spacing:-.02em}
+.md-interface .panel{margin-bottom:20px}
+.md-interface .btn{min-height:48px;border-radius:15px;font-weight:650;line-height:1.4;touch-action:manipulation;transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}
+.md-interface .btn.primary{background:linear-gradient(125deg,var(--primary),var(--primary2))!important;box-shadow:0 5px 14px rgba(8,125,135,.12)}
+.md-interface .btn[aria-pressed=true]{border:2px solid var(--primary);background:var(--soft);color:var(--text)}
+.md-interface button:disabled{cursor:default;opacity:.58}
+.md-interface button[aria-pressed=true]:disabled{opacity:1}
+.md-interface input:not([type=checkbox]):not([type=radio]),.md-interface select,.md-interface textarea{border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);min-height:46px;font-size:16px}
+.md-interface input[type=checkbox],.md-interface input[type=radio]{accent-color:var(--primary)}
+.md-interface .shortcut-grid{gap:14px}
+.md-interface .shortcut-grid a{border:1px solid var(--line);border-radius:18px;padding:18px;text-decoration:none}
+.md-interface .shortcut-grid strong{font-size:16px;line-height:1.4}
+.md-interface .stat{border-radius:18px;border:1px solid var(--line);background:var(--card);box-shadow:none}
+.md-interface .folder{border-radius:16px;box-shadow:none;min-height:60px}
+.md-interface .duplicate-card{padding:18px;background:var(--card)}
+.md-interface .duplicate-card label{min-height:44px;gap:12px}
+.md-interface dialog{border-radius:24px;border:1px solid var(--line);box-shadow:0 22px 70px rgba(15,45,52,.2)}
+.md-interface dialog::backdrop{background:rgba(15,40,46,.48)}
+.md-interface details.panel>summary,.md-interface .md-settings-group>summary{padding:6px 0;line-height:1.5;cursor:pointer}
+.md-interface .bottomnav{left:10px;right:10px;bottom:max(8px,env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:21px;padding:7px 5px;box-shadow:0 8px 26px rgba(15,45,52,.12)}
+.md-interface .bottomnav a{border-radius:14px;min-height:44px;display:flex;align-items:center;justify-content:center;flex:1;line-height:1.3}
+.md-interface :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+:root[data-theme=dark] .md-interface .btn.primary{color:#14262b!important}
+@media(min-width:800px){.md-interface main{padding-top:30px}.md-interface .panel{padding:25px}.md-interface .bottomnav{max-width:700px;margin:0 auto}.md-interface .duplicate-grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
+@media(max-width:640px){.md-interface main{padding-left:14px;padding-right:14px;padding-bottom:48px}.md-interface .panel{padding:18px}.md-interface .shortcut-grid a{padding:15px}.md-interface .toolbar{gap:10px;flex-wrap:wrap}.md-interface .toolbar input{flex-basis:100%}.md-interface .bottomnav a{font-size:11px;padding:8px 3px}}
+@media(prefers-reduced-motion:reduce){.md-interface *, .md-interface *::before,.md-interface *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr"><head>
+<script>(function(){try{const p=new URLSearchParams(location.hash.slice(1));const t=p.get("mu_ai_trust_token");if(t){sessionStorage.setItem("mu_ai_trust_token",t);p.delete("mu_ai_trust_token");const rest=p.toString();history.replaceState(null,"",location.pathname+location.search+(rest?"#"+rest:""));}}catch(e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Accueil — Mon nuage</title><link rel="stylesheet" href="assets/styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><link rel="stylesheet" href="assets/site-polish.css"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#59345f"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="assets/interface-v5.css?v=5"><link rel="stylesheet" href="assets/media-fix.css?v=6"><link rel="stylesheet" href="assets/interface-refresh.css?v=refresh22"><link rel="stylesheet" href="assets/nature-serenite.css?v=nature27"><link rel="stylesheet" href="assets/modern-shortcuts.css?v=modern1"><script defer src="assets/modern-shortcuts.js?v=modern1"></script>
+<link rel="stylesheet" href="assets/appearance.css?v=1"><link rel="stylesheet" href="assets/appearance-themes.css?v=3">
+<style>
+/* En-tête Mon nuage : logo à gauche, titre centré et sous-titre légèrement descendu */
+body.dashboard-v2 .topbar{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:154px;padding:14px 22px;background-image:linear-gradient(90deg,rgba(18,7,32,.48),rgba(18,7,32,.24)),url('Nuage.JPG')!important;background-position:center 48%!important;background-size:cover!important;background-repeat:no-repeat!important}
+body.dashboard-v2 .topbar .brand{grid-column:2;grid-row:1;position:static;width:100%;display:flex;justify-content:center;align-items:center;text-align:center;gap:0}
+body.dashboard-v2 .topbar .brand .company-logo{position:absolute;left:22px;top:50%;transform:translateY(-50%);width:88px!important;height:70px!important;overflow:hidden!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+body.dashboard-v2 .topbar .brand>div:last-child{display:flex;flex-direction:column;align-items:center}
+body.dashboard-v2 .topbar .brand strong{display:block;font-size:clamp(23px,3vw,31px);line-height:1.15;text-align:center}
+body.dashboard-v2 .company-logo img{display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;overflow:hidden!important}
+body.dashboard-v2 .topbar .topbar-actions{grid-column:3;grid-row:1;justify-self:end}
+@media(max-width:600px){
+ body.dashboard-v2 .topbar{min-height:132px;padding:12px 12px;grid-template-columns:1fr;gap:6px;background-position:center 48%!important}
+ body.dashboard-v2 .topbar .brand .company-logo{left:8px;width:66px!important;height:58px!important}
+ body.dashboard-v2 .topbar .brand strong{font-size:clamp(19px,5vw,24px)}
+ body.dashboard-v2 .topbar .brand p{margin-top:10px;font-size:12px}
+
+
+}
+
+body.dashboard-v2 .topbar .brand{min-height:0}body.dashboard-v2 .company-logo{overflow:hidden!important;flex-shrink:0!important}body.dashboard-v2 .company-logo img{object-fit:contain!important}.dashboard-intro{margin:8px 0 24px!important;padding:4px 0}.dashboard-intro h1{color:var(--text);margin:0 0 8px}.dashboard-intro .nature-greeting{margin:0 0 4px;font-weight:650}.dashboard-intro .dashboard-tagline{margin:0;color:var(--muted)}.nav-home-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0}.bottomnav .nav-home-item>a{padding:4px 8px 2px}.bottomnav .nav-logout{display:block;width:auto;min-height:0;margin:0;padding:2px 5px;border:0;border-radius:7px;background:transparent;color:var(--danger,#b4534b);font:600 9px/1.2 system-ui,sans-serif;white-space:nowrap;cursor:pointer}@media(max-width:600px){body.dashboard-v2 .topbar .brand{grid-column:1!important}body.dashboard-v2 .topbar{min-height:132px}body.dashboard-v2 .topbar .brand .company-logo{width:66px!important;height:58px!important}.bottomnav{padding-left:3px;padding-right:3px}.bottomnav a{padding-left:4px;padding-right:4px}}
+
+/* Barre basse Mon nuage : navigation encadrée + déconnexion séparée */
+body.dashboard-v2{padding-bottom:190px!important}
+body.dashboard-v2 .bottomnav{position:fixed!important;left:0!important;right:0!important;bottom:54px!important;z-index:90!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:0 12px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+body.dashboard-v2 .bottomnav .nav-links-box{width:min(100%,620px)!important;min-height:54px!important;display:flex!important;align-items:center!important;justify-content:space-around!important;gap:3px!important;padding:5px!important;border:1px solid var(--line,#dce9e4)!important;border-radius:18px!important;background:var(--card,#fff)!important;box-shadow:0 7px 22px rgba(24,62,54,.13)!important}
+body.dashboard-v2 .bottomnav .nav-links-box>a{flex:1 1 0!important;min-width:0!important;min-height:42px!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:7px 4px!important;border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;color:var(--muted,#667d7d)!important;text-decoration:none!important;text-align:center!important;font-size:clamp(10px,2.7vw,12px)!important;font-weight:650!important;white-space:nowrap!important}
+body.dashboard-v2 .bottomnav .nav-links-box>a.active{background:var(--soft,#e8efe5)!important;border-color:var(--line,#dce9e4)!important;color:var(--primary,#4a7c5f)!important}
+body.dashboard-v2 .bottomnav .nav-logout-box{display:flex!important;justify-content:center!important;width:100%!important}
+body.dashboard-v2 .bottomnav .nav-logout{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:34px!important;width:auto!important;margin:0!important;padding:6px 20px!important;border:1px solid #e6b9b9!important;border-radius:12px!important;background:#fff7f7!important;color:#a33b3b!important;box-shadow:0 5px 16px rgba(80,30,30,.09)!important;font:650 11px/1.2 system-ui,sans-serif!important;white-space:nowrap!important;cursor:pointer!important}
+@media(max-width:600px){body.dashboard-v2{padding-bottom:186px!important}body.dashboard-v2 .bottomnav{bottom:54px!important;padding:0 8px!important;gap:6px!important}body.dashboard-v2 .bottomnav .nav-links-box{width:100%!important;min-height:51px!important;padding:4px!important;gap:1px!important;border-radius:16px!important}body.dashboard-v2 .bottomnav .nav-links-box>a{font-size:10px!important;padding:6px 2px!important;min-height:40px!important}body.dashboard-v2 .bottomnav .nav-logout{min-height:32px!important;padding:5px 18px!important}}
+</style>
+<link rel="stylesheet" href="assets/app-harmonization.css?v=1"><link rel="stylesheet" href="assets/rose-cockpit.css?v=2"><link rel="stylesheet" href="assets/universe-immersive.css?v=2"><link rel="stylesheet" href="assets/cloud-refonte.css?v=20261129"><link rel="stylesheet" href="assets/electric-theme.css?v=1"><style>
+/* Petites planètes rose et blanc autour du message de bienvenue */
+.dashboard-intro>div:first-child{position:relative;isolation:isolate}
+.dashboard-intro>div:first-child:before{
+ content:"";position:absolute;z-index:-1;inset:-12px -18px -8px;
+ pointer-events:none;opacity:.9;
+ background:
+ radial-gradient(circle at 7% 25%,#fff 0 1.5px,#ff55d8 2.5px,rgba(255,85,216,.22) 4px,transparent 8px),
+ radial-gradient(circle at 28% 5%,#fff 0 1px,#ff55d8 2px,rgba(255,85,216,.2) 3.5px,transparent 7px),
+ radial-gradient(circle at 56% 16%,#fff 0 2px,#ff149b 3px,rgba(255,85,216,.2) 5px,transparent 9px),
+ radial-gradient(circle at 88% 8%,#fff 0 1.5px,#ff55d8 2.5px,rgba(255,85,216,.2) 4px,transparent 8px),
+ radial-gradient(circle at 96% 55%,#fff 0 1px,#ff55d8 2px,rgba(255,85,216,.18) 3px,transparent 7px),
+ radial-gradient(circle at 73% 88%,#fff 0 1.5px,#ff149b 2.5px,rgba(255,85,216,.2) 4px,transparent 8px),
+ radial-gradient(circle at 18% 83%,#fff 0 1px,#ff55d8 2px,rgba(255,85,216,.18) 3px,transparent 7px);
+ animation:welcomePlanetsGlow 4.8s ease-in-out infinite alternate;
+}
+@keyframes welcomePlanetsGlow{from{opacity:.68;filter:brightness(.92)}to{opacity:1;filter:brightness(1.18)}}
+@media(prefers-reduced-motion:reduce){.dashboard-intro>div:first-child:before{animation:none}}
+</style><link rel="stylesheet" href="assets/rose-cockpit.css?v=20261129-4"><link rel="stylesheet" href="assets/universe-immersive.css?v=20261129-4"><link rel="stylesheet" href="assets/rose-cockpit.css?v=20261129-4"><link rel="stylesheet" href="assets/universe-immersive.css?v=20261129-4"><style id="mon-nuage-dashboard-restaure">
+html,body{min-height:100%!important;background:#10051d!important;color:#fff2ff!important}
+body.dashboard-v2{background:radial-gradient(ellipse at 12% 0%,#9019ff4d,transparent 36%),radial-gradient(ellipse at 90% 15%,#ff149b3d,transparent 36%),linear-gradient(145deg,#10051d,#1b0830 54%,#0d0418)!important;color:#fff2ff!important;padding-bottom:160px!important}
+body.dashboard-v2 .topbar{min-height:180px!important;padding:20px 28px!important;border:2px solid #ff55d8aa!important;border-radius:26px!important;background-image:linear-gradient(110deg,#120422b8,#28053670),url('Nuage.JPG')!important;background-position:center 48%!important;background-size:cover!important;box-shadow:0 18px 55px #0008,0 0 35px #ff149b44!important}
+body.dashboard-v2 .topbar .brand{min-height:120px!important;padding:14px 22px!important;border:1px solid #ff70dc!important;border-radius:22px!important;background:linear-gradient(110deg,#19052add,#360842aa)!important;box-shadow:0 0 26px #ff149b55!important}
+body.dashboard-v2 .topbar .brand .company-logo{left:28px!important;width:100px!important;height:90px!important}
+body.dashboard-v2 .topbar .brand strong{color:#fff!important;font-size:clamp(30px,4vw,46px)!important;text-shadow:0 0 22px #ff55d899!important}
+body.dashboard-v2 main{max-width:1480px!important;margin:24px auto!important;padding:0 18px!important}
+body.dashboard-v2 .panel,body.dashboard-v2 .dashboard-shortcuts,body.dashboard-v2 .dashboard-intro,body.dashboard-v2 .nature-search,body.dashboard-v2 .stats,body.dashboard-v2 .stat{color:#fff2ff!important;background:linear-gradient(145deg,#230c39f7,#11061ffa)!important;border:1px solid #ff35c895!important;border-radius:22px!important;box-shadow:0 15px 42px #0006,0 0 22px #ff149b22!important}
+body.dashboard-v2 .dashboard-intro{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:22px!important;padding:28px!important;background:linear-gradient(115deg,#160527f5,#370a47d6)!important;border:2px solid #ff35c8!important}
+body.dashboard-v2 .dashboard-intro h1,body.dashboard-v2 .dashboard-intro p,body.dashboard-v2 .panel h2,body.dashboard-v2 .nature-search label,body.dashboard-v2 .stat span,body.dashboard-v2 .stat p{color:#fff2ff!important}
+body.dashboard-v2 .dashboard-intro h1{font-size:clamp(30px,4vw,48px)!important;text-shadow:0 0 24px #ff35c866!important}
+body.dashboard-v2 .dashboard-intro .overline{color:#ff9de7!important;letter-spacing:2px!important}
+body.dashboard-v2 .shortcut-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))!important;gap:14px!important}
+body.dashboard-v2 .shortcut-grid>a{display:flex!important;flex-direction:column!important;gap:8px!important;min-height:120px!important;padding:20px!important;border:1px solid #ff55d899!important;border-radius:18px!important;background:linear-gradient(145deg,#351047,#180825)!important;color:#fff!important;box-shadow:0 12px 30px #0006,0 0 18px #ff149b22!important;text-decoration:none!important}
+body.dashboard-v2 .shortcut-grid>a strong,body.dashboard-v2 .shortcut-grid>a small,body.dashboard-v2 .shortcut-grid>a span{color:#fff2ff!important}
+body.dashboard-v2 .nature-search input,body.dashboard-v2 input,body.dashboard-v2 select{background:#1b0b2b!important;color:#fff!important;border:1px solid #ff70dc!important}
+body.dashboard-v2 .stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;padding:14px!important}
+body.dashboard-v2 .stat{margin:0!important;padding:16px!important;text-align:center!important}
+body.dashboard-v2 .stat span{font-size:clamp(24px,3vw,38px)!important;color:#ff9de7!important}
+body.dashboard-v2 .bottomnav{bottom:12px!important}
+body.dashboard-v2 .bottomnav .nav-links-box{border:1px solid #ff70dc!important;background:linear-gradient(145deg,#230c39f7,#11061ffa)!important;box-shadow:0 12px 36px #0009,0 0 24px #ff149b33!important}
+body.dashboard-v2 .bottomnav .nav-links-box>a{color:#f7dff7!important}
+body.dashboard-v2 .bottomnav .nav-links-box>a.active{background:#8c176c!important;border-color:#ff70dc!important;color:#fff!important}
+body.dashboard-v2 .bottomnav .nav-logout{background:#2b0d35!important;color:#ffd9f5!important;border-color:#ff70dc!important}
+body.dashboard-v2 .btn,body.dashboard-v2 button{border-color:#ff70dc!important}
+body.dashboard-v2 .btn.primary,body.dashboard-v2 .dashboard-add{background:linear-gradient(110deg,#ff149b,#8b35ff)!important;color:#fff!important;box-shadow:0 0 22px #ff149b66!important}
+body.dashboard-v2 .nature-greeting,body.dashboard-v2 .dashboard-tagline{color:#f4d8f3!important}
+body.dashboard-v2 .gallery .empty,body.dashboard-v2 .empty{color:#f4d8f3!important}
+@media(max-width:700px){body.dashboard-v2{padding-bottom:150px!important}body.dashboard-v2 .topbar{min-height:150px!important;padding:12px!important}body.dashboard-v2 .topbar .brand{min-height:100px!important;padding:10px!important}body.dashboard-v2 .topbar .brand .company-logo{left:12px!important;width:68px!important;height:62px!important}body.dashboard-v2 .topbar .brand strong{font-size:27px!important}body.dashboard-v2 main{padding:0 10px!important}body.dashboard-v2 .dashboard-intro{align-items:flex-start!important;flex-direction:column!important;padding:20px!important}body.dashboard-v2 .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}body.dashboard-v2 .bottomnav{bottom:8px!important}}
+</style>
+
+<style id="mon-nuage-home-nav-no-default-active">
+/* Accueil ne doit jamais apparaître présélectionné sur le tableau de bord. */
+body.dashboard-v2 .bottomnav .nav-links-box > a[href="home.html"],
+body.dashboard-v2 .bottomnav .nav-links-box > a[href="./home.html"]{background:transparent!important;border-color:transparent!important;color:#f7dff7!important;box-shadow:none!important;outline:0!important}
+</style>
+</head><body class="dashboard-v2 app-page">
+<header class="topbar"><div class="brand"><div class="logo company-logo"><img src="assets/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado"></div><div><strong>Mon nuage</strong></div></div></header><main><section class="panel dashboard-shortcuts"><h2>À portée de main</h2><a class="btn" href="settings.html#shortcuts-settings">Personnaliser ces raccourcis</a><div class="shortcut-grid"><a href="files.html"><span>01</span><strong>Mes fichiers</strong><small>Retrouver et organiser</small></a><a href="collections.html"><span>02</span><strong>Collections</strong><small>Photos, paysages et personnes</small></a><a href="https://mon-univers.rodolphetorrestirado.com/settings.html"><span>03</span><strong>Contacts et photos</strong><small>Ouvrir le carnet</small></a><a href="https://mon-univers.rodolphetorrestirado.com/settings.html"><span>04</span><strong>Doublons et analyses</strong><small>Gérer les doublons dans les paramètres de Mon Univers</small></a></div></section><section class="dashboard-intro"><div><p class="overline">VOTRE ESPACE PERSONNEL</p><p id="welcome" class="nature-greeting">Bienvenue</p><h1 class="nature-title">Un espace pour l’essentiel.</h1><p>Vos souvenirs et vos documents, sereinement.</p></div><a class="btn primary dashboard-add" href="add.html">+ Ajouter des fichiers</a></section><form class="nature-search" action="files.html" method="get" role="search"><label for="home-file-search">Rechercher dans mon espace</label><div><input id="home-file-search" type="search" name="q" placeholder="Un fichier, une photo…"><button class="btn primary" type="submit">Rechercher</button></div></form><section class="stats"><div class="stat"><span id="stat-files">0</span><p>Fichiers</p></div><div class="stat"><span id="stat-photos">0</span><p>Photos</p></div><div class="stat"><span id="stat-videos">0</span><p>Vidéos</p></div><div class="stat"><span id="stat-storage">0 o</span><p>Stockage</p></div></section>
+<section class="panel"><h2>Organisation et vérifications</h2><p>Les analyses et leurs réglages sont pilotés depuis Mon Univers. Mon Nuage reste dédié à la consultation et à la gestion de tes fichiers.</p><div class="shortcut-grid"><a href="https://mon-univers.rodolphetorrestirado.com/settings.html"><strong>Ouvrir le centre d’analyses</strong><small>Doublons photos, contacts, fichiers et vérifications</small></a><a href="https://mon-univers.rodolphetorrestirado.com/settings.html"><strong>Gérer mes contacts</strong><small>Consulter et modifier les fiches contacts</small></a></div></section><section class="panel"><h2>Favoris</h2><div id="favorites" class="gallery"></div><p id="fav-empty" class="empty">Aucun favori pour le moment. Dans Fichiers, sélectionnez une photo avec le petit rond puis appuyez sur Favori.</p></section><section class="panel"><h2>Récents</h2><div id="recent" class="gallery"></div></section></main><div id="viewer" class="viewer hidden"><button id="close-viewer" class="close">✕</button><div id="viewer-content"></div></div><script type="module" src="assets/home.js?v=6"></script><nav class="bottomnav" aria-label="Navigation principale"><div class="nav-links-box"><a href="home.html">Accueil</a><a href="files.html">Fichiers</a><a href="add.html">Ajouter</a><a href="home.html#favorites">Favoris</a><a href="apps.html">Mes applications</a><a href="settings.html">Paramètres</a></div><div class="nav-logout-box"><button id="logout" class="nav-logout" type="button">Se déconnecter</button></div></nav><script>if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark";</script><script type="module" src="assets/syntax-check.js?v=content24"></script><script type="module" src="assets/interface-v5.js?v=nature25"></script><script type="module" src="assets/appearance.js?v=3"></script>
+<script type="module" src="assets/access-control.js?v=6"></script><script defer src="assets/home-floating-controls.js?v=7"></script><script defer src="music-widget.js?v=4"></script><script src="assets/central-mail.js?v=1" defer></script>
+<script src="https://mon-univers.rodolphetorrestirado.com/ai-panel.js?v=20261205-1" defer></script>
+</body></html>

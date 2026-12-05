@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#59345f"><title>Mes applications — Mon Nuage</title><link rel="stylesheet" href="assets/styles.css"><style>
+.apps-page{max-width:1180px;margin:0 auto;padding:18px}.apps-intro{padding:22px;border:1px solid #d88ac766;border-radius:20px;background:linear-gradient(130deg,#301a43,#211b48);color:#fff0fa}.apps-intro h1{margin:0 0 7px}.apps-intro p{margin:0;color:#e5c8ec}.apps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}.app-card{display:flex;flex-direction:column;gap:8px;min-height:155px;padding:17px;border:1px solid #d88ac766;border-radius:18px;background:linear-gradient(145deg,#fffaff,#f6eafa);color:#382344;text-align:left;cursor:pointer;font:inherit;box-shadow:0 8px 25px #32143c12}.app-card b{font-size:17px}.app-card span{font-size:13px;color:#765c80}.app-card small{margin-top:auto;color:#9b4d9b;font-weight:800}.app-card:focus-visible{outline:3px solid #cf68c9;outline-offset:3px}
+#mu-cloud-app-viewer{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;padding:8px;background:#160d25f5;backdrop-filter:blur(14px)}#mu-cloud-app-viewer.open{display:flex}.cloud-viewer-head{display:flex;align-items:center;gap:9px;padding:7px 3px 12px;color:#fff}.cloud-viewer-head strong{flex:1}.cloud-viewer-head button{border:1px solid #e8a4df88;border-radius:10px;padding:9px 12px;background:#38204a;color:#fff;font:inherit}.cloud-viewer-status{font-size:12px;color:#f0d7f0;margin:0 3px 9px}#mu-cloud-app-frame{flex:1;min-height:0;width:100%;border:1px solid #d88ac766;border-radius:14px;background:white}
+@media(max-width:760px){.apps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.apps-grid{grid-template-columns:1fr}.apps-page{padding:12px}.app-card{min-height:125px}}
+</style></head><body class="app-page">
+<header class="topbar"><div class="brand"><div class="logo company-logo"><img src="https://raw.githubusercontent.com/cftcmafsas-ai/Mon-Nuage/main/Logos%20Rodolphe%20Torres%20Tirado.jpeg" alt="Logo Rodolphe Torres Tirado"></div><div><strong>Mon Nuage</strong><span class="settings-header-title">Mes applications</span></div></div></header>
+<main class="apps-page">
+<section class="apps-intro"><h1>Mes applications</h1><p>Retrouvez les applications de votre écosystème. Elles s’ouvrent dans Mon Nuage ; votre espace reste disponible pour revenir à vos fichiers.</p></section>
+<section class="apps-grid" aria-label="Applications de Mon Univers">
+<button class="app-card" data-app="ma-gestion-web" data-url="https://ma-gestion-web.rodolphetorrestirado.com/" data-path="/login.html"><b>⌘ Ma Gestion Web</b><span>Gestion professionnelle, clients, devis et suivi.</span><small>OUVRIR DANS MON NUAGE →</small></button>
+<button class="app-card" data-app="go-pro" data-url="https://go-pro.rodolphetorrestirado.com/"><b>◆ GoPro</b><span>Votre espace professionnel et ses services.</span><small>OUVRIR DANS MON NUAGE →</small></button>
+<button class="app-card" data-app="guerisseur-de-lame" data-url="https://guerisseur-de-lame.rodolphetorrestirado.com/"><b>✿ Guérisseur de l’Âme</b><span>Votre espace d’accompagnement.</span><small>OUVRIR DANS MON NUAGE →</small></button>
+<button class="app-card" data-app="espace-creatif" data-url="https://espace-creatif.rodolphetorrestirado.com/" data-path="/index.html"><b>✧ Espace Créatif</b><span>Votre environnement de création.</span><small>OUVRIR DANS MON NUAGE →</small></button>
+<button class="app-card" data-app="ma-musique" data-url="https://mon-espace-musique.rodolphetorrestirado.com/" data-path="/index.html"><b>♫ Ma Musique</b><span>Votre bibliothèque et votre espace musical.</span><small>OUVRIR DANS MON NUAGE →</small></button>
+
+</section>
+<section class="apps-intro" style="margin-top:18px"><h2>Services connectés à Mon Univers</h2><p>Les services autorisés sont partagés par le centre Mon Univers et les applications qui en ont le droit.</p><div id="mu-cloud-connected-services" class="apps-grid"><p>Chargement des connexions centrales…</p></div></section>
+</main>
+<div id="mu-cloud-app-viewer" role="dialog" aria-modal="true" aria-label="Application dans Mon Nuage"><div class="cloud-viewer-head"><strong id="mu-cloud-app-title">Application</strong><button id="mu-cloud-app-close" type="button">Fermer ✕</button></div><p id="mu-cloud-app-status" class="cloud-viewer-status">Ouverture…</p><iframe id="mu-cloud-app-frame" title="Application intégrée dans Mon Nuage" allow="clipboard-read; clipboard-write; microphone; camera; fullscreen; autoplay"></iframe></div>
+<nav class="bottomnav" aria-label="Navigation principale"><a href="home.html">Accueil</a><a href="files.html">Fichiers</a><a href="add.html">Ajouter</a><a href="home.html#favorites">Favoris</a><a href="apps.html" class="active" aria-current="page">Mes applications</a><a href="settings.html">Paramètres</a></nav>
+<script type="module">
+import {centralAuth,requireMonNuageUser} from './assets/central-auth.js?v=7';
+const viewer=document.getElementById('mu-cloud-app-viewer'),frame=document.getElementById('mu-cloud-app-frame'),status=document.getElementById('mu-cloud-app-status'),title=document.getElementById('mu-cloud-app-title');
+let current='';
+function close(){viewer.classList.remove('open');frame.src='about:blank';document.body.style.overflow='';}
+document.getElementById('mu-cloud-app-close').addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer.classList.contains('open'))close()});
+async function openApp(button){
+ const app=button.dataset.app,url=button.dataset.url,path=button.dataset.path||'/';
+ title.textContent=button.querySelector('b').textContent;status.textContent='Vérification de votre accès Mon Univers…';viewer.classList.add('open');document.body.style.overflow='hidden';frame.src='about:blank';
+ try{
+  await requireMonNuageUser({redirect:true});
+  let destination=url;
+  if(['ma-gestion-web','espace-creatif','ma-musique'].includes(app)){
+   const {data,error}=await centralAuth.functions.invoke('create-app-session',{body:{app}});
+   if(error)throw error;
+   if(!data?.target||!data?.token_hash)throw new Error('Mon Univers n’a pas confirmé le transfert sécurisé.');
+   destination=data.target+path+'#token_hash='+encodeURIComponent(data.token_hash)+'&type=magiclink';
+  }
+  current=destination;status.textContent='Application affichée dans Mon Nuage. Fermez cette fenêtre pour retrouver vos fichiers.';frame.src=destination;
+ }catch(error){status.textContent='Ouverture impossible : '+(error.message||'erreur inconnue');}
+}
+document.querySelectorAll('.app-card').forEach(button=>button.addEventListener('click',()=>openApp(button)));
+async function loadConnectedServices(){
+ const target=document.getElementById('mu-cloud-connected-services');
+ try{
+  await requireMonNuageUser({redirect:true});
+  const {data:sessionData,error:sessionError}=await centralAuth.auth.getSession();if(sessionError)throw sessionError;
+  if(!sessionData.session)throw new Error('Session Mon Univers absente.');
+  const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections',{method:'POST',headers:{apikey:'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',Authorization:'Bearer '+sessionData.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'list'})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'Lecture des services connectés impossible.');
+  target.replaceChildren();
+  const items=(data.connections||[]).filter(item=>item.status==='connected');
+  if(!items.length){target.textContent='Aucun service autorisé pour le moment. Les connexions validées dans Mon Univers apparaîtront ici.';return;}
+  items.forEach(item=>{const card=document.createElement('article');card.className='app-card';card.style.cursor='default';const h=document.createElement('b');h.textContent=({facebook:'Facebook',instagram:'Instagram',google:'Google / Gmail',microsoft:'Microsoft / Outlook',tiktok:'TikTok',whatsapp:'WhatsApp Business',yahoo:'Yahoo Mail'}[item.provider]||item.provider);const p=document.createElement('span');p.textContent=item.account_label||'Compte autorisé';const st=document.createElement('small');st.textContent='CONNECTÉ À MON UNIVERS';card.append(h,p,st);target.append(card);});
+ }catch(error){target.textContent=error.message||'Impossible de charger les services connectés.';}
+}
+loadConnectedServices();
+</script>
+<script defer src="assets/home-floating-controls.js?v=7"></script><script defer src="/assistant-mon-univers.js?v=20261202"></script>
+</body></html>

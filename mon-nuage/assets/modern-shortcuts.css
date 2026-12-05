@@ -1,0 +1,16 @@
+.dashboard-shortcuts .shortcut-grid a[data-md-modern]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;min-height:148px;padding:22px;border:1px solid #dfe5db;border-radius:22px;background:#e8efe5!important;color:#304638;box-shadow:none;text-decoration:none}
+.dashboard-shortcuts .shortcut-grid a[data-md-modern=collections]{background:#f5e5de!important;--md-icon-fill:#dfc3b6}
+.dashboard-shortcuts .shortcut-grid a[data-md-modern=contacts]{background:#e3edf3!important;--md-icon-fill:#b7cdd8}
+.dashboard-shortcuts .shortcut-grid a[data-md-modern=favorites]{background:#f6f0d9!important;--md-icon-fill:#ded3a2}
+.dashboard-shortcuts .shortcut-grid a[data-md-modern]>span:not(.md-modern-icon){display:none!important}
+.dashboard-shortcuts .shortcut-grid a[data-md-modern]>.md-modern-icon{display:block!important;width:52px;height:52px;color:inherit}
+.md-modern-icon svg{display:block;width:100%;height:100%;overflow:visible}
+.md-modern-icon .md-modern-soft{fill:var(--md-icon-fill,#bdcdb8);stroke:none}
+.md-modern-icon .md-modern-line{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dashboard-shortcuts .shortcut-grid a[data-md-modern] strong{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.dashboard-shortcuts .shortcut-grid a[data-md-modern]:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+[data-theme=dark] .dashboard-shortcuts .shortcut-grid a[data-md-modern]{background:#2d4032!important;color:#e6eddf;border-color:#4b6050;--md-icon-fill:#64836a}
+[data-theme=dark] .dashboard-shortcuts .shortcut-grid a[data-md-modern=collections]{background:#493c35!important;--md-icon-fill:#9e7f6b}
+[data-theme=dark] .dashboard-shortcuts .shortcut-grid a[data-md-modern=contacts]{background:#30434b!important;--md-icon-fill:#75939f}
+[data-theme=dark] .dashboard-shortcuts .shortcut-grid a[data-md-modern=favorites]{background:#484631!important;--md-icon-fill:#a49a69}
+@media(max-width:640px){.dashboard-shortcuts .shortcut-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.dashboard-shortcuts .shortcut-grid a[data-md-modern]{padding:18px;min-height:138px}}

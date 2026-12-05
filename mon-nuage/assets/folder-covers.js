@@ -1,0 +1,10 @@
+import {centralAuth} from './central-auth.js?v=4';
+const supabase=centralAuth;
+const auth=await supabase.auth.getUser();if(!auth.data.user){location.replace('index.html');throw Error('Connexion requise');}
+const uid=auth.data.user.id;const KEY='folder-covers-v1:'+uid;
+function covers(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return{}}}
+function saveCovers(c){localStorage.setItem(KEY,JSON.stringify(c))}
+function apply(){const map=covers();document.querySelectorAll('.folder').forEach(function(card){const name=card.querySelector('.fname')?.textContent?.trim();if(!name)return;const img=map[name];card.style.backgroundImage=img?'url('+img+')':'';card.classList.toggle('has-cover',!!img);});}
+function addButtons(){document.querySelectorAll('.folder').forEach(function(card){const name=card.querySelector('.fname')?.textContent?.trim();if(!name||card.querySelector('[data-a=photo]'))return;const actions=card.querySelector('.factions');if(!actions)return;const b=document.createElement('button');b.className='icon';b.dataset.a='photo';b.title='Photo du dossier';b.textContent='💼';b.onclick=function(e){e.stopPropagation();const input=document.createElement('input');input.type='file';input.accept='image/*';input.onchange=function(){const file=input.files[0];if(!file)return;const reader=new FileReader();reader.onload=function(){const img=new Image();img.onload=function(){const max=640;const scale=Math.min(1,max/img.width);const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);const data=canvas.toDataURL('image/jpeg',0.82);const map=covers();if(map[name]){delete map[name];}else{map[name]=data;}saveCovers(map);apply();};img.src=reader.result;};reader.readAsDataURL(file);};input.click();};actions.prepend(b);});}
+const target=document.getElementById('folders');if(target){const observer=new MutationObserver(function(){apply();addButtons();});observer.observe(target,{childList:true,subtree:true});}
+apply();addButtons();

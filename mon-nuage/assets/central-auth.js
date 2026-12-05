@@ -1,0 +1,53 @@
+// Session et autorisations Mon Nuage centralisées dans Mon Univers.
+const centralAuth = window.supabase.createClient(
+  'https://lsvfgknxxbhpsgptfxwt.supabase.co',
+  'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',
+  { auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+);
+
+const ssoReady = (async () => {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const tokenHash = params.get('token_hash');
+  const type = params.get('type');
+  if (tokenHash && type === 'magiclink') {
+    history.replaceState(null, '', location.pathname + location.search);
+    const { error } = await centralAuth.auth.verifyOtp({ token_hash: tokenHash, type: 'magiclink' });
+    if (error) throw new Error('La connexion Mon Univers n’a pas pu être transférée : ' + error.message);
+    return;
+  }
+  if (params.get('mu_sso') === '1') {
+    const access_token = params.get('mu_access_token');
+    const refresh_token = params.get('mu_refresh_token');
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!access_token || !refresh_token) throw new Error('Le transfert sécurisé de Mon Univers est incomplet. Retourne dans Mon Univers et ouvre Mon Nuage à nouveau.');
+    const { error } = await centralAuth.auth.setSession({ access_token, refresh_token });
+    if (error) throw new Error('La connexion Mon Univers n’a pas pu être transférée : ' + error.message);
+  }
+})();
+
+export async function requireMonNuageUser({ redirect = true } = {}) {
+  await ssoReady;
+  const { data, error } = await centralAuth.auth.getUser();
+  if (error || !data?.user) {
+    if (redirect) {
+      const requestedPage = (location.pathname.split('/').pop() || 'home.html') + location.search;
+      const allowedPage = /^(home|files|settings|contacts|duplicates|collections|collection|add|security|analysis)\.html(?:\?[^#]*)?$/.test(requestedPage)
+        ? requestedPage : 'home.html';
+      location.assign('login.html?next=' + encodeURIComponent(allowedPage));
+    }
+    throw new Error('Session Mon Univers absente ou expirée. Connecte-toi depuis Mon Univers pour ouvrir Mon Nuage.');
+  }
+  const { data: access, error: accessError } = await centralAuth
+    .from('app_access')
+    .select('access_level,managed_apps!inner(slug)')
+    .eq('user_id', data.user.id)
+    .eq('managed_apps.slug', 'mon-nuage')
+    .maybeSingle();
+  if (accessError) throw new Error('Vérification des droits Mon Nuage impossible : ' + accessError.message);
+  if (!access || !['admin', 'user', 'viewer'].includes(access.access_level)) {
+    throw new Error('Ce compte ne dispose pas des droits nécessaires pour accéder à Mon Nuage. Contacte l’administrateur de Mon Univers.');
+  }
+  return data.user;
+}
+
+export { centralAuth, ssoReady };

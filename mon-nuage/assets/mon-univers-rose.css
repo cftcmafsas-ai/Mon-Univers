@@ -1,0 +1,245 @@
+/* Mon Nuage — harmonisation visuelle inspirée de Mon Univers
+   Couche strictement esthétique : aucune règle de comportement ni aucun script modifié. */
+:root{
+  color-scheme:dark!important;
+  --bg:#090516;--card:rgba(24,10,43,.82);--text:#fff5ff;--muted:#e2c9f2;
+  --line:rgba(255,91,218,.34);--primary:#ff35c8;--primary2:#8b35ff;
+  --accent:#ff62d8;--soft:rgba(255,53,200,.14);
+}
+html{background:#090516!important;color-scheme:dark!important}
+body.app-page{
+  color:#fff5ff!important;
+  background:
+    radial-gradient(ellipse at 12% 4%,rgba(255,53,200,.22),transparent 34%),
+    radial-gradient(ellipse at 88% 14%,rgba(139,53,255,.24),transparent 38%),
+    radial-gradient(ellipse at 52% 100%,rgba(255,20,155,.12),transparent 42%),
+    linear-gradient(145deg,#090516 0%,#160824 48%,#0b061b 100%)!important;
+}
+body.app-page:before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.38;
+  background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff 98%,transparent),radial-gradient(1px 1px at 74% 12%,#ff9be8 98%,transparent),radial-gradient(2px 2px at 88% 42%,#c6a2ff 98%,transparent),radial-gradient(1px 1px at 33% 67%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 61% 83%,#ff8cde 98%,transparent);
+  background-size:380px 320px;
+}
+body.app-page>*{position:relative;z-index:1}
+body.app-page .topbar,body.app-page .panel,body.app-page .stat,body.app-page .auth-card,
+body.app-page .menu-item,body.app-page .folder,body.app-page .breadcrumb,
+body.app-page .modal-card,body.app-page .app-dialog,body.app-page .duplicate-dialog,
+body.app-page .contacts-section-nav,body.app-page .settings-page-nav{
+  color:#fff5ff!important;background:linear-gradient(145deg,rgba(35,13,58,.94),rgba(13,7,31,.96))!important;
+  border:1px solid rgba(255,91,218,.34)!important;border-radius:20px!important;
+  box-shadow:0 16px 42px rgba(0,0,0,.32),0 0 24px rgba(255,35,190,.08),inset 0 1px rgba(255,255,255,.07)!important;
+  backdrop-filter:blur(18px);
+}
+body.app-page .topbar{border-radius:0 0 22px 22px!important;border-top:0!important;border-left:0!important;border-right:0!important}
+body.app-page h1,body.app-page h2,body.app-page h3,body.app-page strong{color:#fff5ff}
+body.app-page p,body.app-page small,body.app-page label,body.app-page .muted{color:#e2c9f2}
+body.app-page .btn.primary,body.app-page button.primary,body.app-page .chip.active,
+body.app-page .bottomnav a.add span{
+  color:#fff!important;background:linear-gradient(110deg,#ff149b 0%,#d52bdf 48%,#843cff 100%)!important;
+  border:1px solid rgba(255,190,240,.72)!important;
+  box-shadow:0 8px 26px rgba(255,20,155,.28),0 0 20px rgba(139,53,255,.2)!important;
+}
+body.app-page .btn:not(.primary),body.app-page .icon-btn,body.app-page .chip,
+body.app-page .pick,body.app-page .actionbar,body.app-page .bottomnav{
+  color:#ffeaff!important;background:rgba(27,12,48,.92)!important;
+  border:1px solid rgba(255,91,218,.3)!important;
+}
+body.app-page input,body.app-page select,body.app-page textarea{
+  color:#fff5ff!important;background:rgba(8,5,24,.82)!important;
+  border:1px solid rgba(255,91,218,.38)!important;
+}
+body.app-page input::placeholder,body.app-page textarea::placeholder{color:#b99acb!important}
+body.app-page .bottomnav{background:rgba(14,7,31,.94)!important;backdrop-filter:blur(22px);box-shadow:0 -8px 30px rgba(0,0,0,.28)!important}
+body.app-page .bottomnav a{color:#d7b8e9!important}
+body.app-page .bottomnav a.active{color:#ff8de2!important;background:rgba(255,53,200,.13)!important}
+body.app-page .item,body.app-page .employee-item,body.app-page .account,
+body.app-page .shortcut-grid a,body.app-page .directory-avatar{
+  color:#fff5ff!important;background:linear-gradient(145deg,rgba(44,15,69,.9),rgba(17,8,36,.94))!important;
+  border:1px solid rgba(255,91,218,.3)!important;
+}
+body.app-page .status,body.app-page .message{color:#ff9be8!important}
+body.app-page :focus-visible{outline:3px solid #ff72db!important;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ body.app-page .panel,body.app-page .stat,body.app-page .menu-item,body.app-page .folder{transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease}
+ body.app-page .menu-item:hover,body.app-page .folder:hover{transform:translateY(-2px);border-color:rgba(255,120,224,.68)!important;box-shadow:0 18px 40px rgba(0,0,0,.34),0 0 24px rgba(255,53,200,.12)!important}
+}
+@media(prefers-reduced-motion:reduce){body.app-page *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Page d'entrée publique : même finition holographique, avec l'identité rose-violet. */
+body:not(.app-page){
+ color:#fff5ff!important;
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(255,53,200,.28),transparent 36%),
+  radial-gradient(ellipse at 88% 18%,rgba(139,53,255,.26),transparent 38%),
+  linear-gradient(145deg,#090516,#1b082c 55%,#0b061b)!important;
+}
+body:not(.app-page) .header,body:not(.app-page) .login,body:not(.app-page) .preview,
+body:not(.app-page) .feature-grid article,body:not(.app-page) .closing,body:not(.app-page) .float-note{
+ background:linear-gradient(145deg,rgba(35,13,58,.92),rgba(13,7,31,.96))!important;
+ color:#fff5ff!important;border:1px solid rgba(255,91,218,.38)!important;
+ border-radius:22px!important;box-shadow:0 18px 48px rgba(0,0,0,.34),0 0 24px rgba(255,35,190,.1)!important;
+ backdrop-filter:blur(18px)!important;
+}
+body:not(.app-page) .identity,body:not(.app-page) .hero h1,body:not(.app-page) h2,body:not(.app-page) h3{color:#fff5ff!important}
+body:not(.app-page) .identity small,body:not(.app-page) .intro,body:not(.app-page) p{color:#e2c9f2!important}
+body:not(.app-page) .hero .eyebrow,body:not(.app-page) .eyebrow,body:not(.app-page) .hero em{color:#ff82df!important}
+body:not(.app-page) .primary,body:not(.app-page) .button.primary,body:not(.app-page) .duo-btn,body:not(.app-page) .cta .primary,body:not(.app-page) .closing .primary{
+ background:linear-gradient(110deg,#ff149b,#d52bdf 48%,#843cff)!important;color:#fff!important;
+ border:1px solid rgba(255,190,240,.72)!important;box-shadow:0 10px 28px rgba(255,20,155,.3)!important;
+}
+body:not(.app-page) .secondary{background:rgba(27,12,48,.92)!important;color:#ffeaff!important;border:1px solid rgba(255,91,218,.38)!important}
+body:not(.app-page) footer{color:#e2c9f2!important;background:rgba(18,8,35,.72)!important}
+
+/* Cockpit de la page d'entrée : neutralise les anciens essais bleus/violets. */
+body:not(.app-page) .control-rail,
+body:not(.app-page) .rail-bottom,
+body:not(.app-page) .command-bar,
+body:not(.app-page) .dash-widget,
+body:not(.app-page) .hero-kpi{
+ background:linear-gradient(145deg,rgba(38,12,58,.96),rgba(13,6,31,.97))!important;
+ border:1px solid rgba(255,91,218,.42)!important;
+ color:#fff5ff!important;
+ box-shadow:0 18px 48px rgba(0,0,0,.38),0 0 26px rgba(255,35,190,.12),inset 0 1px rgba(255,255,255,.08)!important;
+ backdrop-filter:blur(18px)!important;
+}
+body:not(.app-page) .command-hero,
+body:not(.app-page) #presentation{
+ background:
+  radial-gradient(ellipse at 78% 44%,rgba(255,53,200,.28),transparent 42%),
+  radial-gradient(ellipse at 12% 4%,rgba(139,53,255,.28),transparent 46%),
+  linear-gradient(115deg,rgba(34,8,54,.98),rgba(58,10,69,.96) 58%,rgba(19,7,39,.98))!important;
+ border:1px solid rgba(255,105,222,.72)!important;
+ box-shadow:0 24px 76px rgba(0,0,0,.5),0 0 38px rgba(255,20,155,.2),inset 0 1px rgba(255,255,255,.12)!important;
+}
+body:not(.app-page) #accueil{
+ border-left:2px solid #ff55d8!important;
+ background:linear-gradient(90deg,rgba(255,53,200,.14),transparent 82%)!important;
+}
+body:not(.app-page) .rail-brand span,
+body:not(.app-page) .hero-copy .eyebrow{color:#ff8de2!important;text-shadow:0 0 18px rgba(255,53,200,.45)!important}
+body:not(.app-page) .rail-links a,
+body:not(.app-page) .rail-links a span{color:#ffe5fa!important}
+body:not(.app-page) .rail-links a:hover,
+body:not(.app-page) .rail-links a.active{
+ background:linear-gradient(100deg,rgba(255,20,155,.22),rgba(139,53,255,.24))!important;
+ border-color:rgba(255,112,224,.52)!important;color:#fff!important;
+ box-shadow:0 0 22px rgba(255,53,200,.13)!important;
+}
+body:not(.app-page) .hero-copy h1{color:#fff5ff!important;text-shadow:0 0 28px rgba(255,53,200,.28)!important}
+body:not(.app-page) .hero-copy p,
+body:not(.app-page) .dash-widget .widget-desc{color:#efd7f5!important}
+body:not(.app-page) .hero-kpi strong,
+body:not(.app-page) .widget-symbol{color:#ff9be8!important}
+body:not(.app-page) .cloud-shortcut{
+ background:linear-gradient(145deg,rgba(65,13,77,.96),rgba(25,7,48,.98))!important;
+ border-color:rgba(255,112,224,.65)!important;color:#fff5ff!important;
+ box-shadow:0 14px 32px rgba(0,0,0,.4),0 0 24px rgba(255,53,200,.16)!important;
+}
+body:not(.app-page) .cloud-shortcut b{background:linear-gradient(140deg,#ff35c8,#8b35ff)!important}
+body:not(.app-page) .cloud-shortcut strong{color:#fff5ff!important}
+body:not(.app-page) .cloud-shortcut small{color:#efd7f5!important}
+body:not(.app-page) .brand-logo{border-color:#ff8de2!important;box-shadow:0 0 24px rgba(255,53,200,.28)!important}
+
+
+/* Refonte cockpit principale — surfaces, sphère et navigation */
+body:not(.app-page) {
+  background:
+    radial-gradient(ellipse at 14% 8%,rgba(255,45,190,.30),transparent 34%),
+    radial-gradient(ellipse at 86% 16%,rgba(142,54,255,.30),transparent 38%),
+    radial-gradient(ellipse at 50% 100%,rgba(93,20,126,.25),transparent 46%),
+    linear-gradient(145deg,#080411 0%,#180725 48%,#090516 100%)!important;
+}
+body:not(.app-page) .control-shell { gap:20px!important; }
+body:not(.app-page) .control-rail {
+  background:linear-gradient(165deg,rgba(49,12,69,.96),rgba(17,7,34,.98))!important;
+  border:1px solid rgba(255,91,218,.58)!important;
+  box-shadow:0 22px 65px rgba(0,0,0,.48),0 0 34px rgba(255,35,190,.15),inset 0 1px rgba(255,255,255,.12)!important;
+}
+body:not(.app-page) .command-bar {
+  background:linear-gradient(110deg,rgba(49,12,69,.94),rgba(24,8,47,.96))!important;
+  border:1px solid rgba(255,91,218,.5)!important;
+  box-shadow:0 12px 38px rgba(0,0,0,.34),0 0 24px rgba(255,53,200,.12)!important;
+}
+body:not(.app-page) .command-hero {
+  background:
+    radial-gradient(ellipse at 76% 48%,rgba(255,50,203,.38),transparent 38%),
+    radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.36),transparent 46%),
+    linear-gradient(115deg,#260936 0%,#3b0d4c 54%,#16072d 100%)!important;
+  border:1px solid rgba(255,126,226,.82)!important;
+  box-shadow:0 28px 82px rgba(0,0,0,.54),0 0 44px rgba(255,35,190,.24),inset 0 1px rgba(255,255,255,.18)!important;
+}
+body:not(.app-page) .command-hero:after {
+  background:linear-gradient(90deg,transparent,#ff83df,#b18aff,#ff83df,transparent)!important;
+  box-shadow:0 0 22px rgba(255,74,207,.85)!important;
+}
+body:not(.app-page) .holo-core {
+  background:radial-gradient(circle at 34% 28%,#fff0ff 0,#ff9be8 5%,#f044c4 17%,#9c35d5 39%,#4b176f 65%,#17082e 78%)!important;
+  box-shadow:0 0 28px rgba(255,107,220,.9),0 0 72px rgba(201,56,255,.7),0 0 128px rgba(255,40,185,.34),inset -15px -15px 32px #160522,inset 10px 8px 25px rgba(255,232,255,.72)!important;
+}
+body:not(.app-page) .holo-core:before {border-color:rgba(255,157,231,.88)!important;box-shadow:0 0 18px rgba(255,91,218,.5)!important}
+body:not(.app-page) .holo-core:after {border-color:rgba(177,137,255,.9)!important;box-shadow:0 0 22px rgba(154,90,255,.42)!important}
+body:not(.app-page) .holo-orbit,body:not(.app-page) .orbit-ring {border-color:rgba(255,133,224,.65)!important}
+body:not(.app-page) .dash-widget {
+  background:linear-gradient(145deg,rgba(45,13,67,.94),rgba(16,7,34,.97))!important;
+  border:1px solid rgba(255,91,218,.46)!important;
+  box-shadow:0 18px 46px rgba(0,0,0,.38),0 0 26px rgba(255,53,200,.12)!important;
+}
+body:not(.app-page) .rail-bottom {
+  background:linear-gradient(140deg,rgba(103,22,101,.48),rgba(53,21,111,.42))!important;
+  border-color:rgba(255,105,222,.48)!important;
+}
+body:not(.app-page) .cockpit-btn:not(.secondary) {
+  background:linear-gradient(110deg,#ff35c8,#c02be9 52%,#773cff)!important;
+  border:1px solid rgba(255,184,239,.8)!important;color:#fff!important;
+  box-shadow:0 8px 24px rgba(255,35,190,.28)!important;
+}
+body:not(.app-page) .hero-kpi {
+  background:linear-gradient(145deg,rgba(73,18,81,.78),rgba(27,8,48,.88))!important;
+  border-color:rgba(255,113,220,.48)!important;
+}
+body:not(.app-page) .hero-kpi strong {color:#ffb0ec!important}
+@media(max-width:700px){
+ body:not(.app-page) .control-rail{background:linear-gradient(145deg,rgba(49,12,69,.98),rgba(17,7,34,.98))!important}
+}
+
+
+/* Ajustement demandé : fond général nettement plus foncé */
+html, body:not(.app-page) {
+  background-color:#05020d!important;
+}
+body:not(.app-page) {
+  background:
+    radial-gradient(ellipse at 13% 5%,rgba(116,20,105,.13),transparent 30%),
+    radial-gradient(ellipse at 88% 12%,rgba(75,24,139,.16),transparent 34%),
+    radial-gradient(ellipse at 50% 100%,rgba(76,12,76,.10),transparent 42%),
+    linear-gradient(145deg,#030109 0%,#090313 48%,#04020c 100%)!important;
+}
+body:not(.app-page) .shell {
+  background:transparent!important;
+}
+
+
+/* Correction ferme du fond de la page d'accueil : neutralise l'ancien voile clair/bleuté. */
+html, html body, html body:not(.app-page) {
+  background-color:#030109!important;
+  background-image:
+    radial-gradient(ellipse at 13% 5%,rgba(105,17,91,.10),transparent 30%),
+    radial-gradient(ellipse at 88% 12%,rgba(68,22,126,.12),transparent 34%),
+    linear-gradient(145deg,#020107 0%,#07020e 52%,#030109 100%)!important;
+  background-attachment:fixed!important;
+}
+html body:not(.app-page)::before {
+  opacity:.12!important;
+  background-color:transparent!important;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%,rgba(255,220,250,.7) 98%,transparent),
+    radial-gradient(1px 1px at 74% 12%,rgba(255,160,230,.65) 98%,transparent),
+    radial-gradient(1.5px 1.5px at 88% 42%,rgba(205,160,255,.7) 98%,transparent),
+    radial-gradient(1px 1px at 33% 67%,rgba(255,220,250,.6) 98%,transparent),
+    radial-gradient(1px 1px at 61% 83%,rgba(255,150,220,.65) 98%,transparent)!important;
+  background-size:380px 320px!important;
+}
+html body:not(.app-page) .shell,
+html body:not(.app-page) main.shell {
+  background:transparent!important;
+  background-image:none!important;
+}

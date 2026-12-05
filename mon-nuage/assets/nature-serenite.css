@@ -1,0 +1,290 @@
+/* Mode naturel : uniquement les dossiers pastel et leurs icônes ; présentation générale précédente conservée. */
+:root[data-md-palette=nature],:root[data-md-palette=nature] body{--bg:#F8F7F2;--card:#FFFEFA;--text:#304638;--muted:#657363;--line:#E2E5D9;--primary:#40624D;--primary2:#345741;--accent:#54795D;--soft:#E6EEE5;--shadow:0 8px 28px #30463808;--pastel-peach:#F5E5DE;--pastel-sky:#E3EDF3;--pastel-cream:#F6F0D9;--pastel-sage:#E6EEE5}
+:root[data-theme=dark][data-md-palette=nature],:root[data-theme=dark][data-md-palette=nature] body{--bg:#18231C;--card:#223027;--text:#E6EDDE;--muted:#B1C0AA;--line:#3E5040;--primary:#B3CDA8;--primary2:#9FBF9B;--accent:#B3CDA8;--soft:#334735;--pastel-peach:#493C35;--pastel-sky:#30434B;--pastel-cream:#484631;--pastel-sage:#354837}
+:root[data-md-palette=nature] .md-interface .folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:18px 0 30px}
+:root[data-md-palette=nature] .md-interface .folder{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:0;min-height:145px;padding:16px;border:1px solid var(--line);border-radius:19px;box-shadow:none;background:var(--pastel-peach)}
+:root[data-md-palette=nature] .md-interface .folder:nth-child(3n+2){background:var(--pastel-sky)}
+:root[data-md-palette=nature] .md-interface .folder:nth-child(3n){background:var(--pastel-cream)}
+:root[data-md-palette=nature] .md-interface .folder .ficon{display:block;width:40px;height:34px;color:#9F8274}
+:root[data-md-palette=nature] .md-interface .folder:nth-child(3n+2) .ficon{color:#819DA8}
+:root[data-md-palette=nature] .md-interface .folder:nth-child(3n) .ficon{color:#A79E76}
+.folder .ficon svg{display:block;width:40px;height:34px}
+:root[data-md-palette=nature] .md-interface .folder .fname{font-size:13px;line-height:1.4;overflow-wrap:anywhere;flex:1;color:var(--text)}
+:root[data-md-palette=nature] .md-interface .folder .factions{display:flex;justify-content:flex-end;gap:5px;position:static}
+:root[data-md-palette=nature] .md-interface .folder .icon{font-size:13px;min-width:30px;min-height:30px;background:var(--card);border-radius:9px}
+@media(max-width:640px){:root[data-md-palette=nature] .md-interface .folders{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}:root[data-md-palette=nature] .md-interface .folder{padding:12px;min-height:145px}:root[data-md-palette=nature] .md-interface .folder .fname{font-size:12px}}
+@media(prefers-reduced-motion:reduce){:root[data-md-palette=nature] .md-interface *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* Identité rose nuage — interface intérieure soutenue, sans modifier les contenus ni les fonctions. */
+:root[data-md-palette=nature],
+:root[data-md-palette=nature] body{
+  --bg:#f4d9e8;
+  --card:#fff4f9;
+  --text:#55243f;
+  --muted:#87536f;
+  --line:#e7b5cf;
+  --primary:#a72f70;
+  --primary2:#842452;
+  --accent:#c04a88;
+  --soft:#f0c4dc;
+  --shadow:0 10px 30px rgba(111,35,77,.12);
+  --pastel-peach:#f6d5e5;
+  --pastel-sky:#e9d8f1;
+  --pastel-cream:#f8e3ed;
+  --pastel-sage:#f0c4dc;
+}
+:root[data-theme=dark][data-md-palette=nature],
+:root[data-theme=dark][data-md-palette=nature] body{
+  --bg:#35172b;
+  --card:#51213e;
+  --text:#fff0f7;
+  --muted:#e4b7ce;
+  --line:#75405e;
+  --primary:#f08abb;
+  --primary2:#e56da9;
+  --accent:#f29ac5;
+  --soft:#67304f;
+  --shadow:0 10px 30px rgba(12,4,10,.28);
+  --pastel-peach:#63314d;
+  --pastel-sky:#493354;
+  --pastel-cream:#62404f;
+  --pastel-sage:#55314a;
+}
+:root[data-md-palette=nature] body.app-page{
+  background:
+    radial-gradient(ellipse at 8% 12%,rgba(255,247,252,.82) 0 9%,transparent 29%),
+    radial-gradient(ellipse at 94% 16%,rgba(255,245,251,.76) 0 10%,transparent 30%),
+    radial-gradient(ellipse at 5% 68%,rgba(244,190,218,.58) 0 12%,transparent 32%),
+    radial-gradient(ellipse at 96% 72%,rgba(244,190,218,.55) 0 13%,transparent 34%),
+    linear-gradient(180deg,#dcecf8 0%,#f7e5ef 23%,#f4d9e8 58%,#efd0e2 100%)!important;
+  background-attachment:fixed!important;
+}
+:root[data-md-palette=nature] body.app-page .topbar,
+:root[data-md-palette=nature] body.app-page .bottomnav{
+  background:rgba(255,244,249,.91)!important;
+  border-color:#e7b5cf!important;
+  backdrop-filter:blur(16px);
+}
+:root[data-md-palette=nature] body.app-page .panel,
+:root[data-md-palette=nature] body.app-page .modal-card,
+:root[data-md-palette=nature] body.app-page .auth-card{
+  background:rgba(255,244,249,.94)!important;
+  border-color:#e7b5cf!important;
+  box-shadow:0 12px 30px rgba(111,35,77,.11)!important;
+}
+:root[data-md-palette=nature] body.app-page .btn.primary,
+:root[data-md-palette=nature] body.app-page .dashboard-add{
+  background:linear-gradient(135deg,#a72f70,#c04a88)!important;
+  color:#fff!important;
+  border:1px solid #92275f!important;
+  box-shadow:0 7px 18px rgba(167,47,112,.22)!important;
+}
+:root[data-md-palette=nature] body.app-page .bottomnav a.active{
+  background:#f0c4dc!important;color:#842452!important;
+}
+:root[data-md-palette=nature] body.app-page :focus-visible{
+  outline-color:#c04a88!important;
+}
+:root[data-md-palette=nature] body:not(.app-page){
+  background:
+    radial-gradient(ellipse at 7% 22%,rgba(255,249,252,.88) 0 10%,transparent 30%),
+    radial-gradient(ellipse at 94% 24%,rgba(255,248,252,.84) 0 11%,transparent 31%),
+    radial-gradient(ellipse at 4% 72%,rgba(243,190,218,.55) 0 12%,transparent 34%),
+    radial-gradient(ellipse at 97% 74%,rgba(243,190,218,.52) 0 13%,transparent 35%),
+    linear-gradient(180deg,#dcecf8 0%,#f8e9f1 25%,#f4d9e8 100%)!important;
+  background-attachment:fixed!important;
+}
+:root[data-md-palette=nature] body:not(.app-page) .duo-card,
+:root[data-md-palette=nature] body:not(.app-page) .md-contact-zone{
+  background:rgba(255,244,249,.88)!important;
+  border-color:#e7b5cf!important;
+  color:#55243f!important;
+}
+:root[data-md-palette=nature] body:not(.app-page) .duo-card h2,
+:root[data-md-palette=nature] body:not(.app-page) .md-contact-zone h2,
+:root[data-md-palette=nature] body:not(.app-page) .duo-item b{
+  color:#70264e!important;
+}
+:root[data-md-palette=nature] body:not(.app-page) .duo-btn,
+:root[data-md-palette=nature] body:not(.app-page) .cta .primary,
+:root[data-md-palette=nature] body:not(.app-page) .closing .primary{
+  background:linear-gradient(135deg,#a72f70,#c04a88)!important;
+  color:#fff!important;border-color:#92275f!important;
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-md-palette=nature] body{background-attachment:scroll!important}
+}
+
+
+/* Refonte sombre rose/prune — direction visuelle affirmée, cohérente sur toutes les pages. */
+:root[data-md-palette=nature],
+:root[data-md-palette=nature] body{
+  color-scheme:dark;
+  --bg:#24101f;
+  --card:#3a1831;
+  --text:#fff0f8;
+  --muted:#d4a9c2;
+  --line:#75415f;
+  --primary:#ed78b5;
+  --primary2:#c94c91;
+  --accent:#f19ac8;
+  --soft:#542444;
+  --shadow:0 16px 42px rgba(10,2,9,.34);
+  --pastel-peach:#52223f;
+  --pastel-sky:#402344;
+  --pastel-cream:#583047;
+  --pastel-sage:#47223b;
+}
+:root[data-md-palette=nature] body.app-page{
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(255,221,240,.12),transparent 34%),
+    radial-gradient(ellipse at 100% 12%,rgba(255,190,224,.10),transparent 32%),
+    linear-gradient(145deg,#24101f 0%,#321329 48%,#211020 100%)!important;
+  color:#fff0f8!important;
+  background-attachment:fixed!important;
+}
+:root[data-md-palette=nature] body.app-page .topbar,
+:root[data-md-palette=nature] body.app-page .bottomnav,
+:root[data-md-palette=nature] body.app-page .nav-links-box{
+  background:rgba(48,18,40,.88)!important;
+  border-color:rgba(238,132,188,.30)!important;
+  color:#fff0f8!important;
+  box-shadow:0 12px 32px rgba(8,1,7,.28),inset 0 1px rgba(255,255,255,.07)!important;
+  backdrop-filter:blur(20px) saturate(135%);
+}
+:root[data-md-palette=nature] body.app-page .panel,
+:root[data-md-palette=nature] body.app-page .modal-card,
+:root[data-md-palette=nature] body.app-page .auth-card,
+:root[data-md-palette=nature] body.app-page .md-settings-group{
+  background:linear-gradient(145deg,rgba(77,31,61,.94),rgba(48,20,43,.96))!important;
+  color:#fff0f8!important;
+  border:1px solid rgba(238,132,188,.27)!important;
+  border-radius:23px!important;
+  box-shadow:0 18px 42px rgba(8,1,7,.27),inset 0 1px rgba(255,255,255,.08)!important;
+  backdrop-filter:blur(18px) saturate(130%);
+}
+:root[data-md-palette=nature] body.app-page .panel h1,
+:root[data-md-palette=nature] body.app-page .panel h2,
+:root[data-md-palette=nature] body.app-page .panel h3,
+:root[data-md-palette=nature] body.app-page main>h1,
+:root[data-md-palette=nature] body.app-page main>h2,
+:root[data-md-palette=nature] body.app-page .brand strong{
+  color:#fff0f8!important;
+}
+:root[data-md-palette=nature] body.app-page p,
+:root[data-md-palette=nature] body.app-page label,
+:root[data-md-palette=nature] body.app-page .empty,
+:root[data-md-palette=nature] body.app-page small{
+  color:#d4a9c2;
+}
+:root[data-md-palette=nature] body.app-page .btn,
+:root[data-md-palette=nature] body.app-page button{
+  border-radius:14px;
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+:root[data-md-palette=nature] body.app-page .btn.primary,
+:root[data-md-palette=nature] body.app-page .dashboard-add,
+:root[data-md-palette=nature] body.app-page button.primary{
+  background:linear-gradient(135deg,#d94f98 0%,#a82d75 52%,#79235e 100%)!important;
+  color:#fff!important;
+  border:1px solid rgba(255,190,224,.36)!important;
+  box-shadow:0 9px 24px rgba(199,55,132,.28),inset 0 1px rgba(255,255,255,.22)!important;
+}
+:root[data-md-palette=nature] body.app-page .btn:not(.primary),
+:root[data-md-palette=nature] body.app-page .icon-btn,
+:root[data-md-palette=nature] body.app-page .chip,
+:root[data-md-palette=nature] body.app-page .md-page-nav a{
+  background:rgba(105,43,82,.48)!important;
+  color:#ffe8f4!important;
+  border:1px solid rgba(239,145,194,.25)!important;
+}
+:root[data-md-palette=nature] body.app-page .btn:hover,
+:root[data-md-palette=nature] body.app-page button:hover{
+  transform:translateY(-2px);
+  filter:brightness(1.12);
+  box-shadow:0 10px 24px rgba(205,73,145,.24);
+}
+:root[data-md-palette=nature] body.app-page input:not([type=checkbox]):not([type=radio]),
+:root[data-md-palette=nature] body.app-page select,
+:root[data-md-palette=nature] body.app-page textarea{
+  background:rgba(31,12,28,.76)!important;
+  color:#fff0f8!important;
+  border:1px solid rgba(239,145,194,.30)!important;
+}
+:root[data-md-palette=nature] body.app-page input::placeholder,
+:root[data-md-palette=nature] body.app-page textarea::placeholder{
+  color:#b98ba6!important;
+}
+:root[data-md-palette=nature] body.app-page .bottomnav a{
+  color:#d4a9c2!important;
+}
+:root[data-md-palette=nature] body.app-page .bottomnav a.active{
+  background:linear-gradient(135deg,#713052,#54213f)!important;
+  color:#ffe8f4!important;
+  border:1px solid rgba(239,145,194,.3)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.09);
+}
+:root[data-md-palette=nature] body.app-page .folder{
+  background:linear-gradient(145deg,#592541,#40203a)!important;
+  border:1px solid rgba(239,145,194,.24)!important;
+  box-shadow:0 10px 26px rgba(8,1,7,.2)!important;
+}
+:root[data-md-palette=nature] body.app-page .folder:nth-child(3n+2){
+  background:linear-gradient(145deg,#4d294f,#35203f)!important;
+}
+:root[data-md-palette=nature] body.app-page .folder:nth-child(3n){
+  background:linear-gradient(145deg,#65304d,#48233f)!important;
+}
+:root[data-md-palette=nature] body.app-page .folder .fname,
+:root[data-md-palette=nature] body.app-page .folder .ficon{
+  color:#ffe8f4!important;
+}
+:root[data-md-palette=nature] body.app-page .stats .stat,
+:root[data-md-palette=nature] body.app-page .shortcut-grid>a,
+:root[data-md-palette=nature] body.app-page .item{
+  background:linear-gradient(145deg,rgba(89,37,69,.9),rgba(53,26,48,.94))!important;
+  color:#fff0f8!important;
+  border:1px solid rgba(239,145,194,.22)!important;
+  border-radius:18px!important;
+  box-shadow:0 10px 26px rgba(8,1,7,.19)!important;
+}
+:root[data-md-palette=nature] body.app-page .stats .stat span,
+:root[data-md-palette=nature] body.app-page .shortcut-grid strong{
+  color:#ffe8f4!important;
+}
+:root[data-md-palette=nature] body.app-page .stats .stat p,
+:root[data-md-palette=nature] body.app-page .shortcut-grid small{
+  color:#d4a9c2!important;
+}
+:root[data-md-palette=nature] body.app-page :focus-visible{
+  outline:3px solid #f19ac8!important;
+  outline-offset:3px;
+}
+:root[data-md-palette=nature] body:not(.app-page){
+  background:linear-gradient(145deg,#24101f,#321329 52%,#211020)!important;
+  color:#fff0f8!important;
+}
+:root[data-md-palette=nature] body:not(.app-page) .duo-card,
+:root[data-md-palette=nature] body:not(.app-page) .md-contact-zone{
+  background:linear-gradient(145deg,rgba(77,31,61,.95),rgba(48,20,43,.97))!important;
+  color:#fff0f8!important;
+  border:1px solid rgba(238,132,188,.27)!important;
+  box-shadow:0 18px 42px rgba(8,1,7,.27)!important;
+  backdrop-filter:blur(18px);
+}
+:root[data-md-palette=nature] body:not(.app-page) .duo-card h1,
+:root[data-md-palette=nature] body:not(.app-page) .duo-card h2,
+:root[data-md-palette=nature] body:not(.app-page) .duo-card p,
+:root[data-md-palette=nature] body:not(.app-page) .md-contact-zone h2{
+  color:#fff0f8!important;
+}
+:root[data-md-palette=nature] body:not(.app-page) .duo-btn,
+:root[data-md-palette=nature] body:not(.app-page) .cta .primary,
+:root[data-md-palette=nature] body:not(.app-page) .closing .primary{
+  background:linear-gradient(135deg,#d94f98,#a82d75 55%,#79235e)!important;
+  color:#fff!important;border-color:rgba(255,190,224,.36)!important;
+  box-shadow:0 9px 24px rgba(199,55,132,.28)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-md-palette=nature] body.app-page *{transition:none!important}
+}

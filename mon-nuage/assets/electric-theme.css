@@ -1,0 +1,174 @@
+/* Mon Nuage — palette électrique validée le 29/11/2026.
+   Couche visuelle uniquement : aucune donnée, aucun comportement métier, aucun logo modifié. */
+:root{
+ color-scheme:dark!important;
+ --bg:#180B32;--panel:#160D29;--panel2:#211039;--card:#211039;
+ --line:rgba(255,85,216,.42);--text:#FFF4FC;--muted:#E7C8F4;
+ --accent:#FF55D8;--primary:#FF149B;--primary2:#7900FF;
+ --electric-violet:#7900FF;--electric-pink:#FF149B;--neon-pink:#FF55D8;
+}
+html{min-height:100%;background:#180B32!important;color-scheme:dark!important}
+body{
+ color:#FFF4FC!important;
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(121,0,255,.25),transparent 34%),
+  radial-gradient(ellipse at 88% 18%,rgba(255,20,155,.22),transparent 36%),
+  radial-gradient(ellipse at 50% 100%,rgba(255,85,216,.10),transparent 48%),
+  linear-gradient(145deg,#10071F 0%,#180B32 48%,#0D061B 100%)!important;
+ background-attachment:fixed!important;
+}
+body:before{
+ opacity:.3!important;
+ background-image:
+  radial-gradient(1.5px 1.5px at 12% 18%,#fff 98%,transparent),
+  radial-gradient(1px 1px at 73% 12%,#FF55D8 98%,transparent),
+  radial-gradient(1.5px 1.5px at 88% 42%,#C78BFF 98%,transparent),
+  radial-gradient(1px 1px at 33% 67%,#FF149B 98%,transparent),
+  radial-gradient(1px 1px at 61% 83%,#fff 98%,transparent)!important;
+ background-size:360px 310px!important;
+}
+body:after{opacity:.42!important;pointer-events:none}
+body,body.app-page,body.dashboard-v2{color:#FFF4FC!important}
+header,.topbar,.app-topbar,.settings-topbar,.top,.nav,.bottomnav,.nav-links-box,
+.command-bar,.control-rail,.rail-bottom{
+ color:#FFF4FC!important;
+ background:linear-gradient(125deg,rgba(24,11,50,.96),rgba(35,12,57,.94))!important;
+ border-color:rgba(255,85,216,.38)!important;
+ box-shadow:0 12px 38px rgba(0,0,0,.38),0 0 24px rgba(255,20,155,.10)!important;
+ backdrop-filter:blur(20px) saturate(145%)!important;
+}
+.brand strong,.brand small,.brand p,.settings-header-title,.command-bar strong,
+.rail-brand strong,.section-head h2,.panel h1,.panel h2,.panel h3,
+.auth-card h1,.auth-card h2,.app h3,.employee-item strong,.account strong,
+.access-row strong,.widget-number,.hero-copy h1,.hero-kpi strong{
+ color:#FFF4FC!important;text-shadow:0 0 18px rgba(255,85,216,.18);
+}
+.brand-logo,.company-logo,.logo{
+ background:rgba(18,8,35,.72)!important;
+ border-color:rgba(255,85,216,.35)!important;
+ box-shadow:0 0 22px rgba(255,20,155,.15)!important;
+}
+/* L'image du logo reste strictement inchangée : aucun filtre ni recoloration. */
+.brand-logo img,.company-logo img,.logo img{filter:none!important}
+.panel,.auth-card,.modal-card,.md-settings-group,.duo-card,.dash-widget,
+.app,.employee-item,.account,.folder,.item,.stat,.install-platform,
+.feature-grid article,.preview,.control-rail,.command-hero,#presentation,
+#comptes.panel,#entreprises.panel,#employes.panel,#autorisations.panel,#securite.panel{
+ color:#FFF4FC!important;
+ background:linear-gradient(145deg,rgba(32,14,54,.96),rgba(17,8,33,.97))!important;
+ border:1px solid rgba(255,85,216,.38)!important;
+ box-shadow:0 18px 48px rgba(0,0,0,.42),0 0 24px rgba(121,0,255,.12),inset 0 1px rgba(255,255,255,.07)!important;
+ backdrop-filter:blur(18px) saturate(135%)!important;
+}
+.app:before,.panel:before{border-color:rgba(255,85,216,.4)}
+.app:hover,.folder:hover,.item:hover,.account:hover,.employee-item:hover,
+.feature-grid article:hover{
+ border-color:#FF55D8!important;
+ box-shadow:0 18px 48px rgba(0,0,0,.48),0 0 30px rgba(255,20,155,.22)!important;
+}
+p,small,label,.muted,.empty,.status,.hero-copy p,.widget-desc,
+.section-head p,.panel>p,.app p,.access-row span,.employee-item span,
+.account small,.rail-group-label,.rail-bottom p{
+ color:#E7C8F4!important;
+}
+a{color:#FF8BE5!important}
+a:hover{color:#FFF4FC!important;text-shadow:0 0 12px #FF55D8}
+button,.btn,.cockpit-btn,.theme-choice,.dashboard-add{
+ color:#FFF!important;
+ border:1px solid rgba(255,85,216,.62)!important;
+ border-radius:14px!important;
+ background:linear-gradient(115deg,#FF149B 0%,#C000C8 52%,#7900FF 100%)!important;
+ box-shadow:0 8px 24px rgba(255,20,155,.25),0 0 18px rgba(121,0,255,.16),inset 0 1px rgba(255,255,255,.22)!important;
+ transition:transform .2s ease,filter .2s ease,box-shadow .2s ease!important;
+}
+button:hover,.btn:hover,.cockpit-btn:hover,.theme-choice:hover,.dashboard-add:hover{
+ transform:translateY(-2px);filter:brightness(1.16) saturate(1.15)!important;
+ box-shadow:0 12px 30px rgba(255,20,155,.36),0 0 26px rgba(255,85,216,.25)!important;
+}
+button.secondary,.btn.secondary,.cockpit-btn.secondary{
+ background:linear-gradient(120deg,rgba(121,0,255,.24),rgba(255,20,155,.18))!important;
+}
+input:not([type=checkbox]):not([type=radio]),select,textarea,
+.toolbar input,.nature-search input{
+ color:#FFF4FC!important;background:rgba(12,5,25,.94)!important;
+ border:1px solid rgba(255,85,216,.48)!important;border-radius:13px!important;
+}
+input::placeholder,textarea::placeholder{color:#BFA1D2!important}
+input:focus,select:focus,textarea:focus{
+ outline:none!important;border-color:#FF55D8!important;
+ box-shadow:0 0 0 3px rgba(255,85,216,.16),0 0 20px rgba(255,20,155,.16)!important;
+}
+input[type=checkbox],input[type=radio]{accent-color:#FF149B!important}
+.access-icon,.app-icon,.widget-symbol,.chip,.icon-btn,.md-page-nav a{
+ color:#FFF4FC!important;
+ background:linear-gradient(140deg,rgba(255,20,155,.25),rgba(121,0,255,.30))!important;
+ border:1px solid rgba(255,85,216,.44)!important;
+ box-shadow:inset 0 0 18px rgba(255,85,216,.12),0 0 18px rgba(121,0,255,.12)!important;
+}
+.nav a,.rail-links a,.bottomnav a,.nav-links-box>a{color:#F5DDF7!important}
+.nav a:hover,.rail-links a:hover,.rail-links a.active,
+.bottomnav a.active,.nav-links-box>a.active,.chip.active{
+ color:#FFF!important;background:linear-gradient(110deg,rgba(255,20,155,.30),rgba(121,0,255,.34))!important;
+ border-color:#FF55D8!important;box-shadow:0 0 20px rgba(255,20,155,.20)!important;
+}
+.notice,.pending,.employee-tag{
+ color:#FFE8FA!important;background:rgba(121,0,255,.18)!important;
+ border:1px solid rgba(255,85,216,.42)!important;
+}
+.admin-email{color:#FF8BE5!important}
+.hero .eyebrow,.eyebrow,.overline,.rail-brand span{color:#FF55D8!important;text-shadow:0 0 16px rgba(255,85,216,.5)}
+#presentation h1,#presentation p,#presentation .eyebrow{color:#FFF4FC!important}
+#presentation{border-color:rgba(255,85,216,.55)!important}
+#presentation:before,#presentation:after,.holo-core:before,.holo-core:after,
+.holo-orbit,.command-hero:after{
+ border-color:rgba(255,85,216,.72)!important;
+ box-shadow:0 0 20px rgba(255,20,155,.24),0 0 44px rgba(121,0,255,.18)!important;
+}
+.holo-core{
+ background:radial-gradient(circle at 34% 27%,#FFF4FC 0,#FFB3EC 7%,#FF55D8 18%,#FF149B 37%,#7900FF 63%,#180B32 82%)!important;
+ box-shadow:0 0 28px rgba(255,85,216,.85),0 0 75px rgba(255,20,155,.56),0 0 135px rgba(121,0,255,.48),inset -15px -15px 32px #0D061B,inset 10px 8px 25px rgba(255,255,255,.48)!important;
+}
+.core-mark{color:#FFF4FC!important;text-shadow:0 0 20px #fff,0 0 45px #FF55D8!important;filter:drop-shadow(0 0 10px #FF149B)!important}
+.holo-orbit{border-color:rgba(255,85,216,.65)!important;box-shadow:0 0 28px rgba(255,20,155,.24)!important}
+.holo-orbit.two{border-color:rgba(121,0,255,.8)!important}
+.holo-point{background:#FFF4FC!important;box-shadow:0 0 15px 4px #FF55D8!important}
+.holo-caption{color:#FFB8ED!important}
+.hero-kpi,.widget-link{background:rgba(12,5,25,.72)!important;border-color:rgba(255,85,216,.35)!important}
+.hero-kpi strong,.widget-number{color:#FF8BE5!important}
+.footer{color:#C7A7D8!important}
+dialog{color:#FFF4FC!important;background:linear-gradient(145deg,#211039,#10071F)!important;border:1px solid rgba(255,85,216,.48)!important}
+dialog::backdrop{background:rgba(8,3,18,.82)!important;backdrop-filter:blur(8px)}
+:focus-visible{outline:2px solid #FF55D8!important;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+
+/* Priorité finale : le thème électrique reste sombre même si un ancien thème clair est mémorisé. */
+body,body.app-page,body.dashboard-v2,body[data-theme="light"],body.app-page[data-theme="light"]{
+ color:#FFF4FC!important;
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(121,0,255,.25),transparent 34%),
+  radial-gradient(ellipse at 88% 18%,rgba(255,20,155,.22),transparent 36%),
+  linear-gradient(145deg,#10071F 0%,#180B32 48%,#0D061B 100%)!important;
+ background-attachment:fixed!important;
+}
+body.app-page .panel,body.app-page .auth-card,body.app-page .modal-card,
+body.app-page .md-settings-group,body.app-page .duo-card,body .dash-widget,
+body .app,body .employee-item,body .account,body .folder,body .item,
+body .stat,body .install-platform,body .feature-grid article,body .preview,
+body #presentation,body .control-rail,body .command-hero,
+body[data-theme="light"] .panel,body[data-theme="light"] .auth-card,
+body[data-theme="light"] .dash-widget,body[data-theme="light"] .app,
+body[data-theme="light"] .employee-item,body[data-theme="light"] .account{
+ color:#FFF4FC!important;
+ background:linear-gradient(145deg,rgba(32,14,54,.97),rgba(17,8,33,.98))!important;
+ border-color:rgba(255,85,216,.42)!important;
+ box-shadow:0 18px 48px rgba(0,0,0,.42),0 0 24px rgba(121,0,255,.12),inset 0 1px rgba(255,255,255,.07)!important;
+}
+body[data-theme="light"] .panel h1,body[data-theme="light"] .panel h2,
+body[data-theme="light"] .panel h3,body[data-theme="light"] p,
+body[data-theme="light"] small,body[data-theme="light"] label,
+body[data-theme="light"] .muted{color:#E7C8F4!important}
+body[data-theme="light"] .brand strong,body[data-theme="light"] .section-head h2,
+body[data-theme="light"] .app h3,body[data-theme="light"] .access-row strong,
+body[data-theme="light"] .employee-item strong,body[data-theme="light"] .account strong{
+ color:#FFF4FC!important;
+}

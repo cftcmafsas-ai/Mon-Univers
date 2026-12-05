@@ -1,0 +1,291 @@
+/* Paramètres : présentation compacte, lisible et adaptée au tactile */
+.settings-page-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.settings-page-nav a{display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font-size:13px;font-weight:650;text-decoration:none}
+.settings-intro{margin:0 0 18px;color:var(--muted);line-height:1.6}
+.settings-panel-title{margin-bottom:5px!important}
+.md-settings-help{margin:4px 0 14px;line-height:1.6;color:var(--muted)}
+.md-symbol-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:9px;margin:12px 0}
+.md-symbol-choice{min-height:76px;padding:9px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--text);cursor:pointer}
+.md-symbol-choice>span{font-size:27px;line-height:1.2}
+.md-symbol-choice small{font-size:11px;color:var(--muted)}
+.md-symbol-choice[aria-pressed=true]{border:2px solid var(--primary);background:var(--soft,var(--bg));box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 12%,transparent)}
+.md-symbol-dialog{width:min(520px,calc(100vw - 24px));max-height:88dvh;overflow:auto;padding:20px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--text)}
+.md-symbol-dialog::backdrop{background:#102f4166;backdrop-filter:blur(4px)}
+.md-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.md-setting-check{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--text);font-weight:550}
+.md-setting-check input{width:20px;height:20px;min-width:20px;margin:0;accent-color:var(--primary)}
+.md-setting-block{padding:10px 0}
+.md-setting-order{display:flex;gap:7px;flex-shrink:0}
+.md-icon-button{width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:19px;cursor:pointer}
+.md-icon-button:disabled{opacity:.35;cursor:default}
+.md-setting-select{display:block;margin:14px 0;color:var(--text);font-weight:600}
+.md-setting-select select{display:block;width:100%;margin-top:7px}
+.install-platforms{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.install-platform{padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.install-platform h3{margin:0 0 8px;font-size:15px}
+.install-platform p,.install-platform ol{margin:6px 0;color:var(--muted);font-size:14px;line-height:1.55}
+.install-platform ol{padding-left:20px}
+.install-note{padding:12px 14px;border-radius:14px;background:var(--soft,var(--bg));color:var(--text);font-size:13px;line-height:1.55}
+@media(max-width:600px){.md-symbol-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.md-setting-row{align-items:flex-start}.install-platform{padding:13px}}
+
+/* Les groupes de personnalisation doivent rester en blocs/grilles, pas en lignes de formulaire */
+.settings #appearance-extra,.settings #folder-symbols{display:block;width:100%;padding:0;border:0}
+.settings #appearance-extra .md-appearance-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.settings #appearance-extra .md-folder-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.settings #folder-symbols .md-symbol-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:9px}
+.settings #appearance-extra h3{display:block;margin:18px 0 8px}
+
+
+/* Harmonisation générale de la page Paramètres avec l'accueil Mon Nuage */
+body.settings-page{padding-bottom:112px;background:var(--bg);color:var(--text);line-height:1.55}
+body.settings-page .settings-topbar{
+  min-height:112px;padding:10px max(18px,calc((100vw - 1080px)/2));
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  background:var(--card);border-bottom:1px solid var(--line);
+}
+body.settings-page .settings-topbar .brand{display:flex;align-items:center;gap:15px;min-width:0}
+body.settings-page .settings-topbar .company-logo{
+  width:88px!important;height:70px!important;flex:0 0 88px;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+body.settings-page .settings-topbar .company-logo img{
+  display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+}
+body.settings-page .settings-topbar .brand>div:last-child{display:flex;flex-direction:column;gap:2px}
+body.settings-page .settings-topbar .brand strong{font-size:clamp(22px,3vw,30px);line-height:1.15;letter-spacing:-.5px;color:var(--text)}
+body.settings-page .settings-header-title{font-size:14px;font-weight:650;color:var(--muted)}
+body.settings-page .settings-topbar .back{
+  margin:0;padding:10px 15px;border:1px solid var(--line);border-radius:13px;
+  background:var(--bg);color:var(--text);white-space:nowrap;
+}
+body.settings-page main{width:min(1120px,100%);max-width:1120px;padding:24px 20px 38px;margin:0 auto}
+body.settings-page .panel{
+  padding:22px;margin:0 0 18px;border:1px solid var(--line);border-radius:20px;
+  background:var(--card);box-shadow:var(--shadow);
+}
+body.settings-page .panel h2{margin:0 0 13px;font-size:19px;line-height:1.3;letter-spacing:-.35px;color:var(--text)}
+body.settings-page .panel h3{color:var(--text)}
+body.settings-page .panel p{line-height:1.65}
+body.settings-page .settings-page-nav{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:18px 20px;
+  background:var(--card);
+}
+body.settings-page .settings-page-nav h2{width:100%;margin:0 0 3px}
+body.settings-page .settings-page-nav a{
+  width:auto;min-height:40px;margin:0;padding:9px 14px;border:1px solid var(--line);
+  border-radius:999px;background:var(--bg);color:var(--text);font-size:13px;font-weight:650;
+}
+body.settings-page .settings-page-nav a:hover,
+body.settings-page .settings-page-nav a:focus-visible{border-color:var(--primary);background:var(--soft,var(--bg))}
+body.settings-page .settings{display:grid;gap:0}
+body.settings-page .settings>div{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:13px 0;border-bottom:1px solid var(--line)}
+body.settings-page .settings>div:last-child{border-bottom:0}
+body.settings-page .settings input:not([type=checkbox]),body.settings-page .settings select{
+  width:min(100%,420px);min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;
+}
+body.settings-page .settings .btn,body.settings-page .panel>.btn{
+  width:auto;min-height:42px;margin:8px 8px 0 0;padding:10px 16px;border-radius:13px;
+  box-shadow:none;font-size:14px;
+}
+body.settings-page .panel>.btn.primary{background:var(--primary);color:#fff}
+body.settings-page .settings-intro{margin:0 0 15px;color:var(--muted);line-height:1.65}
+body.settings-page .status{overflow-wrap:anywhere}
+body.settings-page #admin-access-panel{border-color:color-mix(in srgb,var(--primary) 30%,var(--line))}
+body.settings-page .admin-account-row{background:var(--bg);border-color:var(--line);border-radius:15px}
+body.settings-page .admin-account-row select{background:var(--card);color:var(--text);border-color:var(--line)}
+body.settings-page #usb-sync>label{padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}
+body.settings-page #usb-sync input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:var(--primary)}
+body.settings-page .install-platform{background:var(--bg);border-color:var(--line);border-radius:16px}
+body.settings-page .install-note{background:var(--soft,var(--bg));border:1px solid var(--line);border-radius:14px}
+body.settings-page .bottomnav{
+  position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;justify-content:center;align-items:center;
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:transparent;
+  border:0;box-shadow:none;pointer-events:none;
+}
+body.settings-page .bottomnav a{
+  flex:1;min-width:0;min-height:42px;display:flex;align-items:center;justify-content:center;
+  padding:8px 5px;margin:0;border:1px solid transparent;border-radius:12px;
+  color:var(--muted);font-size:clamp(10px,2.7vw,12px);white-space:nowrap;pointer-events:auto;
+}
+body.settings-page .bottomnav a.active{
+  background:var(--soft,var(--bg));border-color:var(--line);color:var(--primary);
+}
+body.settings-page .bottomnav{
+  width:min(100%,660px);left:50%;right:auto;transform:translateX(-50%);
+  bottom:10px;padding:5px;border:1px solid var(--line);border-radius:18px;
+  background:var(--card);box-shadow:0 7px 22px rgba(24,62,54,.13);
+}
+@media(max-width:640px){
+  body.settings-page{padding-bottom:100px}
+  body.settings-page .settings-topbar{min-height:94px;padding:9px 12px;gap:8px}
+  body.settings-page .settings-topbar .brand{gap:9px}
+  body.settings-page .settings-topbar .company-logo{width:66px!important;height:58px!important;flex-basis:66px}
+  body.settings-page .settings-topbar .brand strong{font-size:21px}
+  body.settings-page .settings-header-title{font-size:12px}
+  body.settings-page .settings-topbar .back{padding:8px 10px;font-size:12px}
+  body.settings-page main{padding:16px 12px 28px}
+  body.settings-page .panel{padding:17px;margin-bottom:14px;border-radius:17px}
+  body.settings-page .panel h2{font-size:17px}
+  body.settings-page .settings-page-nav{padding:15px;gap:7px}
+  body.settings-page .settings-page-nav a{min-height:38px;padding:8px 11px;font-size:12px}
+  body.settings-page .settings>div{align-items:flex-start}
+  body.settings-page .settings input:not([type=checkbox]),body.settings-page .settings select{width:100%}
+  body.settings-page .settings .btn,body.settings-page .panel>.btn{width:100%;margin:8px 0 0}
+  body.settings-page .bottomnav{width:calc(100% - 16px);bottom:7px;padding:4px;gap:1px}
+  body.settings-page .bottomnav a{font-size:10px;padding:6px 2px;min-height:40px}
+}
+
+
+/* Correction du logo : conserver toute l'image, sans découpe ni écrasement */
+body.settings-page .settings-topbar .company-logo{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;height:auto!important;min-width:0!important;flex:0 0 auto!important;
+  overflow:visible!important;padding:0!important;margin:0!important;
+}
+body.settings-page .settings-topbar .company-logo img{
+  display:block!important;width:auto!important;height:auto!important;
+  max-width:88px!important;max-height:70px!important;
+  object-fit:contain!important;object-position:center!important;
+}
+@media(max-width:640px){
+  body.settings-page .settings-topbar .company-logo img{
+    max-width:66px!important;max-height:58px!important;
+  }
+}
+
+
+/* En-tête Paramètres : même implantation que l'accueil, logo à gauche et titre centré */
+body.settings-page .settings-topbar{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:1fr auto 1fr!important;
+  align-items:center!important;
+  min-height:112px!important;
+  padding:10px 22px!important;
+}
+body.settings-page .settings-topbar .brand{
+  grid-column:2!important;grid-row:1!important;
+  position:static!important;width:100%!important;min-width:0!important;
+  display:flex!important;justify-content:center!important;align-items:center!important;
+  text-align:center!important;gap:0!important;
+}
+body.settings-page .settings-topbar .brand .company-logo{
+  position:absolute!important;left:22px!important;top:50%!important;
+  transform:translateY(-50%)!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:88px!important;height:70px!important;flex:0 0 88px!important;
+  overflow:visible!important;margin:0!important;padding:0!important;
+}
+body.settings-page .settings-topbar .brand .company-logo img{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+}
+body.settings-page .settings-topbar .brand>div:last-child{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  text-align:center!important;
+}
+body.settings-page .settings-topbar .back{
+  grid-column:3!important;grid-row:1!important;justify-self:end!important;
+  margin:0!important;
+}
+@media(max-width:640px){
+  body.settings-page .settings-topbar{
+    min-height:104px!important;padding:10px 12px!important;
+    grid-template-columns:1fr!important;gap:6px!important;
+  }
+  body.settings-page .settings-topbar .brand{
+    grid-column:1!important;grid-row:1!important;
+  }
+  body.settings-page .settings-topbar .brand .company-logo{
+    left:8px!important;width:66px!important;height:58px!important;
+  }
+  body.settings-page .settings-topbar .brand strong{font-size:clamp(19px,5vw,24px)!important}
+  body.settings-page .settings-topbar .back{
+    position:absolute!important;right:10px!important;top:50%!important;
+    transform:translateY(-50%)!important;padding:7px 8px!important;
+    font-size:11px!important;max-width:100px!important;white-space:normal!important;
+  }
+}
+
+
+/* Page Mes fichiers : même identité visuelle et mêmes cartes que Paramètres */
+body.files-page{padding-bottom:112px;background:var(--bg);color:var(--text);line-height:1.55}
+body.files-page .files-topbar{
+  position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  min-height:112px;padding:10px 22px;background:var(--card);border-bottom:1px solid var(--line);
+}
+body.files-page .files-topbar .brand{
+  grid-column:2;grid-row:1;position:static;width:100%;min-width:0;
+  display:flex;justify-content:center;align-items:center;text-align:center;gap:0;
+}
+body.files-page .files-topbar .company-logo{
+  position:absolute;left:22px;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;justify-content:center;width:88px;height:70px;
+  overflow:visible;margin:0;padding:0;flex:0 0 88px;background:transparent!important;
+  border-radius:0!important;box-shadow:none!important;
+}
+body.files-page .files-topbar .company-logo img{
+  display:block;width:100%;height:100%;max-width:100%;max-height:100%;
+  object-fit:contain;object-position:center;
+}
+body.files-page .files-topbar .brand>div:last-child{display:flex;flex-direction:column;align-items:center;text-align:center}
+body.files-page .files-topbar h1{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.15;letter-spacing:-.5px;color:var(--text)}
+body.files-page .files-topbar #count{margin:3px 0 0;font-size:13px;color:var(--muted)}
+body.files-page .files-topbar .back{
+  grid-column:1;grid-row:1;justify-self:start;margin:0;padding:9px 13px;
+  border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--text);
+  white-space:nowrap;text-decoration:none;
+}
+body.files-page main{width:min(1120px,100%);max-width:1120px;padding:24px 20px 38px;margin:0 auto}
+body.files-page main>h2{margin:0 0 12px;font-size:19px;line-height:1.3;letter-spacing:-.35px;color:var(--text)}
+body.files-page .panel{
+  padding:22px;margin:0 0 18px;border:1px solid var(--line);border-radius:20px;
+  background:var(--card);box-shadow:var(--shadow);
+}
+body.files-page .panel h2{margin:0 0 13px;font-size:19px;line-height:1.3;letter-spacing:-.35px;color:var(--text)}
+body.files-page .panel p{line-height:1.65}
+body.files-page .folders,body.files-page .gallery{margin-bottom:20px}
+body.files-page .toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+body.files-page .toolbar input,body.files-page .toolbar select{
+  min-height:42px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;
+  background:var(--bg);color:var(--text);min-width:0;
+}
+body.files-page .toolbar input{flex:1 1 190px}
+body.files-page .toolbar .btn,body.files-page .panel>.btn{
+  width:auto;min-height:42px;margin:8px 8px 0 0;padding:10px 16px;border-radius:13px;
+  box-shadow:none;font-size:14px;
+}
+body.files-page .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+body.files-page .chip{padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--text)}
+body.files-page .chip.active{background:var(--soft,var(--bg));border-color:var(--primary);color:var(--primary)}
+body.files-page .bottomnav{
+  position:fixed!important;left:50%!important;right:auto!important;bottom:10px!important;
+  transform:translateX(-50%)!important;width:min(100% - 24px,660px)!important;
+  z-index:90!important;display:flex!important;justify-content:center!important;align-items:center!important;
+  padding:5px!important;border:1px solid var(--line)!important;border-radius:18px!important;
+  background:var(--card)!important;box-shadow:0 7px 22px rgba(24,62,54,.13)!important;
+}
+body.files-page .bottomnav a{
+  flex:1;min-width:0;min-height:42px;display:flex;align-items:center;justify-content:center;
+  padding:8px 5px;margin:0;border:1px solid transparent;border-radius:12px;
+  color:var(--muted);font-size:clamp(10px,2.7vw,12px);white-space:nowrap;
+}
+body.files-page .bottomnav a.active{background:var(--soft,var(--bg));border-color:var(--line);color:var(--primary)}
+@media(max-width:640px){
+  body.files-page{padding-bottom:100px}
+  body.files-page .files-topbar{min-height:104px;padding:10px 12px;grid-template-columns:1fr}
+  body.files-page .files-topbar .brand{grid-column:1;grid-row:1}
+  body.files-page .files-topbar .company-logo{left:8px;width:66px;height:58px;flex-basis:66px}
+  body.files-page .files-topbar h1{font-size:clamp(19px,5vw,24px)}
+  body.files-page .files-topbar .back{position:absolute;left:auto;right:10px;top:50%;transform:translateY(-50%);padding:7px 8px;font-size:11px;max-width:82px;white-space:normal}
+  body.files-page main{padding:16px 12px 28px}
+  body.files-page .panel{padding:17px;margin-bottom:14px;border-radius:17px}
+  body.files-page main>h2,body.files-page .panel h2{font-size:17px}
+  body.files-page .toolbar input{flex-basis:100%}
+  body.files-page .toolbar .btn,body.files-page .panel>.btn{width:100%;margin:8px 0 0}
+  body.files-page .bottomnav{width:calc(100% - 16px)!important;bottom:7px!important;padding:4px!important;gap:1px}
+  body.files-page .bottomnav a{font-size:10px;padding:6px 2px;min-height:40px}
+}
