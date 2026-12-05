@@ -557,8 +557,8 @@
     "espace-creatif": "espace-creatif-private",
     "nave-messagerie": "mon-univers-mail-private"
   },
-  "authentication": "Chaque appel exige Authorization: Bearer <JWT Supabase valide>. Le routeur vérifie l'utilisateur et son accès app_access pour params.app_slug avant de transmettre le JWT à la fonction interne correspondante.",
-  "logging": "Chaque appel authentifié est inscrit dans public.ai_tool_logs avec owner_id, tool_name, params, result_status, duration_ms et created_at. Les journaux ne sont accessibles qu'au serveur via service_role.",
+  "authentication": "Chaque appel exige un JWT Supabase valide. Les outils propres à une application vérifient aussi app_access pour params.app_slug. Les outils du carnet central de contacts vérifient le JWT puis appliquent RLS sur owner_id; ils ne dépendent pas d'un slug d'application.",
+  "logging": "Chaque appel authentifié est inscrit dans public.ai_tool_logs. Les champs personnels du carnet central (noms, e-mails, téléphones, notes, adresses, liens et catégories) sont masqués dans les journaux.",
   "response_format": "{ ok: boolean, tool_name: string, data?: any, error?: string, timestamp: string }",
   "signed_urls": "Les URL retournées par upload_file et download_file sont signées et expirent après 3600 secondes.",
   "global_access": {
