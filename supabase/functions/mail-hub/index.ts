@@ -57,7 +57,7 @@ const json=(body:any,status=200,origin="")=>Response.json(body,{status,headers:{
   "Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization, apikey, content-type",
   "Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin","Cache-Control":"no-store"
 }});
-const b64url=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64url=(bytes:Uint8Array)=>bytesToBase64(bytes).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const randomBytes=(n:number)=>crypto.getRandomValues(new Uint8Array(n));
 const sha256=async(s:string)=>new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));
 const hex=(bytes:Uint8Array)=>Array.from(bytes).map(b=>b.toString(16).padStart(2,"0")).join("");
@@ -303,7 +303,7 @@ if(action==="oauth-start"){
    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)||!subject.trim()||!messageBody.trim())return json({error:"INVALID_MESSAGE"},400,origin);
    if(files.length>10)return json({error:"TOO_MANY_ATTACHMENTS"},400,origin);
    let totalBytes=0;
-   for(const file of files){const size=Number(file.size||0);totalBytes+=size;if(!file.filename||!file.contentBytes||size<0||size>20*1024*1024)return json({error:"INVALID_ATTACHMENT"},400,origin);}
+   for(const file of files){try{const bytes=base64Bytes(String(file.contentBytes||"")),size=bytes.length;if(!file.filename||size>20*1024*1024||Number(file.size)!==size)return json({error:"INVALID_ATTACHMENT"},400,origin);totalBytes+=size;}catch{return json({error:"INVALID_ATTACHMENT"},400,origin);}}
    if(totalBytes>25*1024*1024)return json({error:"ATTACHMENTS_TOO_LARGE"},413,origin);
    const {data:connection,error}=await admin.from("mail_connections").select("*").eq("id",id).eq("owner_id",user.id).maybeSingle();
    if(error||!connection)return json({error:"MAIL_ACCOUNT_NOT_FOUND"},404,origin);
@@ -315,7 +315,7 @@ if(action==="oauth-start"){
     try{providerResult=await t.sendMail({from:connection.account_email,to,subject,text:messageBody,attachments:files.map((file:any)=>({filename:String(file.filename),content:base64Bytes(String(file.contentBytes)),contentType:file.mimeType||"application/octet-stream"}))});}finally{t.close();}
    }else providerResult=await sendProviderMail(connection.provider,creds,connection.account_email,to,subject,messageBody,files);
    const now=new Date().toISOString(),providerMessageId=String(providerResult?.id||providerResult?.messageId||("sent-"+crypto.randomUUID()));
-   const sentRow={owner_id:user.id,connection_id:id,provider_message_id:providerMessageId,provider_thread_id:providerResult?.threadId||null,folder_name:"SENT",folder_ids:["SENT"],provider_labels:["SENT"],subject,from_name:connection.display_name||null,from_email:connection.account_email,to_addresses:[{email:to}],cc_addresses:[],preview:messageBody.slice(0,300),body_text:messageBody,received_at:null,sent_at:now,is_read:true,is_starred:false,has_attachments:files.length>0,updated_at:now};
+   const sentRow={owner_id:user.id,connection_id:id,provider_message_id:providerMessageId,provider_thread_id:providerResult?.threadId||null,folder_name:"SENT",folder_ids:["SENT"],provider_labels:["SENT"],subject,from_name:connection.display_name||null,from_email:connection.account_email,to_addresses:[{email:to}],cc_addresses:[],preview:messageBody.slice(0,300),body_text:messageBody,received_at:now,sent_at:now,is_read:true,is_starred:false,has_attachments:files.length>0,updated_at:now};
    const {data:savedMessage,error:saveMessageError}=await admin.from("mail_messages").upsert(sentRow,{onConflict:"connection_id,provider_message_id"}).select("id").single();
    if(saveMessageError)throw new Error("MAIL_SENT_BUT_ARCHIVE_FAILED: "+saveMessageError.message);
    let archived=0,archiveWarning=null;
