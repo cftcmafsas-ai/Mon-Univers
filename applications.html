@@ -416,10 +416,10 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 </style><style>.page-actions{display:flex;gap:8px;flex-wrap:wrap}.page-actions a{display:inline-flex;padding:9px 13px;border:1px solid rgba(112,164,255,.3);border-radius:999px;color:#cceeff;text-decoration:none;background:#10203c;font-size:13px;font-weight:700}</style></head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Mes applications</h1></div></div><nav class="page-actions"><a href="index.html">← Mon Univers</a><a href="assistant.html">✦ Intelligence artificielle</a><a href="settings.html">⚙ Paramètres</a></nav></header><p class="page-intro">Retrouvez vos espaces dans un seul environnement. Chaque application s’ouvre dans une nouvelle page indépendante, avec votre connexion centrale.</p><section id="applications">
   <div class="section-head"><div><h2>Applications principales</h2><p>Les six applications principales de votre environnement.</p></div></div>
   <div class="apps" id="mu-core-apps">
-    <a class="app app-link" href="https://mon-nuage.rodolphetorrestirado.com/"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Votre espace personnel, vos fichiers et vos documents.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
-    <a class="app app-link" href="https://ma-gestion-web.rodolphetorrestirado.com/"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre espace de gestion professionnelle.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
+    <a class="app app-link" href="https://mon-nuage.rodolphetorrestirado.com/home.html"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Votre espace personnel, vos fichiers et vos documents.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
+    <a class="app app-link" href="https://ma-gestion-web.rodolphetorrestirado.com/login.html"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre espace de gestion professionnelle.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
     <a class="app app-link" href="https://mon-univers.rodolphetorrestirado.com/navigateur.html"><div class="app-icon">◉</div><h3>NAVE Navigation</h3><p>Votre navigateur intégré à la session centrale.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
-    <a class="app app-link" href="https://mon-univers.rodolphetorrestirado.com/messagerie.html"><div class="app-icon">✉</div><h3>NAVE Messagerie</h3><p>Vos comptes et messages réunis dans la messagerie centrale.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
+    <a class="app app-link" href="https://nave-messagerie.rodolphetorrestirado.com/messagerie.html"><div class="app-icon">✉</div><h3>NAVE Messagerie</h3><p>Vos comptes et messages réunis dans la messagerie centrale.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
     <a class="app app-link" href="https://espace-creatif.rodolphetorrestirado.com/"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre atelier de création et vos projets.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
     <a class="app app-link" href="https://ma-musique.rodolphetorrestirado.com/"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace musical et vos bibliothèques.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
    </div>
@@ -715,10 +715,17 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   const link=event.target.closest('#mu-core-apps a.app-link');
   if(!link)return;
   const destination=new URL(link.href);
-  const isMusic=destination.hostname==='ma-musique.rodolphetorrestirado.com';
-  // NAVE is same-origin: let the browser navigate normally so sessionStorage
-  // is reused in the same tab. Do not refresh or replay its rotating tokens.
-  if(!isMusic)return;
+  // Les applications externes reçoivent toutes un lien magique temporaire
+  // émis par Mon Univers. NAVE Navigation reste sur la même origine.
+  const appByHost={
+   'mon-nuage.rodolphetorrestirado.com':'mon-nuage',
+   'ma-gestion-web.rodolphetorrestirado.com':'ma-gestion-web',
+   'espace-creatif.rodolphetorrestirado.com':'espace-creatif',
+   'ma-musique.rodolphetorrestirado.com':'ma-musique',
+   'nave-messagerie.rodolphetorrestirado.com':'nave-messagerie'
+  };
+  const app=appByHost[destination.hostname];
+  if(!app)return;
   event.preventDefault();
   if(link.dataset.launching==='true')return;
   link.dataset.launching='true';
@@ -732,14 +739,14 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{
      method:'POST',
      headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGZsSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},
-     body:JSON.stringify({app:'ma-musique'}),
+     body:JSON.stringify({app}),
      cache:'no-store'
     });
     const result=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(result.error||'La création de la connexion à Ma Musique a échoué.');
-    if(!result.token_hash||result.type!=='magiclink'||!result.target)throw new Error('Le code de connexion à Ma Musique est incomplet.');
+    if(!response.ok)throw new Error(result.error||'La création de la connexion à '+(link.querySelector('h3')?.textContent||'l’application')+' a échoué.');
+    if(!result.token_hash||result.type!=='magiclink'||!result.target)throw new Error('Le code de connexion inter-application est incomplet.');
     const target=new URL(result.target);
-    if(target.origin!==destination.origin)throw new Error('La destination de Ma Musique ne correspond pas au site officiel.');
+    if(target.origin!==destination.origin)throw new Error('La destination de cette application ne correspond pas au site officiel.');
     target.hash=new URLSearchParams({token_hash:result.token_hash,type:result.type}).toString();
     window.location.assign(target.toString());
    }catch(error){
