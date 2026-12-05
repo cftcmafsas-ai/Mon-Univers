@@ -469,6 +469,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
  const serviceCatalog=[
  {id:'facebook',label:'Facebook',icon:'f',group:'Réseaux sociaux',desc:'Compte Facebook personnel',terms:'facebook face book fesse fessebook meta réseau social',enabled:true},
  {id:'instagram',label:'Instagram',icon:'◎',group:'Réseaux sociaux',desc:'Compte Instagram et fonctions autorisées',terms:'instagram meta photo',enabled:true},
+ {id:'whatsapp-personal',label:'WhatsApp personnel',icon:'◉',group:'Messagerie',desc:'Connexion personnelle via WhatsApp Web et validation QR sur votre téléphone',terms:'whatsapp personnel privé whatsapp web qr code messages',enabled:false,externalUrl:'https://web.whatsapp.com/'},
  {id:'whatsapp',label:'WhatsApp Business',icon:'◉',group:'Messagerie',desc:'Connecter un compte WhatsApp Business via l’API officielle Meta',terms:'whatsapp whatsapp business api messagerie messages professionnel',enabled:true},
  {id:'google',label:'Google / Gmail',icon:'G',group:'Comptes et messagerie',desc:'Compte Google et boîte Gmail',terms:'google gmail email e-mail courriel courrier mail',enabled:true},
  {id:'microsoft',label:'Microsoft / Outlook',icon:'▦',group:'Comptes et messagerie',desc:'Compte Microsoft et boîte Outlook',terms:'microsoft outlook hotmail office email e-mail courriel courrier mail',enabled:true},
@@ -564,6 +565,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
    const button=document.createElement('button');button.type='button';button.className='cockpit-btn'+(item.enabled?'':' secondary');button.style.cssText='margin:0;padding:8px 13px;white-space:nowrap;font-size:12px;';
    if(connection){button.textContent='Déconnecter';button.addEventListener('click',()=>revokeServiceConnection(connection,button));}
    else if(item.enabled){button.textContent='Connecter';button.addEventListener('click',()=>startServiceConnection(item.id));}
+   else if(item.id==='whatsapp-personal'){button.textContent='Connecter';button.addEventListener('click',()=>window.open('https://web.whatsapp.com/','_blank','noopener,noreferrer'));}
    else if(item.externalUrl){button.textContent='Ouvrir';button.addEventListener('click',()=>window.open(item.externalUrl,'_blank','noopener,noreferrer'));}
    else{button.textContent='Indisponible';button.disabled=true;}
    row.append(icon,heading,button);
@@ -640,7 +642,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     const connectedProviders=new Set(connected.map(item=>item.provider));
     const complementary=[
      {id:'facebook',label:'Facebook',icon:'f',kind:'oauth',url:'https://www.facebook.com/'},
-     {id:'whatsapp-web',label:'WhatsApp',icon:'◉',kind:'external',url:'https://web.whatsapp.com/'},
+     {id:'whatsapp-personal',label:'WhatsApp personnel',icon:'◉',kind:'web-session',url:'https://web.whatsapp.com/'},
      {id:'whatsapp',label:'WhatsApp Business',icon:'◉',kind:'oauth',url:'https://business.whatsapp.com/'},
      {id:'google',label:'Google / Gmail',icon:'G',kind:'oauth',url:'https://mail.google.com/'},
      {id:'microsoft',label:'Microsoft / Outlook',icon:'▦',kind:'oauth',url:'https://outlook.live.com/mail/'},
@@ -657,17 +659,20 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
      const card=document.createElement('div');card.className='app';card.style.cursor='default';
      const icon=document.createElement('div');icon.className='app-icon';icon.textContent=item.icon;
      const heading=document.createElement('h3');heading.textContent=item.label;
-     const description=document.createElement('p');description.textContent=item.kind==='oauth'?'À connecter à votre environnement Mon Univers.':'Accès direct au service officiel depuis Mon Univers.';
+     const description=document.createElement('p');description.textContent=item.kind==='oauth'?'À connecter à votre environnement Mon Univers.':item.kind==='web-session'?'Connexion personnelle via WhatsApp Web : validez le QR code depuis votre téléphone.':'Accès direct au service officiel depuis Mon Univers.';
      const statusLine=document.createElement('div');statusLine.className='status';
      const action=document.createElement('button');action.type='button';action.className='cockpit-btn';action.style.cssText='margin-top:8px;width:100%;';
      if(item.kind==='oauth'){
       action.textContent='Connecter';
       action.addEventListener('click',()=>startServiceConnection(item.id));
+     }else if(item.kind==='web-session'){
+      action.textContent='Connecter';
+      action.addEventListener('click',()=>window.open(item.url,'_blank','noopener,noreferrer'));
      }else{
       action.textContent='Ouvrir';
       action.addEventListener('click',()=>window.open(item.url,'_blank','noopener,noreferrer'));
      }
-     statusLine.textContent=item.kind==='oauth'?'Connexion sécurisée Mon Univers':'Service externe';
+     statusLine.textContent=item.kind==='oauth'?'Connexion sécurisée Mon Univers':item.kind==='web-session'?'Session WhatsApp Web · QR officiel':'Service externe';
      card.append(icon,heading,description,statusLine,action);target.append(card);
     });
     const mailProviderLinks=[
