@@ -1,5 +1,5 @@
 {
-  "version": "2.3",
+  "version": "2.4",
   "endpoint": "/functions/v1/ai-tools",
   "request_format": {
     "tool_name": "string",
