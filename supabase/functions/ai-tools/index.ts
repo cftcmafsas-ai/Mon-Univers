@@ -56,6 +56,9 @@ const TOOL_ROUTES: Record<string, ToolRoute> = {
   update_record: { functionName: "app-records", action: "update" },
   delete_record: { functionName: "app-records", action: "delete" },
   list_files: { functionName: "app-storage", action: "list" },
+  create_folder: { functionName: "app-storage", action: "create-folder" },
+  move_file: { functionName: "app-storage", action: "move" },
+  find_duplicate_files: { functionName: "app-storage", action: "find-duplicates" },
   upload_file: { functionName: "app-storage", action: "upload" },
   download_file: { functionName: "app-storage", action: "download" },
   delete_file: { functionName: "app-storage", action: "delete" },
@@ -165,7 +168,7 @@ Deno.serve(async (req: Request) => {
   });
 
 
-  const supportedTools = new Set(["list_records","get_record","create_record","update_record","delete_record","list_files","upload_file","download_file","delete_file","get_preference","set_preference","list_preferences"]);
+  const supportedTools = new Set(["list_records","get_record","create_record","update_record","delete_record","list_files","create_folder","move_file","find_duplicate_files","upload_file","download_file","delete_file","get_preference","set_preference","list_preferences"]);
   if (!supportedTools.has(toolName)) return response(req, 403, { ok: false, tool_name: toolName, error: "Outil absent de la liste des fonctions disponibles.", timestamp: new Date().toISOString() });
   // L'instruction explicite du propriétaire autorise l'opération : aucune validation Mon Univers répétitive.
   // L'authentification, l'accès à l'application, les contrôles de rôle, RLS et la journalisation restent actifs.
