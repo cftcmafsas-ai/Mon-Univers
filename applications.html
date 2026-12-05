@@ -469,7 +469,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
  const serviceCatalog=[
  {id:'facebook',label:'Facebook',icon:'f',group:'Réseaux sociaux',desc:'Compte Facebook personnel',terms:'facebook face book fesse fessebook meta réseau social',enabled:true},
  {id:'instagram',label:'Instagram',icon:'◎',group:'Réseaux sociaux',desc:'Compte Instagram et fonctions autorisées',terms:'instagram meta photo',enabled:true},
- {id:'whatsapp',label:'WhatsApp',icon:'◉',group:'Messagerie',desc:'Ouvrir WhatsApp personnel',terms:'whatsapp whatsapp web messagerie personnel messages',enabled:false,externalUrl:'https://web.whatsapp.com/'},
+ {id:'whatsapp',label:'WhatsApp Business',icon:'◉',group:'Messagerie',desc:'Connecter un compte WhatsApp Business via l’API officielle Meta',terms:'whatsapp whatsapp business api messagerie messages professionnel',enabled:true},
  {id:'google',label:'Google / Gmail',icon:'G',group:'Comptes et messagerie',desc:'Compte Google et boîte Gmail',terms:'google gmail email e-mail courriel courrier mail',enabled:true},
  {id:'microsoft',label:'Microsoft / Outlook',icon:'▦',group:'Comptes et messagerie',desc:'Compte Microsoft et boîte Outlook',terms:'microsoft outlook hotmail office email e-mail courriel courrier mail',enabled:true},
  {id:'yahoo',label:'Yahoo Mail',icon:'Y',group:'Comptes et messagerie',desc:'Compte Yahoo et messagerie',terms:'yahoo mail email e-mail courriel courrier',enabled:true},
@@ -480,7 +480,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
  {id:'sfr',label:'SFR',icon:'S',group:'Internet et opérateurs',desc:'Espace client SFR',terms:'sfr box fibre internet opérateur red',enabled:false,externalUrl:'https://www.sfr.fr/'},
  {id:'bouygues',label:'Bouygues Telecom',icon:'B',group:'Internet et opérateurs',desc:'Espace client Bouygues Telecom',terms:'bouygues bouygues telecom bbox fibre internet opérateur',enabled:false,externalUrl:'https://www.bouyguestelecom.fr/'},
  {id:'amazon',label:'Amazon',icon:'a',group:'Achats et services',desc:'Compte et boutique Amazon',terms:'amazon achats commande shopping',enabled:false,externalUrl:'https://www.amazon.fr/'},
- {id:'google-drive',label:'Google Drive',icon:'△',group:'Google',desc:'Stockage Google Drive',terms:'google drive stockage documents fichiers cloud',enabled:false,externalUrl:'https://drive.google.com/'},
+ {id:'google-drive',label:'Google Drive',icon:'△',group:'Google',desc:'Connecter et consulter les fichiers Google Drive autorisés',terms:'google drive stockage documents fichiers cloud',enabled:true},
  {id:'google-maps',label:'Google Maps',icon:'⌖',group:'Google',desc:'Cartes et itinéraires Google',terms:'google maps carte itinéraire navigation',enabled:false,externalUrl:'https://maps.google.com/'},
  {id:'google-photos',label:'Google Photos',icon:'◉',group:'Google',desc:'Photos et albums Google',terms:'google photos images albums sauvegarde',enabled:false,externalUrl:'https://photos.google.com/'},
  {id:'onedrive',label:'OneDrive',icon:'☁',group:'Microsoft',desc:'Stockage cloud Microsoft',terms:'microsoft onedrive stockage fichiers cloud',enabled:false,externalUrl:'https://onedrive.live.com/'},
@@ -505,7 +505,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
  {id:'dropbox',label:'Dropbox',icon:'◇',group:'Stockage',desc:'Stockage de fichiers Dropbox',terms:'dropbox stockage cloud fichiers documents',enabled:false,externalUrl:'https://www.dropbox.com/'},
  {id:'paypal',label:'PayPal',icon:'P',group:'Paiement',desc:'Compte et portefeuille PayPal',terms:'paypal paiement portefeuille argent',enabled:false,externalUrl:'https://www.paypal.com/fr/home'},
  {id:'steam',label:'Steam',icon:'S',group:'Jeux',desc:'Plateforme de jeux Steam',terms:'steam jeux gaming pc',enabled:false,externalUrl:'https://store.steampowered.com/'},
- {id:'youtube',label:'YouTube',icon:'▶',group:'Vidéo',desc:'Service vidéo Google',terms:'youtube vidéo',enabled:false,reason:'L’autorisation YouTube dédiée n’est pas encore configurée.'},
+ {id:'youtube',label:'YouTube',icon:'▶',group:'Vidéo',desc:'Connecter et consulter la chaîne YouTube autorisée',terms:'youtube vidéo chaîne',enabled:true},
  {id:'netflix',label:'Netflix',icon:'N',group:'Vidéo',desc:'Service de vidéo à la demande',terms:'netflix film série',enabled:false,reason:'Netflix ne propose pas de connexion OAuth grand public intégrable ici.'},
  {id:'prime-video',label:'Prime Video',icon:'▶',group:'Vidéo',desc:'Service de vidéo à la demande',terms:'prime video amazon',enabled:false,reason:'Aucune autorisation officielle intégrable n’est configurée.'},
  {id:'canal-plus',label:'Canal+',icon:'+',group:'Vidéo',desc:'Service de télévision et de vidéo',terms:'canal canalplus canal+ canal plus',enabled:false,reason:'Aucune autorisation officielle intégrable n’est configurée.'},
@@ -618,10 +618,10 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
      const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Ouvrir l’application';
      link.append(icon,heading,description,statusLine);target.append(link);
     });
-    const serviceLabels={facebook:'Facebook',instagram:'Instagram',google:'Google / Gmail',microsoft:'Microsoft / Outlook',tiktok:'TikTok',whatsapp:'WhatsApp',yahoo:'Yahoo Mail'};
+    const serviceLabels={facebook:'Facebook',instagram:'Instagram',google:'Google / Gmail', 'google-drive':'Google Drive',youtube:'YouTube',microsoft:'Microsoft / Outlook',tiktok:'TikTok',whatsapp:'WhatsApp Business',yahoo:'Yahoo Mail'};
     connected.forEach(item=>{
      const link=document.createElement('a');link.className='app app-link';link.href='service-app.html?provider='+encodeURIComponent(item.provider);
-     const icon=document.createElement('div');icon.className='app-icon';icon.textContent=({facebook:'f',instagram:'◎',google:'G',microsoft:'▦',tiktok:'♪',whatsapp:'◉',yahoo:'Y'}[item.provider]||'↔');
+     const icon=document.createElement('div');icon.className='app-icon';icon.textContent=({facebook:'f',instagram:'◎',google:'G','google-drive':'△',youtube:'▶',microsoft:'▦',tiktok:'♪',whatsapp:'◉',yahoo:'Y'}[item.provider]||'↔');
      if(item.provider==='facebook'){icon.style.background='#1877f2';icon.style.color='#fff';icon.style.fontWeight='900';}
      const heading=document.createElement('h3');heading.textContent=serviceLabels[item.provider]||item.provider;
      const description=document.createElement('p');description.textContent='Service autorisé et associé à votre environnement.';
