@@ -253,7 +253,7 @@ Deno.serve(async (req: Request) => {
     const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
     const { error: logUpdateError } = await serviceClient.from("ai_tool_logs")
       .update({ result_status: childOk ? "success" : "error", duration_ms: durationMs })
-      .eq("id", logRow.id).eq("owner_id", user.id);
+      .eq("id", logRow.id).eq("owner_id", ownerId);
 
     if (logUpdateError) {
       // La trace initiale reste présente avec result_status=error si sa mise à jour échoue.
@@ -279,7 +279,7 @@ Deno.serve(async (req: Request) => {
     const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
     const { error: logUpdateError } = await serviceClient.from("ai_tool_logs")
       .update({ result_status: "error", duration_ms: durationMs })
-      .eq("id", logRow.id).eq("owner_id", user.id);
+      .eq("id", logRow.id).eq("owner_id", ownerId);
     if (logUpdateError) console.error("ai-tools: journalisation de l'erreur impossible:", logUpdateError);
     console.error("ai-tools:", error);
     return response(req, 502, {
