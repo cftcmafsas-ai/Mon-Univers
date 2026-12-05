@@ -426,8 +426,8 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 
    <div class="section-head" id="mu-other-sites-heading" style="margin-top:24px"><div><h3>Mes autres sites</h3><p>Vos sites indépendants, accessibles directement depuis Mon Univers.</p></div></div>
    <div class="apps" id="mu-other-sites">
-    <a class="app app-link" href="https://go-pro.rodolphetorrestirado.com/"><div class="app-icon">✦</div><h3>GoPro</h3><p>Votre espace professionnel et vos outils.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
-    <a class="app app-link" href="https://guerisseur-dame.rodolphetorrestirado.com/"><div class="app-icon">❀</div><h3>Guérisseur de l’Âme</h3><p>Votre espace spirituel et d’accompagnement.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
+    <a class="app app-link" data-other-site="goPro" href="https://go-pro.rodolphetorrestirado.com/"><div class="app-icon">✦</div><h3>GoPro</h3><p>Votre espace professionnel et vos outils.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
+    <a class="app app-link" data-other-site="guerisseur" href="https://guerisseur-dame.rodolphetorrestirado.com/"><div class="app-icon">❀</div><h3>Guérisseur de l’Âme</h3><p>Votre espace spirituel et d’accompagnement.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
    </div>
    <div class="section-head" id="mu-other-apps-heading" style="margin-top:24px"><div><h2>Applications complémentaires</h2><p>Les autres applications enregistrées et autorisées apparaissent automatiquement dans votre environnement.</p></div></div>
    <div class="apps" id="mu-connected-app-list"><p class="connection-empty">Chargement des applications complémentaires…</p></div>
@@ -445,6 +445,24 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v1')||'dark'}catch(e){}
 (()=>{
  const client=window.supabase.createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ async function applyOtherSitesVisibility(){
+  const heading=document.getElementById('mu-other-sites-heading');
+  const container=document.getElementById('mu-other-sites');
+  const links=[...(container?.querySelectorAll('[data-other-site]')||[])];
+  if(!container||!heading||!links.length)return;
+  try{
+   const {data:authData}=await client.auth.getUser();
+   if(!authData?.user)return;
+   const {data,error}=await client.from('mon_univers_settings').select('preferences').eq('user_id',authData.user.id).maybeSingle();
+   if(error)throw error;
+   const settings=data?.preferences?.otherSites||{};
+   links.forEach(link=>{link.hidden=settings[link.dataset.otherSite]===false;});
+   const visible=links.some(link=>!link.hidden);
+   heading.hidden=!visible;
+   container.hidden=!visible;
+  }catch(error){console.warn('Préférences des autres sites non chargées; affichage par défaut conservé.',error);}
+ }
+ applyOtherSitesVisibility();
  const serviceEndpoint='https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections';
  let oauthPopup=null,oauthProvider=null,oauthBusy=false,oauthCompleting=false,connectedServices=[],lastServiceSearch='';
  const oauthChannel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('mu-oauth-return-v1'):null;
