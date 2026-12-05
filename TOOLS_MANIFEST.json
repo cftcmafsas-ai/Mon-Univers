@@ -1,5 +1,5 @@
 {
-  "version": "2.2",
+  "version": "2.3",
   "endpoint": "/functions/v1/ai-tools",
   "request_format": {
     "tool_name": "string",
@@ -450,6 +450,99 @@
       },
       "permission": "viewer+",
       "risk": "read"
+    },
+    {
+      "name": "list_contacts",
+      "description": "Recherche et liste les contacts du carnet central de Mon Univers. Les fiches archivées sont exclues par défaut.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "list_contacts",
+      "params": {
+        "search": "string?",
+        "limit": "number?",
+        "offset": "number?",
+        "include_archived": "boolean?"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "create_contact",
+      "description": "Crée une fiche dans le carnet central de Mon Univers.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "create_contact",
+      "params": {
+        "display_name": "string",
+        "first_name": "string?",
+        "last_name": "string?",
+        "email": "string?",
+        "phone": "string?",
+        "company": "string?",
+        "job_title": "string?",
+        "notes": "string?",
+        "tags": "array?",
+        "addresses": "array?",
+        "social_links": "array?",
+        "favorite": "boolean?",
+        "source_app": "string?",
+        "source_ref": "string?"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "update_contact",
+      "description": "Modifie une fiche du carnet central de Mon Univers.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "update_contact",
+      "params": {
+        "contact_id": "string",
+        "display_name": "string?",
+        "first_name": "string?",
+        "last_name": "string?",
+        "email": "string?",
+        "phone": "string?",
+        "company": "string?",
+        "job_title": "string?",
+        "notes": "string?",
+        "tags": "array?",
+        "addresses": "array?",
+        "social_links": "array?",
+        "favorite": "boolean?"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "archive_contact",
+      "description": "Archive une fiche du carnet central sans la supprimer définitivement. La fiche reste conservée et récupérable.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "archive_contact",
+      "params": {
+        "contact_id": "string"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "find_duplicate_contacts",
+      "description": "Repère les contacts susceptibles d'être des doublons en comparant les adresses e-mail et les numéros de téléphone normalisés. Lecture seule.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "find_duplicate_contacts",
+      "params": {},
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "merge_contacts",
+      "description": "Fusionne deux fiches du carnet central : conserve la fiche principale, rassemble les informations et archive la fiche secondaire sans la supprimer. À utiliser uniquement après accord explicite.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "merge_contacts",
+      "params": {
+        "keep_contact_id": "string",
+        "merge_contact_id": "string"
+      },
+      "permission": "user+",
+      "risk": "write"
     }
   ],
   "access_levels": {
