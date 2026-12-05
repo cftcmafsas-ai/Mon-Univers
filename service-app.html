@@ -3,19 +3,20 @@
 <style>
 :root{color-scheme:dark;--bg:#050a18;--panel:rgba(13,27,56,.86);--line:rgba(111,185,255,.25);--text:#edf7ff;--muted:#a9bdd9;--cyan:#68e7ff;--violet:#9b8cff}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#263d7955,transparent 42%),linear-gradient(145deg,#040916,#0b1732 55%,#080d20);color:var(--text);font:15px/1.55 Inter,system-ui,sans-serif}
-main{width:min(980px,calc(100% - 32px));margin:0 auto;padding:24px 0 56px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px}.brand img{width:46px;height:46px;object-fit:contain;border-radius:13px;background:#10203d;padding:3px}.brand strong{display:block}.brand small{color:var(--muted)}a,button{color:inherit}.back,.action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#14284b;color:#dff8ff;font-weight:700;cursor:pointer}.hero,.panel{border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:0 20px 60px #0005,inset 0 1px #ffffff0c;padding:25px;margin-bottom:16px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800}.hero h1{font-size:clamp(30px,5vw,46px);margin:10px 0 6px;line-height:1.1}.hero p,.panel p{color:var(--muted);margin:0}.status{display:inline-flex;margin-top:16px;padding:7px 11px;border:1px solid #68e7ff44;border-radius:999px;color:#a8f4ff;background:#173b554d;font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tile{border:1px solid var(--line);border-radius:16px;padding:17px;background:#091831a8}.tile strong{display:block;margin-bottom:5px}.tile span{color:var(--muted);font-size:13px}.note{font-size:12px;color:#8fa8ca!important;margin-top:12px!important}@media(max-width:620px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.hero,.panel{padding:19px}}
+main{width:min(980px,calc(100% - 32px));margin:0 auto;padding:24px 0 56px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px}.brand img{width:46px;height:46px;object-fit:contain;border-radius:13px;background:#10203d;padding:3px}.brand strong{display:block}.brand small{color:var(--muted)}a,button{color:inherit}.back,.action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#14284b;color:#dff8ff;font-weight:700;cursor:pointer}.hero,.panel{border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:0 20px 60px #0005,inset 0 1px #ffffff0c;padding:25px;margin-bottom:16px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800}.hero h1{font-size:clamp(30px,5vw,46px);margin:10px 0 6px;line-height:1.1}.hero p,.panel p{color:var(--muted);margin:0}.status{display:inline-flex;margin-top:16px;padding:7px 11px;border:1px solid #68e7ff44;border-radius:999px;color:#a8f4ff;background:#173b554d;font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tile{border:1px solid var(--line);border-radius:16px;padding:17px;background:#091831a8}.tile strong{display:block;margin-bottom:5px}.tile span{color:var(--muted);font-size:13px}.note{font-size:12px;color:#8fa8ca!important;margin-top:12px!important}.tool-action{border:1px solid var(--cyan);border-radius:11px;padding:10px 14px;background:#123d5c;color:#e8fbff;font-weight:700;cursor:pointer}.tool-results{display:grid;gap:8px;margin-top:14px}.tool-result{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#08162d}.tool-result a{color:var(--cyan);text-decoration:none;font-weight:700}@media(max-width:620px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.hero,.panel{padding:19px}}
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><img src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo Rodolphe Torres Tirado"><div><strong>Mon Univers</strong><small>Bibliothèque d’applications</small></div></div><a class="back" href="applications.html#mu-other-apps-heading">← Retour aux applications</a></header>
 <section class="hero"><div class="eyebrow">Espace applicatif intégré</div><h1 id="app-name">Application connectée</h1><p id="app-description">Chargement de l’application et de son autorisation centrale…</p><div class="status" id="app-status" role="status">Vérification de la connexion…</div></section>
+<section class="panel" id="provider-tools" hidden><h2 id="provider-tools-title">Outils du service</h2><p id="provider-tools-intro">Actions autorisées par le fournisseur.</p><div style="margin-top:16px"><button class="tool-action" id="provider-tools-run" type="button">Charger</button></div><div class="tool-results" id="provider-tools-results" aria-live="polite"></div><p class="note">Les données affichées proviennent directement de l’API officielle du fournisseur et restent soumises aux autorisations accordées.</p></section>
 <section class="panel"><h2>Votre connexion Mon Univers</h2><div class="grid"><div class="tile"><strong>Compte associé</strong><span id="account-label">Chargement…</span></div><div class="tile"><strong>État de l’autorisation</strong><span id="connection-state">Vérification…</span></div></div><p class="note" id="integration-note">Cette page est l’espace interne de l’application dans Mon Univers. Les fonctions proposées dépendent des API et autorisations réellement fournies par le service externe ; elle ne prétend pas afficher le site complet du fournisseur dans une fenêtre intégrée.</p></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 (async()=>{
  const $=id=>document.getElementById(id);
- const names={facebook:'Facebook',instagram:'Instagram',google:'Google / Gmail',microsoft:'Microsoft / Outlook',yahoo:'Yahoo Mail',tiktok:'TikTok',whatsapp:'WhatsApp Business'};
- const descriptions={facebook:'Votre espace Facebook rattaché à votre compte Mon Univers.',instagram:'Votre espace Instagram rattaché à votre compte Mon Univers.',google:'Votre compte Google et les autorisations associées.',microsoft:'Votre compte Microsoft et les autorisations associées.',yahoo:'Votre compte Yahoo et les autorisations associées.',tiktok:'Votre compte TikTok et les autorisations associées.',whatsapp:'Votre compte WhatsApp Business et les autorisations associées.'};
+ const names={facebook:'Facebook',instagram:'Instagram',google:'Google / Gmail','google-drive':'Google Drive',youtube:'YouTube',microsoft:'Microsoft / Outlook',yahoo:'Yahoo Mail',tiktok:'TikTok',whatsapp:'WhatsApp Business'};
+ const descriptions={facebook:'Votre espace Facebook rattaché à votre compte Mon Univers.',instagram:'Votre espace Instagram rattaché à votre compte Mon Univers.',google:'Votre compte Google et les autorisations associées.', 'google-drive':'Votre espace Google Drive centralisé et les fichiers accessibles par autorisation.',youtube:'Votre chaîne YouTube et ses informations accessibles par autorisation.',microsoft:'Votre compte Microsoft et les autorisations associées.',yahoo:'Votre compte Yahoo et les autorisations associées.',tiktok:'Votre compte TikTok et les autorisations associées.',whatsapp:'Votre compte WhatsApp Business et les autorisations professionnelles accordées.'};
  const provider=new URLSearchParams(location.search).get('provider')||'';
  $('app-name').textContent=names[provider]||'Application connectée';
  $('app-description').textContent=descriptions[provider]||'Espace applicatif de Mon Univers.';
@@ -35,6 +36,44 @@ main{width:min(980px,calc(100% - 32px));margin:0 auto;padding:24px 0 56px}.top{d
   $('connection-state').textContent='Autorisation active dans Mon Univers';
   $('app-status').textContent='Connecté · environnement Mon Univers';
   $('app-description').textContent=descriptions[provider]||'Votre service est rattaché à Mon Univers.';
+  if(provider==='google-drive'||provider==='youtube'){
+   const tools=$('provider-tools'),run=$('provider-tools-run'),results=$('provider-tools-results');
+   tools.hidden=false;
+   $('provider-tools-title').textContent=provider==='google-drive'?'Google Drive — fichiers':'YouTube — chaîne';
+   $('provider-tools-intro').textContent=provider==='google-drive'?'Consulter les fichiers de votre Drive autorisés par Google.':'Consulter les informations de votre chaîne YouTube autorisées par Google.';
+   run.textContent=provider==='google-drive'?'Charger mes fichiers':'Voir ma chaîne';
+   run.addEventListener('click',async()=>{
+    run.disabled=true;run.textContent='Chargement…';results.replaceChildren();
+    try{
+     const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections',{
+      method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},
+      body:JSON.stringify(provider==='google-drive'?{action:'google-drive-list',connection_id:connection.id,page_size:50}:{action:'youtube-channel',connection_id:connection.id}),cache:'no-store'
+     });
+     const payload=await response.json();if(!response.ok)throw new Error(payload.code||payload.error||'La lecture du service a échoué.');
+     if(provider==='google-drive'){
+      const files=payload.files||[];
+      if(!files.length){results.textContent='Aucun fichier visible avec les autorisations accordées.';}
+      files.forEach(file=>{
+       const item=document.createElement('div');item.className='tool-result';
+       const link=document.createElement('a');link.textContent=file.name||'Fichier sans nom';
+       const href=String(file.webViewLink||'');if(href.startsWith('https://drive.google.com/')){link.href=href;link.target='_blank';link.rel='noopener noreferrer';}else{link.removeAttribute('href');}
+       const meta=document.createElement('div');meta.style.color='var(--muted)';meta.style.fontSize='12px';meta.textContent=(file.mimeType||'Fichier')+(file.modifiedTime?' · Modifié le '+new Date(file.modifiedTime).toLocaleDateString('fr-FR'):'');
+       item.append(link,meta);results.append(item);
+      });
+     }else{
+      const channels=payload.channels||[];
+      if(!channels.length){results.textContent='Aucune chaîne YouTube associée à ce compte Google.';}
+      channels.forEach(channel=>{
+       const item=document.createElement('div');item.className='tool-result';
+       const title=document.createElement('strong');title.textContent=channel.snippet?.title||'Chaîne YouTube';
+       const stats=document.createElement('div');stats.style.color='var(--muted)';stats.style.fontSize='12px';stats.textContent='Abonnés : '+(channel.statistics?.subscriberCount||'non communiqué')+' · Vidéos : '+(channel.statistics?.videoCount||'—');
+       item.append(title,stats);results.append(item);
+      });
+     }
+    }catch(error){results.textContent=error.message||'Impossible de charger les données du fournisseur.';}
+    finally{run.disabled=false;run.textContent=provider==='google-drive'?'Recharger les fichiers':'Actualiser la chaîne';}
+   });
+  }
  }catch(error){
   $('app-status').textContent='Connexion à vérifier';
   $('app-status').style.color='#ffc0cb';
