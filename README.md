@@ -54,3 +54,8 @@ Le service central `app-storage` a été basculé vers le bucket `mon-univers` e
 ## Publication
 
 GitHub comme source de référence et Cloudflare pour les déploiements. **Aucun Vercel ni Netlify.**
+
+
+## Connecteurs de services
+
+Voir [`docs/CONNECTEURS-SERVICES.md`](docs/CONNECTEURS-SERVICES.md) pour l'état réel des intégrations externes, leurs limites et les tests à effectuer.
