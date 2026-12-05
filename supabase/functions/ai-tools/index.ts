@@ -19,6 +19,10 @@ function sanitizeLogParams(value: unknown, toolName: string, currentKey = ""): u
   if (SENSITIVE_LOG_KEYS.has(currentKey.toLowerCase())) {
     return "[REDACTED]";
   }
+  const contactPrivateKeys = new Set(["display_name","first_name","last_name","email","phone","company","job_title","notes","addresses","social_links","tags"]);
+  if (["list_contacts","create_contact","update_contact","archive_contact","restore_contact","find_duplicate_contacts","merge_contacts"].includes(toolName) && contactPrivateKeys.has(currentKey.toLowerCase())) {
+    return "[CONTACT_DATA_REDACTED]";
+  }
 
   if (Array.isArray(value)) {
     return value.map((item) => sanitizeLogParams(item, toolName));
@@ -45,7 +49,7 @@ function sanitizeLogParams(value: unknown, toolName: string, currentKey = ""): u
 }
 
 type ToolRoute = {
-  functionName: "app-records" | "app-storage" | "app-preferences";
+  functionName: "app-records" | "app-storage" | "app-preferences" | "central-contacts";
   action: string;
 };
 
@@ -65,6 +69,13 @@ const TOOL_ROUTES: Record<string, ToolRoute> = {
   get_preference: { functionName: "app-preferences", action: "get" },
   set_preference: { functionName: "app-preferences", action: "set" },
   list_preferences: { functionName: "app-preferences", action: "list" },
+  list_contacts: { functionName: "central-contacts", action: "list" },
+  create_contact: { functionName: "central-contacts", action: "create" },
+  update_contact: { functionName: "central-contacts", action: "update" },
+  archive_contact: { functionName: "central-contacts", action: "archive" },
+  restore_contact: { functionName: "central-contacts", action: "restore" },
+  find_duplicate_contacts: { functionName: "central-contacts", action: "find-duplicates" },
+  merge_contacts: { functionName: "central-contacts", action: "merge" },
 };
 
 function isObject(value: unknown): value is JsonObject {
@@ -132,35 +143,46 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const appSlug = params.app_slug;
-  if (!requiredString(appSlug)) {
-    return response(req, 400, {
-      ok: false, tool_name: toolName, error: "params.app_slug est obligatoire.", timestamp: new Date().toISOString(),
-    });
-  }
-
-  // Authentification et contrôle app_access avant tout appel ou journalisation.
-  const authorization = await authorizeRequest(req, appSlug);
-  if (!authorization.ok) {
-    let authError = "Authentification ou autorisation refusée.";
-    try {
-      authError = errorMessage(await authorization.response.clone().json(), authError);
-    } catch { /* conserve le message générique */ }
-    return response(req, authorization.response.status, {
-      ok: false, tool_name: toolName, error: authError, timestamp: new Date().toISOString(),
-    });
-  }
-
-  const { user } = authorization.context;
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const authorizationHeader = req.headers.get("Authorization") ?? "";
-
   if (!supabaseUrl || !anonKey || !serviceRoleKey) {
     return response(req, 500, {
       ok: false, tool_name: toolName, error: "Configuration serveur indisponible.", timestamp: new Date().toISOString(),
     });
+  }
+
+  const globalContactTools = new Set(["list_contacts","create_contact","update_contact","archive_contact","restore_contact","find_duplicate_contacts","merge_contacts"]);
+  let ownerId: string;
+  if (globalContactTools.has(toolName)) {
+    const bearer = authorizationHeader.match(/^Bearer\s+(.+)$/i);
+    if (!bearer) return response(req, 401, { ok: false, tool_name: toolName, error: "Authentification requise.", timestamp: new Date().toISOString() });
+    const userClient = createClient(supabaseUrl, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: authorizationHeader } },
+    });
+    const { data: userData, error: userError } = await userClient.auth.getUser(bearer[1]);
+    if (userError || !userData.user) return response(req, 401, { ok: false, tool_name: toolName, error: "Session invalide ou expirée.", timestamp: new Date().toISOString() });
+    ownerId = userData.user.id;
+  } else {
+    const appSlug = params.app_slug;
+    if (!requiredString(appSlug)) {
+      return response(req, 400, {
+        ok: false, tool_name: toolName, error: "params.app_slug est obligatoire.", timestamp: new Date().toISOString(),
+      });
+    }
+    const authorization = await authorizeRequest(req, appSlug);
+    if (!authorization.ok) {
+      let authError = "Authentification ou autorisation refusée.";
+      try {
+        authError = errorMessage(await authorization.response.clone().json(), authError);
+      } catch { /* conserve le message générique */ }
+      return response(req, authorization.response.status, {
+        ok: false, tool_name: toolName, error: authError, timestamp: new Date().toISOString(),
+      });
+    }
+    ownerId = authorization.context.user.id;
   }
 
   const serviceClient = createClient(supabaseUrl, serviceRoleKey, {
@@ -168,7 +190,7 @@ Deno.serve(async (req: Request) => {
   });
 
 
-  const supportedTools = new Set(["list_records","get_record","create_record","update_record","delete_record","list_files","create_folder","move_file","find_duplicate_files","upload_file","download_file","delete_file","get_preference","set_preference","list_preferences"]);
+  const supportedTools = new Set(["list_records","get_record","create_record","update_record","delete_record","list_files","create_folder","move_file","find_duplicate_files","upload_file","download_file","delete_file","get_preference","set_preference","list_preferences","list_contacts","create_contact","update_contact","archive_contact","restore_contact","find_duplicate_contacts","merge_contacts"]);
   if (!supportedTools.has(toolName)) return response(req, 403, { ok: false, tool_name: toolName, error: "Outil absent de la liste des fonctions disponibles.", timestamp: new Date().toISOString() });
   // L'instruction explicite du propriétaire autorise l'opération : aucune validation Mon Univers répétitive.
   // L'authentification, l'accès à l'application, les contrôles de rôle, RLS et la journalisation restent actifs.
@@ -177,7 +199,7 @@ Deno.serve(async (req: Request) => {
   const { data: logRow, error: logInsertError } = await serviceClient
     .from("ai_tool_logs")
     .insert({
-      owner_id: user.id,
+      owner_id: ownerId,
       tool_name: toolName,
       params: sanitizeLogParams(params, toolName),
       result_status: "error",
@@ -199,7 +221,7 @@ Deno.serve(async (req: Request) => {
     const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
     await serviceClient.from("ai_tool_logs")
       .update({ result_status: "error", duration_ms: durationMs })
-      .eq("id", logRow.id).eq("owner_id", user.id);
+      .eq("id", logRow.id).eq("owner_id", ownerId);
 
     return response(req, 400, {
       ok: false, tool_name: toolName, error: "Outil inconnu ou non autorisé dans le manifeste.",
@@ -232,7 +254,7 @@ Deno.serve(async (req: Request) => {
     const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
     const { error: logUpdateError } = await serviceClient.from("ai_tool_logs")
       .update({ result_status: childOk ? "success" : "error", duration_ms: durationMs })
-      .eq("id", logRow.id).eq("owner_id", user.id);
+      .eq("id", logRow.id).eq("owner_id", ownerId);
 
     if (logUpdateError) {
       // La trace initiale reste présente avec result_status=error si sa mise à jour échoue.
@@ -258,7 +280,7 @@ Deno.serve(async (req: Request) => {
     const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
     const { error: logUpdateError } = await serviceClient.from("ai_tool_logs")
       .update({ result_status: "error", duration_ms: durationMs })
-      .eq("id", logRow.id).eq("owner_id", user.id);
+      .eq("id", logRow.id).eq("owner_id", ownerId);
     if (logUpdateError) console.error("ai-tools: journalisation de l'erreur impossible:", logUpdateError);
     console.error("ai-tools:", error);
     return response(req, 502, {

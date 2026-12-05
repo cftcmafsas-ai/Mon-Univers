@@ -1,5 +1,5 @@
 {
-  "version": "2.2",
+  "version": "2.4",
   "endpoint": "/functions/v1/ai-tools",
   "request_format": {
     "tool_name": "string",
@@ -450,6 +450,110 @@
       },
       "permission": "viewer+",
       "risk": "read"
+    },
+    {
+      "name": "list_contacts",
+      "description": "Recherche et liste les contacts du carnet central de Mon Univers. Les fiches archivées sont exclues par défaut.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "list_contacts",
+      "params": {
+        "search": "string?",
+        "limit": "number?",
+        "offset": "number?",
+        "include_archived": "boolean?"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "create_contact",
+      "description": "Crée une fiche dans le carnet central de Mon Univers.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "create_contact",
+      "params": {
+        "display_name": "string",
+        "first_name": "string?",
+        "last_name": "string?",
+        "email": "string?",
+        "phone": "string?",
+        "company": "string?",
+        "job_title": "string?",
+        "notes": "string?",
+        "tags": "array?",
+        "addresses": "array?",
+        "social_links": "array?",
+        "favorite": "boolean?",
+        "source_app": "string?",
+        "source_ref": "string?"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "update_contact",
+      "description": "Modifie une fiche du carnet central de Mon Univers.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "update_contact",
+      "params": {
+        "contact_id": "string",
+        "display_name": "string?",
+        "first_name": "string?",
+        "last_name": "string?",
+        "email": "string?",
+        "phone": "string?",
+        "company": "string?",
+        "job_title": "string?",
+        "notes": "string?",
+        "tags": "array?",
+        "addresses": "array?",
+        "social_links": "array?",
+        "favorite": "boolean?"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "archive_contact",
+      "description": "Archive une fiche du carnet central sans la supprimer définitivement. La fiche reste conservée et récupérable.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "archive_contact",
+      "params": {
+        "contact_id": "string"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "restore_contact",
+      "description": "Restaure une fiche précédemment archivée dans le carnet central de Mon Univers.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "restore_contact",
+      "params": {
+        "contact_id": "string"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "find_duplicate_contacts",
+      "description": "Repère les contacts susceptibles d'être des doublons en comparant les adresses e-mail et les numéros de téléphone normalisés. Lecture seule.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "find_duplicate_contacts",
+      "params": {},
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "merge_contacts",
+      "description": "Fusionne deux fiches du carnet central : conserve la fiche principale, rassemble les informations et archive la fiche secondaire sans la supprimer. À utiliser uniquement après accord explicite.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "merge_contacts",
+      "params": {
+        "keep_contact_id": "string",
+        "merge_contact_id": "string"
+      },
+      "permission": "user+",
+      "risk": "write"
     }
   ],
   "access_levels": {
@@ -464,8 +568,8 @@
     "espace-creatif": "espace-creatif-private",
     "nave-messagerie": "mon-univers-mail-private"
   },
-  "authentication": "Chaque appel exige Authorization: Bearer <JWT Supabase valide>. Le routeur vérifie l'utilisateur et son accès app_access pour params.app_slug avant de transmettre le JWT à la fonction interne correspondante.",
-  "logging": "Chaque appel authentifié est inscrit dans public.ai_tool_logs avec owner_id, tool_name, params, result_status, duration_ms et created_at. Les journaux ne sont accessibles qu'au serveur via service_role.",
+  "authentication": "Chaque appel exige un JWT Supabase valide. Les outils propres à une application vérifient aussi app_access pour params.app_slug. Les outils du carnet central de contacts vérifient le JWT puis appliquent RLS sur owner_id; ils ne dépendent pas d'un slug d'application.",
+  "logging": "Chaque appel authentifié est inscrit dans public.ai_tool_logs. Les champs personnels du carnet central (noms, e-mails, téléphones, notes, adresses, liens et catégories) sont masqués dans les journaux.",
   "response_format": "{ ok: boolean, tool_name: string, data?: any, error?: string, timestamp: string }",
   "signed_urls": "Les URL retournées par upload_file et download_file sont signées et expirent après 3600 secondes.",
   "global_access": {

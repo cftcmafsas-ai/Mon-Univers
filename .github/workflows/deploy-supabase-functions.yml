@@ -48,6 +48,9 @@ jobs:
       - name: Deploy app-storage
         run: supabase functions deploy app-storage --project-ref "$SUPABASE_PROJECT_ID" --yes
 
+      - name: Deploy central-contacts
+        run: supabase functions deploy central-contacts --project-ref "$SUPABASE_PROJECT_ID" --yes
+
       - name: Deploy storage-sync-manifest
         run: supabase functions deploy storage-sync-manifest --project-ref "$SUPABASE_PROJECT_ID" --yes
 
