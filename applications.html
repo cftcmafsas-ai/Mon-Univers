@@ -628,7 +628,67 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
      const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Ouvrir dans Mon Univers';
      link.append(icon,heading,description,statusLine);target.append(link);
     });
-    if(!items.length&&!connected.length)target.textContent='Aucune application complémentaire connectée pour le moment.';
+    const connectedProviders=new Set(connected.map(item=>item.provider));
+    const complementary=[
+     {id:'facebook',label:'Facebook',icon:'f',kind:'oauth',url:'https://www.facebook.com/'},
+     {id:'whatsapp',label:'WhatsApp Business',icon:'◉',kind:'oauth',url:'https://business.whatsapp.com/'},
+     {id:'google',label:'Google / Gmail',icon:'G',kind:'oauth',url:'https://mail.google.com/'},
+     {id:'microsoft',label:'Microsoft / Outlook',icon:'▦',kind:'oauth',url:'https://outlook.live.com/mail/'},
+     {id:'yahoo',label:'Yahoo Mail',icon:'Y',kind:'oauth',url:'https://mail.yahoo.com/'},
+     {id:'google-drive',label:'Google Drive',icon:'△',kind:'oauth',url:'https://drive.google.com/'},
+     {id:'youtube',label:'YouTube',icon:'▶',kind:'oauth',url:'https://www.youtube.com/'},
+     {id:'netflix',label:'Netflix',icon:'N',kind:'external',url:'https://www.netflix.com/'},
+     {id:'canal-plus',label:'Canal+',icon:'+',kind:'external',url:'https://www.canalplus.com/'},
+     {id:'prime-video',label:'Prime Video',icon:'▶',kind:'external',url:'https://www.primevideo.com/'},
+     {id:'apple-tv',label:'Apple TV',icon:'TV',kind:'external',url:'https://tv.apple.com/'}
+    ];
+    complementary.forEach(item=>{
+     if(item.kind==='oauth'&&connectedProviders.has(item.id))return;
+     const card=document.createElement('div');card.className='app';card.style.cursor='default';
+     const icon=document.createElement('div');icon.className='app-icon';icon.textContent=item.icon;
+     const heading=document.createElement('h3');heading.textContent=item.label;
+     const description=document.createElement('p');description.textContent=item.kind==='oauth'?'À connecter à votre environnement Mon Univers.':'Accès direct au service officiel depuis Mon Univers.';
+     const statusLine=document.createElement('div');statusLine.className='status';
+     const action=document.createElement('button');action.type='button';action.className='cockpit-btn';action.style.cssText='margin-top:8px;width:100%;';
+     if(item.kind==='oauth'){
+      action.textContent='Connecter';
+      action.addEventListener('click',()=>startServiceConnection(item.id));
+     }else{
+      action.textContent='Ouvrir';
+      action.addEventListener('click',()=>window.open(item.url,'_blank','noopener,noreferrer'));
+     }
+     statusLine.textContent=item.kind==='oauth'?'Connexion sécurisée Mon Univers':'Service externe';
+     card.append(icon,heading,description,statusLine,action);target.append(card);
+    });
+    const mailProviderLinks=[
+     {id:'icloud',label:'iCloud Mail',icon:'i',domains:'icloud.com · me.com · mac.com'},
+     {id:'orange',label:'Orange / Wanadoo',icon:'O',domains:'orange.fr · wanadoo.fr'},
+     {id:'sfr',label:'SFR / Neuf',icon:'S',domains:'sfr.fr · neuf.fr'},
+     {id:'free',label:'Free',icon:'F',domains:'free.fr'},
+     {id:'bouygues',label:'Bouygues Telecom',icon:'B',domains:'bbox.fr'},
+     {id:'laposte',label:'La Poste',icon:'P',domains:'laposte.net'},
+     {id:'gmx',label:'GMX',icon:'G',domains:'gmx.com · gmx.fr · gmx.de'},
+     {id:'proton',label:'Proton Mail',icon:'P',domains:'proton.me · protonmail.com'}
+    ];
+    mailProviderLinks.forEach(item=>{
+     const card=document.createElement('div');card.className='app';card.style.cursor='default';
+     const icon=document.createElement('div');icon.className='app-icon';icon.textContent=item.icon;
+     const heading=document.createElement('h3');heading.textContent=item.label;
+     const description=document.createElement('p');description.textContent='Fournisseur disponible dans NAVE Messagerie · '+item.domains;
+     const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Ajouter une adresse';
+     const link=document.createElement('a');link.href='messagerie.html';link.className='cockpit-btn';link.style.cssText='display:block;text-align:center;text-decoration:none;margin-top:8px;';link.textContent='Ouvrir NAVE Messagerie';
+     card.append(icon,heading,description,statusLine,link);target.append(card);
+    });
+    const {data:mailRows,error:mailError}=await client.from('mail_connections').select('id,provider,account_email,display_name,connection_status').eq('owner_id',sessionData.session.user.id).eq('connection_status','connected').order('created_at');
+    if(!mailError)(mailRows||[]).forEach(account=>{
+     const card=document.createElement('a');card.className='app app-link';card.href='messagerie.html';
+     const icon=document.createElement('div');icon.className='app-icon';icon.textContent='✉';
+     const heading=document.createElement('h3');heading.textContent=account.display_name||account.account_email||'Adresse e-mail';
+     const description=document.createElement('p');description.textContent='Compte '+(account.provider||'messagerie')+' · '+(account.account_email||'');
+     const statusLine=document.createElement('div');statusLine.className='status';statusLine.textContent='Ouvrir dans NAVE Messagerie';
+     card.append(icon,heading,description,statusLine);target.append(card);
+    });
+    if(!items.length&&!connected.length&&!complementary.length&&!mailRows?.length)target.textContent='Aucune application complémentaire connectée pour le moment.';
    }catch(error){target.textContent='Le chargement des applications complémentaires est momentanément impossible. Réessayez dans quelques instants.';}
   }
  async function loadConnectedServices(){try{await refreshConnectedServices();}catch(error){catalogMessage(error.message||'Le chargement des services connectés a échoué.',true);}}
