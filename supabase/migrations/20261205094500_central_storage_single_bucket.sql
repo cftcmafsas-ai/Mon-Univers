@@ -80,6 +80,17 @@ using (
   )
 );
 
+-- Réinitialise les anciens dossiers virtuels vides du gestionnaire historique.
+-- Les fichiers sont absents; les contacts photo et les données applicatives ne sont pas touchés.
+delete from public.folders f
+where not exists (
+  select 1 from public.files fi
+  where fi.user_id = f.user_id and fi.folder = f.name
+)
+and not exists (
+  select 1 from public.folders child where child.parent_id = f.id
+);
+
 -- Le catalogue de synchronisation accepte les applications gérées par Mon Univers.
 alter table public.storage_file_index
   drop constraint if exists storage_file_index_app_slug_check;
