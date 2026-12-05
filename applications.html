@@ -419,7 +419,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <a class="app app-link" href="https://mon-nuage.rodolphetorrestirado.com/home.html"><div class="app-icon">☁</div><h3>Mon Nuage</h3><p>Votre espace personnel, vos fichiers et vos documents.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
     <a class="app app-link" href="https://ma-gestion-web.rodolphetorrestirado.com/login.html"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre espace de gestion professionnelle.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
     <a class="app app-link" href="https://mon-univers.rodolphetorrestirado.com/navigateur.html"><div class="app-icon">◉</div><h3>NAVE Navigation</h3><p>Votre navigateur intégré à la session centrale.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
-    <a class="app app-link" href="https://nave-messagerie.rodolphetorrestirado.com/messagerie.html"><div class="app-icon">✉</div><h3>NAVE Messagerie</h3><p>Vos comptes et messages réunis dans la messagerie centrale.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
+    <a class="app app-link" href="https://mon-univers.rodolphetorrestirado.com/messagerie.html"><div class="app-icon">✉</div><h3>NAVE Messagerie</h3><p>Vos comptes et messages réunis dans la messagerie centrale.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
     <a class="app app-link" href="https://espace-creatif.rodolphetorrestirado.com/"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre atelier de création et vos projets.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
     <a class="app app-link" href="https://ma-musique.rodolphetorrestirado.com/"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace musical et vos bibliothèques.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
    </div>
@@ -715,14 +715,13 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   const link=event.target.closest('#mu-core-apps a.app-link');
   if(!link)return;
   const destination=new URL(link.href);
-  // Les applications externes reçoivent toutes un lien magique temporaire
-  // émis par Mon Univers. NAVE Navigation reste sur la même origine.
+  // Les applications sur leur propre domaine reçoivent une session centrale
+  // temporaire. NAVE reste sur le même domaine et conserve la session active.
   const appByHost={
    'mon-nuage.rodolphetorrestirado.com':'mon-nuage',
    'ma-gestion-web.rodolphetorrestirado.com':'ma-gestion-web',
    'espace-creatif.rodolphetorrestirado.com':'espace-creatif',
-   'ma-musique.rodolphetorrestirado.com':'ma-musique',
-   'nave-messagerie.rodolphetorrestirado.com':'nave-messagerie'
+   'ma-musique.rodolphetorrestirado.com':'ma-musique'
   };
   const app=appByHost[destination.hostname];
   if(!app)return;
@@ -738,7 +737,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     if(!data.session?.access_token)throw new Error('Votre connexion à Mon Univers a expiré. Reconnectez-vous.');
     const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{
      method:'POST',
-     headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGZsSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},
+     headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},
      body:JSON.stringify({app}),
      cache:'no-store'
     });
