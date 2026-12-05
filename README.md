@@ -1,56 +1,56 @@
-# Mon Univers
+# Mon Univers — centre numérique central
 
-> **INFRASTRUCTURE CENTRALE MON UNIVERS — NE PAS MODIFIER NI DUPLIQUER**
+> **RÈGLE PRIORITAIRE : lire `REGLE-GENERALE-MON-UNIVERS.md` avant toute intervention.**
 
-Mon Univers est le véritable environnement numérique intelligent qui centralise, organise, protège et gère l'ensemble de l'univers personnel et professionnel. Son cerveau central coordonne les fichiers, appareils, documents, applications et espaces de stockage, reconnaît les données, facilite leur classement et leur recherche, et pilote les sauvegardes, la protection et les automatisations.
+Mon Univers est le centre unique de l'écosystème numérique. Il centralise l'identité, les connexions, les autorisations, les intégrations, les données, les fichiers, les paramètres, la gestion et les sauvegardes des applications et services existants ou futurs.
 
-## Architecture obligatoire
+## Principe universel
 
-**Mon Univers est l'unique centre de gestion, de données, de fichiers, de programmes métier, d'authentification, de paramètres et de sauvegarde.** Les quatre applications sont des interfaces/vitrines de consultation et de travail : elles permettent d'utiliser et de modifier les contenus, mais ne doivent pas conserver de stockage, de base de données ou de sauvegarde autonome.
+Toutes les applications et tous les services (Facebook, WhatsApp, Instagram, Google Drive, YouTube, messageries, outils professionnels et nouveaux services) doivent passer par le même système central de connexion et de gestion de Mon Univers. Chaque fournisseur utilise ses mécanismes officiels d'authentification/API et ses autorisations réelles. Les limites des API doivent être affichées honnêtement ; aucune intégration ne doit être simulée. Les mots de passe externes ne sont jamais collectés ni stockés en clair ; les jetons sont protégés côté serveur.
 
-| Application-interface | Domaine | Espace isolé dans Mon Univers |
-|---|---|---|
-| Mon Nuage | Personnel | `mon-nuage` |
-| Ma Gestion Web | Professionnel | `ma-gestion-web` |
-| Ma Musique | Musique | `ma-musique` |
-| Espace Créatif | Création | `espace-creatif` |
+Les applications conservent chacune leur nom, leur interface, leur rôle et leur espace logique cloisonné. Elles et Mon Univers travaillent sur les mêmes données centrales autorisées : les changements autorisés doivent être reflétés dans les deux interfaces, sans stockage métier parallèle ni copie autonome.
 
-Les quatre espaces sont hébergés dans le même projet central, mais demeurent strictement séparés par `app_slug`, autorisations RLS et buckets privés. Aucun accès transversal n'est permis.
+## Applications et espaces logiques
 
-## Infrastructure centrale
+| Application | Espace logique |
+|---|---|
+| Mon Nuage | `mon-nuage` |
+| Ma Gestion Web | `ma-gestion-web` |
+| Ma Musique | `ma-musique` |
+| Espace Créatif | `espace-creatif` |
+| Agenda Mon Univers | `mon-univers-agenda` |
+| NAVE Messagerie | `nave-messagerie` |
+| NAVE Navigation | `nave-navigateur` |
 
-- Projet Supabase unique : `lsvfgknxxbhpsgptfxwt` (région Paris, `eu-west-3`).
-- `public.managed_apps` et `public.app_access` : applications, comptes et autorisations.
-- `public.app_records` : données applicatives structurées, isolées par `app_slug`.
-- `public.app_preferences` : paramètres applicatifs centralisés.
-- Buckets privés :
-  - `mon-nuage-private`
-  - `ma-gestion-web-private`
-  - `ma-musique-private`
-  - `espace-creatif-private`
-- `create-app-session` : transfert de session sécurisé depuis Mon Univers vers les quatre interfaces autorisées.
-- `storage-sync-manifest` : inventaire de synchronisation accepté pour les quatre espaces applicatifs.
+La liste est extensible : toute nouvelle application doit être inscrite et autorisée par les mécanismes centraux avant utilisation.
 
-Les quatre buckets sont privés et leurs politiques vérifient l'utilisateur et son droit d'accès à l'application correspondante. Ne jamais rendre ces buckets publics.
+## Infrastructure Supabase centrale
 
-## État de raccordement — à ne pas confondre avec la cible
+- Projet : `lsvfgknxxbhpsgptfxwt`, région Paris `eu-west-3`.
+- Stockage de fichiers central : bucket privé `mon-univers`, chemins cloisonnés par utilisateur et application.
+- `public.managed_apps` et `public.app_access` : registre des applications et autorisations.
+- `public.app_records` et `public.app_preferences` : données structurées et paramètres centralisés.
+- `public.service_connections` : registre des connexions aux services externes ; son existence ne signifie pas que chaque fournisseur est déjà intégré.
+- Edge Function `app-storage` : service central de stockage utilisant le bucket `mon-univers`.
+- `storage-sync-manifest` : inventaire/coordination de synchronisation ; ne pas le confondre avec une synchronisation bidirectionnelle complète déjà validée.
 
-- Mon Nuage : authentification et stockage central utilisés dans les modules principaux ; des préférences d'interface locales subsistent et certains flux doivent encore être audités.
-- Ma Gestion Web : connexion centrale et préférences centrales présentes ; le parcours complet des données métier et documents doit encore être vérifié.
-- Ma Musique : connexion centrale et migration automatique de l'ancienne bibliothèque locale vers `app_records` et `ma-musique-private` engagées ; vérifier le transfert effectif des bibliothèques et playlists sur un vrai compte avant de supprimer l'ancien projet ou les données historiques.
-- Espace Créatif : session centrale et contrôle d'accès ajoutés ; les contenus métier sont encore principalement statiques dans l'interface et leur gestion dynamique centrale reste à construire.
+L'ancien bucket `mon-univers-private` peut encore exister pendant la transition. **Ne pas le supprimer** avant inventaire, bascule complète, tests concluants et autorisation explicite. Ne créer aucun nouveau bucket applicatif ou fournisseur.
 
-Une bannière d'information a été ajoutée aux pages principales des quatre applications. Les fichiers `ARCHITECTURE-MON-UNIVERS.md` et `AGENTS.md` sont la référence obligatoire avant toute intervention.
+## Règles opérationnelles
 
-## Règles de sécurité et de migration
+1. Lire `REGLE-GENERALE-MON-UNIVERS.md` et les documents d'architecture de l'application concernée avant toute modification.
+2. Inspecter et réutiliser les services centraux existants avant de créer une nouvelle table, fonction ou intégration.
+3. Ne pas créer de projet Supabase, stockage, authentification ou système de connexion parallèle pour une application.
+4. Cloisonner chaque donnée par utilisateur, application et service ; appliquer les contrôles d'accès et RLS.
+5. Conserver les secrets et jetons côté serveur ; utiliser OAuth/API officiels et le moindre privilège.
+6. Préserver les interfaces et l'identité propres à chaque application.
+7. Ne jamais supprimer ou migrer des données sans inventaire, validation et autorisation explicite.
+8. Ne déclarer une connexion, un transfert, une synchronisation ou un déploiement terminé qu'après vérification réelle.
 
-1. Ne jamais créer un deuxième projet Supabase pour l'une des quatre applications.
-2. Ne pas enregistrer de données métier ou de fichiers persistants dans IndexedDB, localStorage ou Cache API.
-3. Ne jamais désactiver ou supprimer un ancien projet, bucket ou objet avant inventaire, migration et vérification.
-4. Ne jamais annoncer une intégration complète sans tests de connexion, lecture, écriture, upload, téléchargement et isolation des quatre espaces.
-5. Les caches temporaires ne sont tolérés que s'ils ne constituent pas une source de vérité et que leur synchronisation centrale est contrôlée.
-6. Préserver les données utiles existantes ; les fichiers explicitement identifiés comme tests peuvent être écartés après confirmation de leur caractère temporaire.
+## État réel — ne pas confondre cible et réalisation
+
+Le service central `app-storage` a été basculé vers le bucket `mon-univers` et déployé. Les dépôts des applications principales portent la règle de centralisation. Cela ne prouve pas que toutes les interfaces sont raccordées, que la synchronisation bidirectionnelle fonctionne partout, ni que Facebook, WhatsApp, Google Drive ou YouTube sont déjà intégrés. Chaque flux et chaque fournisseur doivent être audités et testés individuellement.
 
 ## Publication
 
-Sources gérées dans GitHub et publication automatique via Cloudflare Pages/Workers. **Aucun Vercel ni Netlify.**
+GitHub comme source de référence et Cloudflare pour les déploiements. **Aucun Vercel ni Netlify.**
