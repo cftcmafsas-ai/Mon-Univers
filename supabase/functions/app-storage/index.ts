@@ -89,7 +89,10 @@ Deno.serve(async (req: Request) => {
         sortBy: { column: "name", order: "asc" },
       });
       if (error) throw error;
-      return jsonResponse(req, 200, { ok: true, data: { bucket, folder: prefix, files: data } });
+      const entries = (data ?? []).filter((item) => item.name !== ".mon-univers-folder");
+      const folders = entries.filter((item) => item.id === null);
+      const files = entries.filter((item) => item.id !== null);
+      return jsonResponse(req, 200, { ok: true, data: { bucket, folder: prefix, files: entries, folders, objects: files } });
     }
 
     if (body.action === "upload") {
@@ -117,6 +120,127 @@ Deno.serve(async (req: Request) => {
         ok: true,
         data: { bucket, path: uploaded.path, signedUrl: signed.signedUrl, expiresIn: 3600 },
       });
+    }
+
+    if (body.action === "create-folder") {
+      if (!canCreate(accessLevel)) return jsonResponse(req, 403, { ok: false, error: "Création de dossier interdite." });
+      const parent = safeFolder(body.parent_folder ?? body.folder);
+      const name = body.folder_name;
+      if (parent === null || !requiredString(name) || name.trim() !== name ||
+          name.length > 120 || /[/\\]/.test(name) || name === "." || name === ".." ||
+          name === ".mon-univers-folder" || /[\u0000-\u001f]/.test(name)) {
+        return jsonResponse(req, 400, { ok: false, error: "Nom ou emplacement de dossier invalide." });
+      }
+      const markerPath = [user.id, parent, name, ".mon-univers-folder"].filter(Boolean).join("/");
+      const { data: created, error: createError } = await userClient.storage.from(bucket).upload(
+        markerPath, new Uint8Array(0), { contentType: "application/x-directory", upsert: false },
+      );
+      if (createError) {
+        const message = String(createError.message || "");
+        if (/already exists|duplicate|409/i.test(message)) {
+          return jsonResponse(req, 409, { ok: false, error: "Ce dossier existe déjà." });
+        }
+        throw createError;
+      }
+      return jsonResponse(req, 201, { ok: true, data: { bucket, folder: [parent, name].filter(Boolean).join("/"), marker_path: created.path } });
+    }
+
+    if (body.action === "move") {
+      if (!canCreate(accessLevel)) return jsonResponse(req, 403, { ok: false, error: "Déplacement de fichier interdit." });
+      const source = ownedPath(user.id, body.file_path);
+      const destinationFolder = safeFolder(body.destination_folder);
+      const requestedName = body.new_file_name === undefined ? source?.split("/").pop() : body.new_file_name;
+      if (!source || destinationFolder === null || !requiredString(requestedName) ||
+          requestedName.trim() !== requestedName || requestedName.length > 240 ||
+          /[/\\]/.test(requestedName) || requestedName === "." || requestedName === ".." ||
+          /[\u0000-\u001f]/.test(requestedName)) {
+        return jsonResponse(req, 400, { ok: false, error: "Chemin source ou destination invalide." });
+      }
+      const destination = [user.id, destinationFolder, requestedName].filter(Boolean).join("/");
+      if (destination === source) return jsonResponse(req, 200, { ok: true, data: { bucket, source, destination, unchanged: true } });
+      const { data: moved, error: moveError } = await userClient.storage.from(bucket).move(source, destination);
+      if (moveError) {
+        const message = String(moveError.message || "");
+        if (/already exists|duplicate|409/i.test(message)) {
+          return jsonResponse(req, 409, { ok: false, error: "Un fichier existe déjà à cet emplacement. Aucun fichier n'a été remplacé." });
+        }
+        throw moveError;
+      }
+      return jsonResponse(req, 200, { ok: true, data: { bucket, source, destination, moved } });
+    }
+
+    if (body.action === "find-duplicates") {
+      if (!canRead(accessLevel)) return jsonResponse(req, 403, { ok: false, error: "Analyse des fichiers interdite." });
+      const maxFiles = 500;
+      const maxFileBytes = 20 * 1024 * 1024;
+      const maxTotalBytes = 100 * 1024 * 1024;
+      const queue = [user.id];
+      const seenFolders = new Set<string>();
+      const candidates: Array<{ path: string; name: string; size: number; contentType: string | null }> = [];
+      let truncated = false;
+      while (queue.length && candidates.length < maxFiles) {
+        const current = queue.shift()!;
+        if (seenFolders.has(current)) continue;
+        seenFolders.add(current);
+        let offset = 0;
+        while (true) {
+          const { data: entries, error: listError } = await userClient.storage.from(bucket).list(current, {
+            limit: 1000, offset, sortBy: { column: "name", order: "asc" },
+          });
+          if (listError) throw listError;
+          const page = entries ?? [];
+          for (const entry of page) {
+            if (entry.name === ".mon-univers-folder") continue;
+            const path = current + "/" + entry.name;
+            if (entry.id === null) queue.push(path);
+            else {
+              const size = Number(entry.metadata?.size ?? 0);
+              candidates.push({ path, name: entry.name, size, contentType: typeof entry.metadata?.mimetype === "string" ? entry.metadata.mimetype : null });
+              if (candidates.length >= maxFiles) { truncated = true; break; }
+            }
+          }
+          if (truncated || page.length < 1000) break;
+          offset += page.length;
+        }
+        if (truncated) break;
+      }
+      const bySize = new Map<number, typeof candidates>();
+      for (const file of candidates) {
+        if (file.size > 0 && file.size <= maxFileBytes) {
+          const group = bySize.get(file.size) ?? [];
+          group.push(file);
+          bySize.set(file.size, group);
+        }
+      }
+      const hashGroups = new Map<string, Array<{ path: string; name: string; size: number; content_type: string | null }>>();
+      let hashedFiles = 0;
+      let totalBytes = 0;
+      const skippedLarge = candidates.filter((file) => file.size > maxFileBytes).length;
+      for (const sameSizeFiles of bySize.values()) {
+        if (sameSizeFiles.length < 2) continue;
+        for (const file of sameSizeFiles) {
+          if (totalBytes + file.size > maxTotalBytes) { truncated = true; continue; }
+          const { data: blob, error: downloadError } = await userClient.storage.from(bucket).download(file.path);
+          if (downloadError || !blob) continue;
+          const bytes = await blob.arrayBuffer();
+          const digest = await crypto.subtle.digest("SHA-256", bytes);
+          const hash = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+          const group = hashGroups.get(hash) ?? [];
+          group.push({ path: file.path, name: file.name, size: file.size, content_type: file.contentType });
+          hashGroups.set(hash, group);
+          hashedFiles++;
+          totalBytes += file.size;
+        }
+      }
+      const duplicates = Array.from(hashGroups.entries())
+        .filter(([, group]) => group.length > 1)
+        .map(([sha256, files]) => ({ sha256, size: files[0].size, files }));
+      return jsonResponse(req, 200, { ok: true, data: {
+        bucket, scanned_files: candidates.length, hashed_files: hashedFiles,
+        skipped_large_files: skippedLarge, duplicates, duplicate_file_count: duplicates.reduce((sum, group) => sum + group.files.length, 0),
+        truncated, deletion_performed: false,
+        note: "Analyse en lecture seule : aucun fichier n'a été déplacé ni supprimé. Les fichiers dépassant 20 Mo ou la limite totale de 100 Mo ne sont pas hachés.",
+      } });
     }
 
     if (body.action === "download") {
