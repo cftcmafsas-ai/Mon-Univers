@@ -524,6 +524,17 @@
       "risk": "write"
     },
     {
+      "name": "restore_contact",
+      "description": "Restaure une fiche précédemment archivée dans le carnet central de Mon Univers.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "restore_contact",
+      "params": {
+        "contact_id": "string"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
       "name": "find_duplicate_contacts",
       "description": "Repère les contacts susceptibles d'être des doublons en comparant les adresses e-mail et les numéros de téléphone normalisés. Lecture seule.",
       "endpoint": "/functions/v1/ai-tools",
