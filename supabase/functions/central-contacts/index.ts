@@ -83,10 +83,11 @@ Deno.serve(async (req: Request) => {
       if (search) {
         const pattern = "%" + search.replace(/[\\%_]/g, "\\$&") + "%";
         const fields = ["display_name", "first_name", "last_name", "email", "phone", "company"];
-        const results = await Promise.all(fields.map((field) =>
-          userClient.from("central_contacts").select("*").eq("owner_id", user.id)
-            .is("archived_at", null).ilike(field, pattern).order("updated_at", { ascending: false }).limit(100)
-        ));
+        const results = await Promise.all(fields.map((field) => {
+          let fieldQuery = userClient.from("central_contacts").select("*").eq("owner_id", user.id);
+          if (body.include_archived !== true) fieldQuery = fieldQuery.is("archived_at", null);
+          return fieldQuery.ilike(field, pattern).order("updated_at", { ascending: false }).limit(100);
+        }));
         const map = new Map<string, JsonObject>();
         for (const result of results) {
           if (result.error) throw result.error;
