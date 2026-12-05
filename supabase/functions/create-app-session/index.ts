@@ -85,7 +85,7 @@ Deno.serve(async (req: Request) => {
     if (!tokenHash) throw new Error("Impossible de générer le code de connexion temporaire");
 
     return Response.json({
-      target: destination.origin,
+      target: destination.toString(),
       token_hash: tokenHash,
       type: "magiclink",
       app,
