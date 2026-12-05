@@ -463,13 +463,11 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 
 <style>.manual-connection-fallback{margin-top:14px;border:1px solid #6f8edb66;border-radius:14px;padding:12px 15px;background:#10203c66}.manual-connection-fallback summary{cursor:pointer;color:#a9dfff;font-weight:700}.manual-connection-fallback[open] summary{margin-bottom:12px}</style>
 </head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Mes connexions</h1></div></div><a href="index.html">← Retour à Mon Univers</a></header><p class="page-intro">Retrouvez vos applications et tous vos comptes externes dans un seul espace centralisé, rattaché à votre compte Mon Univers.</p><section class="panel" id="comptes" style="margin-top:18px">
-  <h2>Mes comptes personnels</h2><p>Vos comptes administrateur pour chacun de vos sites. Ils restent regroupés ici, sans créer un deuxième compte : Mon Univers reste le point central de connexion.</p>
+  <h2>Mes comptes personnels</h2><p>Vos accès administrateur aux applications principales de Mon Univers sont regroupés ici, sans créer un deuxième compte.</p>
   <div class="access-row"><div class="access-icon animated-mark">♙</div><div><strong>Administrateur principal</strong><span>Identité administrateur de référence</span><div class="admin-email">rodolphetorres@outlook.fr</div></div></div>
   <div class="account-grid">
     <a class="account account-link launch-link" href="https://mon-nuage.rodolphetorrestirado.com/" target="_self"><span class="account-mark">☁</span><strong>Mon Nuage</strong><small>Accéder au site</small></a>
     <a class="account account-link launch-link" href="https://ma-gestion-web.rodolphetorrestirado.com/" target="_self"><span class="account-mark">⌘</span><strong>Ma Gestion Web</strong><small>Accéder au site</small></a>
-    <a class="account account-link launch-link" href="https://go-pro.rodolphetorrestirado.com/" target="_self"><span class="account-mark">◆</span><strong>GoPro</strong><small>Accéder au site</small></a>
-    <a class="account account-link launch-link" href="https://guerisseur-de-lame.rodolphetorrestirado.com/" target="_self"><span class="account-mark">✿</span><strong>Guérisseur de l’Âme</strong><small>Accéder au site</small></a>
     <a class="account account-link launch-link" href="https://espace-creatif.rodolphetorrestirado.com/" target="_self"><span class="account-mark">✧</span><strong>Espace Créatif</strong><small>Accéder au site</small></a>
     <a class="account account-link launch-link" href="https://mon-espace-musique.rodolphetorrestirado.com/" target="_self"><span class="account-mark">♫</span><strong>Ma Musique</strong><small>Accéder directement au site musical</small></a>
   </div>
@@ -580,9 +578,7 @@ document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('c
  const app=targetUrl.hostname==='mon-nuage.rodolphetorrestirado.com'?'mon-nuage'
   :targetUrl.hostname==='ma-gestion-web.rodolphetorrestirado.com'?'ma-gestion-web'
   :targetUrl.hostname==='mon-espace-musique.rodolphetorrestirado.com'?'ma-musique'
-  :targetUrl.hostname==='espace-creatif.rodolphetorrestirado.com'?'espace-creatif'
-  :targetUrl.hostname==='go-pro.rodolphetorrestirado.com'?'go-pro'
-  :targetUrl.hostname==='guerisseur-de-lame.rodolphetorrestirado.com'?'guerisseur-de-lame':null;
+  :targetUrl.hostname==='espace-creatif.rodolphetorrestirado.com'?'espace-creatif':null
  if(!app)return;
  event.preventDefault();
  const launch=window.open('about:blank','_blank');
