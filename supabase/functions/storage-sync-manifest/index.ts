@@ -80,7 +80,7 @@ Deno.serve(async (req: Request) => {
   try { body = await req.json(); } catch { return json({ error: "Corps JSON invalide" }, 400); }
 
   const deviceId = typeof body.device_id === "string" ? body.device_id : "";
-  const appSlug = ["mon-nuage", "ma-gestion-web", "ma-musique", "espace-creatif"].includes(String(body.app || "")) ? String(body.app) : "";
+  const appSlug = ["mon-nuage", "ma-gestion-web", "ma-musique", "espace-creatif", "mon-univers-agenda", "nave-messagerie", "nave-navigateur"].includes(String(body.app || "")) ? String(body.app) : "";
   const direction = body.direction === "cloud_to_smb" || body.direction === "smb_to_cloud" || body.direction === "device_to_cloud" || body.direction === "bidirectional"
     ? body.direction : "";
   const files = body.files;
@@ -174,7 +174,7 @@ Deno.serve(async (req: Request) => {
           duplicates++;
           if (duplicateSamples.length < 10) duplicateSamples.push(file.canonical_path);
         } else {
-          uploadCandidates.push({ file_id: samePath.id, path: file.canonical_path, storage_path: cloudPath(appSlug, file), category: categoryFor(appSlug, file.mime_type, file.file_name, file.canonical_path), name: file.file_name, size_bytes: file.size_bytes, sha256: file.sha256, mime_type: file.mime_type });
+          uploadCandidates.push({ file_id: samePath.id, path: file.canonical_path, storage_path: `${user.id}/${appSlug}/${cloudPath(appSlug, file)}`, category: categoryFor(appSlug, file.mime_type, file.file_name, file.canonical_path), name: file.file_name, size_bytes: file.size_bytes, sha256: file.sha256, mime_type: file.mime_type });
         }
         continue;
       }
@@ -242,7 +242,7 @@ Deno.serve(async (req: Request) => {
       .single();
     if (insertError || !inserted) { errors++; continue; }
     added++;
-    uploadCandidates.push({ file_id: inserted.id, path: file.canonical_path, storage_path: cloudPath(appSlug, file), category: categoryFor(appSlug, file.mime_type, file.file_name, file.canonical_path), name: file.file_name, size_bytes: file.size_bytes, sha256: file.sha256, mime_type: file.mime_type });
+    uploadCandidates.push({ file_id: inserted.id, path: file.canonical_path, storage_path: `${user.id}/${appSlug}/${cloudPath(appSlug, file)}`, category: categoryFor(appSlug, file.mime_type, file.file_name, file.canonical_path), name: file.file_name, size_bytes: file.size_bytes, sha256: file.sha256, mime_type: file.mime_type });
   }
 
   const summary = {
