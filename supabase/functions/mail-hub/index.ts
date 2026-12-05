@@ -185,17 +185,38 @@ async function archiveMailAttachments(admin:any,ownerId:string,connectionId:stri
  return saved;
 }
 
-async function sendProviderMail(provider:string,creds:any,from:string,to:string,subject:string,body:string){
+async function sendProviderMail(provider:string,creds:any,from:string,to:string,subject:string,body:string,attachments:any[]=[]){
+ const cleanName=(value:string)=>String(value||"piece-jointe").replace(/[\\/\r\n"\0]/g,"_").slice(0,180);
  if(provider==="gmail"){
-  const mime="To: "+to+"\r\nFrom: "+from+"\r\nSubject: =?UTF-8?B?"+btoa(unescape(encodeURIComponent(subject)))+"?=\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n"+body;
+  const boundary="nave_"+crypto.randomUUID().replace(/-/g,"");
+  const encodedSubject="=?UTF-8?B?"+btoa(unescape(encodeURIComponent(subject)))+"?=";
+  let mime="To: "+to+"\r\nFrom: "+from+"\r\nSubject: "+encodedSubject+"\r\nMIME-Version: 1.0\r\n";
+  if(attachments.length){
+   mime+="Content-Type: multipart/mixed; boundary=\""+boundary+"\"\r\n\r\n";
+   mime+="--"+boundary+"\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n"+body+"\r\n";
+   for(const file of attachments){
+    const bytes=base64Bytes(String(file.contentBytes||""));
+    const base64=bytesToBase64(bytes).replace(/.{1,76}/g,"$&\r\n");
+    const type=String(file.mimeType||"application/octet-stream").replace(/[\r\n]/g,"");
+    const name=cleanName(file.filename);
+    mime+="--"+boundary+"\r\nContent-Type: "+type+"; name=\""+name+"\"\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\""+name+"\"; filename*=UTF-8''"+encodeURIComponent(String(file.filename||name))+"\r\n\r\n"+base64+"\r\n";
+   }
+   mime+="--"+boundary+"--";
+  }else{mime+="Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n"+body;}
   const raw=b64url(new TextEncoder().encode(mime));
   const res=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{Authorization:"Bearer "+creds.access_token,"Content-Type":"application/json"},body:JSON.stringify({raw})});
-  if(!res.ok)throw new Error("GMAIL_SEND_FAILED");
+  if(!res.ok)throw new Error("GMAIL_SEND_FAILED: "+(await res.text()).slice(0,500));
   return await res.json();
  }
- const res=await fetch("https://graph.microsoft.com/v1.0/me/sendMail",{method:"POST",headers:{Authorization:"Bearer "+creds.access_token,"Content-Type":"application/json"},body:JSON.stringify({message:{subject,body:{contentType:"Text",content:body},toRecipients:[{emailAddress:{address:to}}]},saveToSentItems:true})});
- if(!res.ok)throw new Error("MICROSOFT_SEND_FAILED");
- return {sent:true};
+ if(provider==="microsoft"){
+  const fileAttachments=attachments.map(file=>({ "@odata.type":"#microsoft.graph.fileAttachment",name:cleanName(file.filename),contentType:file.mimeType||"application/octet-stream",contentBytes:file.contentBytes }));
+  const message:any={subject,body:{contentType:"Text",content:body},toRecipients:[{emailAddress:{address:to}}]};
+  if(fileAttachments.length)message.attachments=fileAttachments;
+  const res=await fetch("https://graph.microsoft.com/v1.0/me/sendMail",{method:"POST",headers:{Authorization:"Bearer "+creds.access_token,"Content-Type":"application/json"},body:JSON.stringify({message,saveToSentItems:true})});
+  if(!res.ok)throw new Error("MICROSOFT_SEND_FAILED: "+(await res.text()).slice(0,500));
+  return {sent:true};
+ }
+ throw new Error("PROVIDER_SEND_NOT_SUPPORTED");
 }
 
 Deno.serve(async(req:Request)=>{
@@ -278,15 +299,30 @@ if(action==="oauth-start"){
    return json({synced:true,account_id:id,messages_received:messages.length,folders_received:(syncResult.folders||[]).length,attachments_archived:attachmentsArchived,has_more:!!syncResult.has_more},200,origin);
   }
   if(action==="send"){
-   const id=String(body.connection_id||""),to=String(body.to||"").trim(),subject=String(body.subject||""),messageBody=String(body.body||"");
+   const id=String(body.connection_id||""),to=String(body.to||"").trim(),subject=String(body.subject||""),messageBody=String(body.body||""),files=Array.isArray(body.attachments)?body.attachments:[];
    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)||!subject.trim()||!messageBody.trim())return json({error:"INVALID_MESSAGE"},400,origin);
+   if(files.length>10)return json({error:"TOO_MANY_ATTACHMENTS"},400,origin);
+   let totalBytes=0;
+   for(const file of files){const size=Number(file.size||0);totalBytes+=size;if(!file.filename||!file.contentBytes||size<0||size>20*1024*1024)return json({error:"INVALID_ATTACHMENT"},400,origin);}
+   if(totalBytes>25*1024*1024)return json({error:"ATTACHMENTS_TOO_LARGE"},413,origin);
    const {data:connection,error}=await admin.from("mail_connections").select("*").eq("id",id).eq("owner_id",user.id).maybeSingle();
    if(error||!connection)return json({error:"MAIL_ACCOUNT_NOT_FOUND"},404,origin);
    if(!["gmail","microsoft","yahoo"].includes(connection.provider))return json({error:"PROVIDER_SEND_REQUIRES_IMAP_GATEWAY"},409,origin);
    let creds=await decrypt(connection.encrypted_credentials);if(connection.provider==="yahoo"?(creds.access_token&&Number(creds.expires_at||0)<Date.now()+60000):(!creds.access_token||Number(creds.expires_at||0)<Date.now()+60000))creds=await refreshToken(connection.provider,creds);
-   if(connection.provider==="yahoo"){const t=nodemailer.createTransport({host:"smtp.mail.yahoo.com",port:465,secure:true,auth:creds.access_token?{type:"OAuth2",user:connection.account_email,accessToken:String(creds.access_token)}:{user:connection.account_email,pass:creds.password},connectionTimeout:15000,greetingTimeout:15000,socketTimeout:20000});try{await t.sendMail({from:connection.account_email,to,subject,text:messageBody});}finally{t.close();}}else await sendProviderMail(connection.provider,creds,connection.account_email,to,subject,messageBody);
-   await admin.from("mail_connections").update({encrypted_credentials:await encrypt(creds),access_token_expires_at:creds.expires_at?new Date(Number(creds.expires_at)).toISOString():null,updated_at:new Date().toISOString()}).eq("id",id).eq("owner_id",user.id);
-   return json({sent:true,account_id:id},200,origin);
+   let providerResult:any={};
+   if(connection.provider==="yahoo"){
+    const t=nodemailer.createTransport({host:"smtp.mail.yahoo.com",port:465,secure:true,auth:creds.access_token?{type:"OAuth2",user:connection.account_email,accessToken:String(creds.access_token)}:{user:connection.account_email,pass:creds.password},connectionTimeout:15000,greetingTimeout:15000,socketTimeout:20000});
+    try{providerResult=await t.sendMail({from:connection.account_email,to,subject,text:messageBody,attachments:files.map((file:any)=>({filename:String(file.filename),content:base64Bytes(String(file.contentBytes)),contentType:file.mimeType||"application/octet-stream"}))});}finally{t.close();}
+   }else providerResult=await sendProviderMail(connection.provider,creds,connection.account_email,to,subject,messageBody,files);
+   const now=new Date().toISOString(),providerMessageId=String(providerResult?.id||providerResult?.messageId||("sent-"+crypto.randomUUID()));
+   const sentRow={owner_id:user.id,connection_id:id,provider_message_id:providerMessageId,provider_thread_id:providerResult?.threadId||null,folder_name:"SENT",folder_ids:["SENT"],provider_labels:["SENT"],subject,from_name:connection.display_name||null,from_email:connection.account_email,to_addresses:[{email:to}],cc_addresses:[],preview:messageBody.slice(0,300),body_text:messageBody,received_at:null,sent_at:now,is_read:true,is_starred:false,has_attachments:files.length>0,updated_at:now};
+   const {data:savedMessage,error:saveMessageError}=await admin.from("mail_messages").upsert(sentRow,{onConflict:"connection_id,provider_message_id"}).select("id").single();
+   if(saveMessageError)throw new Error("MAIL_SENT_BUT_ARCHIVE_FAILED: "+saveMessageError.message);
+   let archived=0,archiveWarning=null;
+   if(files.length){try{archived=await archiveMailAttachments(admin,user.id,id,files.map((file:any)=>({provider_message_id:providerMessageId,file_name:file.filename,mime_type:file.mimeType||"application/octet-stream",size_bytes:Number(file.size||0),content_id:null,is_inline:false,content_bytes:file.contentBytes})));}catch(error){archiveWarning=String(error);}}
+   const {error:credentialSaveError}=await admin.from("mail_connections").update({encrypted_credentials:await encrypt(creds),access_token_expires_at:creds.expires_at?new Date(Number(creds.expires_at)).toISOString():null,updated_at:now}).eq("id",id).eq("owner_id",user.id);
+   if(credentialSaveError)throw credentialSaveError;
+   return json({sent:true,account_id:id,message_id:savedMessage.id,attachments_saved:archived,warning:archiveWarning},200,origin);
   }
   if(action==="preview-spam-cleanup"||action==="clean-spam"){
    const connectionId=String(body.connection_id||"");
