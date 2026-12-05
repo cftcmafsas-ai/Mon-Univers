@@ -155,7 +155,7 @@ Deno.serve(async (req: Request) => {
   const globalContactTools = new Set(["list_contacts","create_contact","update_contact","archive_contact","find_duplicate_contacts","merge_contacts"]);
   let ownerId: string;
   if (globalContactTools.has(toolName)) {
-    const bearer = authorizationHeader.match(/^Bearer\\s+(.+)$/i);
+    const bearer = authorizationHeader.match(/^Bearer\s+(.+)$/i);
     if (!bearer) return response(req, 401, { ok: false, tool_name: toolName, error: "Authentification requise.", timestamp: new Date().toISOString() });
     const userClient = createClient(supabaseUrl, anonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
