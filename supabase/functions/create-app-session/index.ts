@@ -86,7 +86,7 @@ Deno.serve(async (req: Request) => {
 
     const requestedAiTrustToken = typeof body?.ai_trust_token === "string" ? body.ai_trust_token : "";
     let forwardedAiTrustToken = "";
-    if (/^[A-Za-z0-9_+\\/=\\-]{40,60}$/.test(requestedAiTrustToken)) {
+    if (/^[A-Za-z0-9_-]{40,60}$/.test(requestedAiTrustToken)) {
       const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(requestedAiTrustToken)));
       const tokenHash = Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
       const { data: trustSession, error: trustError } = await admin.from("ai_trust_sessions")
