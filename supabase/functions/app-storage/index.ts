@@ -70,7 +70,7 @@ Deno.serve(async (req: Request) => {
   const authorization = await authorizeRequest(req, appSlug);
   if (!authorization.ok) return authorization.response;
   const { user, userClient, accessLevel } = authorization.context;
-  const bucket = "mon-univers-private";
+  const bucket = "mon-univers";
   const appRoot = `${user.id}/${appSlug}`;
 
   try {
