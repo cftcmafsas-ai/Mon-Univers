@@ -50,7 +50,7 @@ body[data-theme=light] .settings-savebar{background:#f5f7ff;border-color:#d4def0
 .mu-page-brand{display:flex;align-items:center;gap:12px;min-width:0}.mu-page-brand>div{min-width:0}.mu-page-logo{width:42px;height:42px;flex:none;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(65,111,190,.28))}
 </style></head><body><main><header class="top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><p class="top-kicker">Centre de contrôle</p><h1>Paramètres</h1><p style="margin:6px 0 0;color:#b5c8e4">Tous les réglages de votre environnement, de vos connexions et de vos applications sont regroupés ici.</p></div></div><a href="index.html">← Retour au tableau de bord</a></header>
 <nav class="settings-nav" aria-label="Catégories de paramètres">
- <a href="#settings-access-hub">Connexions et accès</a> <a href="#settings-ai">Intelligence artificielle</a><a href="#general-settings">Paramètres généraux</a><a href="#settings-identity">Profil et entreprise</a><a href="#settings-storage">Stockage et NAS</a><a href="#settings-nave">NAVE</a><a href="#settings-cloud">Mon Nuage</a><a href="#settings-management">Ma Gestion Web</a><a href="#settings-music">Ma Musique</a><a href="#settings-creative">Espace Créatif</a>
+ <a href="#settings-access-hub">Connexions et accès</a> <a href="#settings-other-sites">Mes autres sites</a> <a href="#settings-ai">Intelligence artificielle</a><a href="#general-settings">Paramètres généraux</a><a href="#settings-identity">Profil et entreprise</a><a href="#settings-storage">Stockage et NAS</a><a href="#settings-nave">NAVE</a><a href="#settings-cloud">Mon Nuage</a><a href="#settings-management">Ma Gestion Web</a><a href="#settings-music">Ma Musique</a><a href="#settings-creative">Espace Créatif</a>
 </nav>
 <section class="panel" id="settings-access-hub" style="margin-top:18px">
  <h2>Connexions, stockages et protection</h2>
@@ -64,6 +64,13 @@ body[data-theme=light] .settings-savebar{background:#f5f7ff;border-color:#d4def0
  <div class="access-row"><div><strong>Importation des stockages</strong><span>Importer et synchroniser les espaces de stockage.</span></div><a class="cockpit-btn secondary" href="importation.html">Gérer les stockages</a></div>
  <div class="access-row"><div><strong>Autorisations</strong><span>Contrôler les droits accordés aux applications et aux utilisateurs.</span></div><a class="cockpit-btn secondary" href="autorisations.html">Gérer les autorisations</a></div>
  <div class="access-row"><div><strong>Sécurité</strong><span>Retrouver les réglages de protection du compte et des espaces.</span></div><a class="cockpit-btn secondary" href="securite.html">Ouvrir la sécurité</a></div>
+</section>
+<section class="panel" id="settings-other-sites" style="margin-top:18px">
+ <h2>Mes autres sites</h2>
+ <p>GoPro et Guérisseur de l’Âme restent des sites indépendants. Mon Univers les affiche et donne accès à leurs sites, mais ne gère ni leurs comptes, ni leurs données, ni leurs connexions.</p>
+ <div class="access-row"><div><strong>GoPro</strong><span>Afficher ou masquer le raccourci dans « Mes autres sites ».</span></div><label><input id="other-site-go-pro" type="checkbox" checked> Afficher</label></div>
+ <div class="access-row"><div><strong>Guérisseur de l’Âme</strong><span>Afficher ou masquer le raccourci dans « Mes autres sites ».</span></div><label><input id="other-site-guerisseur" type="checkbox" checked> Afficher</label></div>
+ <p class="save-status" id="other-sites-status" role="status" aria-live="polite">Ces préférences seront enregistrées avec les paramètres centraux.</p>
 </section>
 <section class="panel" id="parametres" style="margin-top:18px"><div id="general-settings"></div><h2>Paramètres généraux de Mon Univers</h2><p>Choisissez l’ambiance visuelle de votre centre de contrôle. Les animations holographiques, les halos et les contours lumineux restent actifs dans les deux modes.</p><div class="theme-options" role="group" aria-label="Choisir le thème de l’interface"><button class="theme-choice" type="button" data-theme-choice="dark" aria-pressed="true">☾ Mode sombre</button><button class="theme-choice" type="button" data-theme-choice="light" aria-pressed="false">☀ Mode clair</button></div><div class="settings-savebar"><button class="cockpit-btn" id="save-cloud-settings" type="button">Enregistrer mes paramètres</button><p id="cloud-settings-status" class="save-status" role="status" aria-live="polite">Modifiez vos préférences puis enregistrez-les.</p></div><p class="theme-description" id="theme-description">Mode sombre sélectionné · ambiance spatiale, contrastes lumineux et reflets holographiques.</p>
  <section class="app-settings-card" id="settings-ai">
@@ -211,6 +218,11 @@ async function loadCentralPreferences(user) {
     }
   }
   window.__monUniversCentralPreferences = preferences;
+  const otherSites = preferences.otherSites || {};
+  const goProToggle = document.getElementById('other-site-go-pro');
+  const healerToggle = document.getElementById('other-site-guerisseur');
+  if (goProToggle) goProToggle.checked = otherSites.goPro !== false;
+  if (healerToggle) healerToggle.checked = otherSites.guerisseur !== false;
   const navePreferences = preferences.nave || {};
   const naveTheme = document.getElementById('nave-central-theme');
   if (naveTheme) naveTheme.value = navePreferences.theme === 'light' ? 'light' : 'dark';
@@ -424,7 +436,14 @@ async function saveCentralPreferences() {
     setCloudSettingsStatus('Lecture des paramètres centraux impossible : ' + readError.message, true);
     return;
   }
-  const preferences = { ...(existingSettings?.preferences || {}), theme: window.__monUniversTheme?.get?.() || 'dark' };
+  const preferences = {
+    ...(existingSettings?.preferences || {}),
+    theme: window.__monUniversTheme?.get?.() || 'dark',
+    otherSites: {
+      goPro: document.getElementById('other-site-go-pro')?.checked !== false,
+      guerisseur: document.getElementById('other-site-guerisseur')?.checked !== false
+    }
+  };
   const { error } = await supabase.from('mon_univers_settings').upsert({
     user_id: authData.user.id,
     preferences,
@@ -436,7 +455,9 @@ async function saveCentralPreferences() {
     return;
   }
   window.__monUniversTheme?.save?.();
-  setCloudSettingsStatus('Paramètres généraux enregistrés dans le stockage central de Mon Univers.');
+  setCloudSettingsStatus('Paramètres généraux et affichage des autres sites enregistrés dans Mon Univers.');
+  const otherSitesStatus = document.getElementById('other-sites-status');
+  if (otherSitesStatus) otherSitesStatus.textContent = 'Préférences enregistrées dans Mon Univers.';
 }
 cloudSettingsButton?.addEventListener('click', saveCentralPreferences);
 supabase.auth.getUser().then(({data,error}) => {
