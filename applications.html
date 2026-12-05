@@ -738,7 +738,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{
      method:'POST',
      headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},
-     body:JSON.stringify({app}),
+     body:JSON.stringify({app,ai_trust_token:sessionStorage.getItem('mu_ai_trust_token')||''}),
      cache:'no-store'
     });
     const result=await response.json().catch(()=>({}));
@@ -746,7 +746,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     if(!result.token_hash||result.type!=='magiclink'||!result.target)throw new Error('Le code de connexion inter-application est incomplet.');
     const target=new URL(result.target);
     if(target.origin!==destination.origin)throw new Error('La destination de cette application ne correspond pas au site officiel.');
-    target.hash=new URLSearchParams({token_hash:result.token_hash,type:result.type}).toString();
+    const handoff=new URLSearchParams({token_hash:result.token_hash,type:result.type});if(result.ai_trust_token)handoff.set('mu_ai_trust_token',result.ai_trust_token);target.hash=handoff.toString();
     window.location.assign(target.toString());
    }catch(error){
     link.dataset.launching='false';
