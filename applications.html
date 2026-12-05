@@ -757,13 +757,17 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
  });
 
  const requestedApp=new URLSearchParams(location.search).get('open');
- if(['ma-musique','nave-messagerie'].includes(requestedApp)){
+ const appDestinations={
+  'mon-nuage':url=>url.hostname==='mon-nuage.rodolphetorrestirado.com',
+  'ma-gestion-web':url=>url.hostname==='ma-gestion-web.rodolphetorrestirado.com',
+  'espace-creatif':url=>url.hostname==='espace-creatif.rodolphetorrestirado.com',
+  'ma-musique':url=>url.hostname==='ma-musique.rodolphetorrestirado.com',
+  'nave-messagerie':url=>url.origin===location.origin&&url.pathname==='/messagerie.html',
+  'nave-navigateur':url=>url.origin===location.origin&&url.pathname==='/navigateur.html'
+ };
+ if(appDestinations[requestedApp]){
   const candidates=[...document.querySelectorAll('#mu-core-apps a.app-link')];
-  const launchLink=candidates.find(link=>{
-   const url=new URL(link.href);
-   return requestedApp==='ma-musique'?url.hostname==='ma-musique.rodolphetorrestirado.com':
-    url.pathname==='/messagerie.html';
-  });
+  const launchLink=candidates.find(link=>appDestinations[requestedApp](new URL(link.href)));
   if(launchLink)launchLink.click();
  }
  loadConnectedApps();
