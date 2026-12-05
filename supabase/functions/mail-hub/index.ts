@@ -174,12 +174,12 @@ async function archiveMailAttachments(admin:any,ownerId:string,connectionId:stri
   const messageId=byProvider.get(a.provider_message_id);if(!messageId)continue;
   const fileName=String(a.file_name||"piece-jointe").replace(/[\\/\0]/g,"_").slice(0,240),fileSize=Number(a.size_bytes||0),dedupeKey=key(messageId,fileName,fileSize);
   if(savedKeys.has(dedupeKey))continue;
-  const path=ownerId+"/"+connectionId+"/"+messageId+"/"+crypto.randomUUID()+"-"+fileName;
+  const path=ownerId+"/mail/"+connectionId+"/"+messageId+"/"+crypto.randomUUID()+"-"+fileName;
   const bytes=Uint8Array.from(atob(a.content_bytes),c=>c.charCodeAt(0));
-  const upload=await admin.storage.from("mon-univers-mail-private").upload(path,bytes,{contentType:a.mime_type,upsert:false});
+  const upload=await admin.storage.from("mon-univers-private").upload(path,bytes,{contentType:a.mime_type,upsert:false});
   if(upload.error)throw upload.error;
-  const ins=await admin.from("mail_attachments").insert({owner_id:ownerId,message_id:messageId,file_name:fileName,mime_type:a.mime_type,size_bytes:fileSize,storage_bucket:"mon-univers-mail-private",storage_path:path,content_id:a.content_id,is_inline:a.is_inline});
-  if(ins.error){await admin.storage.from("mon-univers-mail-private").remove([path]);throw ins.error;}
+  const ins=await admin.from("mail_attachments").insert({owner_id:ownerId,message_id:messageId,file_name:fileName,mime_type:a.mime_type,size_bytes:fileSize,storage_bucket:"mon-univers-private",storage_path:path,content_id:a.content_id,is_inline:a.is_inline});
+  if(ins.error){await admin.storage.from("mon-univers-private").remove([path]);throw ins.error;}
   savedKeys.add(dedupeKey);saved++;
  }
  return saved;
