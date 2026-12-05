@@ -159,6 +159,30 @@ Deno.serve(async(req:Request)=>{
    if(providerId==="tiktok"){params.set("client_key",p.clientId());params.set("code_challenge",challenge);params.set("code_challenge_method","S256");}
    return response({ok:true,provider:providerId,label:p.label,authorization_url:p.authorize+"?"+params.toString(),expires_at:expires},200,origin);
   }
+  if(action==="google-drive-list"){
+    const id=String(body.connection_id||""),pageSize=Math.min(Math.max(Number(body.page_size)||50,1),100),pageToken=String(body.page_token||""),query=String(body.query||"").slice(0,500);
+    const {data:connection,error}=await admin.from("service_connections").select("id,owner_id,encrypted_credentials,status,scopes").eq("id",id).eq("owner_id",user.id).eq("provider","google-drive").eq("status","connected").maybeSingle();
+    if(error||!connection)return response({error:"GOOGLE_DRIVE_CONNECTION_NOT_FOUND"},404,origin);
+    if(!Array.isArray(connection.scopes)||!connection.scopes.includes("https://www.googleapis.com/auth/drive.readonly"))return response({error:"GOOGLE_DRIVE_SCOPE_MISSING"},403,origin);
+    const credentials=await loadServiceCredentials(admin,connection);
+    const params=new URLSearchParams({pageSize:String(pageSize),orderBy:"modifiedTime desc",fields:"nextPageToken,files(id,name,mimeType,modifiedTime,webViewLink,size,parents)",q:query||"trashed = false"});
+    if(pageToken)params.set("pageToken",pageToken);
+    const api=await fetch("https://www.googleapis.com/drive/v3/files?"+params.toString(),{headers:{Authorization:"Bearer "+String(credentials.access_token)}});
+    const result=await api.json();
+    if(!api.ok)return response({error:"GOOGLE_DRIVE_LIST_FAILED",provider_error:result.error?.status||null},502,origin);
+    return response({files:result.files||[],next_page_token:result.nextPageToken||null},200,origin);
+  }
+  if(action==="youtube-channel"){
+    const id=String(body.connection_id||"");
+    const {data:connection,error}=await admin.from("service_connections").select("id,owner_id,encrypted_credentials,status,scopes").eq("id",id).eq("owner_id",user.id).eq("provider","youtube").eq("status","connected").maybeSingle();
+    if(error||!connection)return response({error:"YOUTUBE_CONNECTION_NOT_FOUND"},404,origin);
+    if(!Array.isArray(connection.scopes)||!connection.scopes.includes("https://www.googleapis.com/auth/youtube.readonly"))return response({error:"YOUTUBE_SCOPE_MISSING"},403,origin);
+    const credentials=await loadServiceCredentials(admin,connection);
+    const api=await fetch("https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true",{headers:{Authorization:"Bearer "+String(credentials.access_token)}});
+    const result=await api.json();
+    if(!api.ok)return response({error:"YOUTUBE_CHANNEL_LOOKUP_FAILED",provider_error:result.error?.status||null},502,origin);
+    return response({channels:result.items||[]},200,origin);
+  }
   if(action==="facebook-pages"){
     const id=String(body.connection_id||"");
     const {data:connection,error}=await admin.from("service_connections").select("id,owner_id,provider,provider_metadata,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","facebook").eq("status","connected").maybeSingle();
