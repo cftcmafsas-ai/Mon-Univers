@@ -41,3 +41,20 @@ Cette note complète `REGLE-GENERALE-MON-UNIVERS.md`. Tous les connecteurs passe
 6. Ajouter les actions Drive/YouTube supplémentaires seulement après validation des permissions et des besoins.
 
 Ne jamais présenter la version actuelle comme une intégration complète des services Google ou Meta.
+
+
+## Règle de catalogue universel et distinction WhatsApp
+
+Le catalogue « Applications complémentaires » n'est pas limité à une liste fermée. Il doit couvrir les applications, plateformes, opérateurs, fournisseurs d'accès et fournisseurs de messagerie qui disposent d'un compte utilisateur. Les recherches doivent permettre de retrouver les services connus et d'ajouter progressivement de nouveaux connecteurs sans changer le principe général.
+
+Chaque fiche doit indiquer honnêtement son mode réel :
+- **Connexion centralisée OAuth/API** : bouton « Connecter », redirection vers le fournisseur officiel, consentement, retour Mon Univers, compte listé comme connecté seulement après validation du backend.
+- **Connexion via NAVE Messagerie** : ajout du compte e-mail avec les protocoles et méthodes réellement pris en charge par le fournisseur ; l'adresse connectée est ensuite visible dans Mon Univers.
+- **Session web externe** : bouton « Connecter » qui ouvre le site officiel pour une authentification dans ce service. Ce mode n'est pas une connexion OAuth centralisée et ne donne pas automatiquement accès aux données du compte dans Mon Univers.
+- **Accès non disponible** : ne pas afficher « connecté » ni simuler une autorisation ; expliquer la limite et conserver un accès officiel si pertinent.
+
+WhatsApp doit toujours apparaître en deux entrées distinctes :
+1. **WhatsApp personnel** : ouverture de WhatsApp Web et authentification officielle par QR code depuis le téléphone. Cela n'est pas un connecteur API personnel centralisé ; ne jamais prétendre pouvoir lire ou synchroniser les conversations personnelles par une API non disponible.
+2. **WhatsApp Business** : connecteur OAuth Meta distinct, soumis à la configuration Meta, aux autorisations Business et aux règles de la plateforme.
+
+La même logique s'applique à Free, Freebox, Free Mobile, Orange, SFR, Bouygues Telecom, La Poste, iCloud, Proton, GMX et tout autre fournisseur : distinguer accès au portail client, ajout d'une adresse e-mail et véritable connecteur OAuth/API. Le bouton doit décrire l'action réellement exécutée.
