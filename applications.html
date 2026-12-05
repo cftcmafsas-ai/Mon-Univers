@@ -640,6 +640,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     const connectedProviders=new Set(connected.map(item=>item.provider));
     const complementary=[
      {id:'facebook',label:'Facebook',icon:'f',kind:'oauth',url:'https://www.facebook.com/'},
+     {id:'whatsapp-web',label:'WhatsApp',icon:'◉',kind:'external',url:'https://web.whatsapp.com/'},
      {id:'whatsapp',label:'WhatsApp Business',icon:'◉',kind:'oauth',url:'https://business.whatsapp.com/'},
      {id:'google',label:'Google / Gmail',icon:'G',kind:'oauth',url:'https://mail.google.com/'},
      {id:'microsoft',label:'Microsoft / Outlook',icon:'▦',kind:'oauth',url:'https://outlook.live.com/mail/'},
@@ -670,6 +671,9 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
      card.append(icon,heading,description,statusLine,action);target.append(card);
     });
     const mailProviderLinks=[
+     {id:'google-mail',label:'Gmail / Google Mail',icon:'G',domains:'gmail.com · googlemail.com'},
+     {id:'microsoft-mail',label:'Outlook / Microsoft Mail',icon:'M',domains:'outlook.com · hotmail.com · live.com · Microsoft 365'},
+     {id:'yahoo-mail',label:'Yahoo Mail',icon:'Y',domains:'yahoo.com · yahoo.fr · ymail.com'},
      {id:'icloud',label:'iCloud Mail',icon:'i',domains:'icloud.com · me.com · mac.com'},
      {id:'orange',label:'Orange / Wanadoo',icon:'O',domains:'orange.fr · wanadoo.fr'},
      {id:'sfr',label:'SFR / Neuf',icon:'S',domains:'sfr.fr · neuf.fr'},
