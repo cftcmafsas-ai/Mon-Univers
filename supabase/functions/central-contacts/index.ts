@@ -179,6 +179,16 @@ Deno.serve(async (req: Request) => {
       return response(req, 200, { ok: true, data, note: "Fiche archivée et conservée. Aucune suppression définitive." });
     }
 
+    if (action === "restore") {
+      if (!requiredString(body.contact_id)) return response(req, 400, { ok: false, error: "contact_id est obligatoire." });
+      const { data, error } = await userClient.from("central_contacts").update({ archived_at: null })
+        .eq("owner_id", user.id).eq("id", body.contact_id).not("archived_at", "is", null)
+        .select("id,display_name,archived_at").maybeSingle();
+      if (error) throw error;
+      if (!data) return response(req, 404, { ok: false, error: "Contact archivé introuvable." });
+      return response(req, 200, { ok: true, data, note: "Fiche restaurée dans le carnet actif." });
+    }
+
     if (action === "find-duplicates") {
       const { data, error } = await userClient.from("central_contacts")
         .select("id,display_name,email,phone,company,normalized_email,normalized_phone,updated_at")
