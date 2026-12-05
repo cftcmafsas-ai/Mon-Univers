@@ -578,7 +578,7 @@ document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('c
  const app=targetUrl.hostname==='mon-nuage.rodolphetorrestirado.com'?'mon-nuage'
   :targetUrl.hostname==='ma-gestion-web.rodolphetorrestirado.com'?'ma-gestion-web'
   :targetUrl.hostname==='mon-espace-musique.rodolphetorrestirado.com'?'ma-musique'
-  :targetUrl.hostname==='espace-creatif.rodolphetorrestirado.com'?'espace-creatif':null
+  :targetUrl.hostname==='espace-creatif.rodolphetorrestirado.com'?'espace-creatif':null;
  if(!app)return;
  event.preventDefault();
  const launch=window.open('about:blank','_blank');
