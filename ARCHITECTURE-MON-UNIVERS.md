@@ -136,3 +136,24 @@ Le coffre-fort peut stocker et modifier les identifiants de services. Cela ne co
 L'assistant de Mon Univers est le point d'entrée conversationnel principal. Il s'ouvre automatiquement après authentification sur le tableau de bord, utilise le contexte général `mon-univers` par défaut, et peut ensuite basculer explicitement vers un espace autorisé. L'historique des conversations reste dans les tables centrales `ai_conversations` et `ai_messages`, sans copie persistante dans le stockage local du navigateur. La dictée et la lecture vocale utilisent les capacités vocales du navigateur en français (`fr-FR`) ; elles ne transmettent pas les mots de passe au modèle.
 
 Le service `ai-chat` utilise le modèle Gemini Flash actuellement maintenu. La validation JWT automatique au niveau de la passerelle est désactivée pour permettre les requêtes OPTIONS CORS ; la fonction vérifie elle-même le jeton Bearer Supabase et les autorisations avant toute lecture ou action. Toute modification ou suppression continue d'exiger une confirmation explicite.
+
+
+---
+
+## RÈGLE GÉNÉRALE UNIVERSELLE — PRIORITÉ ABSOLUE
+
+Cette section complète et **remplace toute formulation antérieure incompatible** dans ce document, les anciens fichiers d'architecture et les consignes des applications.
+
+**Mon Univers est le centre unique de tout l'écosystème numérique**, pas uniquement des quatre applications historiques listées plus haut. Toute application existante ou future et tout service externe (Facebook, WhatsApp, Instagram, Google Drive, YouTube, messageries, services professionnels et autres) doivent être ajoutés, connectés, autorisés et gérés par le même système central Mon Univers.
+
+- Toutes les connexions et intégrations réutilisent le registre et les services centraux de Mon Univers. Utiliser les API/OAuth officiels, les scopes réellement accordés et les limites du fournisseur. Ne jamais simuler une connexion ou annoncer une capacité non disponible.
+- Les mots de passe externes ne sont jamais collectés ni stockés en clair. Les jetons et secrets restent côté serveur, chiffrés et soumis au moindre privilège.
+- **Stockage de fichiers unique :** le bucket privé central `mon-univers`. Ne pas créer de bucket séparé par application ou par fournisseur. Les chemins et données restent cloisonnés par utilisateur, application et service via les contrôles d'accès.
+- Les applications conservent leur identité, leur interface et leur domaine fonctionnel. Mon Univers et l'application concernée consultent et modifient les mêmes données centrales autorisées ; les modifications doivent être reflétées dans les deux interfaces, sans copie métier autonome.
+- Toute nouvelle application est inscrite dans le registre central et passe par les autorisations centrales avant utilisation.
+- Toute mention plus ancienne de buckets privés distincts par application, de projets Supabase autonomes ou de stockage parallèle est **obsolète et ne doit pas guider une nouvelle implémentation**. Les ressources existantes ne sont pas supprimées automatiquement : leur inventaire, migration, test et suppression éventuelle nécessitent validation explicite.
+- Avant chaque intervention, lire `REGLE-GENERALE-MON-UNIVERS.md`, `AGENTS.md` et les documents de l'application. Inspecter les services existants avant de créer quoi que ce soit.
+- Ne jamais déclarer une intégration ou une synchronisation terminée sans test réel concluant.
+- GitHub + Cloudflare uniquement ; aucun Vercel ni Netlify.
+
+La centralisation du stockage ne signifie pas que chaque service externe est déjà connecté. Chaque fournisseur doit être intégré et testé séparément selon ses API et autorisations réelles.
