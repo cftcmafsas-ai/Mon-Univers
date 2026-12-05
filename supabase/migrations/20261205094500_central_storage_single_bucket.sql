@@ -95,4 +95,3 @@ alter table public.storage_file_index
     'nave-navigateur'
   ));
 
-comment on bucket storage.buckets is 'Stockage privé unique de Mon Univers; les chemins sont cloisonnés par utilisateur et application.';
