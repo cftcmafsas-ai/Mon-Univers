@@ -423,11 +423,7 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
     <a class="app app-link" href="https://espace-creatif.rodolphetorrestirado.com/"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre atelier de création et vos projets.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
     <a class="app app-link" href="https://ma-musique.rodolphetorrestirado.com/"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace musical et vos bibliothèques.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
    </div>
-   <div class="section-head" id="mu-other-sites-heading" style="margin-top:24px"><div><h3>Mes autres sites</h3><p>Vos autres sites officiels, rattachés au même compte central Mon Univers.</p></div></div>
-   <div class="apps" id="mu-other-sites">
-    <a class="app app-link" href="https://go-pro.rodolphetorrestirado.com/"><div class="app-icon">✦</div><h3>GoPro</h3><p>Votre espace professionnel et vos outils.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
-    <a class="app app-link" href="https://guerisseur-dame.rodolphetorrestirado.com/"><div class="app-icon">❀</div><h3>Guérisseur de l’Âme</h3><p>Votre espace spirituel et d’accompagnement.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
-       </div>
+
    <div class="section-head" id="mu-other-apps-heading" style="margin-top:24px"><div><h2>Applications complémentaires</h2><p>Les autres applications enregistrées et autorisées apparaissent automatiquement dans votre environnement.</p></div></div>
    <div class="apps" id="mu-connected-app-list"><p class="connection-empty">Chargement des applications complémentaires…</p></div>
    <div class="section-head" id="mu-connected-services-heading" style="margin-top:24px"><div><h2>Services connectés</h2></div></div>
@@ -585,7 +581,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     if(ids.length){
      const {data:registeredApps,error:appsError}=await client.from('managed_apps').select('id,slug,name,base_url').in('id',ids).order('name');
      if(appsError)throw appsError;
-     const excluded=new Set(['mon-nuage','ma-gestion-web','nave-navigateur','nave-messagerie','espace-creatif','ma-musique','go-pro','guerisseur-de-lame','mon-univers-agenda']);
+     const excluded=new Set(['mon-nuage','ma-gestion-web','nave-navigateur','nave-messagerie','espace-creatif','ma-musique','mon-univers-agenda']);
      items=(registeredApps||[]).filter(item=>item.slug&&!excluded.has(item.slug)&&item.base_url);
     }
     const services=await serviceRequest(sessionData.session,{action:'list'});
@@ -615,14 +611,13 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
  async function loadConnectedServices(){try{await refreshConnectedServices();}catch(error){catalogMessage(error.message||'Le chargement des services connectés a échoué.',true);}}
 
  document.addEventListener('click',event=>{
-  const link=event.target.closest('#mu-core-apps a.app-link, #mu-other-sites a.app-link');
+  const link=event.target.closest('#mu-core-apps a.app-link');
   if(!link)return;
   const destination=new URL(link.href);
   const isMusic=destination.hostname==='ma-musique.rodolphetorrestirado.com';
-  const isHealer=destination.hostname==='guerisseur-dame.rodolphetorrestirado.com';
   // NAVE is same-origin: let the browser navigate normally so sessionStorage
   // is reused in the same tab. Do not refresh or replay its rotating tokens.
-  if(!isMusic&&!isHealer)return;
+  if(!isMusic)return;
   event.preventDefault();
   if(link.dataset.launching==='true')return;
   link.dataset.launching='true';
@@ -633,25 +628,19 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     const {data,error}=await client.auth.getSession();
     if(error)throw error;
     if(!data.session?.access_token)throw new Error('Votre connexion à Mon Univers a expiré. Reconnectez-vous.');
-    if(isMusic){
-     const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},
-      body:JSON.stringify({app:'ma-musique'}),
-      cache:'no-store'
-     });
-     const result=await response.json().catch(()=>({}));
-     if(!response.ok)throw new Error(result.error||'La création de la connexion à Ma Musique a échoué.');
-     if(!result.token_hash||result.type!=='magiclink'||!result.target)throw new Error('Le code de connexion à Ma Musique est incomplet.');
-     const target=new URL(result.target);
-     if(target.origin!==destination.origin)throw new Error('La destination de Ma Musique ne correspond pas au site officiel.');
-     target.hash=new URLSearchParams({token_hash:result.token_hash,type:result.type}).toString();
-     window.location.assign(target.toString());
-     return;
-    }
-    if(!data.session.refresh_token)throw new Error('La connexion centrale doit être renouvelée.');
-    destination.hash=new URLSearchParams({mu_sso_access:data.session.access_token,mu_sso_refresh:data.session.refresh_token}).toString();
-    window.location.assign(destination.toString());
+    const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{
+     method:'POST',
+     headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGZsSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},
+     body:JSON.stringify({app:'ma-musique'}),
+     cache:'no-store'
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(result.error||'La création de la connexion à Ma Musique a échoué.');
+    if(!result.token_hash||result.type!=='magiclink'||!result.target)throw new Error('Le code de connexion à Ma Musique est incomplet.');
+    const target=new URL(result.target);
+    if(target.origin!==destination.origin)throw new Error('La destination de Ma Musique ne correspond pas au site officiel.');
+    target.hash=new URLSearchParams({token_hash:result.token_hash,type:result.type}).toString();
+    window.location.assign(target.toString());
    }catch(error){
     link.dataset.launching='false';
     if(status)status.textContent=error.message||'Ouverture de l’application impossible.';
@@ -659,15 +648,16 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
    }
   })();
  });
+
  const requestedApp=new URLSearchParams(location.search).get('open');
- if(['ma-musique','nave-messagerie','guerisseur-de-lame'].includes(requestedApp)){
-  const candidates=[...document.querySelectorAll('#mu-core-apps a.app-link, #mu-other-sites a.app-link')];
+ if(['ma-musique','nave-messagerie'].includes(requestedApp)){
+  const candidates=[...document.querySelectorAll('#mu-core-apps a.app-link')];
   const launchLink=candidates.find(link=>{
    const url=new URL(link.href);
    return requestedApp==='ma-musique'?url.hostname==='ma-musique.rodolphetorrestirado.com':
-    requestedApp==='nave-messagerie'?url.pathname==='/messagerie.html':
-    url.hostname==='guerisseur-dame.rodolphetorrestirado.com';
+    url.pathname==='/messagerie.html';
   });
+  if(launchLink)launchLink.click();
   if(launchLink)launchLink.click();
  }
  loadConnectedApps();
