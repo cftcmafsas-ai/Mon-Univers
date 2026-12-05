@@ -23,11 +23,11 @@ function safeFolder(value: unknown): string | null {
   return parts.join("/");
 }
 
-function ownedPath(userId: string, value: unknown): string | null {
+function ownedPath(userId: string, appSlug: string, value: unknown): string | null {
   if (!requiredString(value)) return null;
   const path = value.replace(/^\/+/, "");
   if (!path || path.split("/").some((part) => !part || part === "." || part === "..")) return null;
-  if (!path.startsWith(`${userId}/`)) return null;
+  if (!path.startsWith(`${userId}/${appSlug}/`)) return null;
   return path;
 }
 
@@ -70,14 +70,15 @@ Deno.serve(async (req: Request) => {
   const authorization = await authorizeRequest(req, appSlug);
   if (!authorization.ok) return authorization.response;
   const { user, userClient, accessLevel } = authorization.context;
-  const bucket = appSlug === "nave-messagerie" ? "mon-univers-mail-private" : `${appSlug}-private`;
+  const bucket = "mon-univers-private";
+  const appRoot = `${user.id}/${appSlug}`;
 
   try {
     if (body.action === "list") {
       if (!canRead(accessLevel)) return jsonResponse(req, 403, { ok: false, error: "Lecture interdite." });
       const folder = safeFolder(body.folder);
       if (folder === null) return jsonResponse(req, 400, { ok: false, error: "folder invalide." });
-      const prefix = [user.id, folder].filter(Boolean).join("/");
+      const prefix = [appRoot, folder].filter(Boolean).join("/");
       const limitValue = body.limit === undefined ? 100 : Number(body.limit);
       const offsetValue = body.offset === undefined ? 0 : Number(body.offset);
       if (!Number.isInteger(limitValue) || limitValue < 1 || !Number.isInteger(offsetValue) || offsetValue < 0) {
@@ -107,7 +108,7 @@ Deno.serve(async (req: Request) => {
       if (folder === null) return jsonResponse(req, 400, { ok: false, error: "folder invalide." });
       const bytes = decodeBase64(body.content_base64);
       if (!bytes) return jsonResponse(req, 400, { ok: false, error: "Contenu base64 invalide." });
-      const path = [user.id, folder, body.file_name].filter(Boolean).join("/");
+      const path = [appRoot, folder, body.file_name].filter(Boolean).join("/");
       const contentType = requiredString(body.content_type) ? body.content_type : "application/octet-stream";
       const { data: uploaded, error: uploadError } = await userClient.storage.from(bucket).upload(path, bytes, {
         contentType,
@@ -131,7 +132,7 @@ Deno.serve(async (req: Request) => {
           name === ".mon-univers-folder" || /[\u0000-\u001f]/.test(name)) {
         return jsonResponse(req, 400, { ok: false, error: "Nom ou emplacement de dossier invalide." });
       }
-      const markerPath = [user.id, parent, name, ".mon-univers-folder"].filter(Boolean).join("/");
+      const markerPath = [appRoot, parent, name, ".mon-univers-folder"].filter(Boolean).join("/");
       const { data: created, error: createError } = await userClient.storage.from(bucket).upload(
         markerPath, new Uint8Array(0), { contentType: "application/x-directory", upsert: false },
       );
@@ -147,7 +148,7 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "move") {
       if (!canCreate(accessLevel)) return jsonResponse(req, 403, { ok: false, error: "Déplacement de fichier interdit." });
-      const source = ownedPath(user.id, body.file_path);
+      const source = ownedPath(user.id, appSlug, body.file_path);
       const destinationFolder = safeFolder(body.destination_folder);
       const requestedName = body.new_file_name === undefined ? source?.split("/").pop() : body.new_file_name;
       if (!source || destinationFolder === null || !requiredString(requestedName) ||
@@ -156,7 +157,7 @@ Deno.serve(async (req: Request) => {
           /[\u0000-\u001f]/.test(requestedName)) {
         return jsonResponse(req, 400, { ok: false, error: "Chemin source ou destination invalide." });
       }
-      const destination = [user.id, destinationFolder, requestedName].filter(Boolean).join("/");
+      const destination = [appRoot, destinationFolder, requestedName].filter(Boolean).join("/");
       if (destination === source) return jsonResponse(req, 200, { ok: true, data: { bucket, source, destination, unchanged: true } });
       const { data: moved, error: moveError } = await userClient.storage.from(bucket).move(source, destination);
       if (moveError) {
@@ -174,7 +175,7 @@ Deno.serve(async (req: Request) => {
       const maxFiles = 500;
       const maxFileBytes = 20 * 1024 * 1024;
       const maxTotalBytes = 100 * 1024 * 1024;
-      const queue = [user.id];
+      const queue = [appRoot];
       const seenFolders = new Set<string>();
       const candidates: Array<{ path: string; name: string; size: number; contentType: string | null }> = [];
       let truncated = false;
@@ -245,7 +246,7 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "download") {
       if (!canRead(accessLevel)) return jsonResponse(req, 403, { ok: false, error: "Téléchargement interdit." });
-      const path = ownedPath(user.id, body.file_path);
+      const path = ownedPath(user.id, appSlug, body.file_path);
       if (!path) return jsonResponse(req, 400, { ok: false, error: "file_path invalide ou hors de votre espace." });
       const { data, error } = await userClient.storage.from(bucket).createSignedUrl(path, 3600);
       if (error) throw error;
@@ -254,7 +255,7 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "delete") {
       if (!canDelete(accessLevel)) return jsonResponse(req, 403, { ok: false, error: "Suppression interdite : le niveau admin est requis." });
-      const path = ownedPath(user.id, body.file_path);
+      const path = ownedPath(user.id, appSlug, body.file_path);
       if (!path) return jsonResponse(req, 400, { ok: false, error: "file_path invalide ou hors de votre espace." });
       const { data, error } = await userClient.storage.from(bucket).remove([path]);
       if (error) throw error;
