@@ -600,7 +600,23 @@ if(naveExisting.session?.user){
 }
 const $=id=>document.getElementById(id);
 const folders={reception:['Boîte de réception','Les messages reçus de vos adresses connectées apparaîtront ici.'],starred:['Favoris','Les messages marqués comme favoris seront regroupés ici.'],sent:['Messages envoyés','Retrouvez ici les messages envoyés depuis vos comptes connectés.'],drafts:['Brouillons','Vos brouillons seront regroupés ici.'],spam:['Indésirables','Les messages indésirables seront classés ici.'],trash:['Corbeille','Les messages supprimés seront regroupés ici.']};
-function translateProviderFolderName(value,provider=''){const raw=String(value||'').trim(),key=raw.toUpperCase().replace(/[\\s-]+/g,'_');const labels={CHAT:'Discussions',SENT:'Messages envoyés',SENT_ITEMS:'Messages envoyés',INBOX:'Boîte de réception',IMPORTANT:'Importants',TRASH:'Corbeille',DELETED_ITEMS:'Corbeille',DRAFT:'Brouillons',DRAFTS:'Brouillons',SPAM:'Indésirables',JUNK:'Indésirables',JUNK_EMAIL:'Indésirables',CATEGORY_FORUMS:'Forums',CATEGORY_UPDATES:'Mises à jour',CATEGORY_PERSONAL:'Principale',CATEGORY_PRIMARY:'Principale',CATEGORY_PROMOTIONS:'Promotions',CATEGORY_SOCIAL:'Réseaux sociaux',CATEGORY_PURCHASES:'Achats',CATEGORY_RESERVATIONS:'Réservations',CATEGORY_FINANCE:'Finance',CATEGORY_TRAVEL:'Voyages',STARRED:'Favoris',UNREAD:'Non lus',ALL_MAIL:'Tous les messages',ARCHIVE:'Archives'};if(labels[key])return labels[key];if(String(provider).toLowerCase()==='gmail'&&/^(CATEGORY_|INBOX$|SENT$|DRAFT|SPAM$|TRASH$|STARRED$|IMPORTANT$|UNREAD$|CHAT$)/.test(key))return 'Autres dossiers';return raw.replace(/_/g,' ').replace(/\\b\\w/g,c=>c.toLocaleUpperCase('fr'));}
+function translateProviderFolderName(value,provider=''){
+ const raw=String(value||'').trim();
+ const key=raw.toUpperCase().replace(/[\s-]+/g,'_').replace(/^LABEL_/,'');
+ const labels={
+  CHAT:'Discussions',SENT:'Messages envoyés',SENT_ITEMS:'Messages envoyés',INBOX:'Boîte de réception',
+  IMPORTANT:'Importants',TRASH:'Corbeille',DELETED_ITEMS:'Corbeille',DRAFT:'Brouillons',DRAFTS:'Brouillons',
+  SPAM:'Indésirables',JUNK:'Indésirables',JUNK_EMAIL:'Indésirables',STARRED:'Favoris',UNREAD:'Non lus',
+  ALL_MAIL:'Tous les messages',ARCHIVE:'Archives',ARCHIVED:'Archives',
+  CATEGORY_FORUMS:'Forums',CATEGORY_UPDATES:'Mises à jour',CATEGORY_PERSONAL:'Principale',
+  CATEGORY_PRIMARY:'Principale',CATEGORY_PROMOTIONS:'Promotions',CATEGORY_SOCIAL:'Réseaux sociaux',
+  CATEGORY_PURCHASES:'Achats',CATEGORY_RESERVATIONS:'Réservations',CATEGORY_FINANCE:'Finance',
+  CATEGORY_TRAVEL:'Voyages'
+ };
+ if(labels[key])return labels[key];
+ if(String(provider).toLowerCase().includes('gmail')||String(provider).toLowerCase().includes('google'))return 'Autres dossiers';
+ return raw.replace(/_/g,' ').replace(/\b\w/g,c=>c.toLocaleUpperCase('fr'));
+}
 function translateFolderType(value){const key=String(value||'').toLowerCase();return key==='system'?'Dossier système':key==='user'?'Dossier personnel':key==='provider'?'Dossier du fournisseur':String(value||'Dossier');}
 
 let customFolders=[];let customFolderCategories=[{id:"rose",name:"Personnel",border:"#ff36c8",text:"#713b91"},{id:"orange",name:"Professionnel",border:"#ff8500",text:"#8a4b16"},{id:"bleu",name:"Bleu / Cyan",border:"#00bfff",text:"#155b8a"},{id:"vert",name:"Vert",border:"#00c875",text:"#176746"}];let activeMailbox="all",activeFolder="reception",activeAccountFilter="all",activeProviderFolderId=null;let mailPreferences={},signatureProfiles={};
