@@ -1,5 +1,5 @@
 {
-  "version": "2.1",
+  "version": "2.2",
   "endpoint": "/functions/v1/ai-tools",
   "request_format": {
     "tool_name": "string",
@@ -85,6 +85,44 @@
         "folder": "string?",
         "limit": "number?",
         "offset": "number?"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "create_folder",
+      "description": "Crée un dossier dans l'espace privé de l'application sans modifier les fichiers existants.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "create_folder",
+      "params": {
+        "app_slug": "string",
+        "parent_folder": "string?",
+        "folder_name": "string"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "move_file",
+      "description": "Déplace ou renomme un fichier dans l'espace privé de l'application sans écraser un fichier existant.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "move_file",
+      "params": {
+        "app_slug": "string",
+        "file_path": "string",
+        "destination_folder": "string?",
+        "new_file_name": "string?"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "find_duplicate_files",
+      "description": "Analyse les fichiers pour détecter les doublons exacts par empreinte SHA-256. Lecture seule : ne supprime et ne modifie aucun fichier.",
+      "endpoint": "/functions/v1/ai-tools",
+      "tool_name": "find_duplicate_files",
+      "params": {
+        "app_slug": "string"
       },
       "permission": "viewer+",
       "risk": "read"
