@@ -53,10 +53,9 @@ Deno.serve(async (req: Request) => {
 
   if (action === "status") {
     const { data: active, error: statusError } = await admin.from("ai_trust_sessions")
-      .select("expires_at").eq("owner_id", user.id).gt("expires_at", new Date().toISOString())
-      .order("expires_at", { ascending: false }).limit(1).maybeSingle();
+      .select("id").eq("owner_id", user.id).limit(1).maybeSingle();
     if (statusError) return json(req, 500, { ok: false, error: "État de la session FIFOU indisponible." });
-    return json(req, 200, { ok: true, unlocked: !!active, expires_at: active?.expires_at ?? null });
+    return json(req, 200, { ok: true, unlocked: !!active });
   }
 
   const proof = typeof body.proof === "string" ? body.proof : "";
@@ -89,9 +88,8 @@ Deno.serve(async (req: Request) => {
   }
 
   const sessionToken = randomToken(), tokenHash = await digest(sessionToken);
-  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-  await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id).lt("expires_at", new Date().toISOString());
-  const { error: insertError } = await admin.from("ai_trust_sessions").insert({ owner_id: user.id, token_hash: tokenHash, expires_at: expiresAt });
+  await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id);
+  const { error: insertError } = await admin.from("ai_trust_sessions").insert({ owner_id: user.id, token_hash: tokenHash, expires_at: null });
   if (insertError) return json(req, 500, { ok: false, error: "Impossible d'ouvrir la session de confiance." });
   if (rotation) {
     const { error: rotateError } = await admin.from("ai_assistant_profiles").update({
@@ -103,5 +101,5 @@ Deno.serve(async (req: Request) => {
     }
     await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id).neq("token_hash", tokenHash);
   }
-  return json(req, 200, { ok: true, unlocked: true, expires_at: expiresAt });
+  return json(req, 200, { ok: true, unlocked: true });
 });
