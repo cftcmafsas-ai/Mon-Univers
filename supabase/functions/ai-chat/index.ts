@@ -400,15 +400,12 @@ async function callServiceConnectionAction(supabaseUrl: string, anonKey: string,
   }
 }
 
-async function verifyAiTrustToken(userId: string, token: string): Promise<boolean> {
-  if (!/^[A-Za-z0-9_+\/=\-]{40,60}$/.test(token)) return false;
+async function hasActiveAiTrustSession(userId: string): Promise<boolean> {
   const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !key) return false;
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
-  const hash = Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
   const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await admin.from("ai_trust_sessions").select("id")
-    .eq("owner_id", userId).eq("token_hash", hash).gt("expires_at", new Date().toISOString()).maybeSingle();
+    .eq("owner_id", userId).or("expires_at.is.null,expires_at.gt." + new Date().toISOString()).limit(1).maybeSingle();
   return !error && !!data;
 }
 
@@ -447,9 +444,8 @@ Deno.serve(async (req: Request) => {
   const confirmationInstruction = confirmSensitiveActions
     ? "\\nPréférence de confirmation GLOBALE activée : avant tout appel d'outil qui envoie, publie, modifie, supprime, déplace ou partage des données, décris brièvement l'action et demande un accord explicite. N'appelle pas l'outil d'écriture/suppression avant que l'utilisateur confirme dans un message ultérieur. Les lectures ne demandent pas de confirmation. Une autorisation OAuth initiale sur le site officiel du fournisseur reste obligatoire."
     : "\\nPréférence de confirmation GLOBALE désactivée par le propriétaire : exécute directement les actions d'écriture/suppression explicitement demandées, sans demander une confirmation supplémentaire. Ne lance jamais une action externe sans consigne explicite. Les protections techniques et les autorisations OAuth officielles restent obligatoires.";
-  const trustToken = typeof body.ai_trust_token === "string" ? body.ai_trust_token : "";
-  if (!await verifyAiTrustToken(user.id, trustToken)) {
-    return reply(req, 403, { ok: false, error: "Déverrouillez votre coffre-fort avec votre secret personnel IA avant d'utiliser l'assistant." });
+  if (!await hasActiveAiTrustSession(user.id)) {
+    return reply(req, 403, { ok: false, error: "Déverrouillez FIFOU avec votre secret personnel avant d'utiliser l'assistant." });
   }
   let accessibleApps: AccessibleApp[];
   if ("accessibleApps" in auth.context) {
