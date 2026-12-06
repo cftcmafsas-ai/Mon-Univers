@@ -29,3 +29,7 @@ Les services `app-records`, `app-preferences` et `app-storage` utilisent le regi
 - `mon-univers-agenda` : module `agenda.html`, événements dans `mon_univers_settings.preferences.agenda.events`.
 
 L'Agenda reste un module interne, sans domaine indépendant.
+
+## Prévisualisation Mon Nuage Photo et Messagerie
+
+Le seul hôte de prévisualisation autorisé pour le prototype est `https://prototype-initial-app-shell.mon-nuage-photo-messagerie.pages.dev`. Il est autorisé explicitement dans le CORS central et dans `create-app-session` uniquement lorsque le slug demandé est `mon-nuage`. Dans ce cas, la session est redirigée vers cette prévisualisation plutôt que vers l’URL officielle enregistrée. Cette exception ne doit pas être élargie à d’autres hôtes `pages.dev` et devra être retirée lorsque le domaine officiel de l’application sera prêt.
