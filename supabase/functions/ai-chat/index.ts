@@ -453,15 +453,28 @@ async function callServiceConnectionAction(supabaseUrl: string, anonKey: string,
 }
 
 async function verifyAiTrustToken(userId: string, token: string): Promise<boolean> {
-  if (!/^[A-Za-z0-9_+\/=\-]{40,60}$/.test(token)) return false;
   const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !key) return false;
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
-  const hash = Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
   const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data, error } = await admin.from("ai_trust_sessions").select("id")
-    .eq("owner_id", userId).eq("token_hash", hash).gt("expires_at", new Date().toISOString()).maybeSingle();
-  return !error && !!data;
+  const now = new Date().toISOString();
+
+  // Session centrale : une seule ouverture par le propriétaire déverrouille FIFOU
+  // dans toutes les applications, même si le navigateur ne partage pas sessionStorage.
+  const { data: active, error: activeError } = await admin.from("ai_trust_sessions")
+    .select("id").eq("owner_id", userId).gt("expires_at", now)
+    .order("expires_at", { ascending: false }).limit(1).maybeSingle();
+  if (activeError || !active) return false;
+
+  // Compatibilité avec les anciens jetons locaux ; le droit vient toujours
+  // de la session centrale active, jamais du jeton seul.
+  if (token && /^[A-Za-z0-9_+\\/=\\-]{40,60}$/.test(token)) {
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
+    const hash = Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
+    const { data: legacy } = await admin.from("ai_trust_sessions").select("id")
+      .eq("owner_id", userId).eq("token_hash", hash).gt("expires_at", now).maybeSingle();
+    if (legacy) return true;
+  }
+  return true;
 }
 
 Deno.serve(async (req: Request) => {
