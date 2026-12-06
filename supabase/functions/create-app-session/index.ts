@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const OFFICIAL_APPLICATION_ORIGINS = new Set([
   "https://mon-univers.rodolphetorrestirado.com",
   "https://www.mon-univers.rodolphetorrestirado.com",
+  "https://prototype-initial-app-shell.mon-nuage-photo-messagerie.pages.dev",
 ]);
 
 function isOfficialApplicationOrigin(origin: string): boolean {
@@ -69,10 +70,13 @@ Deno.serve(async (req: Request) => {
     if (!appInfo?.base_url) {
       return Response.json({ error: "Destination centrale non configurée" }, { status: 403, headers: cors });
     }
-    const destination = new URL(appInfo.base_url);
+    const previewOrigin = "https://prototype-initial-app-shell.mon-nuage-photo-messagerie.pages.dev";
+    const useMonNuagePreview = origin === previewOrigin && app === "mon-nuage";
+    const destination = new URL(useMonNuagePreview ? previewOrigin : appInfo.base_url);
     if (destination.protocol !== "https:" ||
         !(destination.hostname === "rodolphetorrestirado.com" ||
-          destination.hostname.endsWith(".rodolphetorrestirado.com"))) {
+          destination.hostname.endsWith(".rodolphetorrestirado.com") ||
+          (useMonNuagePreview && destination.origin === previewOrigin))) {
       return Response.json({ error: "Destination d’application non autorisée" }, { status: 403, headers: cors });
     }
 
