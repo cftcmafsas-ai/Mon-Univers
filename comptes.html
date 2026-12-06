@@ -917,6 +917,6 @@ async function deleteItem(item){if(!confirm('Supprimer le compte « '+item.label
 supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){sessionStorage.removeItem('mu_ai_unlocked_user');sessionStorage.removeItem('mu_ai_trust_unlocked');cryptoKey=null;session=null;config=null;items=[];list.replaceChildren();setup.hidden=true;unlock.hidden=true;content.hidden=true;editor.hidden=true;message('Session Mon Univers fermée. Le coffre-fort est verrouillé.',true);}});
 start().catch(error=>message('Initialisation du coffre impossible : '+error.message,true));
 </script>
-<script src="/ai-panel.js?v=20261206-7"></script>
+<script src="/ai-panel.js?v=20261206-8"></script>
 <script src="/assistant-mon-univers.js?v=20261202" defer></script>
 </body></html>
