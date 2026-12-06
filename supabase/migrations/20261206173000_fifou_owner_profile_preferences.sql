@@ -62,6 +62,8 @@ grant select, insert, update, delete on public.fifou_owner_preferences to authen
 revoke all on public.fifou_owner_profiles from anon;
 revoke all on public.fifou_owner_preferences from anon;
 
+update public.ai_capability_catalog set catalog_version = '2.5', updated_at = now() where is_enabled = true;
+
 insert into public.ai_capability_catalog
   (capability_key, description, endpoint, tool_name, params, permission_level, risk_level, catalog_version, availability_scope, provider, sort_order, is_enabled)
 values
