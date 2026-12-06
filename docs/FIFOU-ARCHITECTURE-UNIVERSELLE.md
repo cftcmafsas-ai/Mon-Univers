@@ -182,7 +182,7 @@ La session est enregistrée côté serveur dans `ai_trust_sessions`. Le serveur 
 - `status` : permet à chaque application de vérifier si le propriétaire possède une session de confiance active ;
 - `lock` : révoque toutes les sessions actives du propriétaire, même si l'autorisation IA générale a ensuite été retirée.
 
-Une session centrale déverrouille FIFOU dans toutes les applications reliées, sans dépendre de `sessionStorage` partagé entre sous-domaines. Sa durée actuelle est de 30 jours et le propriétaire peut la verrouiller à tout moment. Le moteur `ai-chat` vérifie la présence d'une session active côté serveur ; un jeton local historique n'est plus requis pour les applications qui utilisent le contrôle central.
+Une session centrale déverrouille FIFOU dans toutes les applications reliées, sans dépendre de `sessionStorage` partagé entre sous-domaines. Sa durée actuelle est de 30 jours et le propriétaire peut la verrouiller à tout moment. Le moteur `ai-chat` vérifie la présence d'une session active côté serveur ; aucun jeton de confiance n'est remis au navigateur ni requis par les applications. Le jeton aléatoire technique reste exclusivement côté serveur, sous forme de condensat.
 
 Lors de la toute première création du mot de passe après consentement, le réglage global `confirm_actions` est placé sur `false` : FIFOU peut exécuter les demandes explicites sans validations répétitives. Le propriétaire peut réactiver les confirmations dans les réglages centraux. Les limites techniques, les exigences officielles des fournisseurs et les cas d'identité incertaine restent à gérer.
 
