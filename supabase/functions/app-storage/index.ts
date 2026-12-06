@@ -159,6 +159,13 @@ Deno.serve(async (req: Request) => {
       }
       const destination = [appRoot, destinationFolder, requestedName].filter(Boolean).join("/");
       if (destination === source) return jsonResponse(req, 200, { ok: true, data: { bucket, source, destination, unchanged: true } });
+      const { data: fileRow, error: fileLookupError } = await userClient.from("files")
+        .select("id,folder").eq("user_id", user.id).eq("storage_path", source).maybeSingle();
+      if (fileLookupError) throw fileLookupError;
+      if (!fileRow) return jsonResponse(req, 404, { ok: false, error: "Fichier introuvable dans le catalogue Mon Nuage." });
+      const { data: indexRow, error: indexLookupError } = await userClient.from("storage_file_index")
+        .select("id").eq("owner_id", user.id).eq("app_slug", appSlug).eq("canonical_path", source).maybeSingle();
+      if (indexLookupError) throw indexLookupError;
       const { data: moved, error: moveError } = await userClient.storage.from(bucket).move(source, destination);
       if (moveError) {
         const message = String(moveError.message || "");
@@ -166,6 +173,33 @@ Deno.serve(async (req: Request) => {
           return jsonResponse(req, 409, { ok: false, error: "Un fichier existe déjà à cet emplacement. Aucun fichier n'a été remplacé." });
         }
         throw moveError;
+      }
+      try {
+        const fileUpdate = await userClient.from("files").update({
+          storage_path: destination, folder: destinationFolder,
+        }).eq("user_id", user.id).eq("id", fileRow.id);
+        if (fileUpdate.error) throw fileUpdate.error;
+        if (indexRow) {
+          const indexUpdate = await userClient.from("storage_file_index")
+            .update({ canonical_path: destination })
+            .eq("owner_id", user.id).eq("id", indexRow.id);
+          if (indexUpdate.error) throw indexUpdate.error;
+          const replicaUpdate = await userClient.from("storage_file_replicas")
+            .update({ object_path: destination })
+            .eq("owner_id", user.id).eq("file_id", indexRow.id).eq("target", "cloud");
+          if (replicaUpdate.error) throw replicaUpdate.error;
+        }
+      } catch (catalogError) {
+        await userClient.storage.from(bucket).move(destination, source);
+        await userClient.from("files").update({ storage_path: source, folder: fileRow.folder || "" })
+          .eq("user_id", user.id).eq("id", fileRow.id);
+        if (indexRow) {
+          await userClient.from("storage_file_index").update({ canonical_path: source })
+            .eq("owner_id", user.id).eq("id", indexRow.id);
+          await userClient.from("storage_file_replicas").update({ object_path: source })
+            .eq("owner_id", user.id).eq("file_id", indexRow.id).eq("target", "cloud");
+        }
+        throw catalogError;
       }
       return jsonResponse(req, 200, { ok: true, data: { bucket, source, destination, moved } });
     }
