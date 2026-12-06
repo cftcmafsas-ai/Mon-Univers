@@ -58,5 +58,3 @@ orb.addEventListener("click",()=>{if(assistantSpeaking){try{window.speechSynthes
 if("speechSynthesis"in window)window.speechSynthesis.addEventListener("voiceschanged",()=>{});
 setState("connecting");init();
 })();
-// Le gestionnaire de fenêtres est un service indépendant de FIFOU, partagé par les applications.
-(function(){if(document.getElementById('mu-window-manager-loader'))return;const s=document.createElement('script');s.id='mu-window-manager-loader';s.src='https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-1';s.defer=true;(document.head||document.documentElement).appendChild(s);})();
