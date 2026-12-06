@@ -174,9 +174,19 @@ FIFOU ne sollicite le propriétaire que lorsqu'une clarification est réellement
 
 ### Mot de passe et session de confiance
 
-Le mot de passe est créé et utilisé dans l'interface sécurisée de Mon Univers, jamais dans une conversation publique ou un dépôt de code. Le système vérifie le secret sans le conserver en clair et ne le transmet jamais au modèle. Une session de confiance sécurisée est créée après vérification, peut être renouvelée et peut être révoquée par le propriétaire.
+Le mot de passe est créé et utilisé dans l'interface sécurisée de Mon Univers, jamais dans une conversation publique ou un dépôt de code. Il sert à vérifier le propriétaire et à ouvrir la session centrale ; il n'est jamais conservé en clair ni transmis au modèle.
 
-Le mot de passe ne doit pas être un secret faible ou facilement devinable. Le mécanisme actuel de confiance doit être audité et renforcé avant toute utilisation réelle : l'implémentation existante de `ai-trust` vérifie actuellement un condensat SHA-256 direct du secret et ouvre une session de 12 heures ; elle ne représente pas encore le modèle d'autorisation autonome globale demandé. Le mécanisme de coffre-fort de comptes existe également, mais il doit être raccordé proprement au parcours central sans exposer les identifiants aux modèles.
+Le parcours utilise le dérivé PBKDF2-SHA-256 calculé dans le navigateur, avec sel aléatoire et 310 000 itérations. Une phrase secrète d'au moins 12 caractères est exigée lors d'une nouvelle création ou modification. Le mot de passe lui-même n'est pas transmis au modèle IA.
+
+La session est enregistrée côté serveur dans `ai_trust_sessions`. Le serveur expose désormais deux opérations centrales authentifiées :
+- `status` : permet à chaque application de vérifier si le propriétaire possède une session de confiance active ;
+- `lock` : révoque toutes les sessions actives du propriétaire, même si l'autorisation IA générale a ensuite été retirée.
+
+Une session centrale déverrouille FIFOU dans toutes les applications reliées, sans dépendre de `sessionStorage` partagé entre sous-domaines. Sa durée actuelle est de 30 jours et le propriétaire peut la verrouiller à tout moment. Le moteur `ai-chat` vérifie la présence d'une session active côté serveur ; un jeton local historique n'est plus requis pour les applications qui utilisent le contrôle central.
+
+Lors de la toute première création du mot de passe après consentement, le réglage global `confirm_actions` est placé sur `false` : FIFOU peut exécuter les demandes explicites sans validations répétitives. Le propriétaire peut réactiver les confirmations dans les réglages centraux. Les limites techniques, les exigences officielles des fournisseurs et les cas d'identité incertaine restent à gérer.
+
+Le mécanisme actuel doit encore faire l'objet d'un audit de sécurité indépendant et de tests de bout en bout avant activation en production. En particulier, il reste à ajouter une limitation des tentatives de vérification et à vérifier le comportement multi-appareils et les renouvellements de session.
 
 ### Connexions aux services externes
 
@@ -188,7 +198,7 @@ L'ordinateur central de Mon Univers coordonne les demandes d'installation, de co
 
 ### Statut réel
 
-Le principe d'autorisation centrale et d'autonomie est défini ici, mais il n'est pas encore opérationnel. Les briques existantes à réutiliser sont `ai-trust`, `ai_assistant_profiles`, `ai_trust_sessions`, `account_vault_config`, `account_vault_items` et `service_connections`. Elles doivent être auditées et adaptées avant d'activer l'autonomie réelle. Aucun mot de passe ne doit être demandé dans cette conversation et aucun logiciel n'est installé par cette modification.
+Le parcours de confiance central est maintenant préparé sur la branche prototype : `ai-trust` possède les actions `status` et `lock`, `ai-chat` vérifie la session centrale côté serveur, le panneau FIFOU vérifie l'état de cette session à l'ouverture et le coffre-fort active le mode autonome lors de la première création du secret. Le verrouillage depuis le coffre révoque la session dans tout Mon Univers. Ces modifications ne sont pas encore déployées : aucune fonction Edge ni interface de production n'a été activée et aucun mot de passe n'a été créé par cette modification. Le parcours doit être testé et audité, notamment pour la limitation des tentatives, les sessions multi-appareils et le renouvellement.
 
 ## 12. Règle de conservation
 
