@@ -39,6 +39,12 @@ Deno.serve(async (req: Request) => {
   const { data: profile, error: profileError } = await admin.from("ai_assistant_profiles")
     .select("secret_salt,secret_verifier,secret_configured,workspace_ai_access_granted_at,workspace_ai_access_revoked_at").eq("owner_id", user.id).maybeSingle();
   if (profileError || !profile) return json(req, 404, { ok: false, error: "Profil assistant introuvable." });
+  if (action === "lock") {
+    const { error: lockError } = await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id);
+    if (lockError) return json(req, 500, { ok: false, error: "Verrouillage central impossible." });
+    return json(req, 200, { ok: true, unlocked: false });
+  }
+
   const grantedAt = profile.workspace_ai_access_granted_at ? new Date(profile.workspace_ai_access_granted_at).getTime() : 0;
   const revokedAt = profile.workspace_ai_access_revoked_at ? new Date(profile.workspace_ai_access_revoked_at).getTime() : 0;
   if (!grantedAt || revokedAt >= grantedAt) {
@@ -51,12 +57,6 @@ Deno.serve(async (req: Request) => {
       .order("expires_at", { ascending: false }).limit(1).maybeSingle();
     if (statusError) return json(req, 500, { ok: false, error: "État de la session FIFOU indisponible." });
     return json(req, 200, { ok: true, unlocked: !!active, expires_at: active?.expires_at ?? null });
-  }
-
-  if (action === "lock") {
-    const { error: lockError } = await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id);
-    if (lockError) return json(req, 500, { ok: false, error: "Verrouillage central impossible." });
-    return json(req, 200, { ok: true, unlocked: false });
   }
 
   const proof = typeof body.proof === "string" ? body.proof : "";
