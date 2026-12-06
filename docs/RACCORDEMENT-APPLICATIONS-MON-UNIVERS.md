@@ -44,3 +44,13 @@ Toute page fonctionnelle d'une application gérée doit charger le panneau centr
 - Ne pas créer un assistant distinct, un modèle séparé ou une version locale de FIFOU pour une application.
 - Toute nouvelle application enregistrée doit recevoir ce raccordement dans son modèle de page avant sa mise en service.
 - Les fonctions réelles restent soumises aux connexions, droits, API et autorisations effectivement disponibles.
+
+## Gestionnaire de fenêtres — service commun distinct de FIFOU
+
+Toutes les pages authentifiées des applications doivent également charger le gestionnaire autonome :
+
+```html
+<script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-1" defer></script>
+```
+
+Le gestionnaire présente les pages consultées sous forme de vignettes et peut positionner son rail à gauche, à droite, en haut ou en bas selon les paramètres centraux `preferences.windowManager`. Il reste un service d'interface indépendant de l'intelligence FIFOU. Toute nouvelle application et toute nouvelle page doivent hériter de ce raccordement. Le service organise les pages à l'intérieur de l'application web ; il ne contrôle pas les fenêtres système du navigateur ou du bureau.
