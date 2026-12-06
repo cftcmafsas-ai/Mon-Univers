@@ -59,9 +59,9 @@ Deno.serve(async (req: Request) => {
     const { error: accessError } = await admin.from("app_access")
       .upsert({ app_id: app.id, user_id: userData.user.id, access_level: "admin" }, { onConflict: "app_id,user_id" });
     if (accessError) throw accessError;
-    const bucket = slug + "-private";
-    const { error: bucketError } = await admin.storage.createBucket(bucket, { public: false });
-    if (bucketError && !/already exists/i.test(bucketError.message || "")) throw bucketError;
+    // All managed applications share the single private bucket. The app slug
+    // is enforced in the object path and by the central Storage RLS policies.
+    const bucket = "mon-univers-private";
 
     return jsonResponse(req, 201, { ok: true, data: { ...app, bucket, access_level: "admin" } });
   } catch (error) {
