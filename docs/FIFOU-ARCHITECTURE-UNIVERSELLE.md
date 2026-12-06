@@ -151,6 +151,46 @@ Le socle ne sera déclaré universel que lorsque :
 - les révocations et changements de permissions sont respectés immédiatement ou dans le délai technique documenté ;
 - les tests confirment qu'aucune donnée ni fonctionnalité existante n'a été perdue.
 
+## Installation autonome de logiciels et d'applications
+
+FIFOU doit pouvoir installer, configurer, mettre à jour et désinstaller des logiciels ou applications sur les appareils et systèmes reliés à Mon Univers, dans les limites techniques et légales de chaque plateforme.
+
+### Autorisation propriétaire–FIFOU
+
+- Prévoir une procédure d'activation explicite d'une autorisation propriétaire–FIFOU, avec authentification forte et vérification de l'identité du propriétaire.
+- Le secret propriétaire ne doit jamais être stocké en clair, transmis au modèle IA, ajouté aux journaux, ni réutilisé comme mot de passe administrateur du système.
+- Utiliser des jetons d'autorisation courts, révocables, limités à un appareil, une catégorie d'opérations et une durée, conservés dans le coffre-fort sécurisé.
+- Le propriétaire peut suspendre ou révoquer cette autorisation à tout moment.
+- L'autorisation générale permet à FIFOU d'effectuer seul les installations courantes qui respectent la politique définie, sans redemander une confirmation à chaque étape.
+- Les opérations sensibles ou hors politique (logiciel payant, abonnement, droits administrateur, pilote système, extension privilégiée, suppression de données, accès à des données privées, changement de sécurité) nécessitent une confirmation spécifique du propriétaire.
+- Les demandes natives du système d'exploitation, de l'App Store, de Google Play, d'un administrateur ou d'un fournisseur ne peuvent pas être contournées par FIFOU.
+
+### Agent local et flux d'installation
+
+L'installation ne doit pas être exécutée directement par le modèle dans le navigateur. Prévoir un agent local officiel et authentifié sur chaque appareil compatible, relié au moteur central FIFOU par un canal sécurisé. L'agent applique une liste d'opérations autorisées et renvoie un résultat vérifiable.
+
+Flux attendu :
+1. Le propriétaire demande à FIFOU d'installer un logiciel.
+2. FIFOU identifie l'application, l'éditeur, la plateforme, la source officielle et la compatibilité.
+3. FIFOU vérifie la signature, le certificat, l'intégrité, la provenance, la réputation et les permissions demandées.
+4. FIFOU annonce les éventuels coûts, abonnements, permissions sensibles et redémarrages.
+5. Il vérifie la politique d'autorisation propriétaire–FIFOU et obtient les confirmations supplémentaires requises.
+6. L'agent local télécharge depuis une source officielle, vérifie le paquet et exécute l'installation autorisée.
+7. FIFOU vérifie l'installation, la version, le lancement et les erreurs, puis rend compte au propriétaire.
+8. Il enregistre un journal d'audit sans secrets et propose une procédure de retour arrière lorsque celle-ci existe.
+
+### Compatibilité et limites
+
+- macOS, Windows et Linux : installations possibles via un agent local signé, les gestionnaires de paquets et les installateurs officiels, selon les droits disponibles.
+- Android : installations par Google Play ou sources officielles autorisées ; les installations hors boutique dépendent des réglages et confirmations Android.
+- iPhone et iPad : FIFOU peut rechercher, préparer et guider l'installation ; iOS/iPadOS impose les limites d'Apple et ne permet pas une installation universelle silencieuse par un agent tiers.
+- Téléviseurs, Freebox et autres appareils connectés : seulement les applications, paquets et commandes exposés officiellement par le fabricant ou une API autorisée.
+- Les logiciels piratés, contrefaits, non vérifiés, malveillants ou dont l'origine ne peut pas être établie sont refusés.
+
+### Statut de cette capacité
+
+Cette capacité est inscrite dans l'architecture cible. Elle n'est pas encore implémentée : aucun agent local n'est installé, aucun mot de passe propriétaire–FIFOU n'est créé par cette modification et aucune installation réelle n'est autorisée à ce stade. Sa réalisation nécessitera un agent distinct pour chaque système compatible, un coffre-fort de secrets, une politique d'autorisation et des tests de sécurité.
+
 ## 12. Règle de conservation
 
 Aucune donnée, application, connexion, table, fonction ou stockage existant ne doit être supprimé ou migré pendant les phases d'audit et de conception. Toute migration ultérieure doit être non destructive, vérifiée et autorisée selon les règles générales de Mon Univers.
