@@ -53,7 +53,7 @@ Deno.serve(async (req: Request) => {
 
   if (action === "status") {
     const { data: active, error: statusError } = await admin.from("ai_trust_sessions")
-      .select("id").eq("owner_id", user.id).limit(1).maybeSingle();
+      .select("id").eq("owner_id", user.id).or("expires_at.is.null,expires_at.gt." + new Date().toISOString()).limit(1).maybeSingle();
     if (statusError) return json(req, 500, { ok: false, error: "État de la session FIFOU indisponible." });
     return json(req, 200, { ok: true, unlocked: !!active });
   }
