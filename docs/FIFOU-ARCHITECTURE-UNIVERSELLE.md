@@ -70,17 +70,21 @@ FIFOU doit pouvoir :
 - vérifier les résultats et expliquer les limites ou échecs ;
 - apprendre des préférences et méthodes confirmées, sans transformer une mémoire en autorisation.
 
-L'anticipation doit être explicable et contrôlable. Les actions à fort impact, les envois, publications, achats, partages, changements de configuration et suppressions restent soumis aux confirmations définies par la politique de sécurité.
+L'anticipation doit être explicable et contrôlable. Une fois la session centrale propriétaire–FIFOU ouverte, FIFOU exécute de façon autonome les opérations couvertes par l'autorisation générale, sans demander une validation répétitive à chaque action. Il ne sollicite le propriétaire que lorsqu'il existe un doute réel sur l'identité, le compte cible, le sens de la demande ou lorsqu'une limite externe empêche de poursuivre. Les contraintes techniques, contractuelles et légales d'un fournisseur restent applicables ; elles ne doivent jamais être présentées comme une capacité disponible si elles ne le sont pas.
 
 ## 7. Sécurité et limites non négociables
 
 - Les capacités sont universellement disponibles dans le catalogue, mais l'accès aux données et l'exécution sont toujours contrôlés.
-- Aucune permission n'est élargie automatiquement parce qu'une application reçoit une nouvelle capacité.
-- Les secrets et jetons externes restent côté serveur dans un stockage sécurisé ; aucun mot de passe externe en clair ne doit être demandé ou transmis au modèle.
-- Respect strict du cloisonnement utilisateur, application et fournisseur.
-- Respect des API officielles, scopes, quotas, consentements et conditions des plateformes.
-- Journalisation des actions, vérification des résultats, révocation des accès et gestion des erreurs.
-- Aucune promesse de contrôle total d'un service lorsque son API ou son matériel ne le permet pas.
+- L'autorisation centrale du propriétaire déverrouille le mode autonome de FIFOU pour l'ensemble de Mon Univers et toutes les applications reliées, présentes ou futures.
+- Cette autorisation centrale évite les confirmations répétitives : FIFOU choisit et enchaîne les opérations nécessaires de manière autonome dans le périmètre de la demande.
+- Le mot de passe propriétaire est saisi dans une interface sécurisée de Mon Univers. Il sert à vérifier le propriétaire et à ouvrir sa session de confiance ; il n'est jamais conservé en clair, ajouté aux journaux ou transmis au modèle comme donnée réutilisable.
+- Les jetons de session sont dérivés après vérification, hachés côté serveur pour leur validation, limités dans le temps et révocables.
+- Les connexions aux services tiers sont centralisées dans Mon Univers et réutilisées par toutes les applications selon les capacités réellement fournies par chaque service.
+- Respect strict du cloisonnement des comptes et des données du propriétaire.
+- FIFOU demande une précision uniquement en cas de doute réel, notamment lorsqu'il ne peut pas identifier avec certitude le compte ou la personne visée.
+- Si un fournisseur impose une étape qu'il est techniquement impossible d'automatiser, FIFOU signale précisément cette limite, demande uniquement l'intervention indispensable et poursuit le reste du travail.
+- Journalisation des actions sans secrets, vérification des résultats, révocation de la session et gestion des erreurs.
+- Aucune promesse de contrôle total d'un service lorsque son API ou son fonctionnement ne le permet pas.
 
 ## 8. État de départ constaté dans le dépôt
 
@@ -151,45 +155,40 @@ Le socle ne sera déclaré universel que lorsque :
 - les révocations et changements de permissions sont respectés immédiatement ou dans le délai technique documenté ;
 - les tests confirment qu'aucune donnée ni fonctionnalité existante n'a été perdue.
 
-## Installation autonome de logiciels et d'applications
+## Autorisation centrale propriétaire–FIFOU et autonomie opérationnelle
 
-FIFOU doit pouvoir installer, configurer, mettre à jour et désinstaller des logiciels ou applications sur les appareils et systèmes reliés à Mon Univers, dans les limites techniques et légales de chaque plateforme.
+### Principe demandé
 
-### Autorisation propriétaire–FIFOU
+Le propriétaire crée une seule relation d'authentification avec FIFOU dans Mon Univers. Après cette création, le propriétaire peut ouvrir sa session de confiance en donnant son mot de passe à FIFOU par l'interface sécurisée prévue à cet effet.
 
-- Prévoir une procédure d'activation explicite d'une autorisation propriétaire–FIFOU, avec authentification forte et vérification de l'identité du propriétaire.
-- Le secret propriétaire ne doit jamais être stocké en clair, transmis au modèle IA, ajouté aux journaux, ni réutilisé comme mot de passe administrateur du système.
-- Utiliser des jetons d'autorisation courts, révocables, limités à un appareil, une catégorie d'opérations et une durée, conservés dans le coffre-fort sécurisé.
-- Le propriétaire peut suspendre ou révoquer cette autorisation à tout moment.
-- L'autorisation générale permet à FIFOU d'effectuer seul les installations courantes qui respectent la politique définie, sans redemander une confirmation à chaque étape.
-- Les opérations sensibles ou hors politique (logiciel payant, abonnement, droits administrateur, pilote système, extension privilégiée, suppression de données, accès à des données privées, changement de sécurité) nécessitent une confirmation spécifique du propriétaire.
-- Les demandes natives du système d'exploitation, de l'App Store, de Google Play, d'un administrateur ou d'un fournisseur ne peuvent pas être contournées par FIFOU.
+Une fois la session ouverte :
+- FIFOU dispose de l'autorisation centrale du propriétaire pour agir dans Mon Univers et dans toutes les applications qui y sont reliées ;
+- il peut rechercher des services, identifier les comptes du propriétaire, lancer les connexions, enregistrer les comptes et leurs connexions, configurer les intégrations et utiliser les outils disponibles ;
+- il peut installer, configurer et gérer les logiciels et applications lorsque le service central dispose d'un moyen technique d'exécution ;
+- il décide lui-même de l'ordre des opérations et les enchaîne sans demander une confirmation à chaque étape ;
+- toute nouvelle application reliée à Mon Univers hérite automatiquement de cette même fondation FIFOU et de cette session centrale, sans recréer un assistant ou une autorisation indépendante.
 
-### Agent local et flux d'installation
+### Quand FIFOU pose une question
 
-L'installation ne doit pas être exécutée directement par le modèle dans le navigateur. Prévoir un agent local officiel et authentifié sur chaque appareil compatible, relié au moteur central FIFOU par un canal sécurisé. L'agent applique une liste d'opérations autorisées et renvoie un résultat vérifiable.
+FIFOU ne sollicite le propriétaire que lorsqu'une clarification est réellement nécessaire : plusieurs comptes possibles, identité incertaine, instruction ambiguë, risque de se tromper de personne ou blocage technique externe. Il ne redemande pas une permission déjà couverte par la session centrale.
 
-Flux attendu :
-1. Le propriétaire demande à FIFOU d'installer un logiciel.
-2. FIFOU identifie l'application, l'éditeur, la plateforme, la source officielle et la compatibilité.
-3. FIFOU vérifie la signature, le certificat, l'intégrité, la provenance, la réputation et les permissions demandées.
-4. FIFOU annonce les éventuels coûts, abonnements, permissions sensibles et redémarrages.
-5. Il vérifie la politique d'autorisation propriétaire–FIFOU et obtient les confirmations supplémentaires requises.
-6. L'agent local télécharge depuis une source officielle, vérifie le paquet et exécute l'installation autorisée.
-7. FIFOU vérifie l'installation, la version, le lancement et les erreurs, puis rend compte au propriétaire.
-8. Il enregistre un journal d'audit sans secrets et propose une procédure de retour arrière lorsque celle-ci existe.
+### Mot de passe et session de confiance
 
-### Compatibilité et limites
+Le mot de passe est créé et utilisé dans l'interface sécurisée de Mon Univers, jamais dans une conversation publique ou un dépôt de code. Le système vérifie le secret sans le conserver en clair et ne le transmet jamais au modèle. Une session de confiance sécurisée est créée après vérification, peut être renouvelée et peut être révoquée par le propriétaire.
 
-- macOS, Windows et Linux : installations possibles via un agent local signé, les gestionnaires de paquets et les installateurs officiels, selon les droits disponibles.
-- Android : installations par Google Play ou sources officielles autorisées ; les installations hors boutique dépendent des réglages et confirmations Android.
-- iPhone et iPad : FIFOU peut rechercher, préparer et guider l'installation ; iOS/iPadOS impose les limites d'Apple et ne permet pas une installation universelle silencieuse par un agent tiers.
-- Téléviseurs, Freebox et autres appareils connectés : seulement les applications, paquets et commandes exposés officiellement par le fabricant ou une API autorisée.
-- Les logiciels piratés, contrefaits, non vérifiés, malveillants ou dont l'origine ne peut pas être établie sont refusés.
+Le mot de passe ne doit pas être un secret faible ou facilement devinable. Le mécanisme actuel de confiance doit être audité et renforcé avant toute utilisation réelle : l'implémentation existante de `ai-trust` vérifie actuellement un condensat SHA-256 direct du secret et ouvre une session de 12 heures ; elle ne représente pas encore le modèle d'autorisation autonome globale demandé. Le mécanisme de coffre-fort de comptes existe également, mais il doit être raccordé proprement au parcours central sans exposer les identifiants aux modèles.
 
-### Statut de cette capacité
+### Connexions aux services externes
 
-Cette capacité est inscrite dans l'architecture cible. Elle n'est pas encore implémentée : aucun agent local n'est installé, aucun mot de passe propriétaire–FIFOU n'est créé par cette modification et aucune installation réelle n'est autorisée à ce stade. Sa réalisation nécessitera un agent distinct pour chaque système compatible, un coffre-fort de secrets, une politique d'autorisation et des tests de sécurité.
+Mon Univers centralise les connecteurs et conserve les jetons ou secrets de connexion dans son coffre-fort sécurisé. FIFOU tente les opérations via les interfaces et moyens techniques réellement disponibles. Si Facebook, Instagram, Freebox ou un autre fournisseur impose une vérification ou une étape qui ne peut pas être automatisée, FIFOU demande uniquement cette intervention ou signale l'impossibilité. Il ne prétend jamais avoir connecté un compte lorsque le fournisseur a refusé ou que l'opération n'a pas abouti.
+
+### Installation et gestion des logiciels
+
+L'ordinateur central de Mon Univers coordonne les demandes d'installation, de configuration, de mise à jour et de désinstallation. FIFOU identifie le logiciel, sa source et sa compatibilité, déclenche le mécanisme d'installation disponible dans l'environnement central, vérifie le résultat et informe le propriétaire. Si aucun mécanisme technique ne permet une installation, FIFOU l'indique clairement et poursuit les autres tâches. Le présent cahier des charges ne crée pas de parcours d'autorisation distinct pour chaque système d'exploitation.
+
+### Statut réel
+
+Le principe d'autorisation centrale et d'autonomie est défini ici, mais il n'est pas encore opérationnel. Les briques existantes à réutiliser sont `ai-trust`, `ai_assistant_profiles`, `ai_trust_sessions`, `account_vault_config`, `account_vault_items` et `service_connections`. Elles doivent être auditées et adaptées avant d'activer l'autonomie réelle. Aucun mot de passe ne doit être demandé dans cette conversation et aucun logiciel n'est installé par cette modification.
 
 ## 12. Règle de conservation
 
