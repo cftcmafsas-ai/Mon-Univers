@@ -417,7 +417,24 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 .auth-modal .pending{margin-top:12px}
 @media(max-width:600px){.auth-modal{padding:24px 19px;border-radius:22px}.auth-backdrop{padding:12px}}
 
-.top-account-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.top-account-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #7ddfff66;border-radius:13px;background:linear-gradient(120deg,#142c50dd,#182344dd);color:#eaf7ff;text-decoration:none;font:inherit;font-size:13px;font-weight:750;cursor:pointer;box-shadow:0 5px 18px #0002;transition:.2s}.top-account-btn:hover{transform:translateY(-2px);border-color:#9af1ff;box-shadow:0 0 20px #5adfff35}.top-account-btn[hidden]{display:none!important}body[data-theme="light"] .top-account-btn{background:linear-gradient(120deg,#fff,#edf4ff);color:#385477;border-color:#b9d5f0}</style>
+.top-account-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.top-account-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #7ddfff66;border-radius:13px;background:linear-gradient(120deg,#142c50dd,#182344dd);color:#eaf7ff;text-decoration:none;font:inherit;font-size:13px;font-weight:750;cursor:pointer;box-shadow:0 5px 18px #0002;transition:.2s}.top-account-btn:hover{transform:translateY(-2px);border-color:#9af1ff;box-shadow:0 0 20px #5adfff35}.top-account-btn[hidden]{display:none!important}body[data-theme="light"] .top-account-btn{background:linear-gradient(120deg,#fff,#edf4ff);color:#385477;border-color:#b9d5f0}
+/* Programme quotidien central FIFOU */
+.fifou-day-widget{border-color:#65d9ee55;background:linear-gradient(135deg,#102b45f2,#111d3bf2 58%,#242047ed)}
+.fifou-day-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fifou-day-title{font-size:clamp(20px,2.4vw,27px);font-weight:800;color:#effaff;letter-spacing:-.6px}
+.fifou-day-subtitle{font-size:12px;color:#a8bedb;margin-top:5px}
+.fifou-day-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:17px}
+.fifou-day-column{min-width:0;padding:14px;border:1px solid #8bc9ed24;border-radius:14px;background:#07172c80}
+.fifou-day-column h4{margin:0 0 10px;color:#8ee6f5;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.fifou-day-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.fifou-day-list li{padding:9px 10px;border-radius:10px;background:#ffffff08;color:#e3edf9;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.fifou-day-list small{display:block;color:#9eb4d2;font-size:10px;margin-top:3px}
+.fifou-day-empty{color:#91a9c9!important;border:1px dashed #85bde533;background:#ffffff04!important}
+.fifou-day-refresh{border:1px solid #65d9ee55;border-radius:10px;background:#163653;color:#c9f5ff;padding:8px 11px;font-size:11px;cursor:pointer}
+.fifou-day-refresh:hover{background:#1b4964}
+.fifou-day-footer{margin-top:12px;color:#829cbd;font-size:10px}
+@media(max-width:700px){.fifou-day-columns{grid-template-columns:1fr}.fifou-day-column{padding:12px}}
+</style>
 <style>
 /* Bulles de raccourcis personnalisables */
 .bubble-custom-tools{margin-top:12px}
@@ -634,6 +651,16 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
    <article class="dash-widget" draggable="true" data-widget="identity"><div class="widget-head"><span>Profil administrateur</span><div class="widget-symbol">◉</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">Administrateur principal</div><div class="widget-desc">Votre profil et les informations du compte central.</div></article>
    <article class="dash-widget" draggable="true" data-widget="company"><div class="widget-head"><span>Entreprise</span><div class="widget-symbol">⌂</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">Entreprise, équipe et employés</div><div class="widget-desc">Retrouvez ici l’organisation de l’entreprise, les collaborateurs et leurs accès.</div></article>
    <article class="dash-widget full" draggable="true" data-widget="shortcuts"><div class="widget-head"><span>Mes raccourcis</span><div class="widget-symbol">⌁</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-links"><a class="widget-link" href="applications.html"><b>▦</b>Mes applications</a><a class="widget-link" href="entreprises.html"><b>⌂</b>Entreprise</a><a class="widget-link" href="employes.html"><b>♙</b>Équipe et employés</a><a class="widget-link" href="settings.html"><b>⚙</b>Paramètres</a><a class="widget-link" href="assistant.html"><b>✦</b>Intelligence artificielle</a></div></article>
+
+   <article class="dash-widget full fifou-day-widget" data-widget="fifou-day" id="fifou-day-widget" aria-live="polite">
+    <div class="fifou-day-top"><div><div class="widget-head"><span>Votre programme central · FIFOU</span><div class="widget-symbol">✦</div></div><div class="fifou-day-title">Votre journée, organisée avec FIFOU</div><div class="fifou-day-subtitle" id="fifou-day-date">Chargement de votre programme…</div></div><button class="fifou-day-refresh" id="fifou-day-refresh" type="button">↻ Actualiser</button></div>
+    <div class="fifou-day-columns">
+     <section class="fifou-day-column"><h4>Aujourd’hui · À faire</h4><ul class="fifou-day-list" id="fifou-day-today"><li class="fifou-day-empty">Chargement de l’agenda…</li></ul></section>
+     <section class="fifou-day-column"><h4>Ce mois-ci · À venir</h4><ul class="fifou-day-list" id="fifou-day-month"><li class="fifou-day-empty">Chargement des échéances…</li></ul></section>
+     <section class="fifou-day-column"><h4>Depuis hier · FIFOU a réalisé</h4><ul class="fifou-day-list" id="fifou-day-recent"><li class="fifou-day-empty">Chargement du bilan…</li></ul></section>
+    </div>
+    <div class="fifou-day-footer" id="fifou-day-footer">Les rendez-vous de l’agenda, les automatisations programmées et les actions terminées sont regroupés ici.</div>
+   </article>
   </section>
   </div>
 </section>
@@ -1062,6 +1089,37 @@ document.addEventListener('click',event=>{
  },true);
  if(new URLSearchParams(location.search).get('inscription')==='1')location.replace('inscription.html');
 })();
+</script>
+
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const fifouClient=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const byId=id=>document.getElementById(id);
+const dateKey=d=>{const x=new Date(d);return Number.isNaN(x.getTime())?'':x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const dateLabel=value=>{const d=new Date(value+'T12:00:00');return Number.isNaN(d.getTime())?value:d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})};
+const timeLabel=value=>value?String(value).slice(0,5):'Toute la journée';
+function putList(id,items,empty){const list=byId(id);if(!list)return;list.replaceChildren();if(!items.length){const li=document.createElement('li');li.className='fifou-day-empty';li.textContent=empty;list.append(li);return;}for(const item of items){const li=document.createElement('li');li.textContent=item.title||'Élément sans titre';if(item.detail){const small=document.createElement('small');small.textContent=item.detail;li.append(small);}list.append(li);}}
+function displayTime(value){if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}
+async function loadFifouDay(){const card=byId('fifou-day-widget');if(!card)return;const {data:{session},error:authError}=await fifouClient.auth.getSession();if(authError||!session?.user){card.hidden=true;return;}card.hidden=false;const now=new Date(),today=dateKey(now),month=today.slice(0,7),yesterday=new Date(now.getTime()-24*60*60*1000).toISOString();byId('fifou-day-date').textContent=now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const [{data:settings,error:settingsError},{data:jobs,error:jobsError},{data:runs,error:runsError}]=await Promise.all([
+  fifouClient.from('mon_univers_settings').select('preferences').eq('user_id',session.user.id).maybeSingle(),
+  fifouClient.from('ai_jobs').select('id,title,app_slug,enabled,next_run_at,last_run_at').eq('owner_id',session.user.id).eq('enabled',true).order('next_run_at',{ascending:true}).limit(30),
+  fifouClient.from('ai_job_runs').select('status,output,error_message,created_at,finished_at,app_slug').eq('owner_id',session.user.id).gte('created_at',yesterday).order('created_at',{ascending:false}).limit(20)
+ ]);
+ const events=Array.isArray(settings?.preferences?.agenda?.events)?settings.preferences.agenda.events:[];
+ const todayEvents=events.filter(e=>e.date===today).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+ putList('fifou-day-today',todayEvents.map(e=>({title:(e.time?timeLabel(e.time)+' · ':'')+e.title,detail:[({appointment:'Rendez-vous',reminder:'Rappel',note:'Note',task:'Tâche',birthday:'Anniversaire',event:'Événement'}[e.type]||'Agenda'),e.category==='professional'?'Professionnel':e.category==='admin'?'Administratif':'Personnel',e.notes].filter(Boolean).join(' · ')})),'Aucun rendez-vous ou tâche prévu aujourd’hui. FIFOU peut t’aider à organiser ta journée.');
+ const monthEvents=events.filter(e=>typeof e.date==='string'&&e.date.slice(0,7)===month&&e.date>=today).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+ const monthJobs=(jobs||[]).filter(j=>j.next_run_at&&String(j.next_run_at).slice(0,7)===month);
+ const monthItems=[...monthEvents.slice(0,8).map(e=>({title:dateLabel(e.date)+' · '+e.title,detail:e.time?timeLabel(e.time):'Toute la journée'})),...monthJobs.slice(0,6).map(j=>({title:'FIFOU · '+j.title,detail:'Automatisation prévue '+displayTime(j.next_run_at)}))];
+ putList('fifou-day-month',monthItems,'Aucune échéance enregistrée pour le reste du mois.');
+ const recent=(runs||[]).map(r=>({title:r.status==='completed'?'Terminé · '+(r.output||'Action FIFOU réalisée'):r.status==='failed'?'Échec · '+(r.error_message||'Action à revoir'):(r.status||'Action')+' · '+(r.output||r.app_slug||'Automatisation'),detail:displayTime(r.finished_at||r.created_at)}));
+ putList('fifou-day-recent',recent.slice(0,8),'Aucune action automatisée enregistrée depuis hier.');
+ const errors=[settingsError,jobsError,runsError].filter(Boolean);byId('fifou-day-footer').textContent=errors.length?'Certaines informations ne sont pas accessibles pour le moment ; les éléments disponibles restent affichés.':'Agenda personnel, automatisations FIFOU et bilan des actions sont synchronisés avec votre compte Mon Univers.';
+}
+byId('fifou-day-refresh')?.addEventListener('click',()=>loadFifouDay().catch(()=>{byId('fifou-day-footer').textContent='Actualisation impossible pour le moment.';}));
+fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient.auth.onAuthStateChange((_event,session)=>{if(session)loadFifouDay().catch(()=>{});else if(byId('fifou-day-widget'))byId('fifou-day-widget').hidden=true;});
 </script>
 
 <script src="/ai-panel.js?v=20261205-1" defer></script>
