@@ -6,6 +6,7 @@ export const ALLOWED_ORIGINS = new Set([
   "https://ma-gestion-web.rodolphetorrestirado.com",
   "https://espace-creatif.rodolphetorrestirado.com",
   "https://ma-musique.rodolphetorrestirado.com",
+  "https://prototype-initial-app-shell.mon-nuage-photo-messagerie.pages.dev",
 ]);
 
 function isOfficialApplicationOrigin(origin: string): boolean {
