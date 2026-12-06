@@ -467,7 +467,7 @@ async function verifyAiTrustToken(userId: string, token: string): Promise<boolea
 
   // Compatibilité avec les anciens jetons locaux ; le droit vient toujours
   // de la session centrale active, jamais du jeton seul.
-  if (token && /^[A-Za-z0-9_+\\/=\\-]{40,60}$/.test(token)) {
+  if (token && /^[A-Za-z0-9_+\/=\-]{40,60}$/.test(token)) {
     const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
     const hash = Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
     const { data: legacy } = await admin.from("ai_trust_sessions").select("id")
