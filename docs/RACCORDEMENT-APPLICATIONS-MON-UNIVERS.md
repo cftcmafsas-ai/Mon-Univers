@@ -29,3 +29,18 @@ Les services `app-records`, `app-preferences` et `app-storage` utilisent le regi
 - `mon-univers-agenda` : module `agenda.html`, événements dans `mon_univers_settings.preferences.agenda.events`.
 
 L'Agenda reste un module interne, sans domaine indépendant.
+
+## FIFOU — raccordement obligatoire à chaque application
+
+Toute page fonctionnelle d'une application gérée doit charger le panneau central FIFOU depuis le dépôt Mon Univers, sans créer de copie locale de son intelligence :
+
+```html
+<script src="https://mon-univers.rodolphetorrestirado.com/ai-panel.js?v=20261206-13" defer></script>
+```
+
+- Ajouter ce chargement à toutes les pages authentifiées de l'application, y compris les pages secondaires et les futures pages.
+- Le panneau détecte le contexte de l'application et utilise le socle FIFOU central partagé.
+- Sur le tableau de bord principal, la sphère FIFOU est placée dans la barre du Centre de contrôle, entre le titre du tableau de bord et les commandes de droite. Dans les autres applications, le même panneau reste accessible dans leur interface.
+- Ne pas créer un assistant distinct, un modèle séparé ou une version locale de FIFOU pour une application.
+- Toute nouvelle application enregistrée doit recevoir ce raccordement dans son modèle de page avant sa mise en service.
+- Les fonctions réelles restent soumises aux connexions, droits, API et autorisations effectivement disponibles.
