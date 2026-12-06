@@ -807,6 +807,11 @@ async function activateTrust(password,mode){
  sessionStorage.setItem('mu_ai_trust_unlocked','1');
 }
 
+async function lockCentralFifou(){
+ const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/ai-trust',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'lock'})});
+ const result=await response.json().catch(()=>({}));if(!response.ok||!result.locked)throw new Error(result.error||'Verrouillage central de FIFOU impossible.');
+ sessionStorage.removeItem('mu_ai_trust_unlocked');
+}
 renderConnectionSearch();
 const consentPanel=$('ai-workspace-consent');
 let aiAccessGranted=false;
@@ -890,11 +895,11 @@ $('vault-unlock-button').addEventListener('click',async()=>{if(!aiAccessGranted)
 $('ai-consent-revoke').addEventListener('click',async()=>{
  if(!confirm('Retirer l’accès de l’assistant à votre environnement Mon Univers ? Le coffre restera chiffré, mais l’assistant ne pourra plus l’utiliser.'))return;
  const button=$('ai-consent-revoke');button.disabled=true;
- try{const now=new Date().toISOString();const {error}=await supabase.from('ai_assistant_profiles').update({workspace_ai_access_revoked_at:now,updated_at:now}).eq('owner_id',session.user.id);if(error)throw error;aiAccessGranted=false;cryptoKey=null;sessionStorage.removeItem('mu_ai_trust_token');sessionStorage.removeItem('mu_ai_unlocked_user');items=[];list.replaceChildren();showAfterConsent();message('Autorisation IA retirée. Le coffre est verrouillé.');}
+ try{const now=new Date().toISOString();const {error}=await supabase.from('ai_assistant_profiles').update({workspace_ai_access_revoked_at:now,updated_at:now}).eq('owner_id',session.user.id);if(error)throw error;aiAccessGranted=false;cryptoKey=null;sessionStorage.removeItem('mu_ai_trust_unlocked');sessionStorage.removeItem('mu_ai_unlocked_user');items=[];list.replaceChildren();showAfterConsent();message('Autorisation IA retirée. Le coffre est verrouillé.');}
  catch(error){message('Impossible de retirer l’autorisation : '+error.message,true);}
  finally{button.disabled=false;}
 });
-$('vault-lock').addEventListener('click',()=>{cryptoKey=null;sessionStorage.removeItem('mu_ai_unlocked_user');sessionStorage.removeItem('mu_ai_trust_token');items=[];list.replaceChildren();editor.hidden=true;showState();message('Coffre-fort verrouillé.');});
+$('vault-lock').addEventListener('click',async()=>{const button=$('vault-lock');button.disabled=true;try{await lockCentralFifou();cryptoKey=null;sessionStorage.removeItem('mu_ai_unlocked_user');items=[];list.replaceChildren();editor.hidden=true;showState();message('FIFOU et le coffre-fort sont verrouillés sur toutes les applications.');}catch(error){cryptoKey=null;sessionStorage.removeItem('mu_ai_unlocked_user');items=[];list.replaceChildren();editor.hidden=true;showState();message('Coffre local verrouillé, mais verrouillage central impossible : '+error.message,true);}finally{button.disabled=false;}});
 $('vault-add').addEventListener('click',()=>{const catalog=$('connections-catalog-details'),input=$('connection-search');if(catalog)catalog.open=true;$('connections-catalog')?.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>input?.focus({preventScroll:true}),180);});
 $('vault-provider').addEventListener('change',()=>{$('vault-custom-provider-wrap').hidden=$('vault-provider').value!=='Autre';if($('vault-provider').value==='Autre')$('vault-custom-provider').focus();});
 
@@ -906,7 +911,7 @@ $('vault-save').addEventListener('click',async()=>{const label=$('vault-label').
 
 editor.hidden=true;editingId=null;await loadItems();message('Compte enregistré et chiffré sur votre appareil avant envoi.');}catch(error){message('Enregistrement impossible : '+error.message,true);}finally{button.disabled=false;}});
 async function deleteItem(item){if(!confirm('Supprimer le compte « '+item.label+' » du coffre-fort ?'))return;const {error}=await supabase.from('account_vault_items').delete().eq('id',item.id).eq('owner_id',session.user.id);if(error)return message('Suppression impossible : '+error.message,true);await loadItems();message('Compte supprimé du coffre-fort.');}
-supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){sessionStorage.removeItem('mu_ai_unlocked_user');sessionStorage.removeItem('mu_ai_trust_token');cryptoKey=null;session=null;config=null;items=[];list.replaceChildren();setup.hidden=true;unlock.hidden=true;content.hidden=true;editor.hidden=true;message('Session Mon Univers fermée. Le coffre-fort est verrouillé.',true);}});
+supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){sessionStorage.removeItem('mu_ai_unlocked_user');sessionStorage.removeItem('mu_ai_trust_unlocked');cryptoKey=null;session=null;config=null;items=[];list.replaceChildren();setup.hidden=true;unlock.hidden=true;content.hidden=true;editor.hidden=true;message('Session Mon Univers fermée. Le coffre-fort est verrouillé.',true);}});
 start().catch(error=>message('Initialisation du coffre impossible : '+error.message,true));
 </script>
 <script src="/ai-panel.js"></script>
