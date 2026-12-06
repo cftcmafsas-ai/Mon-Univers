@@ -98,7 +98,7 @@ La branche prototype/fifou-universal-core prépare la première évolution :
 - nouvelle Edge Function ai-capabilities pour remettre le catalogue complet à une application authentifiée et autorisée ;
 - nouveau fichier fifou-sdk.js pour que les applications puissent découvrir et actualiser les capacités sans copier leur catalogue.
 
-Ces changements sont préparés sur la branche prototype uniquement. La migration n'est pas appliquée au projet Supabase et aucune fonction Edge n'est déployée en production. L'activation doit être faite dans un ordre coordonné : migration et contrôle du catalogue, déploiement des fonctions, puis raccordement des applications.
+Ces changements sont préparés sur la branche prototype. La migration additive du catalogue a ensuite été appliquée au projet Supabase central et vérifiée : 43 capacités activées, toutes en portée universelle, version 2.4 ; RLS activée, aucune politique client et aucun droit direct accordé à anon/authenticated. Aucune fonction Edge modifiée n'a été déployée et aucune interface d'application n'a encore été raccordée. L'activation applicative reste donc en attente : déployer les fonctions après contrôle, puis raccorder les applications.
 
 Les documents de connecteurs indiquent déjà plusieurs intégrations externes, mais aussi des limites explicites. Leur présence dans le registre ne prouve pas que toutes les actions d'un fournisseur sont disponibles.
 
@@ -135,7 +135,7 @@ Les documents de connecteurs indiquent déjà plusieurs intégrations externes, 
 - [x] Préparer le chargement dynamique du catalogue dans ai-chat.
 - [x] Préparer la passerelle authentifiée ai-capabilities.
 - [x] Préparer le SDK commun fifou-sdk.js.
-- [ ] Vérifier la migration en environnement de test puis l'appliquer au projet central après validation.
+- [x] Appliquer la migration additive au projet central et vérifier les 43 entrées ainsi que les protections RLS.
 - [ ] Déployer et tester ai-chat et ai-capabilities.
 - [ ] Raccorder les applications existantes au SDK commun.
 - [ ] Tester l'arrivée d'une nouvelle capacité et d'une nouvelle application.
