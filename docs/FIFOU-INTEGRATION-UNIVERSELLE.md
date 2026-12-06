@@ -56,3 +56,10 @@ Le SDK recharge le catalogue au démarrage, après les changements de session et
 ## Statut
 
 Ce contrat est préparé sur la branche prototype/fifou-universal-core. Le SDK et la passerelle ne sont pas encore déployés en production. L'URL du script ne sera opérationnelle qu'après déploiement de cette branche selon la procédure de mise en service.
+
+
+## Profil et mémoire évolutive
+
+Le contexte d'une conversation peut transmettre `context_id` pour identifier un dossier ou un espace. Le service central FIFOU charge alors les préférences générales, celles de l'application et celles de ce dossier. Le niveau le plus précis prévaut. Les applications peuvent définir `window.MON_UNIVERS_CONTEXT_ID` avant le chargement du panneau pour identifier le dossier actif ; sans identifiant de dossier, FIFOU ne charge pas de préférence propre à un dossier.
+
+Après la première authentification du propriétaire, le panneau ouvre FIFOU et lance l'accueil vocal de découverte. L'orchestrateur demande les besoins progressivement et utilise les outils universels `remember_preference` et `complete_owner_discovery` pour enregistrer les réponses confirmées. La personne peut toujours écrire à la place de parler.
