@@ -79,7 +79,7 @@ body[data-theme=light] .settings-savebar{background:#f5f7ff;border-color:#d4def0
 <div class="access-row"><div><strong>Activer automatiquement</strong><span>Afficher le gestionnaire dans Mon Univers et les applications raccordées.</span></div><label><input id="window-manager-enabled" type="checkbox" checked> Activé</label></div>
 <div class="access-row"><div><strong>Position des vignettes</strong><span>Choisissez où les pages ouvertes sont regroupées.</span></div><select id="window-manager-position"><option value="right">À droite</option><option value="left">À gauche</option><option value="top">En haut</option><option value="bottom">En bas</option></select></div>
 <div class="access-row"><div><strong>Organisation automatique</strong><span>Ajouter les pages consultées à la mosaïque pour les retrouver rapidement.</span></div><label><input id="window-manager-auto" type="checkbox" checked> Activée</label></div>
-<p class="save-status" id="window-manager-status" role="status" aria-live="polite">Ces réglages seront partagés avec les applications qui utilisent le socle central Mon Univers.</p>
+<div class="actions"><button class="cockpit-btn" id="save-window-manager" type="button">Enregistrer les réglages du gestionnaire</button><p class="save-status" id="window-manager-status" role="status" aria-live="polite">Ces réglages seront partagés avec les applications qui utilisent le socle central Mon Univers.</p></div>
 </section>
 <section class="app-settings-card" id="settings-ai">
   <h2>Paramètres de l’intelligence artificielle</h2>
@@ -481,6 +481,7 @@ async function saveCentralPreferences() {
   if (otherSitesStatus) otherSitesStatus.textContent = 'Préférences enregistrées dans Mon Univers.';
 }
 cloudSettingsButton?.addEventListener('click', saveCentralPreferences);
+document.getElementById('save-window-manager')?.addEventListener('click', saveCentralPreferences);
 supabase.auth.getUser().then(({data,error}) => {
   if (error) setCloudSettingsStatus('Vérification de la session impossible : ' + error.message, true);
   else loadCentralPreferences(data?.user || null);
