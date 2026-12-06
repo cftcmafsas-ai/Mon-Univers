@@ -9,6 +9,10 @@ verify_jwt = false
 [functions.ai-jobs-runner]
 verify_jwt = false
 
+# La passerelle catalogue vérifie elle-même le JWT et les droits de l'application.
+[functions.ai-capabilities]
+verify_jwt = false
+
 # Configuration centralisée versionnée avec le code source.
 
 [functions.service-connections]
