@@ -508,11 +508,12 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
   <div id="vault-setup" hidden>
    <h3>Choisir votre mot de passe commun Mon Univers–IA</h3>
    <p>Vous choisissez vous-même ce mot de passe. Il est distinct du mot de passe de votre compte Mon Univers. Il sert à déverrouiller votre environnement, votre coffre-fort et l’accès de l’assistant IA que vous venez d’autoriser. Vous pourrez le prononcer à l’assistant lors des prochaines connexions.</p>
-   <div class="vault-grid">
-    <label class="vault-field">Votre mot de passe commun<input id="vault-new-password" type="password" autocomplete="off" placeholder="Votre mot de passe, sans longueur imposée"></label>
-    <label class="vault-field">Confirmer votre mot de passe commun<input id="vault-confirm-password" type="password" autocomplete="off" placeholder="Confirmez votre mot de passe"></label>
+   <div class="vault-grid" aria-hidden="true" style="display:none">
+    <input id="vault-new-password" type="password" autocomplete="off" tabindex="-1">
+    <input id="vault-confirm-password" type="password" autocomplete="off" tabindex="-1">
    </div>
-   <div class="vault-actions"><button class="vault-btn secondary" id="vault-generate" type="button">Proposer un mot de passe robuste</button><button class="vault-btn secondary" id="vault-copy-generated" type="button">Copier le mot de passe</button><button class="vault-btn" id="vault-create" type="button">Créer mon coffre-fort</button></div>
+   <div class="vault-actions"><button class="vault-btn" id="vault-create-voice" type="button">✦ Créer mon mot de passe avec FIFOU, à l’oral</button><button class="vault-btn" id="vault-create" type="button" hidden>Valider la création</button></div>
+   <p id="vault-create-voice-status" role="status" aria-live="polite"></p>
    <div class="vault-security">Votre secret personnel IA n'est jamais transmis en clair au modèle d'intelligence artificielle ni enregistré en clair sur le serveur. Il déverrouille localement la clé qui chiffre vos données. Si vous le perdez, les données chiffrées ne pourront pas être récupérées.</div>
   </div>
   <div id="vault-unlock" hidden>
@@ -524,9 +525,9 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
   <div id="vault-content" hidden>
    <section class="vault-password-change" style="margin:18px 0;padding:16px;border:1px solid rgba(105,216,255,.28);border-radius:16px;background:rgba(9,24,49,.55)">
     <h3>Modifier votre mot de passe commun Mon Univers–IA</h3>
-    <p>Choisissez librement votre mot de passe : lettres, chiffres ou caractères spéciaux. Aucune longueur minimale ou maximale n’est imposée. Il reste privé et sert à chiffrer votre coffre.</p>
-    <div class="vault-grid"><label class="vault-field">Nouveau mot de passe IA<input id="vault-change-password" type="text" autocomplete="off" placeholder="Saisissez le mot de passe souhaité"></label><label class="vault-field">Confirmer le mot de passe commun<input id="vault-change-confirm" type="password" autocomplete="off" placeholder="Confirmez le mot de passe"></label></div>
-    <div class="vault-actions"><button class="vault-btn secondary" id="vault-change-generate" type="button">Proposer un mot de passe robuste</button><button class="vault-btn secondary" id="vault-change-copy" type="button">Copier le mot de passe</button><button class="vault-btn" id="vault-change-save" type="button">Enregistrer le nouveau mot de passe</button></div>
+    <p>La modification se fait avec FIFOU, uniquement par échange vocal. FIFOU te demande le nouveau secret puis te fait le répéter. Le texte du secret reste masqué et n’est pas envoyé à la conversation avec l’IA.</p>
+    <div class="vault-grid" aria-hidden="true" style="display:none"><input id="vault-change-password" type="password" autocomplete="off" tabindex="-1"><input id="vault-change-confirm" type="password" autocomplete="off" tabindex="-1"></div>
+    <div class="vault-actions"><button class="vault-btn" id="vault-change-voice" type="button">✦ Parler à FIFOU pour modifier mon mot de passe</button><button class="vault-btn" id="vault-change-save" type="button" hidden>Valider le nouveau mot de passe</button></div>
     <p id="vault-change-status" role="status" aria-live="polite"></p>
    </section>
    <div class="vault-actions"><button class="vault-btn" id="vault-add" type="button">＋ Ajouter un compte</button><button class="vault-btn secondary" id="vault-lock" type="button">Verrouiller le coffre</button><button class="vault-btn danger" id="ai-consent-revoke" type="button">Retirer l’autorisation IA</button><a class="vault-btn secondary" href="index.html?assistant=1" style="text-decoration:none;display:inline-flex;align-items:center">Continuer vers l’assistant Mon Univers</a></div>
@@ -818,13 +819,39 @@ $('ai-consent-yes').addEventListener('click',async()=>{
 });
 $('ai-consent-no').addEventListener('click',()=>{aiAccessGranted=false;setup.hidden=true;unlock.hidden=true;content.hidden=true;$('ai-consent-status').textContent='L’accès de l’assistant reste désactivé. Vous pourrez changer ce choix plus tard.';});
 async function start(){let {data,error}=await supabase.auth.getSession();if(error)throw error;if(!data.session){const tokens=await requestCentralSession();if(tokens){const restored=await supabase.auth.setSession(tokens);if(restored.error)throw restored.error;data={session:restored.data.session};}}session=data.session;if(!session){setup.hidden=true;unlock.hidden=true;content.hidden=true;confirmToggle.disabled=true;confirmStatus.textContent='Connectez-vous à Mon Univers pour régler les confirmations.';message('Connectez-vous à Mon Univers pour ouvrir votre coffre-fort.',true);return;}await loadConfirmPreference();await loadCentralConnections();await loadProviderDiagnostics();const {data:profile,error:profileError}=await supabase.from('ai_assistant_profiles').select('workspace_ai_access_granted_at,workspace_ai_access_revoked_at').eq('owner_id',session.user.id).maybeSingle();if(profileError)throw profileError;aiAccessGranted=!!profile?.workspace_ai_access_granted_at&&(!profile.workspace_ai_access_revoked_at||new Date(profile.workspace_ai_access_granted_at)>new Date(profile.workspace_ai_access_revoked_at));const {data:row,error:readError}=await supabase.from('account_vault_config').select('salt,check_iv,check_ciphertext,kdf_iterations').eq('owner_id',session.user.id).maybeSingle();if(readError)throw readError;config=row;if(!aiAccessGranted){consentPanel.hidden=false;setup.hidden=true;unlock.hidden=true;content.hidden=true;}else showState();}
+
+async function fifouVoicePasswordFlow(firstId,confirmId,statusId,saveId,mode){
+ const status=$(statusId),button=$(mode==='create'?'vault-create-voice':'vault-change-voice'),Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const report=(text,isError=false)=>{status.textContent=text;status.style.color=isError?'#ffc0cb':'#bdebd7';};
+ if(!Recognition){report('La reconnaissance vocale n’est pas disponible dans ce navigateur. La modification orale ne peut pas être lancée ici.',true);return;}
+ if(mode==='change'&&(!cryptoKey||!config)){report('Déverrouille d’abord ton coffre-fort.',true);return;}
+ button.disabled=true;$(firstId).value='';$(confirmId).value='';
+ const speakPrompt=text=>new Promise(resolve=>{if(!('speechSynthesis'in window)){resolve();return;}try{window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='fr-FR';utterance.rate=.96;utterance.onend=resolve;utterance.onerror=resolve;window.speechSynthesis.speak(utterance);}catch{resolve();}});
+ const capture=()=>new Promise((resolve,reject)=>{const recognition=new Recognition();let received='';recognition.lang='fr-FR';recognition.continuous=false;recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onresult=event=>{received=String(event.results?.[0]?.[0]?.transcript||'').trim();};recognition.onerror=event=>reject(new Error(event.error==='not-allowed'?'Autorise le microphone pour parler à FIFOU.':'La reconnaissance vocale a rencontré une difficulté. Réessaie.'));recognition.onend=()=>received?resolve(received):reject(new Error('Je n’ai pas reconnu le secret. Recommençons.'));try{recognition.start();}catch(error){reject(error);}});
+ try{
+  report('FIFOU va te demander ton nouveau mot de passe. Le secret ne sera pas affiché.');
+  await speakPrompt(mode==='create'?'Je suis FIFOU. Pour créer ton mot de passe personnel, prononce-le maintenant. Je te demanderai ensuite de le répéter.':'Je suis FIFOU. Pour modifier ton mot de passe, prononce le nouveau secret que tu as choisi. Je te demanderai ensuite de le répéter.');
+  const first=await capture();
+  report('Merci. Répète maintenant exactement le même mot de passe.');
+  await speakPrompt('Merci. Répète exactement le même mot de passe.');
+  const second=await capture();
+  if(first!==second){$(firstId).value='';$(confirmId).value='';throw new Error('Les deux prononciations ne correspondent pas. Recommençons.');}
+  $(firstId).value=first;$(confirmId).value=second;
+  report('Les deux prononciations correspondent. FIFOU sécurise maintenant ton coffre-fort.');
+  $(saveId).click();
+ }catch(error){$(firstId).value='';$(confirmId).value='';report(error.message||'La création vocale a échoué.',true);}
+ finally{button.disabled=false;}
+}
+$('vault-create-voice').addEventListener('click',()=>fifouVoicePasswordFlow('vault-new-password','vault-confirm-password','vault-create-voice-status','vault-create','create'));
+$('vault-change-voice').addEventListener('click',()=>fifouVoicePasswordFlow('vault-change-password','vault-change-confirm','vault-change-status','vault-change-save','change'));
+
 function generateVaultPassword(){const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%*-_+';const random=randomBytes(28);let value='';for(const n of random)value+=alphabet[n%alphabet.length];return value;}
 async function copyVaultPassword(inputId){const value=$(inputId)?.value||'';if(!value)return message('Aucun mot de passe à copier.',true);try{await navigator.clipboard.writeText(value);message('Mot de passe copié. Vous pouvez le coller où vous le souhaitez.');}catch{const input=$(inputId);input.focus();input.select();message('Sélectionnez le mot de passe puis utilisez Copier.');}}
-$('vault-generate').addEventListener('click',()=>{const value=generateVaultPassword();$('vault-new-password').value=value;$('vault-confirm-password').value=value;message('Mot de passe robuste affiché en clair dans les deux champs. Vous pouvez le consulter et le copier.');});
-$('vault-copy-generated').addEventListener('click',()=>copyVaultPassword('vault-new-password'));
+
+
 $('vault-create').addEventListener('click',async()=>{if(!aiAccessGranted)return message('Autorisez d’abord l’accès de l’assistant à votre environnement.',true);const password=$('vault-new-password').value,confirm=$('vault-confirm-password').value;if(!password)return message('Saisissez un mot de passe, même court.',true);if(password!==confirm)return message('Les deux mots de passe ne correspondent pas.',true);const button=$('vault-create');button.disabled=true;try{const salt=randomBytes(16),key=await derive(password,salt),sealed=await encrypt(verifier,key);const {error}=await supabase.from('account_vault_config').insert({owner_id:session.user.id,salt:b64(salt),check_iv:sealed.iv,check_ciphertext:sealed.ciphertext,kdf_iterations:iterations});if(error)throw error;cryptoKey=key;await activateTrust(password,'setup');sessionStorage.setItem('mu_ai_unlocked_user',session.user.id);config={salt:b64(salt),check_iv:sealed.iv,check_ciphertext:sealed.ciphertext,kdf_iterations:iterations};$('vault-new-password').value='';$('vault-confirm-password').value='';showState();message('Votre coffre-fort est créé et déverrouillé.');await loadItems();}catch(error){message('Création impossible : '+error.message,true);}finally{button.disabled=false;}});
-$('vault-change-generate').addEventListener('click',()=>{const value=generateVaultPassword();$('vault-change-password').value=value;$('vault-change-confirm').value=value;});
-$('vault-change-copy').addEventListener('click',()=>copyVaultPassword('vault-change-password'));
+
+
 $('vault-change-save').addEventListener('click',async()=>{
  const nextPassword=$('vault-change-password').value,confirmation=$('vault-change-confirm').value,status=$('vault-change-status'),button=$('vault-change-save');
  const report=(value,isError=false)=>{status.textContent=value;status.style.color=isError?'#ffc0cb':'#bdebd7';};
