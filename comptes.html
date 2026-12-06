@@ -657,7 +657,8 @@ async function beginOfficialConnection(provider){
  // La fenêtre est créée immédiatement depuis le clic utilisateur : Mon Univers reste ouvert.
  const authWindow=window.open("about:blank","_blank");
  if(!authWindow){throw new Error("Autorisez les fenêtres contextuelles pour Mon Univers, puis relancez la connexion. Votre page Mon Univers restera ouverte.");}
- authWindow.document.write("<!doctype html><html lang='fr'><meta charset='utf-8'><title>Autorisation sécurisée</title><body style='margin:0;background:#09152e;color:#eef8ff;font:16px system-ui;display:grid;place-items:center;min-height:100vh'><p>Préparation de l’autorisation officielle…</p></body></html>");
+ authWindow.document.write("<!doctype html><html lang='fr'><meta charset='utf-8'><title>Autorisation sécurisée</title><body style='margin:0;background:#09152e;color:#eef8ff;font:16px system-ui;display:grid;place-items:center;min-height:100vh'><p>Préparation de l’autorisation officielle…</p><script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-1" defer></script>
+</body></html>");
  try{
   const response=await fetch("https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections",{
    method:"POST",
