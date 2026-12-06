@@ -50,7 +50,7 @@ body[data-theme=light] .settings-savebar{background:#f5f7ff;border-color:#d4def0
 .mu-page-brand{display:flex;align-items:center;gap:12px;min-width:0}.mu-page-brand>div{min-width:0}.mu-page-logo{width:42px;height:42px;flex:none;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(65,111,190,.28))}
 </style></head><body><main><header class="top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><p class="top-kicker">Centre de contrôle</p><h1>Paramètres</h1><p style="margin:6px 0 0;color:#b5c8e4">Tous les réglages de votre environnement, de vos connexions et de vos applications sont regroupés ici.</p></div></div><a href="index.html">← Retour au tableau de bord</a></header>
 <nav class="settings-nav" aria-label="Catégories de paramètres">
- <a href="#settings-access-hub">Connexions et accès</a> <a href="#settings-other-sites">Mes autres sites</a> <a href="#settings-ai">Intelligence artificielle</a><a href="#general-settings">Paramètres généraux</a><a href="#settings-identity">Profil et entreprise</a><a href="#settings-storage">Stockage et NAS</a><a href="#settings-nave">NAVE</a><a href="#settings-cloud">Mon Nuage</a><a href="#settings-management">Ma Gestion Web</a><a href="#settings-music">Ma Musique</a><a href="#settings-creative">Espace Créatif</a>
+ <a href="#settings-access-hub">Connexions et accès</a> <a href="#settings-other-sites">Mes autres sites</a> <a href="#settings-ai">Intelligence artificielle</a><a href="#general-settings">Paramètres généraux</a><a href="#settings-window-manager">Gestionnaire de fenêtres</a><a href="#settings-identity">Profil et entreprise</a><a href="#settings-storage">Stockage et NAS</a><a href="#settings-nave">NAVE</a><a href="#settings-cloud">Mon Nuage</a><a href="#settings-management">Ma Gestion Web</a><a href="#settings-music">Ma Musique</a><a href="#settings-creative">Espace Créatif</a>
 </nav>
 <section class="panel" id="settings-access-hub" style="margin-top:18px">
  <h2>Connexions, stockages et protection</h2>
@@ -218,6 +218,10 @@ async function loadCentralPreferences(user) {
     }
   }
   window.__monUniversCentralPreferences = preferences;
+  const windowManager = preferences.windowManager || {enabled:true,position:'right',autoArrange:true,layout:'mosaic'};
+  const wmEnabled=document.getElementById('window-manager-enabled'); if(wmEnabled) wmEnabled.checked=windowManager.enabled!==false;
+  const wmPosition=document.getElementById('window-manager-position'); if(wmPosition) wmPosition.value=['left','right','top','bottom'].includes(windowManager.position)?windowManager.position:'right';
+  const wmAuto=document.getElementById('window-manager-auto'); if(wmAuto) wmAuto.checked=windowManager.autoArrange!==false;
   const otherSites = preferences.otherSites || {};
   const goProToggle = document.getElementById('other-site-go-pro');
   const healerToggle = document.getElementById('other-site-guerisseur');
