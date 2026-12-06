@@ -404,9 +404,15 @@ async function hasActiveAiTrustSession(userId: string): Promise<boolean> {
   const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !key) return false;
   const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data, error } = await admin.from("ai_trust_sessions").select("id")
-    .eq("owner_id", userId).or("expires_at.is.null,expires_at.gt." + new Date().toISOString()).limit(1).maybeSingle();
-  return !error && !!data;
+  const [{ data: profile, error: profileError }, { data: active, error: sessionError }] = await Promise.all([
+    admin.from("ai_assistant_profiles").select("workspace_ai_access_granted_at,workspace_ai_access_revoked_at").eq("owner_id", userId).maybeSingle(),
+    admin.from("ai_trust_sessions").select("id").eq("owner_id", userId)
+      .or("expires_at.is.null,expires_at.gt." + new Date().toISOString()).limit(1).maybeSingle()
+  ]);
+  if (profileError || sessionError || !profile || !active) return false;
+  const grantedAt = profile.workspace_ai_access_granted_at ? new Date(profile.workspace_ai_access_granted_at).getTime() : 0;
+  const revokedAt = profile.workspace_ai_access_revoked_at ? new Date(profile.workspace_ai_access_revoked_at).getTime() : 0;
+  return !!grantedAt && revokedAt < grantedAt;
 }
 
 Deno.serve(async (req: Request) => {
