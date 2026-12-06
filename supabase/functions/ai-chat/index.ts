@@ -202,6 +202,58 @@ async function loadWorkingMemory(
   }).slice(-40);
 }
 
+
+async function loadOwnerProfileContext(userClient: ReturnType<typeof createClient>, userId: string, appSlug: string, contextId: string): Promise<{ status: string; summary: string; preferences: JsonObject[] }> {
+  await userClient.from("fifou_owner_profiles").upsert({ owner_id: userId }, { onConflict: "owner_id", ignoreDuplicates: true });
+  const [{ data: profile }, { data: rows, error }] = await Promise.all([
+    userClient.from("fifou_owner_profiles").select("discovery_status,profile_summary").eq("owner_id", userId).maybeSingle(),
+    userClient.from("fifou_owner_preferences").select("scope_type,app_slug,context_id,context_label,preference_key,preference_value,updated_at").eq("owner_id", userId).eq("is_active", true).order("updated_at", { ascending: false }).limit(120)
+  ]);
+  if (error) console.error("FIFOU: lecture des préférences impossible", error);
+  const preferences = (rows ?? []).filter((item: JsonObject) => {
+    if (item.scope_type === "global") return true;
+    if (item.app_slug !== appSlug && appSlug !== "mon-univers") return false;
+    if (item.scope_type === "application") return true;
+    return item.scope_type === "folder" && !!contextId && item.context_id === contextId;
+  }).slice(0, 80) as JsonObject[];
+  return { status: typeof profile?.discovery_status === "string" ? profile.discovery_status : "not_started",
+    summary: typeof profile?.profile_summary === "string" ? profile.profile_summary : "", preferences };
+}
+async function rememberPreference(args: JsonObject, userClient: ReturnType<typeof createClient>, userId: string, currentAppSlug: string, accessibleApps: AccessibleApp[]): Promise<{ ok: boolean; result: JsonObject }> {
+  const scope = typeof args.scope === "string" ? args.scope.trim() : "";
+  const key = typeof args.preference_key === "string" ? args.preference_key.trim().toLowerCase().replace(/[^a-z0-9_.-]+/g, "_").slice(0, 100) : "";
+  const value = typeof args.value === "string" ? args.value.trim().slice(0, 4000) : "";
+  let appSlug: string | null = null, contextId: string | null = null;
+  const contextLabel = typeof args.context_label === "string" ? args.context_label.trim().slice(0, 180) : null;
+  if (!["global", "application", "folder"].includes(scope) || !key || !value) return { ok: false, result: { ok: false, error: "Précise une portée, une clé et une valeur à mémoriser." } };
+  if (scope !== "global") {
+    appSlug = typeof args.app_slug === "string" && args.app_slug.trim() ? args.app_slug.trim() : (currentAppSlug !== "mon-univers" ? currentAppSlug : null);
+    if (!appSlug || !accessibleApps.some((app) => app.slug === appSlug)) return { ok: false, result: { ok: false, error: "L'application concernée doit être identifiée et accessible." } };
+  }
+  if (scope === "folder") {
+    contextId = typeof args.context_id === "string" ? args.context_id.trim().slice(0, 200) : null;
+    if (!contextId) return { ok: false, result: { ok: false, error: "Le dossier ou l'espace concerné doit être identifié." } };
+  }
+  let query = userClient.from("fifou_owner_preferences").select("id").eq("owner_id", userId).eq("scope_type", scope).eq("preference_key", key);
+  query = appSlug ? query.eq("app_slug", appSlug) : query.is("app_slug", null);
+  query = contextId ? query.eq("context_id", contextId) : query.is("context_id", null);
+  const { data: existing, error: findError } = await query.maybeSingle();
+  if (findError) return { ok: false, result: { ok: false, error: "Impossible de vérifier la préférence existante." } };
+  const payload = { owner_id: userId, scope_type: scope, app_slug: appSlug, context_id: contextId, context_label: contextLabel, preference_key: key, preference_value: value, source: "conversation", is_active: true, updated_at: new Date().toISOString() };
+  const save = existing?.id ? await userClient.from("fifou_owner_preferences").update(payload).eq("id", existing.id) : await userClient.from("fifou_owner_preferences").insert(payload);
+  if (save.error) return { ok: false, result: { ok: false, error: "L'enregistrement de cette préférence a échoué." } };
+  await userClient.from("fifou_owner_profiles").upsert({ owner_id: userId, discovery_status: "in_progress", discovery_started_at: new Date().toISOString(), updated_at: new Date().toISOString() }, { onConflict: "owner_id" });
+  return { ok: true, result: { ok: true, scope, app_slug: appSlug, context_id: contextId, preference_key: key, message: "Préférence enregistrée dans la mémoire centrale FIFOU avec sa portée." } };
+}
+async function completeOwnerDiscovery(profileSummary: string, userClient: ReturnType<typeof createClient>, userId: string): Promise<{ ok: boolean; result: JsonObject }> {
+  const summary = profileSummary.trim().slice(0, 5000);
+  if (!summary) return { ok: false, result: { ok: false, error: "Le résumé des besoins confirmés est obligatoire." } };
+  const now = new Date().toISOString();
+  const { error } = await userClient.from("fifou_owner_profiles").upsert({ owner_id: userId, discovery_status: "completed", profile_summary: summary, discovery_started_at: now, discovery_completed_at: now, updated_at: now }, { onConflict: "owner_id" });
+  if (error) return { ok: false, result: { ok: false, error: "Impossible de clôturer le premier échange de découverte." } };
+  return { ok: true, result: { ok: true, message: "Le profil initial du propriétaire est enregistré. Il pourra être modifié à tout moment." } };
+}
+
 async function rememberWorkflow(
   args: JsonObject, userClient: ReturnType<typeof createClient>, userId: string,
   currentAppSlug: string, accessibleApps: AccessibleApp[]
@@ -475,6 +527,7 @@ Deno.serve(async (req: Request) => {
 
   const action = typeof body.action === "string" ? body.action : "chat";
   const appSlug = typeof body.app_slug === "string" ? body.app_slug.trim() : "";
+  const contextId = typeof body.context_id === "string" ? body.context_id.trim().slice(0, 200) : "";
   if (!appSlug) return reply(req, 400, { ok: false, error: "Le champ app_slug est obligatoire." });
 
   const auth = appSlug === "mon-univers"
@@ -565,7 +618,16 @@ Deno.serve(async (req: Request) => {
   await userClient.from("ai_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId).eq("owner_id", user.id);
 
   const workingMemory = await loadWorkingMemory(userClient, user.id, appSlug, accessibleApps);
-  const memoryContext = workingMemory.length ? "\nMémoire durable des méthodes de travail (préférences de l'utilisateur, non autorisations) :\n" + JSON.stringify(workingMemory) : "";
+  const ownerProfile = await loadOwnerProfileContext(userClient, user.id, appSlug, contextId);
+  const memoryContext = [
+    workingMemory.length ? "Mémoire durable des méthodes de travail : " + JSON.stringify(workingMemory) : "",
+    ownerProfile.preferences.length ? "Préférences applicables (dossier puis application puis général) : " + JSON.stringify(ownerProfile.preferences) : "",
+    ownerProfile.summary ? "Profil confirmé du propriétaire : " + ownerProfile.summary : "",
+    "État de découverte initiale : " + ownerProfile.status + "."
+  ].filter(Boolean).join("\n");
+  const discoveryInstruction = ownerProfile.status !== "completed"
+    ? "\nDÉCOUVERTE INITIALE : commence par demander oralement les besoins principaux de la personne, puis explore progressivement ses habitudes, objectifs et préférences. Pas de long questionnaire et ne bloque jamais l'utilisation. Reformule chaque besoin confirmé et enregistre-le avec remember_preference dans la portée demandée (global, application ou dossier). N'enregistre aucune hypothèse comme un fait. Quand les éléments essentiels sont compris, résume-les puis appelle complete_owner_discovery. "
+    : "\nLe profil initial existe. Continue à apprendre les préférences nouvelles ou modifiées, identifie leur portée et enregistre-les avec remember_preference. Une règle de dossier prévaut sur celle de l'application, qui prévaut sur la règle générale. ";
   const contents: JsonObject[] = previousMessages.map((row) => ({ role: row.role === "assistant" ? "model" : "user", parts: [{ text: String(row.content ?? "") }] }));
   contents.push({ role: "user", parts: [{ text: message }] });
   const toolsUsed: string[] = [];
@@ -575,7 +637,7 @@ Deno.serve(async (req: Request) => {
     completedIterations = iteration;
     let response: Response;
     try {
-      response = await fetch(GEMINI_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_PROMPT + confirmationInstruction + (appSlug === "mon-univers" ? "\nApplications accessibles : " + accessibleApps.map((app) => app.name + " (" + app.slug + ", " + app.access_level + ")").join("; ") : "\nApplication actuelle : " + appSlug) + memoryContext }] }, contents, tools: geminiTools, toolConfig: { functionCallingConfig: { mode: "AUTO" } } }) });
+      response = await fetch(GEMINI_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_PROMPT + discoveryInstruction + confirmationInstruction + (appSlug === "mon-univers" ? "\nApplications accessibles : " + accessibleApps.map((app) => app.name + " (" + app.slug + ", " + app.access_level + ")").join("; ") : "\nApplication actuelle : " + appSlug) + memoryContext }] }, contents, tools: geminiTools, toolConfig: { functionCallingConfig: { mode: "AUTO" } } }) });
     } catch (error) { console.error("ai-chat: connexion Gemini impossible", error); return reply(req, 502, { ok: false, error: "Impossible de joindre Gemini.", conversation_id: conversationId }); }
 
     let result: unknown; try { result = await response.json(); } catch { result = null; }
@@ -599,6 +661,8 @@ Deno.serve(async (req: Request) => {
       let toolResult: JsonObject;
       const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
       if (!isObject(toolDefinition)) toolResult = { ok: false, error: "Outil absent du manifeste autorisé." };
+      else if (toolName === "remember_preference") { const r = await rememberPreference(args, userClient, user.id, appSlug, accessibleApps); toolResult = r.result; if (r.ok) toolsUsed.push(toolName); }
+      else if (toolName === "complete_owner_discovery") { const summary = typeof args.profile_summary === "string" ? args.profile_summary : ""; const r = await completeOwnerDiscovery(summary, userClient, user.id); toolResult = r.result; if (r.ok) toolsUsed.push(toolName); }
       else if (toolName === "remember_workflow") { const r = await rememberWorkflow(args, userClient, user.id, appSlug, accessibleApps); toolResult = r.result; if (r.ok) toolsUsed.push(toolName); }
       else if (["list_accessible_apps","get_apps_overview","list_ai_jobs","list_ai_job_runs","list_saved_accounts"].includes(toolName)) {
         if (appSlug !== "mon-univers") toolResult = { ok:false,error:"La vue globale est disponible dans le contexte Général de Mon Univers." };
