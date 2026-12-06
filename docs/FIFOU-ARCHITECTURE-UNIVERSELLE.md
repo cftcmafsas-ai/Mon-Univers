@@ -19,7 +19,7 @@ Cette règle s'applique également aux services extérieurs connectés à Mon Un
 3. **Moteur d'exécution** — exécution contrôlée des outils, tâches, workflows et opérations multi-applications.
 4. **Passerelle universelle d'applications** — contrat et SDK communs permettant à toute application actuelle ou future de charger le socle complet.
 5. **Gestionnaire universel de connecteurs** — connexions centralisées aux services externes, avec adaptateurs propres à chaque fournisseur.
-6. **Services centraux Mon Univers** — identité, sessions, permissions, données, fichiers, contacts, préférences, recherche, journalisation, notifications et synchronisation.
+6. **Services centraux Mon Univers** — identité, sessions, permissions, données, fichiers, contacts, préférences et mémoire évolutive à portée générale/application/dossier, recherche, journalisation, notifications et synchronisation.
 7. **Distribution et mises à jour** — versionnement, compatibilité, activation et diffusion des nouvelles capacités à toutes les applications.
 
 ## 3. Diffusion universelle
@@ -85,6 +85,33 @@ L'anticipation doit être explicable et contrôlable. Une fois la session centra
 - Si un fournisseur impose une étape qu'il est techniquement impossible d'automatiser, FIFOU signale précisément cette limite, demande uniquement l'intervention indispensable et poursuit le reste du travail.
 - Journalisation des actions sans secrets, vérification des résultats, révocation de la session et gestion des erreurs.
 - Aucune promesse de contrôle total d'un service lorsque son API ou son fonctionnement ne le permet pas.
+
+
+## Profil évolutif et mémoire des besoins du propriétaire
+
+### Accueil et découverte initiale
+
+Après la création du compte et la première authentification du propriétaire, FIFOU mène un échange oral de découverte. Il demande progressivement les besoins, objectifs, habitudes de travail, préférences d'interface et de communication, méthodes d'organisation et attentes d'assistance. Il ne présente pas un long formulaire obligatoire : il pose des questions courtes dans une conversation naturelle, peut reprendre plus tard et permet toujours de répondre par écrit.
+
+FIFOU reformule ce qu'il a compris et enregistre les préférences confirmées. Il distingue les faits explicitement donnés par le propriétaire, les préférences confirmées et les simples hypothèses ; une hypothèse ne devient jamais une règle sans validation. Il peut demander une précision uniquement lorsque le sens ou le périmètre d'une préférence est ambigu.
+
+### Trois niveaux de portée
+
+1. **Général / Mon Univers** : règle par défaut pour toutes les applications et tous les espaces du propriétaire.
+2. **Application** : préférence ou instruction qui ne concerne qu'une application donnée. Elle complète ou remplace la règle générale dans cette application.
+3. **Dossier / espace / projet** : préférence ou instruction limitée à un dossier ou à un espace identifié. Elle complète ou remplace les niveaux supérieurs uniquement dans ce périmètre.
+
+### Priorité et modification
+
+Les règles sont résolues dans cet ordre : dossier/espace, puis application, puis général. La règle la plus précise prévaut dans son périmètre. Une modification générale se propage à toutes les applications et tous les dossiers concernés, sauf exceptions locales conservées explicitement. Une modification locale ne modifie jamais silencieusement la règle générale.
+
+Le propriétaire peut dire ou écrire par exemple : « À partir de maintenant, préfère les réponses courtes partout », « Dans Ma Musique, classe les albums par année » ou « Pour le dossier AFCC, utilise le français formel ». FIFOU identifie le périmètre, reformule la modification, l'enregistre avec sa portée et sa date, puis l'applique aux usages futurs. Si le périmètre n'est pas clair, il pose une seule question de clarification avant d'enregistrer.
+
+### Données et contrôle
+
+Les préférences sont stockées dans un registre central appartenant au propriétaire, indépendant des applications. Chaque entrée porte son niveau de portée, son identifiant de contexte, sa clé, sa valeur structurée, sa provenance et son état actif. Les applications consultent le même registre via les services centraux FIFOU ; elles ne maintiennent pas des mémoires divergentes. Le propriétaire peut demander oralement ou par écrit ce que FIFOU a retenu, corriger une entrée ou demander sa suppression. Les préférences ne sont jamais transformées en autorisations d'accès ou en permissions d'action.
+
+Le parcours initial doit être progressif : FIFOU peut commencer à aider immédiatement, enregistrer les besoins au fil de l'échange et compléter le profil au fil du temps. Il ne bloque pas l'utilisation des applications tant que l'entretien initial n'est pas terminé.
 
 ## 8. État de départ constaté dans le dépôt
 
