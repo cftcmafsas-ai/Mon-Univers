@@ -78,7 +78,7 @@ L'anticipation doit être explicable et contrôlable. Une fois la session centra
 - L'autorisation centrale du propriétaire déverrouille le mode autonome de FIFOU pour l'ensemble de Mon Univers et toutes les applications reliées, présentes ou futures.
 - Cette autorisation centrale évite les confirmations répétitives : FIFOU choisit et enchaîne les opérations nécessaires de manière autonome dans le périmètre de la demande.
 - Le mot de passe propriétaire est saisi dans une interface sécurisée de Mon Univers. Il sert à vérifier le propriétaire et à ouvrir sa session de confiance ; il n'est jamais conservé en clair, ajouté aux journaux ou transmis au modèle comme donnée réutilisable.
-- Les jetons de session sont dérivés après vérification, hachés côté serveur pour leur validation, limités dans le temps et révocables.
+- La session centrale de confiance ne possède pas de date d’expiration automatique : elle reste active jusqu’à la déconnexion ou au verrouillage explicite demandé par le propriétaire. Elle est révocable côté serveur. Les jetons techniques ne sont jamais exposés au navigateur.
 - Les connexions aux services tiers sont centralisées dans Mon Univers et réutilisées par toutes les applications selon les capacités réellement fournies par chaque service.
 - Respect strict du cloisonnement des comptes et des données du propriétaire.
 - FIFOU demande une précision uniquement en cas de doute réel, notamment lorsqu'il ne peut pas identifier avec certitude le compte ou la personne visée.
@@ -178,11 +178,11 @@ Le mot de passe est créé et utilisé dans l'interface sécurisée de Mon Unive
 
 Le parcours utilise le dérivé PBKDF2-SHA-256 calculé dans le navigateur, avec sel aléatoire et 310 000 itérations. Une phrase secrète d'au moins 12 caractères est exigée lors d'une nouvelle création ou modification. Le mot de passe lui-même n'est pas transmis au modèle IA.
 
-La session est enregistrée côté serveur dans `ai_trust_sessions`. Le serveur expose désormais deux opérations centrales authentifiées :
+La session est enregistrée côté serveur dans `ai_trust_sessions`, avec `expires_at = NULL` pour indiquer une durée illimitée. Elle ne s’arrête pas automatiquement : le propriétaire la ferme en demandant la déconnexion ou le verrouillage. Le serveur expose désormais deux opérations centrales authentifiées :
 - `status` : permet à chaque application de vérifier si le propriétaire possède une session de confiance active ;
 - `lock` : révoque toutes les sessions actives du propriétaire, même si l'autorisation IA générale a ensuite été retirée.
 
-Une session centrale déverrouille FIFOU dans toutes les applications reliées, sans dépendre de `sessionStorage` partagé entre sous-domaines. Sa durée actuelle est de 30 jours et le propriétaire peut la verrouiller à tout moment. Le moteur `ai-chat` vérifie la présence d'une session active côté serveur ; aucun jeton de confiance n'est remis au navigateur ni requis par les applications. Le jeton aléatoire technique reste exclusivement côté serveur, sous forme de condensat.
+Une session centrale déverrouille FIFOU dans toutes les applications reliées, sans dépendre de `sessionStorage` partagé entre sous-domaines. Elle n’a pas de durée prédéfinie : seule la déconnexion ou le verrouillage explicite du propriétaire la révoque. Le moteur `ai-chat` vérifie la présence d'une session active côté serveur ; aucun jeton de confiance n'est remis au navigateur ni requis par les applications. Le jeton aléatoire technique reste exclusivement côté serveur, sous forme de condensat.
 
 Lors de la toute première création du mot de passe après consentement, le réglage global `confirm_actions` est placé sur `false` : FIFOU peut exécuter les demandes explicites sans validations répétitives. Le propriétaire peut réactiver les confirmations dans les réglages centraux. Les limites techniques, les exigences officielles des fournisseurs et les cas d'identité incertaine restent à gérer.
 
@@ -199,6 +199,17 @@ L'ordinateur central de Mon Univers coordonne les demandes d'installation, de co
 ### Statut réel
 
 Le parcours de confiance central est maintenant préparé sur la branche prototype : `ai-trust` possède les actions `status` et `lock`, `ai-chat` vérifie la session centrale côté serveur, le panneau FIFOU vérifie l'état de cette session à l'ouverture et le coffre-fort active le mode autonome lors de la première création du secret. Le verrouillage depuis le coffre révoque la session dans tout Mon Univers. Ces modifications ne sont pas encore déployées : aucune fonction Edge ni interface de production n'a été activée et aucun mot de passe n'a été créé par cette modification. Le parcours doit être testé et audité, notamment pour la limitation des tentatives, les sessions multi-appareils et le renouvellement.
+
+
+## Accueil universel et conversation orale prioritaire
+
+FIFOU doit être visible dès l’arrivée sur chaque application, y compris avant toute inscription ou connexion. L’accueil commence par une intervention de FIFOU : « Bonjour, je suis FIFOU. Souhaitez-vous créer un compte ou vous connecter ? » La réponse attendue est orale par défaut. L’utilisateur peut toutefois activer le mode écrit à tout moment s’il le préfère.
+
+Le panneau d’accueil doit être présenté dès l’ouverture de l’application, avec les deux parcours de secours « Créer mon compte » et « Me connecter ». Lorsque le navigateur autorise la lecture vocale, FIFOU prononce l’accueil. L’écoute du microphone peut nécessiter une action initiale de l’utilisateur et l’autorisation du navigateur ; si elle n’est pas disponible, les boutons et l’écriture restent accessibles.
+
+Le mot de passe propriétaire est prononcé dans un champ vocal sécurisé distinct de la conversation. La reconnaissance vocale remplit uniquement un champ de type mot de passe, masqué à l’écran ; le secret est traité localement pour calculer la preuve cryptographique et n’est jamais ajouté à l’historique, aux messages, aux journaux ni au contexte du modèle. FIFOU et le propriétaire sont les seuls à devoir connaître le secret en clair. Il ne faut jamais demander à l’utilisateur de le dicter dans le chat ordinaire.
+
+L’accueil pré-authentification ne donne aucun accès aux données privées. FIFOU accompagne seulement la création du compte ou la connexion jusqu’à ce que l’identité du propriétaire soit établie.
 
 ## 12. Règle de conservation
 
