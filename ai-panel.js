@@ -52,6 +52,10 @@ function showWelcome(){
  const signIn=document.createElement("button");signIn.type="button";signIn.className="welcome-action";signIn.textContent="Me connecter";signIn.addEventListener("click",()=>location.href="https://mon-univers.rodolphetorrestirado.com/?connexion=1");
  const signUp=document.createElement("button");signUp.type="button";signUp.className="welcome-action secondary";signUp.textContent="Créer mon compte";signUp.addEventListener("click",()=>location.href="https://mon-univers.rodolphetorrestirado.com/inscription.html");
  actions.append(signIn,signUp);login.append(greeting,actions);
+ drawer.classList.add("open");drawer.setAttribute("aria-hidden","false");
+ voiceMode=!!recognition;
+ const welcome="Bonjour, je suis FIFOU, ton assistant central. Souhaites-tu créer ton compte Mon Univers ou te connecter à ton compte ? Tu peux me répondre oralement, je t’écoute.";
+ if("speechSynthesis" in window)speak(welcome);else if(voiceMode)startListening();
 }
 function context(){if(select.value==="general")return{label:page==="Général"?"Vue globale de tout Mon Univers":page+" — environnement central Mon Univers",slug:"mon-univers"};return choices.find(x=>x[1]===select.value)||{label:"Vue globale de tout Mon Univers",slug:"mon-univers"}}
 
