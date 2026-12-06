@@ -70,24 +70,18 @@ $(".close").addEventListener("click",()=>{drawer.classList.remove("open");drawer
 writeToggle.addEventListener("click",()=>{compose.classList.toggle("writing");writeToggle.textContent=compose.classList.contains("writing")?"Fermer le mode écrit":"Écrire exceptionnellement";if(compose.classList.contains("writing"))input.focus()});input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();submit()}});input.addEventListener("input",()=>{input.style.height="43px";input.style.height=Math.min(input.scrollHeight,120)+"px"});
 async function init(){try{const supa=await import("https://esm.sh/@supabase/supabase-js@2");client=supa.createClient(URL0,KEY,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});let session=null;for(let attempt=0;attempt<15;attempt++){const {data,error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;if(data.session){session=data.session;break;}await new Promise(resolve=>setTimeout(resolve,200));}if(!session){connected(false);showWelcome();setVoiceStatus("Bienvenue. Je peux vous guider vers votre compte Mon Univers.");if(hostname==="mon-univers.rodolphetorrestirado.com"&&(path==="/"||path==="/index.html")&&new URLSearchParams(location.search).get("ouvrir")==="1"){drawer.classList.add("open");drawer.setAttribute("aria-hidden","false");}return}uid=session.user.id;token=session.access_token;render();connected(true);if(!sessionStorage.getItem("mu_ai_trust_token")){login.hidden=false;login.textContent="Ton compte est connecté, mais ton espace personnel reste verrouillé. Déverrouille ton coffre-fort pour démarrer notre conversation privée. ";const a=document.createElement("a");a.href=vaultUrl;a.textContent="Ouvrir mon coffre-fort";login.append(a);setVoiceStatus("Déverrouille ton coffre-fort pour que je puisse te parler.");}else{login.hidden=true;await loadConversations();if(conversations.length)await selectConversation(conversations[0].id);voiceMode=!!recognition;if(voiceMode)setVoiceStatus("Ouvrez l’assistant pour commencer à parler.",true);else setVoiceStatus("La conversation vocale n’est pas prise en charge.");}client.auth.onAuthStateChange(async(event,session)=>{token=session&&session.access_token||null;if(event==="SIGNED_OUT"){sessionStorage.removeItem("mu_ai_unlocked_user");sessionStorage.removeItem("mu_ai_trust_token");uid=null;history=[];conversationId=null;conversations=[];;voiceMode=false;try{recognition?.stop()}catch{}render();connected(false);recent.innerHTML='<option value="">Nouvelle conversation</option>';drawer.classList.remove("open");drawer.setAttribute("aria-hidden","true");setVoiceStatus("Connecte-toi à Mon Univers pour activer ma voix.")}else if(session&&session.user.id!==uid){uid=session.user.id;conversationId=null;history=[];;render();connected(true);if(sessionStorage.getItem("mu_ai_trust_token")){await loadConversations();if(conversations.length)await selectConversation(conversations[0].id);voiceMode=!!recognition;if(voiceMode)setVoiceStatus("Ouvrez l’assistant pour commencer à parler.",true)}else setVoiceStatus("Déverrouille ton coffre-fort pour activer ma voix.")}})}catch(e){connected(false);error("Connexion à Mon Univers indisponible : "+(e.message||"erreur inconnue"))}}
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-let voiceTranscript="",voiceSilenceTimer=null,recognitionStarted=false,greetingSpoken=false,assistantSpeaking=false;
-function clearVoiceSilence(){if(voiceSilenceTimer){clearTimeout(voiceSilenceTimer);voiceSilenceTimer=null}}
-function finishVoiceTurn(){
- clearVoiceSilence();
+let voiceTranscript="",recognitionStarted=false,greetingSpoken=false,assistantSpeaking=false,voiceTurnFinishing=false;
+function finishVoiceTurn(force=false){
  const spoken=voiceTranscript.trim();
  voiceTranscript="";
- if(!voiceMode||busy)return;
+ voiceTurnFinishing=false;
+ if((!voiceMode&&!force)||busy)return;
  if(spoken){
   input.value=spoken;
   input.dispatchEvent(new Event("input"));
-  voiceState.textContent="Tu as terminé. Je prends maintenant le temps de comprendre et de te répondre…";
+  voiceState.textContent="Merci, j’ai bien écouté. Je prends maintenant le temps de te répondre…";
   submit();
- }else setTimeout(startListening,450);
-}
-function scheduleVoiceFinish(){
- clearVoiceSilence();
- if(!voiceTranscript.trim())return;
- voiceSilenceTimer=setTimeout(()=>{try{recognition?.stop()}catch{finishVoiceTurn()}},4000);
+ }else if(voiceMode)setTimeout(startListening,450);
 }
 function startListening(){
  if(!recognition||!voiceMode||busy||recognitionStarted||assistantSpeaking||("speechSynthesis" in window&&window.speechSynthesis.speaking))return;
@@ -111,7 +105,7 @@ if(Recognition){
   }
  };
  recognition.onspeechstart=()=>{clearVoiceSilence();voiceState.textContent="Je t’écoute… continue à ton rythme."};
- recognition.onspeechend=()=>{scheduleVoiceFinish()};
+ recognition.onspeechend=()=>{voiceState.textContent="Je t’écoute toujours. Prends ton temps."};
  recognition.onresult=event=>{
   const finalParts=[],interimParts=[];
   for(let i=0;i<event.results.length;i++){
@@ -121,7 +115,11 @@ if(Recognition){
   }
   voiceTranscript=finalParts.join(" ").replace(/\s+/g," ").trim();
   if(interimParts.length)voiceState.textContent="Je t’écoute encore…";
-  if(voiceTranscript)scheduleVoiceFinish();
+  if(/(?:fifou[ ,]*)?(?:j'ai terminé|c'est tout|à toi|tu peux répondre|je te laisse répondre)\.?$/i.test(voiceTranscript)){
+   voiceTranscript=voiceTranscript.replace(/(?:fifou[ ,]*)?(?:j'ai terminé|c'est tout|à toi|tu peux répondre|je te laisse répondre)\.?$/i,"").trim();
+   voiceTurnFinishing=true;
+   try{recognition.stop()}catch{finishVoiceTurn(true)}
+  }
  };
  recognition.onerror=event=>{
   clearVoiceSilence();
@@ -134,10 +132,8 @@ if(Recognition){
  recognition.onend=()=>{
   recognitionStarted=false;
   micButton.classList.remove("active");
-  if(voiceMode&&!busy){
-   if(voiceTranscript.trim())finishVoiceTurn();
-   else if(!assistantSpeaking&&!("speechSynthesis" in window&&window.speechSynthesis.speaking))setTimeout(startListening,500);
-  }
+  if(voiceTurnFinishing){finishVoiceTurn(true);return;}
+  if(voiceMode&&!busy&&!assistantSpeaking&&!("speechSynthesis" in window&&window.speechSynthesis.speaking))setTimeout(startListening,350);
  };
  micButton.addEventListener("click",()=>{
   voiceMode=!voiceMode;
@@ -145,15 +141,14 @@ if(Recognition){
   micButton.title=voiceMode?"Arrêter la conversation orale":"Démarrer la conversation orale";
   micButton.setAttribute("aria-label",micButton.title);
   if(voiceMode){
-   voiceState.textContent="Mode conversation orale activé. Je t’écoute jusqu’à ce que tu aies terminé.";
-   setVoiceStatus("Je t’écoute…",true);
+   voiceState.textContent="Je t’écoute sans te couper. Pour me laisser répondre, dis « FIFOU, à toi » ou appuie sur le micro.";
+   setVoiceStatus("Je t’écoute sans te couper. Dis « FIFOU, à toi » lorsque tu as terminé.",true);
    startListening();
   }else{
-   clearVoiceSilence();voiceTranscript="";
-   voiceState.textContent="Mode oral arrêté.";
-   setVoiceStatus("Conversation vocale en pause.");
-   try{recognition.stop()}catch{}
-   if("speechSynthesis" in window)window.speechSynthesis.cancel();
+   voiceState.textContent="Je termine ton message avant de te répondre.";
+   setVoiceStatus("Je termine de t’écouter…");
+   if(voiceTranscript.trim()){voiceTurnFinishing=true;try{recognition.stop()}catch{finishVoiceTurn(true)}}
+   else{voiceTranscript="";try{recognition.stop()}catch{};voiceState.textContent="Mode oral en pause.";setVoiceStatus("Conversation vocale en pause.");}
   }
  });
 }else{
