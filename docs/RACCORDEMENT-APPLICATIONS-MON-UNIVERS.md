@@ -18,7 +18,7 @@ La fonction :
 - vérifie la session Supabase et le droit administrateur ;
 - limite les destinations aux sous-domaines HTTPS officiels ;
 - crée/actualise `managed_apps` et le droit administrateur du créateur ;
-- prépare un bucket privé `<slug>-private`.
+- ne crée aucun bucket par application ; les fichiers utilisent le bucket privé unique `mon-univers-private` ;\n- l’isolation par application est assurée par le chemin `<user_id>/<app_slug>/...` et les politiques RLS centrales.
 
 Les services `app-records`, `app-preferences` et `app-storage` utilisent le registre et les droits centraux, sans liste fixe d'applications. Les fichiers restent privés, dans le dossier UUID du propriétaire. La suppression d'une application n'est pas automatisée : elle nécessite une procédure séparée d'inventaire et de conservation.
 
