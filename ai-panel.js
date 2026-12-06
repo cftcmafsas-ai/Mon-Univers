@@ -55,14 +55,14 @@ function showWelcome(){
 }
 function context(){if(select.value==="general")return{label:page==="Général"?"Vue globale de tout Mon Univers":page+" — environnement central Mon Univers",slug:"mon-univers"};return choices.find(x=>x[1]===select.value)||{label:"Vue globale de tout Mon Univers",slug:"mon-univers"}}
 
-async function request(payload){const aiTrustToken=sessionStorage.getItem("mu_ai_trust_token")||"";const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":KEY},body:JSON.stringify({...payload,ai_trust_token:aiTrustToken})});const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok)throw new Error(data.error||"Réponse indisponible ("+r.status+").");return data}
+async function request(payload){const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":KEY},body:JSON.stringify(payload)});const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok)throw new Error(data.error||"Réponse indisponible ("+r.status+").");return data}
 async function refreshTrustStatus(){
  try{
   const response=await fetch(URL0+"/functions/v1/ai-trust",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":KEY},body:JSON.stringify({action:"status"})});
   const result=await response.json().catch(()=>({}));
   const active=!!(response.ok&&result.ok&&result.unlocked);
   if(active)sessionStorage.setItem("mu_ai_trust_unlocked","1");
-  else{sessionStorage.removeItem("mu_ai_trust_unlocked");sessionStorage.removeItem("mu_ai_trust_token");}
+  else{sessionStorage.removeItem("mu_ai_trust_unlocked");}
   return active;
  }catch{sessionStorage.removeItem("mu_ai_trust_unlocked");return false;}
 }
