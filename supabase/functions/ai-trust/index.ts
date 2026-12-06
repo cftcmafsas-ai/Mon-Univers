@@ -103,5 +103,5 @@ Deno.serve(async (req: Request) => {
     }
     await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id).neq("token_hash", tokenHash);
   }
-  return json(req, 200, { ok: true, token: sessionToken, expires_at: expiresAt });
+  return json(req, 200, { ok: true, unlocked: true, expires_at: expiresAt });
 });
