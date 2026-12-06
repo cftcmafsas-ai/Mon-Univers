@@ -1129,7 +1129,7 @@ byId('fifou-day-refresh')?.addEventListener('click',()=>loadFifouDay().catch(()=
 fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient.auth.onAuthStateChange((_event,session)=>{if(session)loadFifouDay().catch(()=>{});else if(byId('fifou-day-widget'))byId('fifou-day-widget').hidden=true;});
 </script>
 
-<script src="/ai-panel.js?v=20261206-13" defer></script>
+<script src="/ai-panel.js?v=20261206-14" defer></script>
 <script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-4" defer></script>
 </body>
 </html>
