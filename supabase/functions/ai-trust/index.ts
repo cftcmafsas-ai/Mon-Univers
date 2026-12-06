@@ -36,9 +36,6 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   const action = typeof body.action === "string" ? body.action : "";
   let rotation: { salt: string; verifier: string } | null = null;
-  const proof = typeof body.proof === "string" ? body.proof : "";
-  if (!/^[A-Za-z0-9_+\/=\-]{40,60}$/.test(proof)) return json(req, 400, { ok: false, error: "Preuve de secret invalide." });
-
   const { data: profile, error: profileError } = await admin.from("ai_assistant_profiles")
     .select("secret_salt,secret_verifier,secret_configured,workspace_ai_access_granted_at,workspace_ai_access_revoked_at").eq("owner_id", user.id).maybeSingle();
   if (profileError || !profile) return json(req, 404, { ok: false, error: "Profil assistant introuvable." });
@@ -47,6 +44,23 @@ Deno.serve(async (req: Request) => {
   if (!grantedAt || revokedAt >= grantedAt) {
     return json(req, 403, { ok: false, error: "L’accès de l’assistant à votre environnement n’a pas été autorisé. Donnez votre accord dans Mon Univers avant de déverrouiller." });
   }
+
+  if (action === "status") {
+    const { data: active, error: statusError } = await admin.from("ai_trust_sessions")
+      .select("expires_at").eq("owner_id", user.id).gt("expires_at", new Date().toISOString())
+      .order("expires_at", { ascending: false }).limit(1).maybeSingle();
+    if (statusError) return json(req, 500, { ok: false, error: "État de la session FIFOU indisponible." });
+    return json(req, 200, { ok: true, unlocked: !!active, expires_at: active?.expires_at ?? null });
+  }
+
+  if (action === "lock") {
+    const { error: lockError } = await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id);
+    if (lockError) return json(req, 500, { ok: false, error: "Verrouillage central impossible." });
+    return json(req, 200, { ok: true, unlocked: false });
+  }
+
+  const proof = typeof body.proof === "string" ? body.proof : "";
+  if (!/^[A-Za-z0-9_+\\/=\\-]{40,60}$/.test(proof)) return json(req, 400, { ok: false, error: "Preuve de secret invalide." });
 
   if (action === "setup") {
     const salt = typeof body.salt === "string" ? body.salt : "";
