@@ -32,3 +32,5 @@
   document.body.append(launch,layer);
   // Le panneau reste fermé à l’arrivée sur Mon Univers ; il s’ouvre uniquement au clic sur son icône.
 })();
+/* Service autonome du gestionnaire de fenêtres, séparé de FIFOU. */
+(function(){if(document.getElementById('mu-window-manager-loader'))return;const s=document.createElement('script');s.id='mu-window-manager-loader';s.src='https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-1';s.defer=true;(document.head||document.documentElement).appendChild(s);})();
