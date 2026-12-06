@@ -73,7 +73,15 @@ body[data-theme=light] .settings-savebar{background:#f5f7ff;border-color:#d4def0
  <p class="save-status" id="other-sites-status" role="status" aria-live="polite">Ces préférences seront enregistrées avec les paramètres centraux.</p>
 </section>
 <section class="panel" id="parametres" style="margin-top:18px"><div id="general-settings"></div><h2>Paramètres généraux de Mon Univers</h2><p>Choisissez l’ambiance visuelle de votre centre de contrôle. Les animations holographiques, les halos et les contours lumineux restent actifs dans les deux modes.</p><div class="theme-options" role="group" aria-label="Choisir le thème de l’interface"><button class="theme-choice" type="button" data-theme-choice="dark" aria-pressed="true">☾ Mode sombre</button><button class="theme-choice" type="button" data-theme-choice="light" aria-pressed="false">☀ Mode clair</button></div><div class="settings-savebar"><button class="cockpit-btn" id="save-cloud-settings" type="button">Enregistrer mes paramètres</button><p id="cloud-settings-status" class="save-status" role="status" aria-live="polite">Modifiez vos préférences puis enregistrez-les.</p></div><p class="theme-description" id="theme-description">Mode sombre sélectionné · ambiance spatiale, contrastes lumineux et reflets holographiques.</p>
- <section class="app-settings-card" id="settings-ai">
+ <section class="app-settings-card" id="settings-window-manager">
+<h2>Gestionnaire de fenêtres</h2>
+<p>Le Gestionnaire de fenêtres organise les pages ouvertes dans vos applications sous forme de petites vignettes en mosaïque. Il permet de retrouver rapidement une page et de garder l’espace de travail ordonné. Il est indépendant de FIFOU : FIFOU est l’intelligence artificielle centrale, tandis que ce gestionnaire organise l’affichage des pages.</p>
+<div class="access-row"><div><strong>Activer automatiquement</strong><span>Afficher le gestionnaire dans Mon Univers et les applications raccordées.</span></div><label><input id="window-manager-enabled" type="checkbox" checked> Activé</label></div>
+<div class="access-row"><div><strong>Position des vignettes</strong><span>Choisissez où les pages ouvertes sont regroupées.</span></div><select id="window-manager-position"><option value="right">À droite</option><option value="left">À gauche</option><option value="top">En haut</option><option value="bottom">En bas</option></select></div>
+<div class="access-row"><div><strong>Organisation automatique</strong><span>Ajouter les pages consultées à la mosaïque pour les retrouver rapidement.</span></div><label><input id="window-manager-auto" type="checkbox" checked> Activée</label></div>
+<p class="save-status" id="window-manager-status" role="status" aria-live="polite">Ces réglages seront partagés avec les applications qui utilisent le socle central Mon Univers.</p>
+</section>
+<section class="app-settings-card" id="settings-ai">
   <h2>Paramètres de l’intelligence artificielle</h2>
   <p>Cette rubrique centralise l’accès à l’assistant, aux programmes, aux commandes, aux automatisations et à la zone d’essai. L’assistant utilise la session et les autorisations de Mon Univers : il ne crée pas de compte séparé pour chaque application.</p>
   <div class="access-row"><div><strong>Assistant central</strong><span>Conversation vocale ou écrite, contexte global ou application.</span></div><a class="cockpit-btn secondary" href="assistant.html?ouvrir=1">Ouvrir l’assistant</a></div>
@@ -446,6 +454,12 @@ async function saveCentralPreferences() {
     otherSites: {
       goPro: document.getElementById('other-site-go-pro')?.checked !== false,
       guerisseur: document.getElementById('other-site-guerisseur')?.checked !== false
+    },
+    windowManager: {
+      enabled: document.getElementById('window-manager-enabled')?.checked !== false,
+      position: document.getElementById('window-manager-position')?.value || 'right',
+      autoArrange: document.getElementById('window-manager-auto')?.checked !== false,
+      layout: 'mosaic'
     }
   };
   const { error } = await supabase.from('mon_univers_settings').upsert({
@@ -459,7 +473,10 @@ async function saveCentralPreferences() {
     return;
   }
   window.__monUniversTheme?.save?.();
-  setCloudSettingsStatus('Paramètres généraux et affichage des autres sites enregistrés dans Mon Univers.');
+  const savedWindowManager=preferences.windowManager;
+  try { localStorage.setItem('mu-window-manager-v1',JSON.stringify(savedWindowManager)); new BroadcastChannel('mu-window-manager-sync-v1').postMessage({type:'prefs',prefs:savedWindowManager}); } catch {}
+  const wmStatus=document.getElementById('window-manager-status'); if(wmStatus) wmStatus.textContent='Préférences du gestionnaire de fenêtres enregistrées dans Mon Univers.';
+  setCloudSettingsStatus('Paramètres généraux, gestionnaire de fenêtres et affichage des autres sites enregistrés dans Mon Univers.');
   const otherSitesStatus = document.getElementById('other-sites-status');
   if (otherSitesStatus) otherSitesStatus.textContent = 'Préférences enregistrées dans Mon Univers.';
 }
