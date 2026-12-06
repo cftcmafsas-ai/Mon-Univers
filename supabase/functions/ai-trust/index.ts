@@ -89,7 +89,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const sessionToken = randomToken(), tokenHash = await digest(sessionToken);
-  const expiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString();
+  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id).lt("expires_at", new Date().toISOString());
   const { error: insertError } = await admin.from("ai_trust_sessions").insert({ owner_id: user.id, token_hash: tokenHash, expires_at: expiresAt });
   if (insertError) return json(req, 500, { ok: false, error: "Impossible d'ouvrir la session de confiance." });
