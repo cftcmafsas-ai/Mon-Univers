@@ -32,3 +32,5 @@
   document.body.append(launch,layer);
   window.setTimeout(() => layer.classList.add("mu-open"), 650);
 })();
+/* Service autonome du gestionnaire de fenêtres, séparé de FIFOU. */
+(function(){if(document.getElementById('mu-window-manager-loader'))return;const s=document.createElement('script');s.id='mu-window-manager-loader';s.src='https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-1';s.defer=true;(document.head||document.documentElement).appendChild(s);})();
