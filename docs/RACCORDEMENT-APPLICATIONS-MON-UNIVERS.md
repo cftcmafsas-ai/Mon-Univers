@@ -45,12 +45,25 @@ Toute page fonctionnelle d'une application gérée doit charger le panneau centr
 - Toute nouvelle application enregistrée doit recevoir ce raccordement dans son modèle de page avant sa mise en service.
 - Les fonctions réelles restent soumises aux connexions, droits, API et autorisations effectivement disponibles.
 
-## Gestionnaire de fenêtres — service commun distinct de FIFOU
+## Environnement spatial et gestionnaire de fenêtres — service commun pilotable par FIFOU
+
+Toutes les pages authentifiées des applications gérées chargent le même composant central :
+
+```html
+<script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-3" defer></script>
+```
+
+Le composant crée un bureau spatial interne à Mon Univers, sans dépendre des fenêtres du système d'exploitation. Son dock horizontal, inspiré du Dock de macOS, présente les fenêtres ouvertes sous forme de grandes vignettes en mosaïque. L'utilisateur peut afficher une fenêtre ou sélectionner plusieurs vignettes pour composer un espace multi-fenêtres, puis les organiser automatiquement en mosaïque proportionnée. Les fenêtres peuvent être déplacées, agrandies, réduites et redimensionnées. Les interactions de déplacement utilisent les événements pointeur, compatibles souris et tactile ; le redimensionnement natif dépend des capacités du navigateur et de l'appareil.
+
+Mon Univers est l'environnement numérique que le propriétaire manipule directement avec souris, clavier ou écran tactile. FIFOU est l'intelligence artificielle centrale : il peut demander au gestionnaire d'ouvrir des applications, organiser les fenêtres et transformer l'espace selon les capacités exposées par l'application. FIFOU et le propriétaire disposent ainsi des mêmes fonctions, par deux modes d'action distincts.
+
+Les préférences centrales `preferences.windowManager` couvrent l'activation, la position du dock, sa taille, l'organisation automatique, les gestes tactiles et la sélection multiple. Toute nouvelle application doit reprendre ce raccordement commun. Les sites tiers qui interdisent l'affichage en iframe peuvent nécessiter une ouverture externe ; cette restriction est imposée par le service concerné.
+
 
 Toutes les pages authentifiées des applications doivent également charger le gestionnaire autonome :
 
 ```html
-<script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-1" defer></script>
+<script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-3" defer></script>
 ```
 
 Le gestionnaire présente les pages consultées sous forme de vignettes et peut positionner son rail à gauche, à droite, en haut ou en bas selon les paramètres centraux `preferences.windowManager`. Il reste un service d'interface indépendant de l'intelligence FIFOU. Toute nouvelle application et toute nouvelle page doivent hériter de ce raccordement. Le service organise les pages à l'intérieur de l'application web ; il ne contrôle pas les fenêtres système du navigateur ou du bureau.
