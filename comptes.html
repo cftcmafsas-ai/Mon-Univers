@@ -895,7 +895,7 @@ $('vault-unlock-button').addEventListener('click',async()=>{if(!aiAccessGranted)
 $('ai-consent-revoke').addEventListener('click',async()=>{
  if(!confirm('Retirer l’accès de l’assistant à votre environnement Mon Univers ? Le coffre restera chiffré, mais l’assistant ne pourra plus l’utiliser.'))return;
  const button=$('ai-consent-revoke');button.disabled=true;
- try{const now=new Date().toISOString();const {error}=await supabase.from('ai_assistant_profiles').update({workspace_ai_access_revoked_at:now,updated_at:now}).eq('owner_id',session.user.id);if(error)throw error;aiAccessGranted=false;cryptoKey=null;sessionStorage.removeItem('mu_ai_trust_unlocked');sessionStorage.removeItem('mu_ai_unlocked_user');items=[];list.replaceChildren();showAfterConsent();message('Autorisation IA retirée. Le coffre est verrouillé.');}
+ try{const now=new Date().toISOString();const {error}=await supabase.from('ai_assistant_profiles').update({workspace_ai_access_revoked_at:now,updated_at:now}).eq('owner_id',session.user.id);if(error)throw error;await lockCentralFifou();aiAccessGranted=false;cryptoKey=null;sessionStorage.removeItem('mu_ai_unlocked_user');items=[];list.replaceChildren();showAfterConsent();message('Autorisation IA retirée. Le coffre est verrouillé.');}
  catch(error){message('Impossible de retirer l’autorisation : '+error.message,true);}
  finally{button.disabled=false;}
 });
