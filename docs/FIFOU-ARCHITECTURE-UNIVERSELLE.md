@@ -91,9 +91,14 @@ Le dépôt et le projet Supabase central possèdent déjà des briques à réuti
 - app-records, app-preferences, app-storage, central-contacts ;
 - le registre de données et de préférences applicatives.
 
-La fonction ai-chat contient actuellement un manifeste d'outils embarqué dans son code. Le catalogue doit évoluer vers une source centrale versionnée et commune, plutôt que rester dupliqué ou figé dans chaque interface.
+La branche prototype/fifou-universal-core prépare la première évolution :
+- migration additive créant public.ai_capability_catalog avec RLS activée, aucun accès direct anon/authenticated et lecture réservée au service_role ;
+- reprise des 43 outils du manifeste existant, chacun déclaré avec availability_scope = ['*'] ;
+- ai-chat lit désormais le catalogue central en base au lieu d'utiliser son manifeste embarqué ;
+- nouvelle Edge Function ai-capabilities pour remettre le catalogue complet à une application authentifiée et autorisée ;
+- nouveau fichier fifou-sdk.js pour que les applications puissent découvrir et actualiser les capacités sans copier leur catalogue.
 
-Le prompt système de ai-chat emploie actuellement le nom « Filou », alors que le nom retenu pour l'intelligence centrale est **FIFOU**. Ce décalage devra être corrigé de façon cohérente après audit des références et tests.
+Ces changements sont préparés sur la branche prototype uniquement. La migration n'est pas appliquée au projet Supabase et aucune fonction Edge n'est déployée en production. L'activation doit être faite dans un ordre coordonné : migration et contrôle du catalogue, déploiement des fonctions, puis raccordement des applications.
 
 Les documents de connecteurs indiquent déjà plusieurs intégrations externes, mais aussi des limites explicites. Leur présence dans le registre ne prouve pas que toutes les actions d'un fournisseur sont disponibles.
 
@@ -123,7 +128,19 @@ Les documents de connecteurs indiquent déjà plusieurs intégrations externes, 
 3. Ajouter les automatismes proactifs avec préférences, seuils, notifications et confirmations.
 4. Mesurer les performances, la fiabilité et la sécurité de bout en bout.
 
-## 10. Critères d'acceptation
+## 10. Avancement de la première étape
+
+- [x] Créer une branche prototype dédiée.
+- [x] Préparer le catalogue central et reprendre les 43 outils existants.
+- [x] Préparer le chargement dynamique du catalogue dans ai-chat.
+- [x] Préparer la passerelle authentifiée ai-capabilities.
+- [x] Préparer le SDK commun fifou-sdk.js.
+- [ ] Vérifier la migration en environnement de test puis l'appliquer au projet central après validation.
+- [ ] Déployer et tester ai-chat et ai-capabilities.
+- [ ] Raccorder les applications existantes au SDK commun.
+- [ ] Tester l'arrivée d'une nouvelle capacité et d'une nouvelle application.
+
+## 11. Critères d'acceptation
 
 Le socle ne sera déclaré universel que lorsque :
 - chaque application existante charge le même catalogue complet ;
@@ -134,6 +151,6 @@ Le socle ne sera déclaré universel que lorsque :
 - les révocations et changements de permissions sont respectés immédiatement ou dans le délai technique documenté ;
 - les tests confirment qu'aucune donnée ni fonctionnalité existante n'a été perdue.
 
-## 11. Règle de conservation
+## 12. Règle de conservation
 
 Aucune donnée, application, connexion, table, fonction ou stockage existant ne doit être supprimé ou migré pendant les phases d'audit et de conception. Toute migration ultérieure doit être non destructive, vérifiée et autorisée selon les règles générales de Mon Univers.
