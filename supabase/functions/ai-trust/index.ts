@@ -60,7 +60,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const proof = typeof body.proof === "string" ? body.proof : "";
-  if (!/^[A-Za-z0-9_+\\/=\\-]{40,60}$/.test(proof)) return json(req, 400, { ok: false, error: "Preuve de secret invalide." });
+  if (!/^[A-Za-z0-9_+\/=\-]{40,60}$/.test(proof)) return json(req, 400, { ok: false, error: "Preuve de secret invalide." });
 
   if (action === "setup") {
     const salt = typeof body.salt === "string" ? body.salt : "";
