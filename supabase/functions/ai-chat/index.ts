@@ -457,8 +457,7 @@ async function hasActiveAiTrustSession(userId: string): Promise<boolean> {
   if (!url || !key) return false;
   const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await admin.from("ai_trust_sessions").select("id")
-    .eq("owner_id", userId).gt("expires_at", new Date().toISOString())
-    .order("expires_at", { ascending: false }).limit(1).maybeSingle();
+    .eq("owner_id", userId).limit(1).maybeSingle();
   return !error && !!data;
 }
 
