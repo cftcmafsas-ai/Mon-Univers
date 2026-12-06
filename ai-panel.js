@@ -10,7 +10,7 @@ root.innerHTML=`
 :host{all:initial}*{box-sizing:border-box}
 .fifou-widget{position:fixed;right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}.fifou-orb{--energy:1;pointer-events:auto;position:relative;width:88px;height:88px;border:0;border-radius:50%;padding:0;background:transparent;cursor:pointer;isolation:isolate;outline:none;filter:drop-shadow(0 0 15px #26dfff75) drop-shadow(0 0 32px #735dff48);transition:transform .35s ease,filter .35s ease}
 .fifou-orb:hover{transform:scale(1.07);filter:drop-shadow(0 0 20px #26dfffaa) drop-shadow(0 0 42px #735dff77)}
-.fifou-orb:focus-visible{outline:2px solid #9af4ff;outline-offset:9px}.fifou-name{font:800 13px/1.1 system-ui,sans-serif;letter-spacing:3px;color:#c9f8ff;text-shadow:0 0 8px #42dfff,0 0 20px #6c63ff;pointer-events:none}.fifou-dashboard-host .fifou-widget{position:absolute;top:8px;left:50%;right:auto;bottom:auto;transform:translateX(-50%)}.fifou-dashboard-host .fifou-orb{width:94px;height:94px}
+.fifou-orb:focus-visible{outline:2px solid #9af4ff;outline-offset:9px}.fifou-name{font:800 13px/1.1 system-ui,sans-serif;letter-spacing:3px;color:#c9f8ff;text-shadow:0 0 8px #42dfff,0 0 20px #6c63ff;pointer-events:none}:host(.fifou-dashboard-host) .fifou-widget{position:absolute;top:8px;left:50%;right:auto;bottom:auto;transform:translateX(-50%)}:host(.fifou-dashboard-host) .fifou-orb{width:94px;height:94px}
 .energy-core{position:absolute;inset:13px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#ffffff 0 3%,#c9ffff 5%,#63eaff 13%,#247de9 30%,#5039b7 55%,#111b55 76%,#07112e 100%);box-shadow:inset -8px -10px 22px #080b35c9,inset 5px 5px 15px #ffffffb8,0 0 14px #55eaff,0 0 28px #368affb8,0 0 48px #684cff7a;animation:corePulse 3.8s ease-in-out infinite}
 .energy-core:before,.energy-core:after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1.5px solid #7af4ffb8;transform:rotateX(67deg) rotateZ(-24deg);box-shadow:0 0 9px #5feaff, inset 0 0 10px #50dfff66;animation:orbitA 4.5s linear infinite}
 .energy-core:after{inset:-14px;border-color:#a68affaa;transform:rotateX(72deg) rotateZ(52deg);animation:orbitB 6s linear infinite}
@@ -36,7 +36,7 @@ root.innerHTML=`
 @keyframes plasmaSpin{to{transform:rotate(360deg)}}
 @keyframes arcSpin{to{transform:rotate(360deg)}}
 @keyframes aura{0%,100%{transform:scale(.88);opacity:.55}50%{transform:scale(1.18);opacity:1}}
-@media(max-width:600px){.fifou-widget{right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom))}.fifou-orb{width:72px;height:72px}.fifou-dashboard-host{height:138px!important}.fifou-dashboard-host .fifou-widget{top:6px}.fifou-dashboard-host .fifou-orb{width:82px;height:82px}}
+@media(max-width:600px){.fifou-widget{right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom))}.fifou-orb{width:72px;height:72px}:host(.fifou-dashboard-host){height:138px!important}:host(.fifou-dashboard-host) .fifou-widget{top:6px}:host(.fifou-dashboard-host) .fifou-orb{width:82px;height:82px}}
 @media(prefers-reduced-motion:reduce){.energy-core,.energy-core:before,.energy-core:after,.plasma:before,.plasma:after,.arc,.fifou-orb:before{animation-duration:8s!important}}
 </style>
 <div class="fifou-widget"><button class="fifou-orb" type="button" data-state="connecting" aria-label="Parler à FIFOU" title="Parler à FIFOU">
