@@ -797,14 +797,14 @@ async function activateTrust(password,mode){
   salt=randomBytes(16);
   const proof=await trustProof(password,salt);
   const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/ai-trust',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'setup',salt:b64(salt),proof})});
-  const result=await response.json();if(!response.ok||!result.token)throw new Error(result.error||'Configuration du secret IA impossible.');
-  sessionStorage.setItem('mu_ai_trust_token',result.token);return;
+  const result=await response.json();if(!response.ok||!result.unlocked)throw new Error(result.error||'Configuration du secret FIFOU impossible.');
+  sessionStorage.setItem('mu_ai_trust_unlocked','1');return;
  }
  salt=unb64(profile.secret_salt);
  const proof=await trustProof(password,salt);
  const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/ai-trust',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'unlock',proof})});
- const result=await response.json();if(!response.ok||!result.token)throw new Error(result.error||'Vérification du secret IA impossible.');
- sessionStorage.setItem('mu_ai_trust_token',result.token);
+ const result=await response.json();if(!response.ok||!result.unlocked)throw new Error(result.error||'Vérification du secret FIFOU impossible.');
+ sessionStorage.setItem('mu_ai_trust_unlocked','1');
 }
 
 renderConnectionSearch();
@@ -868,8 +868,8 @@ $('vault-change-save').addEventListener('click',async()=>{
   const {error:configError}=await supabase.from('account_vault_config').update(newConfig).eq('owner_id',session.user.id);if(configError)throw configError;
   const proof=await trustProof(nextPassword,nextSalt);
   const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/ai-trust',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'rotate',salt:b64(nextSalt),proof})});
-  const result=await response.json();if(!response.ok||!result.token)throw new Error(result.error||'Mise à jour de la session IA impossible.');
-  cryptoKey=nextKey;config={...newConfig};try{sessionStorage.setItem('mu_ai_trust_token',result.token);}catch{}items=items.map(item=>{const row=prepared.find(value=>value.id===item.id);return row?{...item,ciphertext:row.ciphertext,iv:row.iv}:item;});$('vault-change-password').value='';$('vault-change-confirm').value='';await loadItems().catch(()=>{});report('Mot de passe commun modifié. Toutes les données du coffre ont été rechiffrées.');
+  const result=await response.json();if(!response.ok||!result.unlocked)throw new Error(result.error||'Mise à jour de la session FIFOU impossible.');
+  cryptoKey=nextKey;config={...newConfig};try{sessionStorage.setItem('mu_ai_trust_unlocked','1');}catch{}items=items.map(item=>{const row=prepared.find(value=>value.id===item.id);return row?{...item,ciphertext:row.ciphertext,iv:row.iv}:item;});$('vault-change-password').value='';$('vault-change-confirm').value='';await loadItems().catch(()=>{});report('Mot de passe commun modifié. Toutes les données du coffre ont été rechiffrées.');
  }catch(error){
   for(const row of changed.reverse())await supabase.from('account_vault_items').update({ciphertext:row.oldCiphertext,iv:row.oldIv,updated_at:new Date().toISOString()}).eq('id',row.id).eq('owner_id',session.user.id);
   await supabase.from('account_vault_config').update({salt:oldConfig.salt,check_iv:oldConfig.check_iv,check_ciphertext:oldConfig.check_ciphertext,kdf_iterations:oldConfig.kdf_iterations,updated_at:new Date().toISOString()}).eq('owner_id',session.user.id);
