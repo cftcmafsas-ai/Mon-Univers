@@ -50,7 +50,7 @@ Toute page fonctionnelle d'une application gérée doit charger le panneau centr
 Toutes les pages authentifiées des applications gérées chargent le même composant central :
 
 ```html
-<script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-3" defer></script>
+<script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-4" defer></script>
 ```
 
 Le composant crée un bureau spatial interne à Mon Univers, sans dépendre des fenêtres du système d'exploitation. Son dock horizontal, inspiré du Dock de macOS, présente les fenêtres ouvertes sous forme de grandes vignettes en mosaïque. L'utilisateur peut afficher une fenêtre ou sélectionner plusieurs vignettes pour composer un espace multi-fenêtres, puis les organiser automatiquement en mosaïque proportionnée. Les fenêtres peuvent être déplacées, agrandies, réduites et redimensionnées. Les interactions de déplacement utilisent les événements pointeur, compatibles souris et tactile ; le redimensionnement natif dépend des capacités du navigateur et de l'appareil.
@@ -63,7 +63,7 @@ Les préférences centrales `preferences.windowManager` couvrent l'activation, l
 Toutes les pages authentifiées des applications doivent également charger le gestionnaire autonome :
 
 ```html
-<script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-3" defer></script>
+<script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-4" defer></script>
 ```
 
 Le gestionnaire présente les pages consultées sous forme de vignettes et peut positionner son rail à gauche, à droite, en haut ou en bas selon les paramètres centraux `preferences.windowManager`. Il reste un service d'interface indépendant de l'intelligence FIFOU. Toute nouvelle application et toute nouvelle page doivent hériter de ce raccordement. Le service organise les pages à l'intérieur de l'application web ; il ne contrôle pas les fenêtres système du navigateur ou du bureau.
