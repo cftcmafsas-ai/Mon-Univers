@@ -35,6 +35,23 @@ Deno.serve(async (req: Request) => {
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   const action = typeof body.action === "string" ? body.action : "";
+  if (action === "status") {
+    const { data: profileStatus, error: profileStatusError } = await admin.from("ai_assistant_profiles")
+      .select("workspace_ai_access_granted_at,workspace_ai_access_revoked_at").eq("owner_id", user.id).maybeSingle();
+    if (profileStatusError) return json(req, 500, { ok: false, error: "État de FIFOU indisponible." });
+    const grantedAt = profileStatus?.workspace_ai_access_granted_at ? new Date(profileStatus.workspace_ai_access_granted_at).getTime() : 0;
+    const revokedAt = profileStatus?.workspace_ai_access_revoked_at ? new Date(profileStatus.workspace_ai_access_revoked_at).getTime() : 0;
+    if (!grantedAt || revokedAt >= grantedAt) return json(req, 200, { ok: true, unlocked: false });
+    const { data: active, error: statusError } = await admin.from("ai_trust_sessions").select("id")
+      .eq("owner_id", user.id).or("expires_at.is.null,expires_at.gt." + new Date().toISOString()).limit(1).maybeSingle();
+    if (statusError) return json(req, 500, { ok: false, error: "État de la session FIFOU indisponible." });
+    return json(req, 200, { ok: true, unlocked: !!active });
+  }
+  if (action === "lock") {
+    const { error: lockError } = await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id);
+    if (lockError) return json(req, 500, { ok: false, error: "Verrouillage central de FIFOU impossible." });
+    return json(req, 200, { ok: true, unlocked: false, locked: true });
+  }
   let rotation: { salt: string; verifier: string } | null = null;
   const proof = typeof body.proof === "string" ? body.proof : "";
   if (!/^[A-Za-z0-9_+\/=\-]{40,60}$/.test(proof)) return json(req, 400, { ok: false, error: "Preuve de secret invalide." });
@@ -74,20 +91,17 @@ Deno.serve(async (req: Request) => {
     return json(req, 400, { ok: false, error: "Action inconnue." });
   }
 
-  const sessionToken = randomToken(), tokenHash = await digest(sessionToken);
-  const expiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString();
-  await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id).lt("expires_at", new Date().toISOString());
-  const { error: insertError } = await admin.from("ai_trust_sessions").insert({ owner_id: user.id, token_hash: tokenHash, expires_at: expiresAt });
-  if (insertError) return json(req, 500, { ok: false, error: "Impossible d'ouvrir la session de confiance." });
+  const tokenHash = await digest(randomToken());
+  const { error: insertError } = await admin.from("ai_trust_sessions").insert({ owner_id: user.id, token_hash: tokenHash, expires_at: null });
+  if (insertError) return json(req, 500, { ok: false, error: "Impossible d'ouvrir la session centrale de FIFOU." });
   if (rotation) {
     const { error: rotateError } = await admin.from("ai_assistant_profiles").update({
       secret_salt: rotation.salt, secret_verifier: rotation.verifier, secret_configured: true, updated_at: new Date().toISOString(),
     }).eq("owner_id", user.id);
     if (rotateError) {
-      await admin.from("ai_trust_sessions").delete().eq("token_hash", tokenHash);
+      await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id);
       return json(req, 500, { ok: false, error: "Modification du secret personnel IA impossible." });
     }
-    await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id).neq("token_hash", tokenHash);
   }
-  return json(req, 200, { ok: true, token: sessionToken, expires_at: expiresAt });
+  return json(req, 200, { ok: true, unlocked: true });
 });
