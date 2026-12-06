@@ -241,3 +241,20 @@ L’accueil pré-authentification ne donne aucun accès aux données privées. F
 ## 12. Règle de conservation
 
 Aucune donnée, application, connexion, table, fonction ou stockage existant ne doit être supprimé ou migré pendant les phases d'audit et de conception. Toute migration ultérieure doit être non destructive, vérifiée et autorisée selon les règles générales de Mon Univers.
+
+
+## Mémoire propriétaire opérationnelle — implémentation prototype
+
+La migration `20261206173000_fifou_owner_profile_preferences.sql` prépare deux registres centraux appartenant au propriétaire :
+- `fifou_owner_profiles` : état de la découverte initiale (non commencée, en cours, terminée) et résumé confirmé du profil ;
+- `fifou_owner_preferences` : préférences et besoins avec portée `global`, `application` ou `folder`, identifiant de contexte, valeur, provenance et date de mise à jour.
+
+Les deux tables ont RLS activée et des politiques limitées à `auth.uid() = owner_id`. La mémoire ne confère jamais de droits supplémentaires. L'orchestrateur charge les préférences générales et celles applicables à l'application ou au dossier courant. Les priorités sont dossier > application > général. Les outils centraux `remember_preference` et `complete_owner_discovery` permettent à FIFOU d'enregistrer les besoins confirmés et de clôturer le premier entretien. Le premier échange est progressif et n'est pas un questionnaire bloquant ; les changements ultérieurs sont enregistrés dans leur portée exacte.
+
+La même migration rend `ai_trust_sessions.expires_at` nullable afin de matérialiser la règle « pas d'expiration automatique ». Les vérifications serveur acceptent les sessions sans date d'expiration et ignorent les anciennes sessions expirées. Le propriétaire seul ferme la session par déconnexion ou verrouillage central.
+
+### Transmission du secret propriétaire
+
+Lors de la création puis de chaque connexion, le champ vocal sécurisé transmet à l'authentification centrale FIFOU une preuve cryptographique calculée localement à partir du secret et d'un sel. Le mot de passe en clair n'est ni envoyé au modèle d'IA, ni ajouté à l'historique ou aux journaux. FIFOU valide la preuve et ouvre la session centrale. La reconnaissance vocale du secret doit rester locale à l'appareil ; la reconnaissance vocale standard du navigateur n'est pas utilisée pour le mot de passe.
+
+Ces changements sont préparés sur la branche prototype. La migration n'est pas appliquée à la base et les fonctions ne sont pas déployées ; les tests de bout en bout restent à faire.
