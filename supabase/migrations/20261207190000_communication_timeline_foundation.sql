@@ -28,7 +28,7 @@ create table if not exists public.communication_events (
   transcript_text text not null default '' check (char_length(transcript_text) <= 100000),
   summary_text text not null default '' check (char_length(summary_text) <= 20000),
   source_app text not null default 'mon-univers' check (char_length(source_app) <= 80),
-  source_provider text check (source_provider is null or char_length(source_provider) <= 100),
+  source_provider text not null default 'internal' check (char_length(source_provider) <= 100),
   source_ref text check (source_ref is null or char_length(source_ref) <= 500),
   metadata jsonb not null default '{}'::jsonb
     check (jsonb_typeof(metadata) = 'object' and octet_length(metadata::text) <= 65536),
@@ -47,8 +47,7 @@ create index if not exists communication_events_owner_channel_time_idx
 create index if not exists communication_events_owner_type_time_idx
   on public.communication_events(owner_id, event_type, occurred_at desc);
 create unique index if not exists communication_events_source_unique_idx
-  on public.communication_events(owner_id, source_app, source_provider, source_ref)
-  where source_ref is not null;
+  on public.communication_events(owner_id, source_app, source_provider, source_ref);
 
 create table if not exists public.communication_event_contacts (
   id uuid primary key default gen_random_uuid(),
