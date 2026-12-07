@@ -95,7 +95,7 @@ async function authorizeGlobalRequest(req: Request) {
   const serviceClient = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: rows, error } = await serviceClient
     .from("app_access")
-    .select("access_level, managed_apps!inner(id, slug, name, base_url)")
+    .select("access_level, managed_apps!inner(id, slug, name, base_url, owner_id)")
     .eq("user_id", userData.user.id);
   if (error) {
     console.error("ai-chat: lecture du périmètre global impossible", error);
@@ -110,6 +110,11 @@ async function authorizeGlobalRequest(req: Request) {
     };
   });
   if (!accessibleApps.length) return { ok: false as const, response: reply(req, 403, { ok: false, error: "Aucune application n'est accessible à ce compte." }) };
+  const isOwner = (rows ?? []).some((row: JsonObject) => {
+    const app = row.managed_apps as JsonObject;
+    return app.slug === "mon-univers" && app.owner_id === userData.user.id && row.access_level === "admin";
+  });
+  if (!isOwner) return { ok: false as const, response: reply(req, 403, { ok: false, error: "Le pilotage global de FIFOU est réservé au propriétaire de Mon Univers." }) };
   return { ok: true as const, context: { user: userData.user, userClient, accessibleApps, accessLevel: "admin" as const } };
 }
 
@@ -400,20 +405,6 @@ async function callServiceConnectionAction(supabaseUrl: string, anonKey: string,
   }
 }
 
-async function hasActiveAiTrustSession(userId: string): Promise<boolean> {
-  const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !key) return false;
-  const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  const [{ data: profile, error: profileError }, { data: active, error: sessionError }] = await Promise.all([
-    admin.from("ai_assistant_profiles").select("workspace_ai_access_granted_at,workspace_ai_access_revoked_at").eq("owner_id", userId).maybeSingle(),
-    admin.from("ai_trust_sessions").select("id").eq("owner_id", userId)
-      .gt("expires_at", new Date().toISOString()).limit(1).maybeSingle()
-  ]);
-  if (profileError || sessionError || !profile || !active) return false;
-  const grantedAt = profile.workspace_ai_access_granted_at ? new Date(profile.workspace_ai_access_granted_at).getTime() : 0;
-  const revokedAt = profile.workspace_ai_access_revoked_at ? new Date(profile.workspace_ai_access_revoked_at).getTime() : 0;
-  return !!grantedAt && revokedAt < grantedAt;
-}
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -444,15 +435,12 @@ Deno.serve(async (req: Request) => {
   const grantedAt = assistantProfile?.workspace_ai_access_granted_at ? new Date(assistantProfile.workspace_ai_access_granted_at).getTime() : 0;
   const revokedAt = assistantProfile?.workspace_ai_access_revoked_at ? new Date(assistantProfile.workspace_ai_access_revoked_at).getTime() : 0;
   if (!grantedAt || revokedAt >= grantedAt) {
-    return reply(req, 403, { ok: false, error: "L’accès de l’assistant à votre environnement n’est pas autorisé. Activez-le depuis le Coffre-fort de Mon Univers." });
+    return reply(req, 403, { ok: false, error: "L’accès de FIFOU à votre environnement n’est pas encore autorisé. Activez-le dans les paramètres de l’assistant." });
   }
   const confirmSensitiveActions = assistantProfile?.confirm_actions !== false;
   const confirmationInstruction = confirmSensitiveActions
     ? "\\nPréférence de confirmation GLOBALE activée : avant tout appel d'outil qui envoie, publie, modifie, supprime, déplace ou partage des données, décris brièvement l'action et demande un accord explicite. N'appelle pas l'outil d'écriture/suppression avant que l'utilisateur confirme dans un message ultérieur. Les lectures ne demandent pas de confirmation. Une autorisation OAuth initiale sur le site officiel du fournisseur reste obligatoire."
     : "\\nPréférence de confirmation GLOBALE désactivée par le propriétaire : exécute directement les actions d'écriture/suppression explicitement demandées, sans demander une confirmation supplémentaire. Ne lance jamais une action externe sans consigne explicite. Les protections techniques et les autorisations OAuth officielles restent obligatoires.";
-  if (!await hasActiveAiTrustSession(user.id)) {
-    return reply(req, 403, { ok: false, error: "Déverrouillez FIFOU avec votre secret personnel avant d'utiliser l'assistant." });
-  }
   let accessibleApps: AccessibleApp[];
   if ("accessibleApps" in auth.context) {
     accessibleApps = auth.context.accessibleApps;
