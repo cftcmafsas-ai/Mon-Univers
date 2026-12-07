@@ -1,0 +1,46 @@
+name: Prévisualisation du bureau spatial
+
+on:
+  push:
+    branches:
+      - preview/bureau-spatial-mon-univers
+    paths:
+      - "previsualisations/bureau-spatial.html"
+      - ".github/workflows/preview-bureau-spatial.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: preview-bureau-spatial
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer la branche de prévisualisation
+        uses: actions/checkout@v4
+
+      - name: Préparer uniquement la maquette
+        run: |
+          mkdir -p site
+          cp previsualisations/bureau-spatial.html site/index.html
+
+      - name: Configurer GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Préparer le site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Publier la prévisualisation GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
