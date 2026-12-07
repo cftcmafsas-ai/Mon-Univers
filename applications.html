@@ -746,7 +746,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     if(!result.token_hash||result.type!=='magiclink'||!result.target)throw new Error('Le code de connexion inter-application est incomplet.');
     const target=new URL(result.target);
     if(target.origin!==destination.origin)throw new Error('La destination de cette application ne correspond pas au site officiel.');
-    const handoff=new URLSearchParams({token_hash:result.token_hash,type:result.type});if(result.ai_trust_token)handoff.set('mu_ai_trust_token',result.ai_trust_token);target.hash=handoff.toString();
+    const handoff=new URLSearchParams({token_hash:result.token_hash,type:result.type});target.hash=handoff.toString();
     window.location.assign(target.toString());
    }catch(error){
     link.dataset.launching='false';
