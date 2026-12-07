@@ -1555,10 +1555,10 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   channel.postMessage({type:'MU_CENTRAL_SESSION_REQUEST',nonce});
  });
  async function resolveManagedTarget(slug){
-  const accessToken=await getCentralAccessToken(),response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+accessToken},body:JSON.stringify({app:slug,ai_trust_token:sessionStorage.getItem('mu_ai_trust_token')||''}),cache:'no-store'});
+  const accessToken=await getCentralAccessToken(),response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+accessToken},body:JSON.stringify({app:slug}),cache:'no-store'});
   const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'La connexion sécurisée à cet espace a échoué.');
   if(!result.target||!result.token_hash||result.type!=='magiclink')throw new Error('Le transfert sécurisé fourni par Mon Univers est incomplet.');
-  const target=new URL(result.target),handoff=new URLSearchParams({token_hash:result.token_hash,type:result.type});if(result.ai_trust_token)handoff.set('mu_ai_trust_token',result.ai_trust_token);target.hash=handoff.toString();return target.toString();
+  const target=new URL(result.target),handoff=new URLSearchParams({token_hash:result.token_hash,type:result.type});;target.hash=handoff.toString();return target.toString();
  }
  function showCardError(card,error){let notice=card.querySelector('.app-frame-error');if(!notice){notice=document.createElement('div');notice.className='app-frame-error';card.append(notice);}notice.textContent=error.message||'Ouverture impossible.';}
  function openCardContent(card){
