@@ -2,7 +2,11 @@ import { authorizeRequest } from "../_shared/auth.ts";
 import { corsHeaders, isAllowedOrigin, jsonResponse } from "../_shared/cors.ts";
 
 type Body = Record<string, unknown>;
-const SCOPES = new Set(["communications.read", "communications.write"]);
+const SCOPES = new Set([
+  "communications.read", "communications.write",
+  "contacts.read", "contacts.write",
+  "security_scans.read", "security_scans.write",
+]);
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function isObject(value: unknown): value is Body {
