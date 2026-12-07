@@ -29,6 +29,15 @@ jobs:
         with:
           version: v2.stable
 
+      - name: Remove retired ai-trust function
+        shell: bash
+        run: |
+          if supabase functions list --project-ref "$SUPABASE_PROJECT_ID" | grep -q 'ai-trust'; then
+            supabase functions delete ai-trust --project-ref "$SUPABASE_PROJECT_ID" --yes
+          else
+            echo "ai-trust is already absent"
+          fi
+
       - name: Deploy create-app-session
         run: supabase functions deploy create-app-session --project-ref "$SUPABASE_PROJECT_ID" --yes
 
