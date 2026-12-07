@@ -24,7 +24,7 @@ Deno.serve(async (req: Request) => {
   }
   if (body.action !== "overview") return jsonResponse(req, 400, { ok: false, error: "Action inconnue." });
 
-  const [appsResult, capabilitiesResult, profileResult, logsResult, sessionsResult] = await Promise.all([
+  const [appsResult, capabilitiesResult, profileResult, logsResult] = await Promise.all([
     serviceClient.from("managed_apps").select("slug,name,base_url").eq("owner_id", user.id).order("name"),
     serviceClient.from("ai_capability_catalog").select("capability_key,description,permission_level,risk_level,provider,is_enabled,sort_order").order("sort_order"),
     serviceClient.from("ai_assistant_profiles").select("assistant_name,workspace_ai_access_granted_at,workspace_ai_access_revoked_at,confirm_actions").eq("owner_id", user.id).maybeSingle(),
