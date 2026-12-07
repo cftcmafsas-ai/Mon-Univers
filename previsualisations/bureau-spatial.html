@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévisualisation · Bureau spatial | Mon Univers</title>
+<style>
+:root{color-scheme:dark;--bg:#050a18;--panel:rgba(12,25,53,.82);--panel2:rgba(18,37,73,.88);--line:rgba(108,183,255,.28);--cyan:#72e8ff;--violet:#a18cff;--text:#eff8ff;--muted:#a9bddb;--glow:0 0 32px rgba(67,190,255,.14)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:var(--bg)}
+body{min-height:100vh;overflow:hidden;background:radial-gradient(ellipse at 50% -15%,rgba(54,91,185,.46),transparent 44%),radial-gradient(ellipse at 8% 38%,rgba(91,48,171,.22),transparent 36%),radial-gradient(ellipse at 92% 78%,rgba(0,177,220,.15),transparent 35%),linear-gradient(145deg,#060b19,#0a1430 48%,#070d20)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(1px 1px at 12% 18%,#d9f7ff 98%,transparent),radial-gradient(1px 1px at 74% 12%,#9fbfff 98%,transparent),radial-gradient(1.5px 1.5px at 88% 42%,#c9b8ff 98%,transparent),radial-gradient(1px 1px at 33% 67%,#9beaff 98%,transparent),radial-gradient(1px 1px at 61% 83%,#fff 98%,transparent),radial-gradient(1px 1px at 18% 91%,#9bbcff 98%,transparent);background-size:380px 320px}
+button{font:inherit;cursor:pointer;color:inherit}
+.preview-ribbon{position:fixed;z-index:20;left:16px;bottom:15px;padding:8px 12px;border:1px solid #78dcff55;border-radius:999px;background:#07172cdd;color:#aeeeff;font-size:11px;letter-spacing:.2px;box-shadow:var(--glow);backdrop-filter:blur(14px)}
+.stage{position:relative;z-index:1;height:100vh;min-height:620px;display:flex;flex-direction:column}
+.topbar{height:76px;flex:none;display:flex;align-items:center;gap:18px;padding:0 28px;border-bottom:1px solid rgba(117,190,255,.2);background:linear-gradient(90deg,rgba(8,18,40,.92),rgba(14,26,57,.76));backdrop-filter:blur(20px);box-shadow:0 10px 40px #0003}
+.brandmark{width:42px;height:42px;display:grid;place-items:center;border:1px solid #7beaff66;border-radius:14px;background:linear-gradient(145deg,#173e65,#33275f);color:#9df2ff;font-size:22px;box-shadow:0 0 24px #48cfff24,inset 0 0 18px #76dfff20}
+.brandcopy strong{display:block;font-size:15px;letter-spacing:.3px}.brandcopy span{display:block;color:#9eb6d9;font-size:11px;margin-top:3px}
+.top-actions{margin-left:auto;display:flex;gap:9px;align-items:center}
+.btn{border:1px solid #78cfff48;border-radius:12px;padding:10px 15px;background:linear-gradient(120deg,#153b5caa,#43366e99);color:#eafaff;font-size:12px;font-weight:750;transition:.18s}
+.btn:hover{border-color:#85edff;box-shadow:0 0 24px #55dfff35;transform:translateY(-1px)}
+.btn.subtle{background:#101f3cbb;border-color:#91b8e52b;color:#c3d5ed}.btn.icon{width:42px;height:42px;padding:0;font-size:18px}
+.workspace{position:relative;flex:1;min-height:0;overflow:hidden;padding:32px 38px 126px}
+.workspace:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(93,169,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(93,169,255,.025) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
+.orbit{position:absolute;width:min(64vw,730px);height:min(64vw,730px);border:1px solid #7ccfff13;border-radius:50%;left:50%;top:48%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 42px #7ccfff08,0 0 0 95px #9b8cff08,0 0 100px #4ccaff0b}
+.orbit:before,.orbit:after{content:"";position:absolute;border:1px solid #80dfff1b;border-radius:50%;inset:13% -12%;transform:rotate(-28deg)}.orbit:after{inset:28% -25%;transform:rotate(36deg);border-color:#a28cff20}
+.welcome{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:min(520px,80%);text-align:center;pointer-events:none}
+.welcome .sigil{width:74px;height:74px;margin:0 auto 18px;border:1px solid #7deaff66;border-radius:24px;display:grid;place-items:center;font-size:34px;color:#a7f2ff;background:radial-gradient(circle at 30% 20%,#3b8fb466,#513f8b66);box-shadow:0 0 42px #4fcfff2b,inset 0 0 24px #8aeaff1c}
+.welcome h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.7px;margin:0 0 10px;text-shadow:0 0 28px #6acbff36}
+.welcome p{margin:0;color:#a9bddb;font-size:13px;line-height:1.7}
+.window{position:absolute;width:min(350px,38vw);min-width:245px;border:1px solid #73d8ff55;border-radius:18px;overflow:hidden;background:linear-gradient(145deg,rgba(17,37,73,.96),rgba(7,17,39,.96));box-shadow:0 22px 65px #0008,0 0 28px #49bfff12,inset 0 1px #fff2;backdrop-filter:blur(18px);z-index:2}
+.window[hidden]{display:none}.window-head{display:flex;align-items:center;gap:9px;padding:12px 14px;background:linear-gradient(90deg,#15375caa,#30275c88);border-bottom:1px solid #78cfff2b;cursor:grab}
+.window-head .app-symbol{width:27px;height:27px;border:1px solid #78eaff44;border-radius:9px;display:grid;place-items:center;color:#8cecff;background:#1a4770aa}
+.window-head strong{font-size:12px;flex:1}.window-controls{display:flex;gap:5px}.window-controls button{width:22px;height:22px;border-radius:7px;border:1px solid #8ccfff36;background:#0a1c37;color:#b9eaff}
+.window-content{padding:18px}.window-content .line{height:8px;border-radius:8px;background:linear-gradient(90deg,#2c7098aa,#7662b5aa);margin:10px 0}.window-content .line:nth-child(2){width:76%}.window-content .line:nth-child(3){width:54%}
+.window-content .mini-card{margin-top:16px;padding:12px;border:1px solid #75cfff2b;border-radius:12px;background:#071a34aa;color:#a9c5e4;font-size:11px}
+.dock-area{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(850px,calc(100% - 44px));z-index:5}
+.dock{display:flex;align-items:center;justify-content:center;gap:9px;min-height:82px;padding:12px 16px;border:1px solid #82cfff42;border-radius:22px;background:linear-gradient(135deg,#0b1c36eF,#151e43eF);box-shadow:0 18px 50px #0008,0 0 34px #4fcfff15,inset 0 1px #ffffff18;backdrop-filter:blur(24px)}
+.dock-item{width:54px;height:54px;flex:none;border:1px solid #75dfff38;border-radius:16px;background:linear-gradient(145deg,#17476a,#34285f);display:grid;place-items:center;font-size:22px;color:#a6f2ff;position:relative;transition:.18s}
+.dock-item:hover,.dock-item.active{transform:translateY(-5px);border-color:#8bf0ff;box-shadow:0 0 24px #53d9ff38}
+.dock-item:after{content:"";position:absolute;bottom:-7px;width:4px;height:4px;border-radius:50%;background:#76eaff;opacity:.8}
+.dock-label{position:absolute;left:50%;bottom:calc(100% + 13px);transform:translateX(-50%);white-space:nowrap;padding:5px 8px;border-radius:7px;background:#07152b;color:#d9f6ff;font-size:10px;opacity:0;pointer-events:none;transition:.15s}.dock-item:hover .dock-label{opacity:1}
+.dock-tools{display:flex;gap:7px;margin-left:5px;padding-left:12px;border-left:1px solid #82cfff30}
+.dock-tools button{width:36px;height:36px;border-radius:11px;border:1px solid #78cfff35;background:#0c2442;color:#a9eaff;font-size:15px}
+.panel{position:fixed;z-index:12;right:22px;top:91px;width:min(390px,calc(100vw - 28px));max-height:calc(100vh - 130px);overflow:auto;padding:20px;border:1px solid #79dfff55;border-radius:21px;background:linear-gradient(150deg,#10264aeF,#090f25f5);box-shadow:0 25px 80px #000b,0 0 35px #4fcfff1b;backdrop-filter:blur(25px);display:none}
+.panel.open{display:block}.panel-head{display:flex;align-items:center;gap:10px;margin-bottom:15px}.panel-head h2{font-size:17px;margin:0;flex:1}.close{width:30px;height:30px;border-radius:9px;border:1px solid #80dfff3a;background:#102544;color:#b9efff}
+.panel-intro{font-size:12px;color:#a9bddb;line-height:1.65;margin:0 0 17px}
+.setting-action{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px;margin:8px 0;border:1px solid #72cfff30;border-radius:14px;background:linear-gradient(110deg,#133353aa,#29265388)}
+.setting-action .ico{width:35px;height:35px;display:grid;place-items:center;border-radius:11px;background:#2777a833;color:#8deeff;font-size:17px}
+.setting-action strong{display:block;font-size:12px}.setting-action small{display:block;color:#9eb5d4;font-size:10px;margin-top:3px}
+.panel-label{margin:20px 0 9px;color:#7fe8ff;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.app-choice{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #77cfff26;border-radius:12px;background:#091b34;margin:7px 0}
+.app-choice span{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#23486c;color:#9fefff}.app-choice label{font-size:12px;flex:1}
+.app-choice input{accent-color:#69dfff;width:16px;height:16px}
+.status{min-height:18px;color:#91dff1;font-size:11px;margin-top:12px}
+@media(max-width:700px){.topbar{height:68px;padding:0 14px;gap:10px}.brandmark{width:36px;height:36px}.brandcopy strong{font-size:13px}.brandcopy span{font-size:10px}.top-actions{gap:6px}.btn{padding:9px 10px;font-size:10px}.workspace{padding:20px 12px 118px}.window{width:calc(100vw - 36px);min-width:0;left:18px!important;top:110px!important}.dock{gap:6px;padding:9px;min-height:68px}.dock-item{width:42px;height:42px;font-size:18px;border-radius:13px}.dock-tools{gap:4px;padding-left:7px}.dock-tools button{width:31px;height:31px}.welcome{top:38%;width:90%}.welcome p{font-size:11px}.preview-ribbon{left:10px;bottom:8px;font-size:9px}.panel{right:10px;top:78px}}
+@media(max-width:420px){.brandcopy span{display:none}.topbar{padding:0 9px}.btn{padding:8px;font-size:9px}.btn.icon{width:35px;height:35px}.dock-item{width:36px;height:36px;font-size:16px}.dock{gap:4px}.dock-tools button{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<div class="stage">
+<header class="topbar">
+ <div class="brandmark">✦</div>
+ <div class="brandcopy"><strong>Mon Univers · Bureau spatial</strong><span>Un espace libre, tactile et personnalisable</span></div>
+ <div class="top-actions">
+  <button class="btn subtle" id="minimizeAll">Tout réduire</button>
+  <button class="btn" id="closeSpace">Fermer l’espace ×</button>
+  <button class="btn icon subtle" id="openSettings" aria-label="Ouvrir les paramètres" title="Paramètres">⚙</button>
+ </div>
+</header>
+<main class="workspace" id="workspace">
+ <div class="orbit"></div>
+ <div class="welcome" id="welcome"><div class="sigil">✧</div><h1>Votre environnement numérique</h1><p>Un bureau spatial immersif pour réunir vos applications.<br>Ouvrez vos espaces, déplacez leurs fenêtres et organisez votre travail librement.</p></div>
+ <section class="window" id="window-cloud" style="left:7%;top:12%">
+  <div class="window-head"><span class="app-symbol">☁</span><strong>Mon Nuage</strong><div class="window-controls"><button data-min="window-cloud">−</button><button data-close="window-cloud">×</button></div></div>
+  <div class="window-content"><div class="line"></div><div class="line"></div><div class="line"></div><div class="mini-card">Vos photos, documents et collections dans votre espace personnel</div></div>
+ </section>
+ <section class="window" id="window-management" style="right:7%;left:auto;top:18%">
+  <div class="window-head"><span class="app-symbol">⌘</span><strong>Ma Gestion Web</strong><div class="window-controls"><button data-min="window-management">−</button><button data-close="window-management">×</button></div></div>
+  <div class="window-content"><div class="line"></div><div class="line"></div><div class="line"></div><div class="mini-card">Votre espace professionnel centralisé</div></div>
+ </section>
+ <section class="window" id="window-music" style="left:34%;top:43%">
+  <div class="window-head"><span class="app-symbol">♫</span><strong>Ma Musique</strong><div class="window-controls"><button data-min="window-music">−</button><button data-close="window-music">×</button></div></div>
+  <div class="window-content"><div class="line"></div><div class="line"></div><div class="line"></div><div class="mini-card">Votre bibliothèque musicale et vos playlists</div></div>
+ </section>
+</main>
+<nav class="dock-area"><div class="dock" id="dock">
+ <button class="dock-item active" data-open="window-cloud">☁<span class="dock-label">Mon Nuage</span></button>
+ <button class="dock-item active" data-open="window-management">⌘<span class="dock-label">Ma Gestion Web</span></button>
+ <button class="dock-item active" data-open="window-music">♫<span class="dock-label">Ma Musique</span></button>
+ <div class="dock-tools"><button id="dockSettings" title="Paramètres">⚙</button><button id="dockAdd" title="Ajouter une application">＋</button></div>
+ </div></nav>
+</div>
+<div class="preview-ribbon">Prévisualisation temporaire · aucune modification de la version publiée</div>
+<aside class="panel" id="settingsPanel" aria-label="Paramètres du bureau spatial">
+ <div class="panel-head"><h2>Paramètres du bureau spatial</h2><button class="close" id="closeSettings">×</button></div>
+ <p class="panel-intro">Retrouvez ici les commandes qui ne sont plus affichées dans la barre supérieure. L’espace de travail reste dégagé et centré sur vos fenêtres.</p>
+ <div class="panel-label">Commandes du bureau</div>
+ <button class="setting-action" id="addApps"><span class="ico">＋</span><span><strong>Ajouter des applications</strong><small>Choisir les espaces à ouvrir dans le bureau</small></span></button>
+ <button class="setting-action" id="arrangeApps"><span class="ico">▦</span><span><strong>Organiser en mosaïque</strong><small>Répartir automatiquement les fenêtres ouvertes</small></span></button>
+ <div class="panel-label">Applications disponibles</div>
+ <div id="appChoices">
+  <div class="app-choice"><span>✦</span><label for="app-home">Mon Univers</label><input id="app-home" type="checkbox" checked></div>
+  <div class="app-choice"><span>☁</span><label for="app-cloud">Mon Nuage</label><input id="app-cloud" type="checkbox" checked></div>
+  <div class="app-choice"><span>⌘</span><label for="app-management">Ma Gestion Web</label><input id="app-management" type="checkbox" checked></div>
+  <div class="app-choice"><span>♫</span><label for="app-music">Ma Musique</label><input id="app-music" type="checkbox" checked></div>
+  <div class="app-choice"><span>✧</span><label for="app-creative">Espace Créatif</label><input id="app-creative" type="checkbox"></div>
+ </div>
+ <p class="status" id="status" role="status">Aucun réglage n’est enregistré : ceci est une maquette interactive.</p>
+</aside>
+<script>
+(()=> {
+ const panel=document.getElementById('settingsPanel'),status=document.getElementById('status'),workspace=document.getElementById('workspace'),welcome=document.getElementById('welcome');
+ const apps=[['home','Mon Univers','✦'],['cloud','Mon Nuage','☁'],['management','Ma Gestion Web','⌘'],['music','Ma Musique','♫'],['creative','Espace Créatif','✧']];
+ const windowIds=['window-cloud','window-management','window-music'];
+ function showPanel(){panel.classList.add('open')}
+ function hidePanel(){panel.classList.remove('open')}
+ document.getElementById('openSettings').onclick=showPanel;document.getElementById('dockSettings').onclick=showPanel;document.getElementById('closeSettings').onclick=hidePanel;
+ document.getElementById('dockAdd').onclick=()=>{showPanel();status.textContent='Choisissez les applications à afficher dans le bureau.'};
+ document.getElementById('addApps').onclick=()=>{document.getElementById('appChoices').scrollIntoView({behavior:'smooth',block:'nearest'});status.textContent='Sélectionnez les applications à ajouter.'};
+ document.getElementById('arrangeApps').onclick=()=>{
+  const visible=windowIds.map(id=>document.getElementById(id)).filter(el=>el&&!el.hidden);
+  const positions=[['5%','7%'],['53%','7%'],['29%','48%']];
+  visible.forEach((el,i)=>{el.style.left=positions[i][0];el.style.top=positions[i][1];el.style.right='auto'});
+  status.textContent='Les fenêtres visibles ont été réparties en mosaïque.';
+ };
+ document.getElementById('minimizeAll').onclick=()=>{windowIds.forEach(id=>document.getElementById(id).hidden=true);document.querySelectorAll('[data-open]').forEach(b=>b.classList.remove('active'));welcome.style.display='block';status.textContent='Toutes les fenêtres sont réduites.'};
+ document.getElementById('closeSpace').onclick=()=>{windowIds.forEach(id=>document.getElementById(id).hidden=true);welcome.style.display='block';status.textContent='Espace fermé dans cette maquette. Rechargez la page pour le rouvrir.';document.querySelector('.stage').style.opacity='.18';setTimeout(()=>document.querySelector('.stage').style.opacity='1',900)};
+ document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.min);el.hidden=true;document.querySelector('[data-open="'+b.dataset.min+'"]')?.classList.remove('active')});
+ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.close);el.hidden=true;document.querySelector('[data-open="'+b.dataset.close+'"]')?.classList.remove('active')});
+ document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.open);if(el){el.hidden=false;b.classList.add('active');welcome.style.display='none'}});
+ document.querySelectorAll('#appChoices input').forEach(input=>input.onchange=()=>{status.textContent='Sélection mise à jour pour cette prévisualisation.';const key=input.id.replace('app-','');const btn=document.querySelector('[data-open="window-'+key+'"]');if(btn)btn.style.opacity=input.checked?'1':'.35'});
+ windowIds.forEach(id=>{const el=document.getElementById(id),head=el.querySelector('.window-head');let drag=null;head.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX-el.offsetLeft,y:e.clientY-el.offsetTop};head.setPointerCapture(e.pointerId)});head.addEventListener('pointermove',e=>{if(!drag)return;el.style.left=Math.max(0,e.clientX-drag.x)+'px';el.style.top=Math.max(78,e.clientY-drag.y)+'px';el.style.right='auto'});head.addEventListener('pointerup',()=>drag=null);head.addEventListener('pointercancel',()=>drag=null)});
+})();
+</script>
+</body>
+</html>
