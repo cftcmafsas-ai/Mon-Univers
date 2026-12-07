@@ -1,0 +1,32 @@
+name: Validate central communications
+
+on:
+  push:
+    branches:
+      - feature/communications-central-foundation
+    paths:
+      - "supabase/functions/_shared/auth.ts"
+      - "supabase/functions/communication-hub/**"
+      - "supabase/migrations/**"
+      - ".github/workflows/validate-communications.yml"
+  pull_request:
+    paths:
+      - "supabase/functions/_shared/auth.ts"
+      - "supabase/functions/communication-hub/**"
+      - "supabase/migrations/**"
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check communication service types
+        run: deno check --no-lock supabase/functions/communication-hub/index.ts
