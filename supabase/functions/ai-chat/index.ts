@@ -328,9 +328,20 @@ async function callAiTool(supabaseUrl: string, anonKey: string, bearer: string, 
 
 async function startServiceConnection(supabaseUrl: string, anonKey: string, bearer: string, provider: string, appSlug: string): Promise<{ ok: boolean; result: JsonObject }> {
   try {
-    const isMail = ["gmail", "google", "microsoft", "outlook", "hotmail"].includes(provider);
+    const normalized = provider.toLowerCase().trim().replace(/[ _]+/g, "-");
+    const aliases: Record<string, string> = {
+      gmail: "google", "google-mail": "google", google: "google",
+      "google-drive": "google-drive", gdrive: "google-drive", drive: "google-drive",
+      microsoft: "microsoft", outlook: "microsoft", hotmail: "microsoft", "outlook-mail": "microsoft",
+      yahoo: "yahoo", "yahoo-mail": "yahoo",
+      facebook: "facebook", fb: "facebook", meta: "facebook",
+      instagram: "instagram", "instagram-business": "instagram",
+      whatsapp: "whatsapp", "whatsapp-business": "whatsapp", "whatsapp-business-api": "whatsapp",
+      tiktok: "tiktok", youtube: "youtube"
+    };
+    const centralProvider = aliases[normalized] || normalized;
+    const isMail = ["google", "microsoft", "yahoo"].includes(centralProvider);
     const endpoint = "service-connections";
-    const centralProvider = ["gmail", "google"].includes(provider) ? "google" : ["microsoft", "outlook", "hotmail"].includes(provider) ? "microsoft" : provider;
     const payload = { action: "start", provider: centralProvider, app_slug: appSlug };
     const response = await fetch(supabaseUrl + "/functions/v1/" + endpoint, {
       method: "POST", headers: { Authorization: bearer, apikey: anonKey, "Content-Type": "application/json" },
@@ -338,6 +349,9 @@ async function startServiceConnection(supabaseUrl: string, anonKey: string, bear
     });
     const parsed: unknown = await response.json();
     const result: JsonObject = isObject(parsed) ? parsed : { ok: false, error: "Réponse de connexion invalide." };
+    if (response.ok && result.already_connected === true) {
+      return { ok: true, result: { ...result, ok: true, connected: true, destination: isMail ? "NAVE Messagerie" : "Mon Univers" } };
+    }
     if (response.ok && typeof result.authorization_url === "string") {
       return { ok: true, result: { ...result, ok: true, authorization_url: result.authorization_url, destination: isMail ? "NAVE Messagerie" : "Mon Univers" } };
     }
