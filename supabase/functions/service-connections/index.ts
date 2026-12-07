@@ -201,6 +201,9 @@ Deno.serve(async(req:Request)=>{
   if(action==="start"){
    const providerId=String(body.provider||"").toLowerCase(),appSlug=String(body.app_slug||"mon-univers"),p=providers[providerId];
    if(!p)return response({error:"FOURNISSEUR_NON_PRIS_EN_CHARGE",provider:providerId},400,origin);
+   const {data:appAccess,error:appAccessError}=await admin.from("app_access").select("access_level,managed_apps!inner(slug)").eq("user_id",user.id).eq("managed_apps.slug",appSlug).maybeSingle();
+   if(appAccessError)throw appAccessError;
+   if(!appAccess||!["admin","user"].includes(String(appAccess.access_level))||(appSlug==="mon-univers"&&appAccess.access_level!=="admin"))return response({error:"APPLICATION_NON_AUTORISEE"},403,origin);
    const {data:existingConnections,error:existingError}=await admin.from("service_connections").select("id,owner_id,provider,provider_account_id,account_label,status,scopes,encrypted_credentials,token_expires_at,provider_metadata").eq("owner_id",user.id).eq("provider",providerId).eq("status","connected").is("revoked_at",null).order("updated_at",{ascending:false}).limit(5);
    if(existingError)throw existingError;
    for(const existing of existingConnections||[]){
@@ -215,10 +218,6 @@ Deno.serve(async(req:Request)=>{
     }catch(error){console.warn("Connexion existante à renouveler",providerId,String((error as Error)?.message||"").slice(0,80));}
    }
    if(!p.clientId()||!p.clientSecret())return response({error:"FOURNISSEUR_NON_CONFIGURE",provider:providerId,label:p.label},503,origin);
-   if(appSlug!=="mon-univers"){
-    const {data}=await admin.from("app_access").select("id,managed_apps!inner(slug)").eq("user_id",user.id).eq("managed_apps.slug",appSlug).maybeSingle();
-    if(!data)return response({error:"APPLICATION_NON_AUTORISEE"},403,origin);
-   }
    const state=b64(bytes(32)),verifier=b64(bytes(48)),challenge=b64(await hash(verifier)),expires=new Date(Date.now()+10*60*1000).toISOString();
    const {error}=await admin.from("service_connection_oauth_states").insert({state_hash:hex(await hash(state)),owner_id:user.id,provider:providerId,app_slug:appSlug,redirect_uri:CALLBACK,code_verifier:verifier,scopes:p.scopes,expires_at:expires});
    if(error)throw error;
