@@ -109,7 +109,8 @@ Deno.serve(async (req: Request) => {
         .eq("owner_id", user.id).is("deleted_at", null).in("id", eventIds)
         .order("occurred_at", { ascending: false }).limit(100);
       if (error) throw error;
-      const roles = new Map((links ?? []).map((row) => [row.event_id, row.participant_role]));
+      const roles = new Map<string, string>();
+      for (const link of links ?? []) roles.set(link.event_id, link.participant_role);
       return jsonResponse(req, 200, {
         ok: true,
         data: (data ?? []).map((event) => ({ ...event, participant_role: roles.get(event.id) ?? "participant" })),
@@ -146,7 +147,17 @@ Deno.serve(async (req: Request) => {
         status,
         source_app: appSlug,
       };
-      for (const [field, max] of [["subject", 500], ["preview", 2000], ["body_text", 100000], ["translated_text", 100000], ["transcript_text", 100000], ["summary_text", 20000], ["source_provider", 100], ["source_ref", 500], ["original_language", 20], ["translated_language", 20]] as const) {
+      for (const [field, max] of [["subject", 500], ["preview", 2000], ["body_text", 100000], ["translated_text", 100000], ["transcript_text", 100000], ["summary_text", 20000]] as const) {
+        if (body[field] === undefined) continue;
+        if (typeof body[field] !== "string" || body[field].length > max) return jsonResponse(req, 400, { ok: false, error: "Champ invalide : " + field });
+        row[field] = body[field].trim();
+      }
+      const sourceProvider = body.source_provider === undefined ? "internal" : body.source_provider;
+      if (typeof sourceProvider !== "string" || !sourceProvider.trim() || sourceProvider.trim().length > 100) {
+        return jsonResponse(req, 400, { ok: false, error: "source_provider invalide." });
+      }
+      row.source_provider = sourceProvider.trim();
+      for (const [field, max] of [["source_ref", 500], ["original_language", 20], ["translated_language", 20]] as const) {
         const value = optionalString(body[field], max);
         if (value === undefined) return jsonResponse(req, 400, { ok: false, error: "Champ invalide : " + field });
         if (value !== undefined) row[field] = value;
