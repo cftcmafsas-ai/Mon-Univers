@@ -1253,14 +1253,6 @@ const logoutButton=$('mon-univers-logout');
 logoutButton?.addEventListener('click',async()=>{
  logoutButton.disabled=true;logoutButton.textContent='Déconnexion…';
  try{
-  const {data:authData,error:sessionError}=await supabase.auth.getSession();
-  if(sessionError)throw sessionError;
-  if(authData?.session){
-   const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/ai-trust',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+authData.session.access_token},body:JSON.stringify({action:'lock'})});
-   const result=await response.json().catch(()=>({}));
-   if(!response.ok||!result.locked)throw new Error(result.error||'FIFOU n’a pas pu être verrouillé sur tous les espaces.');
-  }
-  sessionStorage.removeItem('mu_ai_trust_token');sessionStorage.removeItem('mu_ai_trust_unlocked');
   const {error}=await supabase.auth.signOut();
   if(error)throw error;
   window.location.replace('/?connexion=1');
@@ -1276,27 +1268,6 @@ $('login-form')?.addEventListener('submit',async e=>{e.preventDefault();const fo
 $('signup-form')?.addEventListener('submit',async e=>{e.preventDefault();const form=$('signup-form'),button=form?.querySelector('button[type=submit]'),feedback=$('signup-feedback');if(!button||!feedback){message('Le formulaire de création est momentanément indisponible. Rechargez la page.');return;}button.disabled=true;feedback.hidden=false;feedback.textContent='Création du compte en cours…';try{const {data,error}=await supabase.auth.signUp({email:$('signup-email').value.trim(),password:$('signup-password').value,options:{emailRedirectTo:location.origin+location.pathname,data:{full_name:$('signup-name').value.trim(),company:$('signup-company').value.trim(),company_name:$('signup-company').value.trim()}}});if(error)throw error;if(data.session){feedback.textContent='Votre compte Mon Univers et vos six applications principales sont rattachées à votre compte. Bienvenue chez vous.';closeAuth();location.reload();}else{feedback.textContent='Votre demande est enregistrée. Après confirmation de votre adresse, connectez-vous à Mon Univers : vos six applications principales seront automatiquement rattachées à votre compte.';}}catch(err){feedback.textContent='Création impossible : '+(err.message||'veuillez réessayer.');}finally{if(button.isConnected)button.disabled=false;}});
 $('reset-password').addEventListener('click',async()=>{const email=$('login-email').value.trim();if(!email){message('Saisissez votre adresse e-mail pour recevoir le lien de réinitialisation.');return;}message('Envoi du lien de réinitialisation…');const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});message(error?'Envoi impossible : '+error.message:'Si cette adresse correspond à un compte, un lien de réinitialisation vient de lui être envoyé.');});
 const {data:{session}}=await supabase.auth.getSession();
-const fifouSessionEndpoint='https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/ai-trust';
-async function renewFifouSession(){
- const trustToken=sessionStorage.getItem('mu_ai_trust_token');
- if(!session?.access_token||!trustToken)return;
- try{
-  const response=await fetch(fifouSessionEndpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'heartbeat',session_token:trustToken}),cache:'no-store'});
-  if(response.status===401||response.status===403){sessionStorage.removeItem('mu_ai_trust_token');sessionStorage.removeItem('mu_ai_trust_unlocked');}
- }catch(error){console.warn('Renouvellement FIFOU momentanément indisponible.',error);}
-}
-if(session?.access_token){
- renewFifouSession();
- const fifouHeartbeatTimer=window.setInterval(renewFifouSession,60_000);
- window.addEventListener('pagehide',()=>{
-  window.clearInterval(fifouHeartbeatTimer);
-  const trustToken=sessionStorage.getItem('mu_ai_trust_token');
-  if(trustToken){
-   fetch(fifouSessionEndpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'lock'}),keepalive:true}).catch(()=>{});
-   sessionStorage.removeItem('mu_ai_trust_token');sessionStorage.removeItem('mu_ai_trust_unlocked');
-  }
- });
-}
 async function loadCentralTheme(currentSession){
  if(!currentSession?.user)return;
  const {data,error}=await supabase.from('mon_univers_settings').select('preferences').eq('user_id',currentSession.user.id).maybeSingle();
