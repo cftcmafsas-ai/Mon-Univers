@@ -42,6 +42,7 @@ main{max-width:1180px;margin:auto}.top{display:flex;align-items:center;justify-c
  <h3>Applications rattachées</h3><div id="fifou-apps" class="cap-apps"></div>
  <h3 style="margin-top:22px">Données présentes dans les applications</h3><div id="fifou-data-inventory" class="cap-apps"></div>
  <h3 style="margin-top:22px">État des connexions externes</h3><div id="fifou-connections" class="cap-apps"></div>
+ <h3 style="margin-top:22px">Disponibilité des fournisseurs</h3><div id="fifou-provider-status" class="cap-apps"><p class="muted">Vérification automatique des configurations OAuth…</p></div>
  <div class="cap-head"><div><h3>Catalogue des capacités</h3><p class="muted">Lecture, écriture, gestion des fichiers, contacts, communications, automatisations et services externes.</p></div>
  <div class="cap-toolbar"><input id="fifou-search" type="search" placeholder="Rechercher une capacité…"><select id="fifou-filter"><option value="all">Toutes les capacités</option><option value="read">Lecture</option><option value="write">Écriture</option><option value="delete">Suppression</option></select></div></div>
  <div id="fifou-capabilities" class="cap-list"></div>
@@ -83,7 +84,19 @@ function render(){
 async function load(){const {data,error}=await supabase.auth.getSession();if(error)throw error;if(!data.session){$('fifou-status').textContent='Connectez-vous à Mon Univers pour afficher le pilotage central.';$('fifou-status').classList.add('cap-error');return;}
  const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/fifou-control',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},body:JSON.stringify({action:'overview'})});
  const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||'Pilotage FIFOU indisponible.');
- snapshot=result;render();$('fifou-status').textContent='Registre chargé · '+Number(result.totals.indexed_data_records||0).toLocaleString('fr-FR')+' enregistrements dans les tables métier surveillées · '+result.totals.operational_connections+' connexion(s) externe(s) opérationnelle(s) sur '+result.totals.service_connections+'.';$('fifou-status').classList.remove('cap-error');
+ snapshot=result;render();
+ try{
+  const providerResponse=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},body:JSON.stringify({action:'diagnostics'})});
+  const providerResult=await providerResponse.json().catch(()=>({})),providerRoot=$('fifou-provider-status');providerRoot.replaceChildren();
+  if(!providerResponse.ok||!providerResult.providers)throw new Error(providerResult.error||'Diagnostic fournisseurs indisponible.');
+  const labels={google:'Google / Gmail','google-drive':'Google Drive',microsoft:'Microsoft / Outlook',yahoo:'Yahoo Mail',facebook:'Facebook',instagram:'Instagram',whatsapp:'WhatsApp Business',tiktok:'TikTok',youtube:'YouTube'};
+  for(const [id,item] of Object.entries(providerResult.providers)){
+   const row=document.createElement('div');row.className='cap-app';const name=document.createElement('strong');name.textContent=labels[id]||item.label||id;
+   const detail=document.createElement('span');detail.className='muted';detail.textContent=item.configured?'Configuration OAuth présente':'Configuration OAuth à compléter';
+   const status=document.createElement('span');status.className='cap-tag '+(item.configured?'read':'delete');status.textContent=item.configured?'Prêt à lancer':'Non configuré';row.append(name,detail,status);providerRoot.append(row);
+  }
+ }catch(error){$('fifou-provider-status').textContent=String(error.message||error);}
+ $('fifou-status').textContent='Registre chargé · '+Number(result.totals.indexed_data_records||0).toLocaleString('fr-FR')+' enregistrements dans les tables métier surveillées · '+result.totals.operational_connections+' connexion(s) externe(s) opérationnelle(s) sur '+result.totals.service_connections+'.';$('fifou-status').classList.remove('cap-error');
 }
 $('refresh-fifou').addEventListener('click',()=>load().catch(e=>{$('fifou-status').textContent=e.message;$('fifou-status').classList.add('cap-error');}));
 $('check-google-fifou').addEventListener('click',async()=>{
