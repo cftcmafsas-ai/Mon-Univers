@@ -1228,7 +1228,6 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   if(!card)return;
   card.classList.remove('is-selected');
   card.classList.add('is-docked');
-  card.removeAttribute('data-slot');
   dock.append(card);
  }
  function activate(card){
