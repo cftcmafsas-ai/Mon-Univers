@@ -58,7 +58,15 @@ create policy communication_security_scans_insert_own on public.communication_se
 drop policy if exists communication_security_scans_update_own on public.communication_security_scans;
 create policy communication_security_scans_update_own on public.communication_security_scans
   for update to authenticated using (owner_id = (select auth.uid()))
-  with check (owner_id = (select auth.uid()));
+  with check (
+    owner_id = (select auth.uid())
+    and (
+      event_id is null or exists (
+        select 1 from public.communication_events e
+        where e.id = event_id and e.owner_id = (select auth.uid())
+      )
+    )
+  );
 
 comment on table public.communication_security_scans is
   'Verdicts et métadonnées des contrôles de sécurité des communications : phishing, pièces jointes, contenus malveillants et risque de voix synthétique. Ne stocke ni les pièces jointes ni les empreintes biométriques vocales.';
