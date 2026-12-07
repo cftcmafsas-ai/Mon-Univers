@@ -89,16 +89,7 @@ body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;backg
 .rail-bottom strong{display:block;font-size:13px;margin:5px 0;color:#e4faff}
 .rail-bottom p{font-size:11px;color:#9eb5d4;margin:0}
 .control-main{min-width:0;display:flex;flex-direction:column;gap:16px}
-.main-view{display:flex;flex:1;min-height:0;flex-direction:column;gap:13px}
- .main-view[hidden],.main-content-frame[hidden]{display:none}
- .main-content-frame{display:block;width:100%;flex:1;min-height:calc(100vh - 175px);height:calc(100vh - 175px);border:1px solid rgba(105,190,255,.25);border-radius:20px;background:#071226;box-shadow:0 18px 48px #0005}
- .main-view .command-hero{min-height:185px;padding:18px 24px;grid-template-columns:minmax(0,1.2fr) minmax(180px,.8fr)}
- .main-view .holo-stage{height:150px}.main-view .holo-core{width:112px;height:112px}
- .main-view .holo-orbit{width:155px;height:155px}.main-view .holo-orbit.two{width:190px;height:190px}
- .main-view .hero-kpis{margin-top:12px}.main-view .dash-grid{flex:1;min-height:280px;grid-auto-rows:minmax(130px,1fr);align-content:stretch}
- .main-view .dash-widget{min-height:130px}
- @media(max-width:700px){.main-content-frame{min-height:calc(100vh - 310px);height:calc(100vh - 310px)}.main-view .command-hero{grid-template-columns:1fr;padding:20px}.main-view .holo-stage{height:150px;grid-row:1}.main-view .hero-copy{grid-row:2}.main-view .dash-grid{min-height:0;grid-auto-rows:minmax(140px,auto)}}
- .command-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 17px;border:1px solid #6aaaff30;border-radius:18px;background:#0b1831c9;backdrop-filter:blur(18px);box-shadow:0 10px 35px #0004}
+.command-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 17px;border:1px solid #6aaaff30;border-radius:18px;background:#0b1831c9;backdrop-filter:blur(18px);box-shadow:0 10px 35px #0004}
 .command-bar small{color:#86a3c8;font-size:11px;letter-spacing:1.1px;text-transform:uppercase}
 .command-bar strong{display:block;font-size:14px;color:#e9f8ff;margin-top:3px}
 .command-actions{display:flex;align-items:center;gap:8px}
@@ -443,6 +434,52 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 .fifou-day-refresh:hover{background:#1b4964}
 .fifou-day-footer{margin-top:12px;color:#829cbd;font-size:10px}
 @media(max-width:700px){.fifou-day-columns{grid-template-columns:1fr}.fifou-day-column{padding:12px}}
+
+/* Mosaïque spatiale de pilotage — perspective futuriste */
+/* Pages persistantes : la fenêtre précédente rejoint la colonne Pilotage */
+.control-rail{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#4acfff55 transparent}
+.pilotage-dock{margin:18px 10px 20px;padding:12px 9px;border:1px solid #60dfff30;border-radius:16px;background:linear-gradient(145deg,#102746aa,#09162bbf);box-shadow:inset 0 1px #b5f6ff12,0 12px 28px #0003}
+.pilotage-dock-heading{padding:0 4px 10px}.pilotage-dock-heading span{display:block;color:#bcefff;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}.pilotage-dock-heading small{display:block;margin-top:5px;color:#779bbd;font-size:9px;line-height:1.35}
+.pilotage-home-card,.pilotage-dock-items .spatial-window{display:flex;position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:100%!important;min-height:0!important;height:auto!important;align-items:center;gap:9px;margin:0 0 8px;padding:9px!important;border:1px solid #65dfff38;border-radius:12px;background:#102b49;color:#e5faff;text-align:left;transform:none!important;box-shadow:0 8px 18px #0003;cursor:pointer}
+.pilotage-home-card>span:first-child{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:#276a9b66;color:#baf5ff;font-size:17px}
+.pilotage-home-card strong,.pilotage-dock-items .spatial-window strong{display:block;color:#eafaff;font-size:10px}
+.pilotage-home-card small,.pilotage-dock-items .spatial-window small{display:block;margin-top:3px;color:#91b6d4;font-size:8px}
+.pilotage-home-card.is-current{border-color:#9bf0ff;box-shadow:0 0 18px #55dcff3b}
+.pilotage-dock-items{display:grid;gap:7px}
+.pilotage-dock-items .spatial-window{display:block;overflow:hidden;padding:9px!important}
+.pilotage-dock-items .spatial-window .window-top{margin:0 0 6px;font-size:7px}
+.pilotage-dock-items .spatial-window .window-icon{display:none}
+.pilotage-dock-items .spatial-window strong{font-size:10px}
+.pilotage-dock-items .spatial-window small{display:none}
+.pilotage-dock-items .spatial-window .app-frame{display:block!important;height:82px!important;opacity:.72;pointer-events:none;border:1px solid #66dfff22}
+.pilotage-dock-items .spatial-window .window-actions{display:none!important}
+.pilotage-dock-items .spatial-window.is-selected{border-color:#78eaff!important;box-shadow:0 0 18px #4bdfff44}
+.spatial-window.is-selected{width:min(70%,860px);height:min(78%,700px);left:50%;top:50%}
+.spatial-window.is-selected .app-frame{height:calc(100% - 32px)}
+.pilotage-scene.has-active-page .scene-core{opacity:.22;filter:blur(2px);transform:translate(-50%,-50%) scale(.72)}
+.pilotage-scene.has-active-page .scene-core-label{opacity:0}
+.pilotage-dock-items:empty:after{content:"Les pages précédentes apparaîtront ici";display:block;padding:8px 5px;color:#6f91b2;font-size:8px;line-height:1.4}
+@media(max-width:900px){.pilotage-dock{margin:12px 5px;padding:8px 6px}.pilotage-dock-heading span{font-size:8px}.pilotage-home-card{padding:7px!important}.pilotage-dock-items .spatial-window .app-frame{height:58px!important}}
+@media(max-width:700px){.control-shell{display:block}.control-rail{max-height:270px;overflow:auto}.pilotage-dock{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pilotage-dock-heading{grid-column:1/-1}.pilotage-dock-items{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}.pilotage-dock-items .spatial-window .app-frame{height:48px!important}.spatial-window.is-selected{width:88%;height:72%}}
+
+.control-main>.command-hero,.control-main>.dash-grid{display:none!important}
+#bubble-editor[hidden],.shortcut-bubbles[hidden]{display:none!important}
+
+.control-shell{min-height:calc(100vh - 100px)}.control-main{min-width:0;position:relative;overflow:hidden}
+.pilotage-scene{position:relative;isolation:isolate;min-height:690px;height:calc(100vh - 205px);max-height:980px;overflow:hidden;border:1px solid #54dfff38;border-radius:28px;background:radial-gradient(ellipse at 50% 48%,#174b7b70,transparent 42%),radial-gradient(ellipse at 82% 18%,#7545c638,transparent 35%),linear-gradient(145deg,#07152c,#091b35 52%,#090f25);box-shadow:inset 0 0 70px #0a9bd31c,0 22px 65px #0007}
+.pilotage-scene:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#72dfff0a 1px,transparent 1px),linear-gradient(90deg,#72dfff0a 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse at center,#000 20%,transparent 86%);pointer-events:none}
+.scene-heading{position:absolute;z-index:4;left:25px;top:22px;display:flex;align-items:center;gap:12px;color:#d9f7ff}.scene-heading i{width:10px;height:10px;border-radius:50%;background:#71edff;box-shadow:0 0 8px #71edff,0 0 24px #4bdcff}.scene-heading strong{font-size:11px;letter-spacing:2px;text-transform:uppercase}.scene-heading small{display:block;margin-top:5px;color:#8fb9d8;font-size:9px;letter-spacing:1.2px}
+.scene-core{position:absolute;z-index:1;left:50%;top:49%;width:clamp(170px,23vw,285px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 34% 28%,#efffff 0 1%,#80edff 5%,#2d8bd2 17%,#3546a2 42%,#0a1a42 72%);box-shadow:0 0 26px 8px #5feaff77,0 0 90px 28px #397ce65c,0 0 170px 60px #725aff35,inset -24px -24px 40px #02091e,inset 14px 12px 30px #d5ffff80;animation:sceneFloat 6s ease-in-out infinite;pointer-events:none}.scene-core:before,.scene-core:after{content:"";position:absolute;inset:-15%;border:1px solid #78eaff99;border-radius:50%;transform:rotateX(68deg);box-shadow:0 0 24px #58dfff55;animation:sceneOrbit 18s linear infinite}.scene-core:after{inset:-28%;border-color:#a48bff77;animation-duration:26s;animation-direction:reverse}.scene-core span{position:absolute;inset:0;display:grid;place-items:center;color:#e8fdff;font-size:45px;text-shadow:0 0 22px #fff}
+.scene-core-label{position:absolute;z-index:2;left:50%;top:49%;transform:translate(-50%,135px);color:#a7eaff;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;white-space:nowrap}
+.spatial-window{position:absolute;z-index:5;width:clamp(185px,24%,300px);min-height:150px;padding:14px;border:1px solid #70ddff65;border-radius:19px;background:linear-gradient(145deg,#142e50ef,#0a1832f2 70%);box-shadow:0 20px 55px #0008,0 0 28px #4acfff22,inset 0 1px #c5f6ff30;backdrop-filter:blur(16px);color:#eafaff;transform-style:preserve-3d;transition:transform .4s,opacity .3s,filter .3s;cursor:pointer;overflow:hidden}.spatial-window:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(#9b8cff,#5deaff);box-shadow:0 0 14px #65eaff}.spatial-window:hover{z-index:15!important;filter:brightness(1.2);transform:translateY(-9px) rotateY(0) rotateX(0) scale(1.04)!important}
+.window-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;color:#8fb8d8;font-size:9px;letter-spacing:1.2px}.window-dots{display:flex;gap:5px}.window-dots i{width:6px;height:6px;border-radius:50%;background:#62dfff;box-shadow:0 0 8px #62dfff}.window-icon{display:grid;place-items:center;width:37px;height:37px;margin-bottom:10px;border:1px solid #6be4ff70;border-radius:12px;background:linear-gradient(145deg,#1d8ecb55,#795cff55);font-size:20px;box-shadow:0 0 20px #54dfff24}.spatial-window strong{display:block;font-size:13px;color:#f0fbff}.spatial-window small{display:block;margin-top:5px;color:#94b6d5;font-size:10px;line-height:1.4}
+.spatial-window[data-slot="1"]{left:4%;top:17%;transform:perspective(900px) rotateY(18deg) rotateX(4deg) rotateZ(-5deg);z-index:4}.spatial-window[data-slot="2"]{right:4%;top:16%;transform:perspective(900px) rotateY(-19deg) rotateX(5deg) rotateZ(5deg);z-index:3}.spatial-window[data-slot="3"]{left:8%;bottom:9%;transform:perspective(900px) rotateY(16deg) rotateX(-4deg) rotateZ(4deg);z-index:6}.spatial-window[data-slot="4"]{right:7%;bottom:8%;transform:perspective(900px) rotateY(-17deg) rotateX(-5deg) rotateZ(-4deg);z-index:5}.spatial-window[data-slot="5"]{left:36%;top:6%;transform:perspective(900px) rotateY(8deg) rotateX(5deg) rotateZ(-2deg);z-index:2}.spatial-window[data-slot="6"]{left:39%;bottom:4%;transform:perspective(900px) rotateY(-8deg) rotateX(-4deg) rotateZ(2deg);z-index:7}
+.spatial-window.is-selected{z-index:20!important;left:50%;top:50%;width:min(78%,920px);height:min(78%,700px);min-height:0;transform:translate(-50%,-50%) perspective(1400px) rotateY(-3deg) rotateX(1deg)!important;cursor:default;border-color:#a4f5ff;box-shadow:0 35px 100px #000b,0 0 48px #52dfff55}.spatial-window.is-selected .window-icon,.spatial-window.is-selected small{display:none}.spatial-window.is-selected .window-top{margin-bottom:8px}.app-frame{display:none;width:100%;height:calc(100% - 32px);border:0;border-radius:10px;background:#081426}.spatial-window.is-selected .app-frame{display:block}.window-actions{display:none;gap:7px}.spatial-window.is-selected .window-actions{display:flex}.window-action{border:1px solid #75dfff55;border-radius:8px;padding:5px 9px;background:#102b49;color:#dffaff;font-size:10px;cursor:pointer}.spatial-window.is-minimized{opacity:.18;filter:blur(1px);transform:scale(.6)!important;pointer-events:none}
+.scene-return{position:absolute;z-index:25;right:20px;bottom:18px;border:1px solid #72ddff55;border-radius:12px;padding:10px 14px;background:#0a2342d9;color:#dffaff;font-size:11px;cursor:pointer}.app-picker{position:absolute;z-index:50;left:224px;top:70px;width:min(440px,calc(100% - 250px));padding:16px;border:1px solid #65dcff70;border-radius:18px;background:linear-gradient(145deg,#102847f5,#080f24f7);box-shadow:0 24px 70px #000b,0 0 30px #4cdfff26;backdrop-filter:blur(20px)}.app-picker[hidden]{display:none}.app-picker h3{margin:0 0 12px;color:#e5faff;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}.app-picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.app-picker button{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid #65cfff38;border-radius:12px;background:#10294a;color:#dff7ff;text-align:left;cursor:pointer}.app-picker button:hover{border-color:#80edff;box-shadow:0 0 18px #54dfff33}.app-picker button span{font-size:18px}.app-picker button strong{font-size:11px}
+@keyframes sceneFloat{0%,100%{translate:0 0}50%{translate:0 -10px}}@keyframes sceneOrbit{to{transform:rotateX(68deg) rotateZ(360deg)}}
+@media(max-width:900px){.spatial-window{width:29%;min-height:138px;padding:11px}.spatial-window.is-selected{width:88%;height:78%}.app-picker{left:12px;top:70px;width:min(440px,calc(100% - 24px))}}
+@media(max-width:700px){.pilotage-scene{height:auto;min-height:820px}.scene-core{top:49%;width:175px}.scene-core-label{top:49%;transform:translate(-50%,125px)}.spatial-window{width:43%;min-height:130px}.spatial-window[data-slot="1"]{left:3%;top:15%}.spatial-window[data-slot="2"]{right:3%;top:15%}.spatial-window[data-slot="3"]{left:3%;bottom:13%}.spatial-window[data-slot="4"]{right:3%;bottom:13%}.spatial-window[data-slot="5"]{left:29%;top:3%;width:42%}.spatial-window[data-slot="6"]{left:29%;bottom:2%;width:42%}.spatial-window.is-selected{left:50%;top:50%;width:92%;height:72%;transform:translate(-50%,-50%)!important}.spatial-window strong{font-size:11px}.spatial-window small{font-size:9px}.scene-heading{left:14px;top:14px}.app-picker{left:8px;top:60px;width:calc(100% - 16px)}.scene-return{right:10px;bottom:10px}}
+@media(prefers-reduced-motion:reduce){.scene-core,.scene-core:before,.scene-core:after{animation:none!important}.spatial-window{transition:none!important}}
 </style>
 <style>
 /* Bulles de raccourcis personnalisables */
@@ -595,23 +632,38 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
   <div class="rail-brand"><span>Interface de pilotage / 01</span><strong>MON UNIVERS</strong></div>
   <div>
    <div class="rail-group-label" data-menu-label="pilotage">Pilotage</div><nav class="rail-links" aria-label="Pilotage" data-menu-group="pilotage">
-     <a class="active" href="#cockpit" data-main-menu="overview" data-view-page="overview"><span>⌘</span>Vue générale</a><a href="applications.html" data-main-menu="apps" data-view-page="applications" data-page-title="Mes applications"><span>▦</span>Mes applications</a><a href="assistant.html" data-main-menu="assistant" data-view-page="assistant" data-page-title="Intelligence artificielle"><span>✦</span>Intelligence artificielle</a>
+     <a class="active" href="#cockpit" data-main-menu="overview"><span>⌘</span>Vue générale</a><a href="#applications-menu" data-main-menu="apps" id="app-picker-toggle" aria-expanded="false"><span>▦</span>Mes applications</a><a href="assistant.html" data-main-menu="assistant"><span>✦</span>Intelligence artificielle</a>
     </nav>
+    <div class="pilotage-dock" id="pilotage-dock">
+      <div class="pilotage-dock-heading"><span>Pages conservées</span><small>Vos espaces restent ouverts ici</small></div>
+      <button class="pilotage-home-card" id="pilotage-home-card" type="button"><span>⌘</span><span><strong>Vue générale</strong><small>Centre de pilotage</small></span></button>
+      <div class="pilotage-dock-items" id="pilotage-dock-items" aria-live="polite"></div>
+    </div>
     <div class="rail-group-label" data-menu-label="entreprise">Entreprise</div><nav class="rail-links" aria-label="Entreprise" data-menu-group="entreprise">
-     <a href="entreprises.html" data-main-menu="company" data-view-page="entreprises" data-page-title="Entreprise"><span>⌂</span>Entreprise</a><a href="employes.html" data-main-menu="team" data-view-page="employes" data-page-title="Équipe et employés"><span>♙</span>Équipe et employés</a>
+     <a href="entreprises.html" data-main-menu="company"><span>⌂</span>Entreprise</a><a href="employes.html" data-main-menu="team"><span>♙</span>Équipe et employés</a>
     </nav>
     <div class="rail-group-label" data-menu-label="parametres">Paramètres</div><nav class="rail-links" aria-label="Paramètres" data-menu-group="parametres">
-     <a href="settings.html" data-main-menu="settings" data-view-page="settings" data-page-title="Paramètres"><span>⚙</span>Paramètres</a>
+     <a href="settings.html" data-main-menu="settings"><span>⚙</span>Paramètres</a>
     </nav>
   </div>
  </aside>
  <div class="control-main">
-  <div class="command-bar">
+  <div class="app-picker" id="app-picker" hidden><h3>Choisir un espace</h3><div class="app-picker-grid">
+<button type="button" data-open-app="cloud"><span>☁</span><strong>Mon Nuage</strong></button><button type="button" data-open-app="management"><span>⌘</span><strong>Ma Gestion Web</strong></button><button type="button" data-open-app="browser"><span>◉</span><strong>NAVE Navigateur</strong></button><button type="button" data-open-app="mail"><span>✉</span><strong>NAVE Messagerie</strong></button><button type="button" data-open-app="creative"><span>✧</span><strong>Espace Créatif</strong></button><button type="button" data-open-app="music"><span>♫</span><strong>Ma Musique</strong></button>
+</div></div><div class="command-bar">
    <div><small>Centre de contrôle / Tableau de bord</small><strong id="cockpit-clock">Système prêt · aperçu de l'interface</strong></div>
    <div class="command-actions"><button class="cockpit-btn secondary" id="focus-toggle" type="button">Mode concentré</button><button class="cockpit-btn secondary" id="bubble-editor-toggle" type="button" aria-expanded="false">＋ Choisir mes bulles</button><button class="cockpit-btn" id="customize-toggle" type="button">✧ Personnaliser</button></div>
   </div>
-  <section id="overview-view" class="main-view">
-  <div id="bubble-editor" class="bubble-editor" hidden>
+  <section class="pilotage-scene" id="pilotage-scene" aria-label="Mosaïque spatiale de pilotage">
+<div class="scene-heading"><i></i><div><strong>Environnement de pilotage</strong><small>ESPACE NUMÉRIQUE · MOSAÏQUE 3D</small></div></div>
+<div class="scene-core" aria-hidden="true"><span>⌘</span></div><div class="scene-core-label">Mon Univers · Centre central</div>
+<article class="spatial-window" data-slot="1" data-app-window="cloud" tabindex="0"><div class="window-top"><span>ESPACE PERSONNEL</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">☁</div><strong>Mon Nuage</strong><small>Photos, documents et collections</small></article>
+<article class="spatial-window" data-slot="2" data-app-window="management" tabindex="0"><div class="window-top"><span>ESPACE PROFESSIONNEL</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">⌘</div><strong>Ma Gestion Web</strong><small>Votre activité professionnelle</small></article>
+<article class="spatial-window" data-slot="3" data-app-window="browser" tabindex="0"><div class="window-top"><span>NAVE · NAVIGATION</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">◉</div><strong>NAVE Navigateur</strong><small>Votre espace de navigation</small></article>
+<article class="spatial-window" data-slot="4" data-app-window="mail" tabindex="0"><div class="window-top"><span>NAVE · MESSAGERIE</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">✉</div><strong>NAVE Messagerie</strong><small>Vos messages et vos comptes</small></article>
+<article class="spatial-window" data-slot="5" data-app-window="creative" tabindex="0"><div class="window-top"><span>ATELIER CRÉATIF</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">✧</div><strong>Espace Créatif</strong><small>Vos projets et créations</small></article>
+<article class="spatial-window" data-slot="6" data-app-window="music" tabindex="0"><div class="window-top"><span>UNIVERS MUSICAL</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">♫</div><strong>Ma Musique</strong><small>Votre bibliothèque musicale</small></article>
+<button class="scene-return" id="scene-return" type="button" hidden>↗ Revenir à la mosaïque</button></section><div id="bubble-editor" class="bubble-editor" hidden>
     <h3>Personnaliser le menu général</h3>
     <p>Les accès essentiels restent disponibles. Choisissez les rubriques secondaires que vous souhaitez afficher.</p>
     <div class="bubble-options" aria-label="Rubriques du menu général">
@@ -660,7 +712,7 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
    <article class="dash-widget wide" draggable="true" data-widget="apps"><div class="widget-head"><span>Mes applications</span><div class="widget-symbol">▦</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">6 applications principales</div><div class="widget-desc">Mon Nuage Photo et Messagerie · Ma Gestion Web · NAVE Navigation · NAVE Messagerie · Espace Créatif · Ma Musique. Les applications complémentaires autorisées s’ajoutent automatiquement.</div><div class="widget-line"><i></i></div></article>
    <article class="dash-widget" draggable="true" data-widget="identity"><div class="widget-head"><span>Profil administrateur</span><div class="widget-symbol">◉</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">Administrateur principal</div><div class="widget-desc">Votre profil et les informations du compte central.</div></article>
    <article class="dash-widget" draggable="true" data-widget="company"><div class="widget-head"><span>Entreprise</span><div class="widget-symbol">⌂</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">Entreprise, équipe et employés</div><div class="widget-desc">Retrouvez ici l’organisation de l’entreprise, les collaborateurs et leurs accès.</div></article>
-   <article class="dash-widget full" draggable="true" data-widget="shortcuts"><div class="widget-head"><span>Mes raccourcis</span><div class="widget-symbol">⌁</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-links"><a class="widget-link" href="applications.html" data-view-page="applications" data-page-title="Mes applications"><b>▦</b>Mes applications</a><a class="widget-link" href="entreprises.html" data-view-page="entreprises" data-page-title="Entreprise"><b>⌂</b>Entreprise</a><a class="widget-link" href="employes.html" data-view-page="employes" data-page-title="Équipe et employés"><b>♙</b>Équipe et employés</a><a class="widget-link" href="settings.html" data-view-page="settings" data-page-title="Paramètres"><b>⚙</b>Paramètres</a><a class="widget-link" href="assistant.html" data-view-page="assistant" data-page-title="Intelligence artificielle"><b>✦</b>Intelligence artificielle</a></div></article>
+   <article class="dash-widget full" draggable="true" data-widget="shortcuts"><div class="widget-head"><span>Mes raccourcis</span><div class="widget-symbol">⌁</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-links"><a class="widget-link" href="applications.html"><b>▦</b>Mes applications</a><a class="widget-link" href="entreprises.html"><b>⌂</b>Entreprise</a><a class="widget-link" href="employes.html"><b>♙</b>Équipe et employés</a><a class="widget-link" href="settings.html"><b>⚙</b>Paramètres</a><a class="widget-link" href="assistant.html"><b>✦</b>Intelligence artificielle</a></div></article>
 
    <article class="dash-widget full fifou-day-widget" data-widget="fifou-day" id="fifou-day-widget" aria-live="polite" hidden>
     <div class="fifou-day-top"><div><div class="widget-head"><span>Votre programme central · FIFOU</span><div class="widget-symbol">✦</div></div><div class="fifou-day-title">Votre journée, organisée avec FIFOU</div><div class="fifou-day-subtitle" id="fifou-day-date">Chargement de votre programme…</div></div><button class="fifou-day-refresh" id="fifou-day-refresh" type="button">↻ Actualiser</button></div>
@@ -672,8 +724,6 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
     <div class="fifou-day-footer" id="fifou-day-footer">Les rendez-vous de l’agenda, les automatisations programmées et les actions terminées sont regroupés ici.</div>
    </article>
   </section>
-  </section>
-  <iframe id="main-content-frame" class="main-content-frame" title="Contenu de Mon Univers" hidden></iframe>
   </div>
 </section>
 
@@ -778,43 +828,9 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
  window.addEventListener('pageshow',resetOpening);window.addEventListener('pagehide',resetOpening);
  const clock=document.getElementById('cockpit-clock');
  if(clock){const now=new Date();clock.textContent='Interface locale · '+now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
- const overview=document.getElementById('overview-view');
- const contentFrame=document.getElementById('main-content-frame');
- const sectionLabel=document.querySelector('.command-bar small');
- const sectionStatus=document.getElementById('cockpit-clock');
- function setActivePage(key){document.querySelectorAll('[data-view-page]').forEach(link=>link.classList.toggle('active',link.dataset.viewPage===key));}
- function showOverview(updateHistory=true){
-  if(contentFrame){contentFrame.hidden=true;contentFrame.removeAttribute('src');}
-  if(overview)overview.hidden=false;
-  setActivePage('overview');
-  if(sectionLabel)sectionLabel.textContent='Centre de contrôle / Vue générale';
-  if(sectionStatus)sectionStatus.textContent='Votre interface de pilotage';
-  if(updateHistory)history.pushState({muView:'overview'},'',location.pathname+location.search+'#cockpit');
- }
- function showPage(link,updateHistory=true){
-  const href=link.getAttribute('href');if(!href||!contentFrame)return;
-  const target=new URL(href,location.href);if(target.origin!==location.origin)return;
-  const key=link.dataset.viewPage||target.pathname.split('/').pop().replace('.html','');
-  const label=link.dataset.pageTitle||link.textContent.trim();
-  if(overview)overview.hidden=true;
-  contentFrame.hidden=false;contentFrame.title=label;contentFrame.src=target.pathname+target.search+target.hash;
-  setActivePage(key);
-  if(sectionLabel)sectionLabel.textContent='Centre de contrôle / '+label;
-  if(sectionStatus)sectionStatus.textContent='Rubrique ouverte dans Mon Univers';
-  if(updateHistory)history.pushState({muView:key,href:target.pathname+target.search+target.hash},'',location.pathname+location.search+'#view='+encodeURIComponent(key));
- }
- document.querySelectorAll('.control-shell a[data-view-page]').forEach(link=>link.addEventListener('click',event=>{
-  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-  event.preventDefault();if(link.dataset.viewPage==='overview')showOverview();else showPage(link);
+ document.querySelectorAll('.rail-links a').forEach(a=>a.addEventListener('click',()=>{
+  document.querySelectorAll('.rail-links a').forEach(x=>x.classList.remove('active'));a.classList.add('active');
  }));
- function restoreViewFromHash(){
-  const params=new URLSearchParams(location.hash.slice(1));const key=params.get('view');
-  if(!key||key==='overview'){showOverview(false);return;}
-  const link=[...document.querySelectorAll('[data-view-page]')].find(item=>item.dataset.viewPage===key);
-  if(link)showPage(link,false);else showOverview(false);
- }
- window.addEventListener('popstate',restoreViewFromHash);
- restoreViewFromHash();
 })();</script>
 
 
@@ -1177,5 +1193,132 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
 
 <script src="/ai-panel.js?v=20261206-14" defer></script>
 
-</body>
+<script>
+(()=> {
+ const picker=document.getElementById('app-picker');
+ const toggle=document.getElementById('app-picker-toggle');
+ const back=document.getElementById('scene-return');
+ const scene=document.getElementById('pilotage-scene');
+ const dock=document.getElementById('pilotage-dock-items');
+ const home=document.getElementById('pilotage-home-card');
+ if(!picker||!toggle||!scene||!dock||!home)return;
+ const appConfig={
+  cloud:{slug:'mon-nuage',kind:'managed'},
+  management:{slug:'ma-gestion-web',kind:'managed'},
+  browser:{url:'navigateur.html',kind:'internal'},
+  mail:{url:'messagerie.html',kind:'internal'},
+  creative:{slug:'espace-creatif',kind:'managed'},
+  music:{slug:'ma-musique',kind:'managed'}
+ };
+ const cards=[...document.querySelectorAll('#pilotage-scene [data-app-window]')];
+ let activeCard=null;
+ const showPicker=show=>{picker.hidden=!show;toggle.setAttribute('aria-expanded',String(show));};
+ function getCentralAccessToken(){
+  return new Promise((resolve,reject)=>{
+   if(typeof BroadcastChannel==='undefined'){reject(new Error('Le navigateur ne permet pas le transfert sécurisé de session.'));return;}
+   const channel=new BroadcastChannel('mu-central-session-bridge-v1');
+   const nonce=(crypto.randomUUID?.()||String(Date.now())+Math.random());
+   const timeout=setTimeout(()=>{channel.close();reject(new Error('Aucune session Mon Univers active. Connectez-vous puis réessayez.'));},4500);
+   channel.addEventListener('message',event=>{
+    const data=event.data||{};
+    if(data.type!=='MU_CENTRAL_SESSION_RESPONSE'||data.nonce!==nonce||!data.access_token)return;
+    clearTimeout(timeout);channel.close();resolve(data.access_token);
+   });
+   channel.postMessage({type:'MU_CENTRAL_SESSION_REQUEST',nonce});
+  });
+ }
+ async function resolveManagedTarget(slug){
+  const accessToken=await getCentralAccessToken();
+  const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+accessToken},
+   body:JSON.stringify({app:slug,ai_trust_token:sessionStorage.getItem('mu_ai_trust_token')||''}),
+   cache:'no-store'
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'La connexion sécurisée à cet espace a échoué.');
+  if(!result.target||!result.token_hash||result.type!=='magiclink')throw new Error('Le transfert sécurisé fourni par Mon Univers est incomplet.');
+  const target=new URL(result.target);
+  const handoff=new URLSearchParams({token_hash:result.token_hash,type:result.type});
+  if(result.ai_trust_token)handoff.set('mu_ai_trust_token',result.ai_trust_token);
+  target.hash=handoff.toString();
+  return target.toString();
+ }
+ function showCardError(card,error){
+  let notice=card.querySelector('.app-frame-error');
+  if(!notice){notice=document.createElement('div');notice.className='app-frame-error';card.append(notice);}
+  notice.textContent=error.message||'Ouverture impossible.';
+ }
+ function openCardContent(card){
+  const config=appConfig[card.dataset.appWindow];
+  if(!config)return;
+  let frame=card.querySelector('.app-frame');
+  if(frame)return;
+  frame=document.createElement('iframe');
+  frame.className='app-frame';frame.title=card.querySelector('strong')?.textContent||'Espace Mon Univers';
+  frame.allow='clipboard-read; clipboard-write; fullscreen';frame.loading='eager';
+  frame.referrerPolicy='strict-origin-when-cross-origin';
+  card.append(frame);
+  if(config.kind==='internal'){
+   frame.src=new URL(config.url,location.href).toString();
+   return;
+  }
+  resolveManagedTarget(config.slug).then(url=>{
+   if(frame.isConnected&&card.isConnected)frame.src=url;
+  }).catch(error=>{
+   if(frame.isConnected){frame.remove();showCardError(card,error);}
+  });
+ }
+ function addActions(card){
+  if(card.querySelector('.window-actions'))return;
+  const actions=document.createElement('div');actions.className='window-actions';
+  const reduce=document.createElement('button');reduce.type='button';reduce.className='window-action';reduce.textContent='Réduire';
+  reduce.addEventListener('click',event=>{event.stopPropagation();if(activeCard===card)showOverview();});
+  actions.append(reduce);card.querySelector('.window-top').append(actions);
+ }
+ function sendToDock(card){
+  if(!card)return;
+  card.classList.remove('is-selected');card.classList.add('is-docked');dock.append(card);
+ }
+ function activate(card){
+  if(!card||card===activeCard)return;
+  if(activeCard)sendToDock(activeCard);
+  if(card.classList.contains('is-docked')){scene.append(card);card.classList.remove('is-docked');}
+  card.classList.add('is-selected');addActions(card);openCardContent(card);
+  activeCard=card;scene.classList.add('has-active-page');
+  home.classList.remove('is-current');back.hidden=false;showPicker(false);
+ }
+ function showOverview(){
+  if(activeCard){sendToDock(activeCard);activeCard=null;}
+  scene.classList.remove('has-active-page');home.classList.add('is-current');
+  back.hidden=true;showPicker(false);
+ }
+ toggle.addEventListener('click',event=>{event.preventDefault();showPicker(picker.hidden);});
+ document.addEventListener('click',event=>{
+  if(!picker.contains(event.target)&&!toggle.contains(event.target))showPicker(false);
+ });
+ cards.forEach(card=>{
+  card.addEventListener('click',event=>{
+   if(event.target.closest('button,a'))return;
+   activate(card);
+  });
+  card.addEventListener('keydown',event=>{
+   if(event.key==='Enter'||event.key===' '){event.preventDefault();activate(card);}
+  });
+ });
+ document.querySelectorAll('[data-open-app]').forEach(button=>button.addEventListener('click',()=>{
+  const card=cards.find(item=>item.dataset.appWindow===button.dataset.openApp);
+  activate(card);
+ }));
+ dock.addEventListener('click',event=>{
+  const card=event.target.closest('[data-app-window]');
+  if(card)activate(card);
+ });
+ home.addEventListener('click',showOverview);
+ back?.addEventListener('click',showOverview);
+ document.querySelectorAll('[data-main-menu="overview"]').forEach(link=>link.addEventListener('click',event=>{
+  event.preventDefault();showOverview();
+ }));
+ home.classList.add('is-current');
+})();</script></body>
 </html>
