@@ -39,7 +39,7 @@ export function corsHeaders(req: Request): Record<string, string> {
 export function jsonResponse(
   req: Request,
   status: number,
-  body: { ok: boolean; data?: unknown; error?: string },
+  body: Record<string, unknown>,
 ): Response {
   return new Response(JSON.stringify(body), {
     status,
