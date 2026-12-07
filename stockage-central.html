@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stockage central · Mon Univers</title>
+<link rel="icon" href="assets/logos/rodolphe-r-bleu.jpeg">
+<style>
+:root{color-scheme:dark;--bg:#050a18;--panel:rgba(13,27,55,.88);--line:rgba(112,177,255,.25);--text:#eff7ff;--muted:#a8bddb;--cyan:#73e8ff;--pink:#ff8fd0;--violet:#a18cff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#4a428244,transparent 35%),radial-gradient(ellipse at 5% 30%,#176a8a33,transparent 35%),linear-gradient(145deg,#040916,#0b1731 55%,#090d20);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:1320px;margin:auto;padding:28px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px}.brand img{width:46px;height:46px;object-fit:contain;border-radius:13px;background:#fff;padding:3px}.brand small{display:block;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;font-size:10px}.brand h1{margin:2px 0;font-size:clamp(23px,4vw,34px)}a.back{color:#d9f7ff;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:10px 15px;background:#102344}
+.hero{padding:27px 30px;border:1px solid #6edfff44;border-radius:24px;background:radial-gradient(ellipse at 88% 40%,#ff7acb22,transparent 30%),linear-gradient(115deg,#10294c,#121b3b 65%,#24183d);box-shadow:0 20px 60px #0006,inset 0 1px #ffffff18;margin-bottom:18px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800}.hero h2{margin:8px 0;font-size:clamp(26px,4vw,40px)}.hero p{margin:0;color:#bdcde4;max-width:720px}
+.status{margin:16px 0;padding:12px 15px;border:1px solid var(--line);border-radius:13px;background:#0a1a34;color:#c5ddf5}.status.error{border-color:#e48ba9;color:#ffd2df}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:17px 0}.kpi,.panel,.app-card{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#12294acc,#0a1730ed);box-shadow:0 12px 32px #0004}.kpi{padding:17px}.kpi span{display:block;color:var(--muted);font-size:12px}.kpi strong{display:block;font-size:27px;color:var(--cyan);margin-top:5px;font-variant-numeric:tabular-nums}
+.panel{padding:20px;margin-top:16px}.panel h2{font-size:19px;margin:0 0 5px}.panel>p{margin:0;color:var(--muted);font-size:13px}
+.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.app-card{padding:15px;background:#09172f;border-color:#78baff22}.app-head{display:flex;justify-content:space-between;gap:12px;align-items:start}.app-head strong{font-size:15px}.app-head small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.pill{white-space:nowrap;padding:4px 8px;border-radius:999px;background:#15546a55;color:#9befff;font-size:10px}.app-stats{display:flex;gap:18px;margin-top:13px;color:var(--muted);font-size:12px}.app-stats b{color:#eaf7ff;font-size:14px}
+.jobs,.devices{display:grid;gap:9px;margin-top:14px}.job,.device{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 12px;border:1px solid #85baff22;border-radius:12px;background:#07152b}.job small,.device small{display:block;color:var(--muted);font-size:11px}.empty{color:var(--muted);font-size:13px;padding:12px 0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.btn{border:1px solid #77dfff66;border-radius:11px;padding:10px 14px;background:linear-gradient(110deg,#126d8c,#6251a8);color:#fff;font-weight:750;cursor:pointer}.btn.secondary{background:#10213e;border-color:var(--line);color:#c6d9f1}
+@media(max-width:850px){.kpis{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){main{padding:18px 13px 40px}.hero{padding:22px 19px}.apps{grid-template-columns:1fr}.app-stats{gap:12px;flex-wrap:wrap}}
+</style></head>
+<body><main>
+<header class="top"><div class="brand"><img src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo Rodolphe Torres Tirado"><div><small>Mon Univers · Administration centrale</small><h1>Stockage de l'écosystème</h1></div></div><a class="back" href="index.html">← Retour à Mon Univers</a></header>
+<section class="hero"><div class="eyebrow">Centre de stockage unifié</div><h2>Tous les espaces, un seul pilotage</h2><p>Mon Univers centralise l'inventaire des fichiers, les appareils de synchronisation et l'historique des opérations de stockage des applications enregistrées.</p></section>
+<div id="status" class="status" role="status">Connexion au stockage central…</div>
+<section class="kpis">
+ <article class="kpi"><span>Fichiers indexés</span><strong id="total-files">—</strong></article>
+ <article class="kpi"><span>Volume inventorié</span><strong id="total-bytes">—</strong></article>
+ <article class="kpi"><span>Empreintes vérifiées</span><strong id="total-hashed">—</strong></article>
+ <article class="kpi"><span>Applications reliées</span><strong id="total-apps">—</strong></article>
+</section>
+<section class="panel"><h2>Applications administrées</h2><p>Inventaire central ventilé par application.</p><div id="apps" class="apps"><div class="empty">Chargement…</div></div></section>
+<section class="panel"><h2>Appareils et destinations de synchronisation</h2><p>Ordinateurs, tablettes, téléphones et stockages déclarés dans Mon Univers.</p><div id="devices" class="devices"><div class="empty">Chargement…</div></div></section>
+<section class="panel"><h2>Dernières opérations</h2><p>Historique des tâches de synchronisation et de leur état.</p><div id="jobs" class="jobs"><div class="empty">Chargement…</div></div><div class="actions"><button id="refresh" class="btn" type="button">Actualiser le tableau</button><a class="btn secondary" href="autorisations.html" style="text-decoration:none">Gérer les autorisations</a></div></section>
+</main>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+const client=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+let session=null;
+function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
+function bytes(value){const n=Number(value)||0;if(!n)return '0 octet';const units=['octets','Ko','Mo','Go','To'];const i=Math.min(Math.floor(Math.log(n)/Math.log(1024)),4);return (n/Math.pow(1024,i)).toLocaleString('fr-FR',{maximumFractionDigits:1})+' '+units[i];}
+function date(value){if(!value)return '—';const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});}
+async function load(){
+ const auth=await client.auth.getSession();if(auth.error)throw auth.error;session=auth.data.session;
+ if(!session){status('Connectez-vous à Mon Univers pour ouvrir le tableau de bord du stockage.',true);return;}
+ const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/app-storage',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'admin-overview',app_slug:'mon-univers'})});
+ const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||'Le stockage central ne répond pas.');
+ const data=result.data||{};const totals=data.totals||{};
+ $('total-files').textContent=Number(totals.files||0).toLocaleString('fr-FR');$('total-bytes').textContent=bytes(totals.bytes);$('total-hashed').textContent=Number(totals.hashed||0).toLocaleString('fr-FR');$('total-apps').textContent=(data.applications||[]).length;
+ const apps=$('apps');apps.replaceChildren();
+ for(const app of data.applications||[]){const card=document.createElement('article');card.className='app-card';const head=document.createElement('div');head.className='app-head';const name=document.createElement('div');const strong=document.createElement('strong');strong.textContent=app.name||app.slug;const small=document.createElement('small');small.textContent=app.base_url||app.slug;name.append(strong,small);const pill=document.createElement('span');pill.className='pill';pill.textContent='Centralisé';head.append(name,pill);const stats=document.createElement('div');stats.className='app-stats';for(const [label,value] of [['Fichiers',Number(app.storage?.files||0).toLocaleString('fr-FR')],['Volume',bytes(app.storage?.bytes)],['Empreintes',Number(app.storage?.hashed||0).toLocaleString('fr-FR')]]){const item=document.createElement('span');item.textContent=label+' ';const b=document.createElement('b');b.textContent=value;item.append(b);stats.append(item);}card.append(head,stats);apps.append(card);}
+ if(!apps.children.length)apps.innerHTML='<div class="empty">Aucune application enregistrée.</div>';
+ const devices=$('devices');devices.replaceChildren();for(const d of data.devices||[]){const item=document.createElement('div');item.className='device';const left=document.createElement('div');const b=document.createElement('b');b.textContent=d.label;const small=document.createElement('small');small.textContent=d.device_type+' · '+d.protocol+' · Dernier signal : '+date(d.last_seen_at);left.append(b,small);const pill=document.createElement('span');pill.className='pill';pill.textContent=d.enabled?d.connection_status:'Désactivé';item.append(left,pill);devices.append(item);}if(!devices.children.length)devices.innerHTML='<div class="empty">Aucun appareil de synchronisation n'est encore déclaré.</div>';
+ const jobs=$('jobs');jobs.replaceChildren();for(const j of data.recent_sync_jobs||[]){const item=document.createElement('div');item.className='job';const left=document.createElement('div');const b=document.createElement('b');b.textContent=j.direction;const small=document.createElement('small');small.textContent=date(j.created_at)+' · '+Number(j.files_scanned||0)+' analysés · '+Number(j.files_added||0)+' indexés';left.append(b,small);const pill=document.createElement('span');pill.className='pill';pill.textContent=j.status;item.append(left,pill);jobs.append(item);}if(!jobs.children.length)jobs.innerHTML='<div class="empty">Aucune opération enregistrée.</div>';
+ status('Tableau de bord chargé depuis Mon Univers. Inventaire limité aux 10 000 premières entrées pour cet aperçu.');
+}
+$('refresh').addEventListener('click',()=>load().catch(e=>status(e.message||'Actualisation impossible.',true)));
+client.auth.onAuthStateChange((_event,next)=>{session=next;if(next)load().catch(e=>status(e.message,true));else status('Session Mon Univers fermée.',true);});
+load().catch(e=>status(e.message||'Chargement impossible.',true));
+</script></body></html>
