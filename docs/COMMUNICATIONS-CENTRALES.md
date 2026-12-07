@@ -129,3 +129,6 @@ Les fonctions communes (communication, contacts, identité, fichiers, sécurité
 ## Gouvernance des autorisations applicatives
 
 La fonction Edge `manage-app-service-permissions` est réservée à l'administrateur de Mon Univers. Elle permet de consulter les applications enregistrées et leurs portées, d'accorder ou de révoquer explicitement `communications.read` et `communications.write`. La cible doit être une application déjà enregistrée sous le même propriétaire. Les autorisations sont stockées dans `app_service_permissions` ; aucune application ne peut s'accorder elle-même des droits par cet endpoint. Les interfaces Mon Univers pourront utiliser cette API pour présenter un écran de gestion des accès par application.
+
+
+La gouvernance des autorisations couvre désormais les six portées prévues par le schéma : `communications.read`, `communications.write`, `contacts.read`, `contacts.write`, `security_scans.read` et `security_scans.write`. Leur activation dans l'interface et leur consommation par chaque API restent des étapes distinctes : une portée accordée n'active pas à elle seule une intégration qui n'existe pas encore.
