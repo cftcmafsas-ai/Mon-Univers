@@ -69,9 +69,6 @@ jobs:
       - name: Deploy storage-sync-manifest
         run: supabase functions deploy storage-sync-manifest --project-ref "$SUPABASE_PROJECT_ID" --yes
 
-      - name: Deploy ai-trust
-        run: supabase functions deploy ai-trust --project-ref "$SUPABASE_PROJECT_ID" --yes
-
       - name: Deploy mail-hub
         run: supabase functions deploy mail-hub --project-ref "$SUPABASE_PROJECT_ID" --yes
 
