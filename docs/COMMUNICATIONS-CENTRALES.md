@@ -132,3 +132,7 @@ La fonction Edge `manage-app-service-permissions` est réservée à l'administra
 
 
 La gouvernance des autorisations couvre désormais les six portées prévues par le schéma : `communications.read`, `communications.write`, `contacts.read`, `contacts.write`, `security_scans.read` et `security_scans.write`. Leur activation dans l'interface et leur consommation par chaque API restent des étapes distinctes : une portée accordée n'active pas à elle seule une intégration qui n'existe pas encore.
+
+## API centrale Contacts
+
+La fonction Edge contacts-hub expose les opérations list, get, create, update et archive du carnet central_contacts. Chaque appel vérifie le JWT, l'accès de l'application (app_access), puis la portée contacts.read ou contacts.write. Toutes les lectures et écritures sont filtrées par le propriétaire authentifié. L'archivage conserve les fiches ; aucune suppression physique n'est exposée. L'API est versionnée et inscrite aux contrôles de type et au workflow de déploiement, mais n'est pas encore déployée.
