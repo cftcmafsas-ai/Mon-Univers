@@ -27,8 +27,8 @@ css.textContent=`
 .mu-stage-body{height:calc(100% - 62px);position:relative;z-index:1}
 .mu-stage-workspace{position:absolute;inset:0 0 var(--dock-height);overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(34,67,133,.12),transparent 65%)}
 #mu-stage[data-dock-position=top] .mu-stage-workspace{inset:var(--dock-height) 0 0}
-#mu-stage[data-dock-position=left] .mu-stage-workspace{inset:0 var(--dock-width) 0 0}
-#mu-stage[data-dock-position=right] .mu-stage-workspace{inset:0 0 0 var(--dock-width)}
+#mu-stage[data-dock-position=left] .mu-stage-workspace{inset:0 0 0 var(--dock-width)}
+#mu-stage[data-dock-position=right] .mu-stage-workspace{inset:0 var(--dock-width) 0 0}
 .mu-stage-welcome{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;color:#a7bad8;pointer-events:none;text-align:center;padding:24px}
 .mu-stage-welcome strong{font-size:clamp(18px,2.4vw,25px);color:#eaf5ff;text-shadow:0 0 26px rgba(80,151,255,.28)}
 .mu-stage-welcome span{font-size:12px;max-width:480px;color:#a9bad5}
