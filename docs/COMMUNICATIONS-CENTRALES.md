@@ -84,3 +84,30 @@ Le logiciel préparera des adaptateurs et des contrats d'intégration pour les s
 - GitHub et Cloudflare uniquement pour les applications ; fonctions et migrations Supabase versionnées dans ce dépôt.
 - Toute migration doit être testée avant publication. Ne pas appliquer de migration de production depuis la branche de travail.
 - Toute fonction annoncée comme disponible doit avoir été testée de bout en bout ; sinon elle reste clairement indiquée comme préparée ou en attente d'une capacité externe.
+
+## Détection IA de voix et protection contre les fraudes
+
+### Voix synthétiques / clonées
+Le système doit analyser les vocaux et les flux audio autorisés pour détecter les indices de synthèse, clonage, rejeu ou manipulation. Le verdict est un niveau de risque, jamais une preuve d'identité ni une garantie d'authenticité. La comparaison à une voix de référence est désactivée par défaut, ne peut être activée qu'avec un consentement explicite et une analyse RGPD dédiée. Aucun gabarit vocal biométrique n'est stocké dans la fondation actuelle. Une décision sensible combine plusieurs signaux indépendants et propose une vérification alternative.
+
+### Courriels, liens, pages et pièces jointes
+Avant d'afficher ou d'ouvrir un contenu, prévoir une analyse de réputation des expéditeurs et domaines, inspection des URL et redirections, vérification des certificats et domaines ressemblants, analyse des pièces jointes et archives, détection de phishing, malware, QR codes malveillants, pages de collecte d'identifiants et contenus vidéo/audio suspects. Les aperçus distants, scripts et contenus actifs ne sont pas exécutés avant validation. Les éléments à risque élevé sont bloqués ou mis en quarantaine ; les verdicts incertains restent isolés et peuvent être réexaminés. Les faux positifs doivent pouvoir être signalés et restaurés par l'utilisateur.
+
+La table `communication_security_scans` conserve le verdict, le score, les catégories de détection, l'action prise, le hash facultatif et la référence de l'objet. Elle ne stocke pas de copie du fichier analysé ni de biométrie vocale.
+
+### État opérationnel
+Le registre des résultats et les politiques de sécurité sont préparés dans cette branche. Aucun moteur antivirus, service de réputation d'URL, modèle de détection de voix synthétique ou fournisseur de renseignement n'est encore configuré. Tant que les moteurs ne sont pas sélectionnés, raccordés et testés, il ne faut pas afficher la protection comme active ni bloquer automatiquement sur la base d'un résultat inexistant. Les règles doivent être fail-safe : quarantaine des contenus non analysés dans les flux contrôlés par l'application, avec possibilité de revue.
+
+## Retrait de l'interface Messagerie NAVE
+
+L'interface de messagerie NAVE sera retirée lorsque l'interface Messages unifiée de Mon Nuage sera prête et que les URI de redirection OAuth auront été basculées et vérifiées. Cela concerne les écrans historiques `messagerie.html` et `messagerie/index.html`, pas les services centraux.
+
+À conserver impérativement :
+- Edge Function `mail-hub` ;
+- tables `mail_connections`, `mail_folders`, `mail_messages`, `mail_attachments`, `mail_sync_runs`, `mail_oauth_states`, `messagerie_preferences` ;
+- jetons OAuth chiffrés, synchronisation, envoi et historique des comptes ;
+- Worker NAVE navigateur `nave-worker`, son domaine et son workflow, qui sont distincts de l'application de messagerie.
+
+Avant de retirer les pages NAVE, déplacer les redirections OAuth Google et Microsoft de `https://mon-univers.rodolphetorrestirado.com/messagerie.html` vers la nouvelle page Messages centrale, puis tester connexion, retour OAuth, synchronisation, lecture, envoi et pièces jointes. Ne pas supprimer les tables, les comptes connectés, les jetons ou les données. Ne pas supprimer le Worker navigateur NAVE.
+
+La suppression des anciennes pages doit être faite dans une livraison séparée après validation du remplacement dans Mon Nuage ; jusque-là, elles restent disponibles pour éviter de casser l'accès aux boîtes mail.
