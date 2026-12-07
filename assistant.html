@@ -95,6 +95,14 @@ async function load(){const {data,error}=await supabase.auth.getSession();if(err
    const detail=document.createElement('span');detail.className='muted';detail.textContent=item.configured?'Configuration OAuth présente':'Configuration OAuth à compléter';
    const status=document.createElement('span');status.className='cap-tag '+(item.configured?'read':'delete');status.textContent=item.configured?'Prêt à lancer':'Non configuré';row.append(name,detail,status);providerRoot.append(row);
   }
+  const googleStatus=$('google-check-status');googleStatus.style.display='block';googleStatus.textContent='Contrôle automatique des connexions Google et Google Drive…';
+  const googleResponse=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},body:JSON.stringify({action:'check-google'})});
+  const googleResult=await googleResponse.json().catch(()=>({}));
+  if(!googleResponse.ok||!googleResult.ok)throw new Error(googleResult.error||'Le contrôle Google automatique a échoué.');
+  const googleLabels={operational:'Accès opérationnel',reauthorization_required:'Nouvelle autorisation nécessaire',refresh_failed:'Renouvellement refusé',permission_denied:'Permission insuffisante',check_failed:'Contrôle impossible'};
+  googleStatus.replaceChildren();const googleHeading=document.createElement('strong');googleHeading.textContent='Contrôle automatique Google / Drive';googleStatus.append(googleHeading);
+  for(const item of googleResult.checks||[]){const line=document.createElement('p');line.style.margin='6px 0 0';line.textContent=(item.provider==='google-drive'?'Google Drive':'Google / Gmail')+' · '+(item.account_label||'Compte')+' : '+(googleLabels[item.health]||'À vérifier')+(item.error_code?' ('+item.error_code+')':'')+(item.drive_read_verified?' · Lecture Drive vérifiée':'');googleStatus.append(line);}
+  if(!(googleResult.checks||[]).length){const line=document.createElement('p');line.textContent='Aucune connexion Google existante à contrôler.';googleStatus.append(line);}
  }catch(error){$('fifou-provider-status').textContent=String(error.message||error);}
  $('fifou-status').textContent='Registre chargé · '+Number(result.totals.indexed_data_records||0).toLocaleString('fr-FR')+' enregistrements dans les tables métier surveillées · '+result.totals.operational_connections+' connexion(s) externe(s) opérationnelle(s) sur '+result.totals.service_connections+'.';$('fifou-status').classList.remove('cap-error');
 }
