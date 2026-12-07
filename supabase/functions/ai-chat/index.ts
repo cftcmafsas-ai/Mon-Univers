@@ -138,7 +138,7 @@ async function resolveSingleAccessibleApp(userId: string, slug: string): Promise
 
 
 async function loadWorkingMemory(
-  userClient: ReturnType<typeof createClient>, userId: string, appSlug: string, accessibleApps: AccessibleApp[]
+  userClient: any, userId: string, appSlug: string, accessibleApps: AccessibleApp[]
 ): Promise<JsonObject[]> {
   const { data, error } = await userClient.from("mon_univers_settings")
     .select("preferences").eq("user_id", userId).maybeSingle();
@@ -156,7 +156,7 @@ async function loadWorkingMemory(
 }
 
 async function rememberWorkflow(
-  args: JsonObject, userClient: ReturnType<typeof createClient>, userId: string,
+  args: JsonObject, userClient: any, userId: string,
   currentAppSlug: string, accessibleApps: AccessibleApp[]
 ): Promise<{ ok: boolean; result: JsonObject }> {
   const requestedSlug = typeof args.app_slug === "string" && args.app_slug.trim()
@@ -188,7 +188,7 @@ async function rememberWorkflow(
 }
 
 async function runBuiltinReadTool(
-  toolName: string, args: JsonObject, userClient: ReturnType<typeof createClient>,
+  toolName: string, args: JsonObject, userClient: any,
   userId: string, accessibleApps: AccessibleApp[]
 ): Promise<{ ok: boolean; result: JsonObject }> {
   if (toolName === "list_accessible_apps") return { ok: true, result: { ok: true, apps: accessibleApps } };
@@ -239,7 +239,7 @@ async function runBuiltinReadTool(
 }
 
 async function runBuiltinJobMutation(
-  toolName: string, args: JsonObject, userClient: ReturnType<typeof createClient>,
+  toolName: string, args: JsonObject, userClient: any,
   user: { id: string }, accessibleApps: AccessibleApp[]
 ): Promise<{ ok: boolean; result: JsonObject }> {
   const jobId = typeof args.job_id === "string" ? args.job_id : "";
