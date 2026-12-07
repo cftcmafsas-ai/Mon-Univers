@@ -29,7 +29,7 @@ Deno.serve(async (req: Request) => {
     serviceClient.from("ai_capability_catalog").select("capability_key,description,permission_level,risk_level,provider,is_enabled,sort_order").order("sort_order"),
     serviceClient.from("ai_assistant_profiles").select("assistant_name,secret_configured,workspace_ai_access_granted_at,workspace_ai_access_revoked_at,confirm_actions").eq("owner_id", user.id).maybeSingle(),
     serviceClient.from("ai_tool_logs").select("result_status,created_at").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(200),
-    serviceClient.from("ai_trust_sessions").select("id,expires_at").eq("owner_id", user.id).or("expires_at.is.null,expires_at.gt." + new Date().toISOString()).limit(1),
+    serviceClient.from("ai_trust_sessions").select("id,expires_at").eq("owner_id", user.id).gt("expires_at", new Date().toISOString()).limit(1),
   ]);
   const errors = [appsResult.error, capabilitiesResult.error, profileResult.error, logsResult.error, sessionsResult.error].filter(Boolean);
   if (errors.length) {
