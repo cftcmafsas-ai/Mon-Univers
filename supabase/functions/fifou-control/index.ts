@@ -44,7 +44,6 @@ Deno.serve(async (req: Request) => {
     assistant: {
       name: profileResult.data?.assistant_name ?? "FIFOU",
       workspace_access_granted: !!grantedAt && revokedAt < grantedAt,
-      session_unlocked: !!grantedAt && revokedAt < grantedAt,
       confirm_actions: profileResult.data?.confirm_actions ?? true,
     },
     applications: appsResult.data ?? [],
