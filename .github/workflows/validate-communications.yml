@@ -11,7 +11,6 @@ on:
       - "supabase/functions/manage-app-service-permissions/**"
       - "supabase/functions/manage-central-users/**"
       - "supabase/functions/fifou-control/**"
-      - "supabase/functions/ai-trust/**"
       - "supabase/functions/ai-chat/**"
       - "supabase/functions/contacts-hub/**"
       - "supabase/migrations/**"
@@ -40,4 +39,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Check communication service types
-        run: deno check --no-lock supabase/functions/communication-hub/index.ts supabase/functions/manage-app-service-permissions/index.ts supabase/functions/contacts-hub/index.ts supabase/functions/manage-central-users/index.ts supabase/functions/fifou-control/index.ts supabase/functions/ai-trust/index.ts supabase/functions/ai-chat/index.ts
+        run: deno check --no-lock supabase/functions/communication-hub/index.ts supabase/functions/manage-app-service-permissions/index.ts supabase/functions/contacts-hub/index.ts supabase/functions/manage-central-users/index.ts supabase/functions/fifou-control/index.ts supabase/functions/ai-chat/index.ts
