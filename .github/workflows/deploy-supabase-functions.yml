@@ -51,6 +51,15 @@ jobs:
       - name: Deploy central-contacts
         run: supabase functions deploy central-contacts --project-ref "$SUPABASE_PROJECT_ID" --yes
 
+      - name: Deploy communication-hub
+        run: supabase functions deploy communication-hub --project-ref "$SUPABASE_PROJECT_ID" --yes
+
+      - name: Deploy manage-app-service-permissions
+        run: supabase functions deploy manage-app-service-permissions --project-ref "$SUPABASE_PROJECT_ID" --yes
+
+      - name: Deploy contacts-hub
+        run: supabase functions deploy contacts-hub --project-ref "$SUPABASE_PROJECT_ID" --yes
+
       - name: Deploy storage-sync-manifest
         run: supabase functions deploy storage-sync-manifest --project-ref "$SUPABASE_PROJECT_ID" --yes
 

@@ -80,7 +80,7 @@ Deno.serve(async (req: Request) => {
   try { body = await req.json(); } catch { return json({ error: "Corps JSON invalide" }, 400); }
 
   const deviceId = typeof body.device_id === "string" ? body.device_id : "";
-  const appSlug = ["mon-nuage", "ma-gestion-web", "ma-musique", "espace-creatif", "mon-univers-agenda", "nave-messagerie", "nave-navigateur"].includes(String(body.app || "")) ? String(body.app) : "";
+  const appSlug = ["mon-univers", "mon-nuage", "ma-gestion-web", "ma-musique", "espace-creatif", "mon-univers-agenda", "nave-messagerie", "nave-navigateur"].includes(String(body.app || "")) ? String(body.app) : "";
   const direction = body.direction === "cloud_to_smb" || body.direction === "smb_to_cloud" || body.direction === "device_to_cloud" || body.direction === "bidirectional"
     ? body.direction : "";
   const files = body.files;

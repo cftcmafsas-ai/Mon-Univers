@@ -6,6 +6,7 @@ export type AccessLevel = "admin" | "user" | "viewer";
 export interface AuthorizedRequest {
   user: User;
   userClient: SupabaseClient;
+  serviceClient: SupabaseClient;
   accessLevel: AccessLevel;
 }
 
@@ -44,12 +45,12 @@ export async function authorizeRequest(
     return { ok: false, response: jsonResponse(req, 401, { ok: false, error: "Session invalide ou expirée." }) };
   }
 
-  // This narrowly scoped service client is used only to verify app_access.
-  // All app_records/app_preferences operations use userClient and therefore RLS.
-  const accessClient = createClient(supabaseUrl, serviceRoleKey, {
+  // Server-only client: use it only after verifying the user's JWT and app access.
+  // Every data query in the calling service must also filter by the verified owner_id.
+  const serviceClient = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: access, error: accessError } = await accessClient
+  const { data: access, error: accessError } = await serviceClient
     .from("app_access")
     .select("access_level, managed_apps!inner(slug)")
     .eq("user_id", userData.user.id)
@@ -70,6 +71,7 @@ export async function authorizeRequest(
     context: {
       user: userData.user,
       userClient,
+      serviceClient,
       accessLevel: access.access_level as AccessLevel,
     },
   };

@@ -13,3 +13,14 @@ verify_jwt = false
 
 [functions.service-connections]
 verify_jwt = true
+
+# API centrale de communication : contrôle JWT à la passerelle et vérification app_access dans la fonction.
+[functions.communication-hub]
+verify_jwt = true
+
+# Gestion des autorisations de services par l'administrateur central Mon Univers.
+[functions.manage-app-service-permissions]
+verify_jwt = true
+
+[functions.contacts-hub]
+verify_jwt = true
