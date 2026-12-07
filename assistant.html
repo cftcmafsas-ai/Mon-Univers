@@ -39,6 +39,7 @@ main{max-width:1180px;margin:auto}.top{display:flex;align-items:center;justify-c
  <div id="fifou-status" class="notice">Chargement du registre central…</div>
  <div id="fifou-stats" class="cap-stats"></div>
  <h3>Applications rattachées</h3><div id="fifou-apps" class="cap-apps"></div>
+ <h3 style="margin-top:22px">État des connexions externes</h3><div id="fifou-connections" class="cap-apps"></div>
  <div class="cap-head"><div><h3>Catalogue des capacités</h3><p class="muted">Lecture, écriture, gestion des fichiers, contacts, communications, automatisations et services externes.</p></div>
  <div class="cap-toolbar"><input id="fifou-search" type="search" placeholder="Rechercher une capacité…"><select id="fifou-filter"><option value="all">Toutes les capacités</option><option value="read">Lecture</option><option value="write">Écriture</option><option value="delete">Suppression</option></select></div></div>
  <div id="fifou-capabilities" class="cap-list"></div>
@@ -58,8 +59,12 @@ function stat(label,value){const d=document.createElement('div');d.className='ca
 function render(){
  if(!snapshot)return;
  const t=snapshot.totals;const stats=$('fifou-stats');stats.replaceChildren();
- [['Applications',t.applications],['Capacités déclarées',t.capabilities],['Capacités activées',t.enabled_capabilities],['Actions enregistrées',t.tool_calls_last_200]].forEach(([a,b])=>stats.append(stat(a,b)));
- const apps=$('fifou-apps');apps.replaceChildren();for(const a of snapshot.applications){const d=document.createElement('div');d.className='cap-app';const n=document.createElement('strong');n.textContent=a.name;const slug=document.createElement('span');slug.className='muted';slug.textContent=a.slug;d.append(n,slug);apps.append(d);}
+ [['Applications',t.applications],['Données centralisées',t.central_records],['Connexions opérationnelles',t.operational_connections+'/'+t.service_connections],['Capacités activées',t.enabled_capabilities],['Actions enregistrées',t.tool_calls_last_200]].forEach(([a,b])=>stats.append(stat(a,b)));
+ const apps=$('fifou-apps');apps.replaceChildren();for(const a of snapshot.applications){const d=document.createElement('div');d.className='cap-app';const n=document.createElement('strong');n.textContent=a.name;const slug=document.createElement('span');slug.className='muted';slug.textContent=a.slug+' · '+a.central_records+' enregistrement(s) centralisé(s)';d.append(n,slug);apps.append(d);}
+ const connectionRoot=$('fifou-connections');connectionRoot.replaceChildren();
+ const connectionLabels={connected:'Jeton valide',expired:'Jeton expiré',revoked:'Révoquée',attention:'À vérifier'};
+ for(const connection of snapshot.service_connections||[]){const d=document.createElement('div');d.className='cap-app';const n=document.createElement('strong');n.textContent=(connection.provider||'Service')+' · '+(connection.account_label||'Compte');const details=document.createElement('span');details.className='muted';const expiry=connection.token_expires_at?' · expiration : '+new Date(connection.token_expires_at).toLocaleString('fr-FR'):' · expiration non renseignée';details.textContent=(connection.scopes||[]).length+' autorisation(s)'+expiry;const status=document.createElement('span');status.className='cap-tag '+(connection.health==='connected'?'read':'delete');status.textContent=connectionLabels[connection.health]||'À vérifier';d.append(n,details,status);connectionRoot.append(d);}
+ if(!connectionRoot.children.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Aucun fournisseur externe connecté.';connectionRoot.append(empty);}
  const query=$('fifou-search').value.trim().toLowerCase(),filter=$('fifou-filter').value;
  const root=$('fifou-capabilities');root.replaceChildren();
  for(const c of snapshot.capabilities.filter(x=>(filter==='all'||x.risk_level===filter)&&(!query||[x.capability_key,x.description,x.provider||''].join(' ').toLowerCase().includes(query)))){
@@ -73,7 +78,7 @@ function render(){
 async function load(){const {data,error}=await supabase.auth.getSession();if(error)throw error;if(!data.session){$('fifou-status').textContent='Connectez-vous à Mon Univers pour afficher le pilotage central.';$('fifou-status').classList.add('cap-error');return;}
  const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/fifou-control',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},body:JSON.stringify({action:'overview'})});
  const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||'Pilotage FIFOU indisponible.');
- snapshot=result;render();$('fifou-status').textContent='Registre central chargé depuis Mon Univers · '+result.totals.enabled_capabilities+' capacités activées sur '+result.totals.capabilities+'.';$('fifou-status').classList.remove('cap-error');
+ snapshot=result;render();$('fifou-status').textContent='Registre central chargé · '+result.totals.central_records+' enregistrement(s) centralisé(s) · '+result.totals.operational_connections+' connexion(s) externe(s) opérationnelle(s) sur '+result.totals.service_connections+'.';$('fifou-status').classList.remove('cap-error');
 }
 $('refresh-fifou').addEventListener('click',()=>load().catch(e=>{$('fifou-status').textContent=e.message;$('fifou-status').classList.add('cap-error');}));
 $('fifou-search').addEventListener('input',render);$('fifou-filter').addEventListener('change',render);
