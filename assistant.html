@@ -60,7 +60,7 @@ function stat(label,value){const d=document.createElement('div');d.className='ca
 function render(){
  if(!snapshot)return;
  const t=snapshot.totals;const stats=$('fifou-stats');stats.replaceChildren();
- [['Applications',t.applications],['Données centralisées',t.central_records],['Connexions opérationnelles',t.operational_connections+'/'+t.service_connections],['Capacités activées',t.enabled_capabilities],['Actions enregistrées',t.tool_calls_last_200]].forEach(([a,b])=>stats.append(stat(a,b)));
+ [['Applications',t.applications],['Enregistrements génériques',t.central_records],['Connexions opérationnelles',t.operational_connections+'/'+t.service_connections],['Capacités activées',t.enabled_capabilities],['Actions enregistrées',t.tool_calls_last_200]].forEach(([a,b])=>stats.append(stat(a,b)));
  const apps=$('fifou-apps');apps.replaceChildren();for(const a of snapshot.applications){const d=document.createElement('div');d.className='cap-app';const n=document.createElement('strong');n.textContent=a.name;const slug=document.createElement('span');slug.className='muted';slug.textContent=a.slug+' · '+a.central_records+' enregistrement(s) centralisé(s)';d.append(n,slug);apps.append(d);}
  const inventoryRoot=$('fifou-data-inventory');inventoryRoot.replaceChildren();
  for(const item of snapshot.data_inventory||[]){const d=document.createElement('div');d.className='cap-app';const n=document.createElement('strong');n.textContent=item.label;const value=document.createElement('span');value.className='muted';value.textContent=Number(item.count||0).toLocaleString('fr-FR')+' enregistrement(s)';d.append(n,value);inventoryRoot.append(d);}
