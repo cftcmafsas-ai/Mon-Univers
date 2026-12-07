@@ -76,7 +76,7 @@ create table if not exists public.communication_attachments (
   storage_path text check (storage_path is null or char_length(storage_path) <= 1024),
   source_kind text not null default 'storage_object'
     check (source_kind in ('storage_object','mail_attachment','provider_reference')),
-  source_mail_attachment_id uuid references public.mail_attachments(id) on delete set null,
+  source_mail_attachment_id uuid references public.mail_attachments(id) on delete restrict,
   source_ref text check (source_ref is null or char_length(source_ref) <= 500),
   deleted_at timestamptz,
   created_at timestamptz not null default now(),
