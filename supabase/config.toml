@@ -21,3 +21,6 @@ verify_jwt = true
 # Gestion des autorisations de services par l'administrateur central Mon Univers.
 [functions.manage-app-service-permissions]
 verify_jwt = true
+
+[functions.contacts-hub]
+verify_jwt = true
