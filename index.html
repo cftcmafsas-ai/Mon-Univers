@@ -436,6 +436,32 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 @media(max-width:700px){.fifou-day-columns{grid-template-columns:1fr}.fifou-day-column{padding:12px}}
 
 /* Mosaïque spatiale de pilotage — perspective futuriste */
+/* Pages persistantes : la fenêtre précédente rejoint la colonne Pilotage */
+.control-rail{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#4acfff55 transparent}
+.pilotage-dock{margin:18px 10px 20px;padding:12px 9px;border:1px solid #60dfff30;border-radius:16px;background:linear-gradient(145deg,#102746aa,#09162bbf);box-shadow:inset 0 1px #b5f6ff12,0 12px 28px #0003}
+.pilotage-dock-heading{padding:0 4px 10px}.pilotage-dock-heading span{display:block;color:#bcefff;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}.pilotage-dock-heading small{display:block;margin-top:5px;color:#779bbd;font-size:9px;line-height:1.35}
+.pilotage-home-card,.pilotage-dock-items .spatial-window{display:flex;position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:100%!important;min-height:0!important;height:auto!important;align-items:center;gap:9px;margin:0 0 8px;padding:9px!important;border:1px solid #65dfff38;border-radius:12px;background:#102b49;color:#e5faff;text-align:left;transform:none!important;box-shadow:0 8px 18px #0003;cursor:pointer}
+.pilotage-home-card>span:first-child{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:#276a9b66;color:#baf5ff;font-size:17px}
+.pilotage-home-card strong,.pilotage-dock-items .spatial-window strong{display:block;color:#eafaff;font-size:10px}
+.pilotage-home-card small,.pilotage-dock-items .spatial-window small{display:block;margin-top:3px;color:#91b6d4;font-size:8px}
+.pilotage-home-card.is-current{border-color:#9bf0ff;box-shadow:0 0 18px #55dcff3b}
+.pilotage-dock-items{display:grid;gap:7px}
+.pilotage-dock-items .spatial-window{display:block;overflow:hidden;padding:9px!important}
+.pilotage-dock-items .spatial-window .window-top{margin:0 0 6px;font-size:7px}
+.pilotage-dock-items .spatial-window .window-icon{display:none}
+.pilotage-dock-items .spatial-window strong{font-size:10px}
+.pilotage-dock-items .spatial-window small{display:none}
+.pilotage-dock-items .spatial-window .app-frame{display:block!important;height:82px!important;opacity:.72;pointer-events:none;border:1px solid #66dfff22}
+.pilotage-dock-items .spatial-window .window-actions{display:none!important}
+.pilotage-dock-items .spatial-window.is-selected{border-color:#78eaff!important;box-shadow:0 0 18px #4bdfff44}
+.spatial-window.is-selected{width:min(70%,860px);height:min(78%,700px);left:50%;top:50%}
+.spatial-window.is-selected .app-frame{height:calc(100% - 32px)}
+.pilotage-scene.has-active-page .scene-core{opacity:.22;filter:blur(2px);transform:translate(-50%,-50%) scale(.72)}
+.pilotage-scene.has-active-page .scene-core-label{opacity:0}
+.pilotage-dock-items:empty:after{content:"Les pages précédentes apparaîtront ici";display:block;padding:8px 5px;color:#6f91b2;font-size:8px;line-height:1.4}
+@media(max-width:900px){.pilotage-dock{margin:12px 5px;padding:8px 6px}.pilotage-dock-heading span{font-size:8px}.pilotage-home-card{padding:7px!important}.pilotage-dock-items .spatial-window .app-frame{height:58px!important}}
+@media(max-width:700px){.control-shell{display:block}.control-rail{max-height:270px;overflow:auto}.pilotage-dock{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pilotage-dock-heading{grid-column:1/-1}.pilotage-dock-items{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}.pilotage-dock-items .spatial-window .app-frame{height:48px!important}.spatial-window.is-selected{width:88%;height:72%}}
+
 .control-main>.command-hero,.control-main>.dash-grid{display:none!important}
 #bubble-editor[hidden],.shortcut-bubbles[hidden]{display:none!important}
 
@@ -608,6 +634,11 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
    <div class="rail-group-label" data-menu-label="pilotage">Pilotage</div><nav class="rail-links" aria-label="Pilotage" data-menu-group="pilotage">
      <a class="active" href="#cockpit" data-main-menu="overview"><span>⌘</span>Vue générale</a><a href="#applications-menu" data-main-menu="apps" id="app-picker-toggle" aria-expanded="false"><span>▦</span>Mes applications</a><a href="assistant.html" data-main-menu="assistant"><span>✦</span>Intelligence artificielle</a>
     </nav>
+    <div class="pilotage-dock" id="pilotage-dock">
+      <div class="pilotage-dock-heading"><span>Pages conservées</span><small>Vos espaces restent ouverts ici</small></div>
+      <button class="pilotage-home-card" id="pilotage-home-card" type="button"><span>⌘</span><span><strong>Vue générale</strong><small>Centre de pilotage</small></span></button>
+      <div class="pilotage-dock-items" id="pilotage-dock-items" aria-live="polite"></div>
+    </div>
     <div class="rail-group-label" data-menu-label="entreprise">Entreprise</div><nav class="rail-links" aria-label="Entreprise" data-menu-group="entreprise">
      <a href="entreprises.html" data-main-menu="company"><span>⌂</span>Entreprise</a><a href="employes.html" data-main-menu="team"><span>♙</span>Équipe et employés</a>
     </nav>
@@ -1163,16 +1194,74 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
 <script src="/ai-panel.js?v=20261206-14" defer></script>
 <script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-4" defer></script>
 <script>
-(()=>{const picker=document.getElementById('app-picker'),toggle=document.getElementById('app-picker-toggle'),back=document.getElementById('scene-return');
-const apps={cloud:{url:'https://mon-nuage.rodolphetorrestirado.com/'},management:{url:'https://ma-gestion-web.rodolphetorrestirado.com/login.html'},browser:{url:'navigateur.html'},mail:{url:'messagerie.html'},creative:{url:'https://espace-creatif.rodolphetorrestirado.com/'},music:{url:'https://ma-musique.rodolphetorrestirado.com/'}};
-const cards=[...document.querySelectorAll('[data-app-window]')],closeAll=()=>{cards.forEach(c=>{c.classList.remove('is-selected');c.querySelector('.app-frame')?.remove();c.querySelector('.window-actions')?.remove()});back.hidden=true};
-const showPicker=show=>{picker.hidden=!show;toggle.setAttribute('aria-expanded',String(show))};
-toggle?.addEventListener('click',e=>{e.preventDefault();showPicker(picker.hidden)});
-document.addEventListener('click',e=>{if(!picker.contains(e.target)&&!toggle.contains(e.target))showPicker(false)});
-function openApp(id){const app=apps[id];if(!app)return;closeAll();const card=cards.find(c=>c.dataset.appWindow===id);if(!card)return;card.classList.add('is-selected');const frame=document.createElement('iframe');frame.className='app-frame';frame.title=card.querySelector('strong').textContent;frame.src=app.url;frame.allow='clipboard-read; clipboard-write; fullscreen';card.append(frame);const actions=document.createElement('div');actions.className='window-actions';const reduce=document.createElement('button');reduce.type='button';reduce.className='window-action';reduce.textContent='Réduire';reduce.addEventListener('click',e=>{e.stopPropagation();closeAll()});const external=document.createElement('a');external.className='window-action';external.href=app.url;external.target='_blank';external.rel='noopener';external.textContent='Ouvrir séparément';external.style.textDecoration='none';actions.append(reduce,external);card.querySelector('.window-top').append(actions);back.hidden=false;showPicker(false)}
-cards.forEach(c=>{c.addEventListener('click',()=>openApp(c.dataset.appWindow));c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openApp(c.dataset.appWindow)}})});
-document.querySelectorAll('[data-open-app]').forEach(b=>b.addEventListener('click',()=>openApp(b.dataset.openApp)));back?.addEventListener('click',closeAll);
-document.querySelectorAll('[data-main-menu="overview"]').forEach(a=>a.addEventListener('click',()=>{closeAll();showPicker(false)}));
-})();
-</script></body>
+(()=> {
+ const picker=document.getElementById('app-picker');
+ const toggle=document.getElementById('app-picker-toggle');
+ const back=document.getElementById('scene-return');
+ const scene=document.getElementById('pilotage-scene');
+ const dock=document.getElementById('pilotage-dock-items');
+ const home=document.getElementById('pilotage-home-card');
+ const apps={
+  cloud:{url:'https://mon-nuage.rodolphetorrestirado.com/'},
+  management:{url:'https://ma-gestion-web.rodolphetorrestirado.com/login.html'},
+  browser:{url:'navigateur.html'},mail:{url:'messagerie.html'},
+  creative:{url:'https://espace-creatif.rodolphetorrestirado.com/'},
+  music:{url:'https://ma-musique.rodolphetorrestirado.com/'}
+ };
+ const cards=[...document.querySelectorAll('[data-app-window]')];
+ let activeCard=null;
+ const showPicker=show=>{picker.hidden=!show;toggle.setAttribute('aria-expanded',String(show));};
+ const makeFrame=(card,id)=>{
+  let frame=card.querySelector('.app-frame');
+  if(!frame){frame=document.createElement('iframe');frame.className='app-frame';frame.title=card.querySelector('strong').textContent;frame.src=apps[id].url;frame.allow='clipboard-read; clipboard-write; fullscreen';frame.loading='eager';card.append(frame);}
+  return frame;
+ };
+ const addActions=(card)=>{
+  if(card.querySelector('.window-actions'))return;
+  const actions=document.createElement('div');actions.className='window-actions';
+  const reduce=document.createElement('button');reduce.type='button';reduce.className='window-action';reduce.textContent='Réduire';
+  reduce.addEventListener('click',e=>{e.stopPropagation();sendToDock(card);});
+  const external=document.createElement('a');external.className='window-action';external.href=apps[card.dataset.appWindow].url;external.target='_blank';external.rel='noopener';external.textContent='Ouvrir séparément';external.style.textDecoration='none';
+  actions.append(reduce,external);card.querySelector('.window-top').append(actions);
+ };
+ function sendToDock(card){
+  if(!card)return;
+  card.classList.remove('is-selected');
+  card.classList.add('is-docked');
+  card.removeAttribute('data-slot');
+  dock.append(card);
+ }
+ function activate(card){
+  if(!card||card===activeCard)return;
+  if(activeCard){sendToDock(activeCard);}
+  if(card.classList.contains('is-docked')){scene.append(card);card.classList.remove('is-docked');}
+  const id=card.dataset.appWindow;
+  if(!apps[id])return;
+  card.classList.add('is-selected');
+  makeFrame(card,id);addActions(card);
+  activeCard=card;
+  scene.classList.add('has-active-page');
+  home.classList.remove('is-current');
+  back.hidden=false;
+  showPicker(false);
+ }
+ function showOverview(){
+  if(activeCard){sendToDock(activeCard);activeCard=null;}
+  scene.classList.remove('has-active-page');
+  home.classList.add('is-current');
+  back.hidden=true;
+  showPicker(false);
+ }
+ toggle?.addEventListener('click',e=>{e.preventDefault();showPicker(picker.hidden);});
+ document.addEventListener('click',e=>{if(!picker.contains(e.target)&&!toggle.contains(e.target))showPicker(false);});
+ cards.forEach(card=>{
+  card.addEventListener('click',()=>activate(card));
+  card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate(card);}});
+ });
+ document.querySelectorAll('[data-open-app]').forEach(button=>button.addEventListener('click',()=>{const card=cards.find(c=>c.dataset.appWindow===button.dataset.openApp);activate(card);}));
+ dock.addEventListener('click',e=>{const card=e.target.closest('[data-app-window]');if(card)activate(card);});
+ home.addEventListener('click',showOverview);
+ back?.addEventListener('click',showOverview);
+ document.querySelectorAll('[data-main-menu="overview"]').forEach(link=>link.addEventListener('click',showOverview));
+})();</script></body>
 </html>
