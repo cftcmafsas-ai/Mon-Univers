@@ -84,23 +84,13 @@ Deno.serve(async (req: Request) => {
     const tokenHash = link?.properties?.hashed_token;
     if (!tokenHash) throw new Error("Impossible de générer le code de connexion temporaire");
 
-    const requestedAiTrustToken = typeof body?.ai_trust_token === "string" ? body.ai_trust_token : "";
-    let forwardedAiTrustToken = "";
-    if (/^[A-Za-z0-9_-]{40,60}$/.test(requestedAiTrustToken)) {
-      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(requestedAiTrustToken)));
-      const tokenHash = Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
-      const { data: trustSession, error: trustError } = await admin.from("ai_trust_sessions")
-        .select("id").eq("owner_id", userData.user.id).eq("token_hash", tokenHash)
-        .gt("expires_at", new Date().toISOString()).maybeSingle();
-      if (!trustError && trustSession) forwardedAiTrustToken = requestedAiTrustToken;
-    }
+
 
     return Response.json({
       target: destination.toString(),
       token_hash: tokenHash,
       type: "magiclink",
       app,
-      ai_trust_token: forwardedAiTrustToken || null,
     }, { headers: { ...cors, "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("create-app-session:", error);
