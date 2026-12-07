@@ -128,7 +128,7 @@ async function resolveSingleAccessibleApp(userId: string, slug: string): Promise
     .select("access_level, managed_apps!inner(id, slug, name, base_url)")
     .eq("user_id", userId).eq("managed_apps.slug", slug).maybeSingle();
   if (error || !data) return null;
-  const app = data.managed_apps as JsonObject;
+  const app = data.managed_apps as unknown as JsonObject;
   return {
     id: String(app.id), slug: String(app.slug), name: String(app.name),
     base_url: typeof app.base_url === "string" ? app.base_url : null,
@@ -149,7 +149,7 @@ async function loadWorkingMemory(
   const preferences = isObject(data?.preferences) ? data.preferences : {};
   const memory = Array.isArray(preferences.ai_working_memory) ? preferences.ai_working_memory.filter(isObject) : [];
   const allowed = new Set(accessibleApps.map((app) => app.slug));
-  return memory.filter((item) => {
+  return memory.filter((item: JsonObject) => {
     const scope = typeof item.app_slug === "string" ? item.app_slug : "global";
     return scope === "global" || (allowed.has(scope) && (appSlug === "mon-univers" || appSlug === scope));
   }).slice(-40);
@@ -175,7 +175,7 @@ async function rememberWorkflow(
   if (error) return { ok: false, result: { ok: false, error: "Impossible de lire la mémoire de travail." } };
   const preferences = isObject(data?.preferences) ? { ...data.preferences } : {};
   const existing = Array.isArray(preferences.ai_working_memory) ? preferences.ai_working_memory.filter(isObject) : [];
-  const next = existing.filter((item) => !(item.app_slug === requestedSlug && item.workflow_key === key));
+  const next = existing.filter((item: JsonObject) => !(item.app_slug === requestedSlug && item.workflow_key === key));
   next.push({ app_slug: requestedSlug, workflow_key: key, title, instructions, updated_at: new Date().toISOString() });
   preferences.ai_working_memory = next.slice(-40);
   const { error: saveError } = await userClient.from("mon_univers_settings")
