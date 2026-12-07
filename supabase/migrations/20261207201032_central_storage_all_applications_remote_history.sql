@@ -1,0 +1,2 @@
+-- Déjà appliquée directement au projet Supabase principal Mon Univers.
+-- Marqueur de synchronisation de l'historique CLI ; aucune opération SQL supplémentaire.
