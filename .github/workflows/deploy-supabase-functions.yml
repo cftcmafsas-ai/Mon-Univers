@@ -60,6 +60,9 @@ jobs:
       - name: Deploy manage-central-users
         run: supabase functions deploy manage-central-users --project-ref "$SUPABASE_PROJECT_ID" --yes
 
+      - name: Deploy fifou-control
+        run: supabase functions deploy fifou-control --project-ref "$SUPABASE_PROJECT_ID" --yes
+
       - name: Deploy contacts-hub
         run: supabase functions deploy contacts-hub --project-ref "$SUPABASE_PROJECT_ID" --yes
 
