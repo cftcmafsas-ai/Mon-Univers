@@ -69,11 +69,56 @@ Deno.serve(async (req: Request) => {
 
   const authorization = await authorizeRequest(req, appSlug);
   if (!authorization.ok) return authorization.response;
-  const { user, userClient, accessLevel } = authorization.context;
+  const { user, userClient, serviceClient, accessLevel } = authorization.context;
   const bucket = "mon-univers";
   const appRoot = `${user.id}/${appSlug}`;
 
   try {
+    if (body.action === "admin-overview") {
+      if (appSlug !== "mon-univers" || accessLevel !== "admin") {
+        return jsonResponse(req, 403, { ok: false, error: "Le tableau de bord global est réservé à l'administration de Mon Univers." });
+      }
+      const [appsResult, filesResult, jobsResult, devicesResult] = await Promise.all([
+        serviceClient.from("managed_apps").select("slug,name,base_url").eq("owner_id", user.id).order("name", { ascending: true }),
+        serviceClient.from("storage_file_index").select("app_slug,size_bytes,sha256").eq("owner_id", user.id).limit(10000),
+        serviceClient.from("storage_sync_jobs").select("id,direction,status,files_scanned,files_added,duplicates_found,conflicts_found,bytes_transferred,created_at,completed_at").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(20),
+        serviceClient.from("storage_sync_devices").select("id,label,device_type,protocol,connection_status,enabled,last_seen_at").eq("owner_id", user.id).order("created_at", { ascending: false }),
+      ]);
+      if (appsResult.error) throw appsResult.error;
+      if (filesResult.error) throw filesResult.error;
+      if (jobsResult.error) throw jobsResult.error;
+      if (devicesResult.error) throw devicesResult.error;
+      const stats = new Map<string, { files: number; bytes: number; hashed: number }>();
+      for (const file of filesResult.data ?? []) {
+        const current = stats.get(file.app_slug) ?? { files: 0, bytes: 0, hashed: 0 };
+        current.files++;
+        current.bytes += Number(file.size_bytes || 0);
+        if (file.sha256) current.hashed++;
+        stats.set(file.app_slug, current);
+      }
+      const applications = (appsResult.data ?? []).map((app) => ({
+        ...app,
+        storage: stats.get(app.slug) ?? { files: 0, bytes: 0, hashed: 0 },
+      }));
+      const totals = applications.reduce((sum, app) => ({
+        files: sum.files + app.storage.files,
+        bytes: sum.bytes + app.storage.bytes,
+        hashed: sum.hashed + app.storage.hashed,
+      }), { files: 0, bytes: 0, hashed: 0 });
+      return jsonResponse(req, 200, {
+        ok: true,
+        data: {
+          bucket,
+          applications,
+          totals,
+          devices: devicesResult.data ?? [],
+          recent_sync_jobs: jobsResult.data ?? [],
+          inventory_limit: 10000,
+          inventory_truncated: (filesResult.data ?? []).length === 10000,
+        },
+      });
+    }
+
     if (body.action === "list") {
       if (!canRead(accessLevel)) return jsonResponse(req, 403, { ok: false, error: "Lecture interdite." });
       const folder = safeFolder(body.folder);
