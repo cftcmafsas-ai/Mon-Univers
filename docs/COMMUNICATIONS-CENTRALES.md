@@ -1,0 +1,86 @@
+# Architecture centrale des communications — Mon Univers
+
+## Décision d'architecture
+
+Mon Univers est l'unique source de vérité pour les contacts, les communications, les pièces jointes, les comptes connectés, les préférences linguistiques, les autorisations et les historiques. Mon Nuage et les autres interfaces autorisées ne possèdent aucune base métier ni stockage persistant autonome : elles consultent et modifient les données centrales via les services authentifiés de Mon Univers.
+
+Le Téléphone, Messages et Contacts sont trois vues d'un même système de communication. Ils peuvent avoir des pages distinctes, mais ils partagent les mêmes contacts, événements, conversations, fichiers et autorisations.
+
+## Socle existant à réutiliser
+
+- `public.central_contacts` : carnet d'adresses central, avec numéros, adresses e-mail, liens sociaux et fusion de contacts.
+- `mail-hub` et les tables `mail_connections`, `mail_messages`, `mail_attachments`, `mail_folders` : comptes et courriels centralisés. Gmail et Microsoft ont des flux OAuth codés ; les autres fournisseurs restent limités aux capacités effectivement disponibles.
+- `service-connections` et `public.service_connections` : connexions OAuth officielles et métadonnées des fournisseurs. WhatsApp personnel n'est pas une API de synchronisation des conversations ; WhatsApp Business est distinct et soumis aux permissions Meta.
+- `app-storage` et le bucket privé central `mon-univers` : fichiers et pièces jointes.
+- `app-records` et `app-preferences` : données structurées et préférences centrales.
+
+Ne pas dupliquer ces systèmes, ni créer de projet Supabase ou de bucket supplémentaire.
+
+## Modèle fonctionnel unifié
+
+Chaque événement de communication doit pouvoir être relié à un ou plusieurs contacts et apparaître dans une chronologie commune.
+
+Canaux prévus :
+- téléphone, appel vidéo, messagerie vocale ;
+- message instantané, SMS/RCS lorsque le réseau et les autorisations le permettent ;
+- courrier électronique personnel ou professionnel ;
+- message provenant d'un service externe officiellement connecté ;
+- partage de fichier ou événement associé à une communication.
+
+Types d'événements : appel entrant/sortant/manqué, message reçu/envoyé, courriel reçu/envoyé, vocal, transcription, résumé, pièce jointe partagée, transfert ou événement de livraison.
+
+Chaque fiche contact présente des vues filtrées : appels, messages instantanés, courriels, vocaux, événements et fichiers échangés. La chronologie générale permet de retrouver les échanges par date, canal, sens, état et pièce jointe. Les fichiers restent stockés une seule fois dans le bucket central ; les événements ne conservent que leurs références sécurisées.
+
+Les courriels déjà stockés dans `mail_messages` ne doivent pas être recopiés dans une deuxième table de messages. Ils seront référencés dans l'index d'activité central par leur identifiant source. Les futures conversations instantanées et les événements d'appel utiliseront le modèle d'événements central.
+
+## Contacts enrichis et changements de coordonnées
+
+Un nouveau numéro ou une nouvelle adresse détectés dans une transcription constituent d'abord une observation à vérifier. Le système peut comparer avec les contacts existants et proposer une mise à jour. Il ne doit pas remplacer automatiquement les coordonnées sur la seule base d'une phrase prononcée ou d'un numéro affiché, car l'identité de l'appelant peut être usurpée.
+
+Après vérification suffisante (confirmation par un canal déjà fiable, validation du propriétaire du carnet ou autre facteur sécurisé), le nouveau numéro devient le numéro actuel et l'ancien reste dans l'historique du contact.
+
+Les résultats de recherche inversée doivent indiquer la source, la date et le niveau de confiance. Les sources sociales ne sont consultées que via des données publiques ou des API officielles autorisées ; aucun contournement de la confidentialité de Facebook, WhatsApp, Instagram ou d'un autre service.
+
+## Filtrage des appels indésirables
+
+Les numéros confirmés comme fraude ou spam peuvent être classés automatiquement et rejetés lorsque l'appel passe par une capacité téléphonique effectivement contrôlée par Mon Nuage. Un numéro simplement inconnu ne doit pas être supprimé automatiquement. Les éléments rejetés restent consultables dans une corbeille catégorisée et restaurable.
+
+Une application web ne peut pas bloquer à elle seule un appel entrant du réseau mobile natif. Le blocage au niveau opérateur ou système nécessite les capacités natives de l'appareil ou une interconnexion téléphonique compatible. Aucun blocage ne sera annoncé comme opérationnel sans ce contrôle réel.
+
+## Traduction bidirectionnelle
+
+La langue principale du compte détermine la traduction affichée des messages entrants. Le texte original est conservé. L'utilisateur peut ajouter plusieurs langues alternatives et basculer l'affichage d'un message entre elles.
+
+Pour répondre, l'utilisateur écrit dans la langue de son choix ; le message est traduit vers la langue préférée du destinataire avant envoi. L'original rédigé, la traduction envoyée et la langue cible sont conservés avec le message. Cette fonction s'applique aux messages et courriels, puis aux transcriptions et sous-titres lorsque les capacités techniques le permettent.
+
+## Appels, médias et enregistrements
+
+L'interface doit permettre d'ouvrir la conversation et les fichiers du contact pendant un appel. Les pièces jointes reçues ou envoyées sont consultables sans quitter la communication, sous réserve des capacités de lecture simultanée de l'appareil et de la bande passante.
+
+Les enregistrements, transcriptions, traductions et résumés d'appels sont optionnels et soumis à l'information, au consentement et aux obligations applicables. Aucun enregistrement silencieux. Les métadonnées de consentement et les droits d'accès doivent être traçables.
+
+## Reconnaissance vocale et sécurité
+
+La ressemblance d'une voix avec celle d'un contact peut uniquement constituer un indice complémentaire. Elle ne prouve pas l'identité : enregistrements, clonage vocal et deepfakes peuvent tromper un modèle. Toute biométrie vocale est désactivée par défaut, exige un consentement explicite et une analyse de conformité RGPD avant activation. Ne jamais stocker de voix brute ou d'empreinte biométrique sans nécessité démontrée, base légale, durée de conservation et contrôle utilisateur. La confirmation d'identité repose sur plusieurs facteurs indépendants, pas sur la voix seule.
+
+## Interopérabilité et limites
+
+Le logiciel préparera des adaptateurs et des contrats d'intégration pour les standards de communication. Les capacités réelles restent conditionnées par les API officielles, les permissions et les réseaux. Les appels vers les numéros fixes et mobiles du monde entier nécessitent une interconnexion téléphonique autorisée ou une capacité native de l'appareil ; la centralisation Supabase ne remplace pas un réseau téléphonique. Aucun fournisseur ne sera souscrit ou configuré dans le cadre de ce chantier sans décision distincte.
+
+## Séquence de réalisation
+
+1. Index d'activité et liens contact-communication dans Mon Univers, sans dupliquer les courriels existants.
+2. Service central authentifié de consultation et d'association des événements aux contacts.
+3. Raccordement du courrier existant et de ses pièces jointes à la chronologie.
+4. Modèle de conversations instantanées et d'événements téléphoniques.
+5. Traduction bidirectionnelle, transcriptions et résumés avec réglages et consentements.
+6. Identification des numéros, réputation anti-spam et observations de changement de coordonnées.
+7. Interfaces Téléphone / Messages / Contacts dans Mon Nuage, puis déclinaison dans les autres applications autorisées.
+8. Tests de sécurité, RLS, permissions, synchronisation, pièces jointes, appareils et déploiement.
+
+## Règles de livraison
+
+- Travail sur une branche dédiée ; ne pas modifier `main` pendant la préparation.
+- GitHub et Cloudflare uniquement pour les applications ; fonctions et migrations Supabase versionnées dans ce dépôt.
+- Toute migration doit être testée avant publication. Ne pas appliquer de migration de production depuis la branche de travail.
+- Toute fonction annoncée comme disponible doit avoir été testée de bout en bout ; sinon elle reste clairement indiquée comme préparée ou en attente d'une capacité externe.
