@@ -10,6 +10,9 @@ main{max-width:1180px;margin:auto}.top{display:flex;align-items:center;justify-c
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.tile{display:flex;flex-direction:column;min-height:185px;padding:19px;border:1px solid #78cfff33;border-radius:18px;background:linear-gradient(150deg,#172b50eF,#0a1831f5);color:inherit}.tile strong{font-size:17px;margin:9px 0 5px}.tile p{margin:0;color:var(--muted);font-size:13px}.tile .symbol{font-size:26px;color:#8feaff}.tile small{margin-top:auto;padding-top:15px;color:#8feaff;font-weight:800}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.step{padding:15px;border:1px solid rgba(112,164,255,.2);border-radius:15px;background:#07152d}.step strong{display:block;margin-bottom:5px}.prompts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.prompt{padding:13px;border:1px solid #78cfff33;border-radius:13px;background:#0a1a34;color:#dcecff}
 .notice{border:1px solid rgba(101,218,255,.22);border-radius:13px;padding:13px;background:rgba(38,162,210,.08);color:#c6def6;font-size:13px}.footer{text-align:center;color:#7187aa;font-size:12px;padding:20px}
+.cap-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}.cap-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:17px 0}.cap-stat{padding:14px;border:1px solid #78cfff33;border-radius:14px;background:#07172f}.cap-stat strong{display:block;font-size:25px;color:var(--cyan)}.cap-stat span{font-size:11px;color:var(--muted)}.cap-apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:15px 0}.cap-app{padding:11px;border:1px solid #78cfff33;border-radius:12px;background:#0a1a34;font-size:12px}.cap-app strong{display:block}.cap-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.cap-item{padding:13px;border:1px solid #78cfff2b;border-radius:13px;background:#08172f}.cap-item strong{display:block;font-size:13px;color:#eaf7ff}.cap-item p{margin:6px 0;color:var(--muted);font-size:12px}.cap-meta{display:flex;gap:6px;flex-wrap:wrap}.cap-tag{font-size:10px;padding:3px 7px;border-radius:999px;background:#183c5b;color:#b9edff}.cap-tag.write{background:#46365c;color:#e2d4ff}.cap-tag.delete{background:#552a43;color:#ffc9dc}.cap-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cap-toolbar input,.cap-toolbar select{padding:9px 11px;border:1px solid #78cfff44;border-radius:10px;background:#07172f;color:#eef8ff}.cap-error{color:#ffd2df}.cap-log{font-size:12px;color:var(--muted);margin-top:12px}
+@media(max-width:760px){.cap-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cap-apps{grid-template-columns:repeat(2,minmax(0,1fr))}.cap-list{grid-template-columns:1fr}}
+
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:1fr}}@media(max-width:520px){.grid,.prompts{grid-template-columns:1fr}.tile{min-height:155px}.hero{padding:20px}}
 </style></head><body><main>
 <header class="top"><div class="brand"><img src="assets/logos/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado"><div><strong>Mon Univers</strong><small>Centre intelligent et assistant personnel</small></div></div><nav class="top-links"><a href="index.html">← Tableau de bord</a><a href="applications.html">Mes applications</a><a href="settings.html#settings-ai">Paramètres de l’IA</a></nav></header>
@@ -31,8 +34,50 @@ main{max-width:1180px;margin:auto}.top{display:flex;align-items:center;justify-c
 <div class="step"><strong>Comptes et connexions</strong><span class="muted">Consulter les comptes enregistrés et les services autorisés.</span></div>
 <div class="step"><strong>Agenda et tâches</strong><span class="muted">Préparer des opérations et automatisations lorsque les fonctions et connecteurs correspondants sont activés.</span></div>
 </div></section>
+<section class="panel" id="pilotage-fifou">
+ <div class="cap-head"><div><div class="eyebrow">Console centrale · Données réelles Mon Univers</div><h2>Pilotage des capacités de FIFOU</h2><p class="muted">Vue centrale des applications, des 43 capacités déclarées et de l’activité réellement enregistrée.</p></div><button class="action" id="refresh-fifou" type="button">Actualiser</button></div>
+ <div id="fifou-status" class="notice">Chargement du registre central…</div>
+ <div id="fifou-stats" class="cap-stats"></div>
+ <h3>Applications rattachées</h3><div id="fifou-apps" class="cap-apps"></div>
+ <div class="cap-head"><div><h3>Catalogue des capacités</h3><p class="muted">Lecture, écriture, gestion des fichiers, contacts, communications, automatisations et services externes.</p></div>
+ <div class="cap-toolbar"><input id="fifou-search" type="search" placeholder="Rechercher une capacité…"><select id="fifou-filter"><option value="all">Toutes les capacités</option><option value="read">Lecture</option><option value="write">Écriture</option><option value="delete">Suppression</option></select></div></div>
+ <div id="fifou-capabilities" class="cap-list"></div>
+ <div id="fifou-activity" class="cap-log"></div>
+ <p class="notice" style="margin-top:17px">Le catalogue affiche les fonctions déclarées dans Mon Univers. Une capacité est réellement exécutable lorsque son connecteur et l’accès à l’application concernée sont opérationnels.</p>
+</section>
 <section class="panel" id="commandes"><div class="eyebrow">Commandes mémorisées</div><h2>Consignes et automatisations</h2><p class="muted">Les commandes récurrentes, les tâches IA et leur historique sont pilotés par le moteur central. Demandez à l’assistant de consulter les automatisations existantes, d’en préparer une nouvelle ou de vérifier son exécution. Les actions qui exigent un accord restent soumises à votre validation.</p><a class="action" href="assistant.html?ouvrir=1#assistant">Gérer avec l’assistant</a></section>
 <section class="panel" id="tests"><div class="eyebrow">Zone d’essai intégrée</div><h2>Tester l’assistant au même endroit</h2><p class="muted">Il n’y a plus besoin d’une page « Test IA » séparée : les essais utilisent exactement le même assistant et le même moteur central.</p><div class="prompts"><div class="prompt">« Présente-moi les applications auxquelles mon compte a accès. »</div><div class="prompt">« Fais le point sur mes connexions et les services autorisés. »</div><div class="prompt">« Quelles automatisations sont enregistrées ? »</div><div class="prompt">« Prépare une tâche récurrente et explique-moi ce qu’elle fera. »</div></div><p style="margin-top:16px"><a class="action" href="assistant.html?ouvrir=1#assistant">Lancer un essai dans l’assistant</a></p></section>
 <section class="panel"><div class="eyebrow">Règle centrale</div><h2>Mon Univers reste le maître d’œuvre</h2><p class="notice">L’assistant IA comprend la demande et réalise le travail avec les outils autorisés. Mon Univers reste le point central : il gère l’identité, les applications, les connexions, les droits, les données et les paramètres partagés. Une fonction qui n’a pas encore son connecteur opérationnel doit être signalée comme telle, jamais présentée comme déjà active.</p></section>
-<footer class="footer">Mon Univers · Intelligence artificielle centralisée</footer></main><script src="/ai-panel.js"></script><script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-1" defer></script>
+<footer class="footer">Mon Univers · Intelligence artificielle centralisée</footer></main>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);let snapshot=null;
+const niceRisk={read:'Lecture',write:'Écriture',delete:'Suppression'};
+function stat(label,value){const d=document.createElement('div');d.className='cap-stat';const n=document.createElement('strong');n.textContent=String(value);const t=document.createElement('span');t.textContent=label;d.append(n,t);return d;}
+function render(){
+ if(!snapshot)return;
+ const t=snapshot.totals;const stats=$('fifou-stats');stats.replaceChildren();
+ [['Applications',t.applications],['Capacités déclarées',t.capabilities],['Capacités activées',t.enabled_capabilities],['Actions enregistrées',t.tool_calls_last_200]].forEach(([a,b])=>stats.append(stat(a,b)));
+ const apps=$('fifou-apps');apps.replaceChildren();for(const a of snapshot.applications){const d=document.createElement('div');d.className='cap-app';const n=document.createElement('strong');n.textContent=a.name;const slug=document.createElement('span');slug.className='muted';slug.textContent=a.slug;d.append(n,slug);apps.append(d);}
+ const query=$('fifou-search').value.trim().toLowerCase(),filter=$('fifou-filter').value;
+ const root=$('fifou-capabilities');root.replaceChildren();
+ for(const c of snapshot.capabilities.filter(x=>(filter==='all'||x.risk_level===filter)&&(!query||[x.capability_key,x.description,x.provider||''].join(' ').toLowerCase().includes(query)))){
+ const card=document.createElement('article');card.className='cap-item';const name=document.createElement('strong');name.textContent=c.capability_key;const desc=document.createElement('p');desc.textContent=c.description;const meta=document.createElement('div');meta.className='cap-meta';
+ const tags=[[niceRisk[c.risk_level]||c.risk_level,c.risk_level],[c.permission_level,''],[c.provider||'Service central',''],[c.is_enabled?'Activée':'Désactivée',c.is_enabled?'':'delete']];
+ for(const [label,kind] of tags){const tag=document.createElement('span');tag.className='cap-tag '+kind;tag.textContent=label;meta.append(tag);}
+ card.append(name,desc,meta);root.append(card);}
+ if(!root.children.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Aucune capacité ne correspond à la recherche.';root.append(empty);}
+ const a=snapshot.assistant;const activity=$('fifou-activity');activity.textContent='FIFOU : '+(a.name||'FIFOU')+' · Accès environnement : '+(a.workspace_access_granted?'autorisé':'à configurer')+' · Secret propriétaire : '+(a.secret_configured?'configuré':'non configuré')+' · Session FIFOU : '+(a.session_unlocked?'ouverte':'fermée')+' · Appels réussis : '+t.successful_calls+' · Appels en erreur : '+t.failed_calls;
+}
+async function load(){const {data,error}=await supabase.auth.getSession();if(error)throw error;if(!data.session){$('fifou-status').textContent='Connectez-vous à Mon Univers pour afficher le pilotage central.';$('fifou-status').classList.add('cap-error');return;}
+ const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/fifou-control',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},body:JSON.stringify({action:'overview'})});
+ const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||'Pilotage FIFOU indisponible.');
+ snapshot=result;render();$('fifou-status').textContent='Registre central chargé depuis Mon Univers · '+result.totals.enabled_capabilities+' capacités activées sur '+result.totals.capabilities+'.';$('fifou-status').classList.remove('cap-error');
+}
+$('refresh-fifou').addEventListener('click',()=>load().catch(e=>{$('fifou-status').textContent=e.message;$('fifou-status').classList.add('cap-error');}));
+$('fifou-search').addEventListener('input',render);$('fifou-filter').addEventListener('change',render);
+supabase.auth.onAuthStateChange((_event,session)=>{if(session)load().catch(e=>{$('fifou-status').textContent=e.message;});});
+load().catch(e=>{$('fifou-status').textContent=e.message;$('fifou-status').classList.add('cap-error');});
+</script><script src="/ai-panel.js"></script><script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-1" defer></script>
 </body></html>
