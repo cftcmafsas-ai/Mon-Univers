@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1200" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="space" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061326"/><stop offset=".48" stop-color="#101c3d"/><stop offset="1" stop-color="#090e25"/></linearGradient>
+ <radialGradient id="cyan"><stop stop-color="#35d8ed" stop-opacity=".42"/><stop offset="1" stop-color="#35d8ed" stop-opacity="0"/></radialGradient>
+ <radialGradient id="violet"><stop stop-color="#8b68ff" stop-opacity=".4"/><stop offset="1" stop-color="#8b68ff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="blue"><stop stop-color="#3477d8" stop-opacity=".32"/><stop offset="1" stop-color="#3477d8" stop-opacity="0"/></radialGradient>
+ <linearGradient id="line" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6ceaff" stop-opacity="0"/><stop offset=".5" stop-color="#6ceaff" stop-opacity=".22"/><stop offset="1" stop-color="#a88aff" stop-opacity="0"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="58"/></filter>
+ <pattern id="grid" width="72" height="72" patternUnits="userSpaceOnUse"><path d="M72 0H0V72" fill="none" stroke="#8bdcff" stroke-opacity=".055" stroke-width="1"/></pattern>
+</defs>
+<rect width="1920" height="1200" fill="url(#space)"/>
+<g filter="url(#blur)">
+ <ellipse cx="350" cy="210" rx="520" ry="330" fill="url(#cyan)"/>
+ <ellipse cx="1480" cy="270" rx="560" ry="390" fill="url(#violet)"/>
+ <ellipse cx="1020" cy="950" rx="700" ry="360" fill="url(#blue)"/>
+ <ellipse cx="1750" cy="980" rx="420" ry="300" fill="url(#cyan)"/>
+</g>
+<rect width="1920" height="1200" fill="url(#grid)"/>
+<g fill="none" stroke="url(#line)" stroke-width="2">
+ <path d="M-120 840C260 480 530 410 900 560s650 230 1140-170"/>
+ <path d="M-80 980C300 620 590 560 950 700s620 210 1100-130" stroke-opacity=".65"/>
+ <path d="M250 -80C430 250 610 420 960 470s560-80 850-370" stroke-opacity=".55"/>
+ <ellipse cx="970" cy="600" rx="760" ry="340" transform="rotate(-17 970 600)" stroke-opacity=".32"/>
+ <ellipse cx="970" cy="600" rx="900" ry="440" transform="rotate(18 970 600)" stroke-opacity=".2"/>
+</g>
+<g fill="#c8f6ff">
+ <circle cx="180" cy="180" r="2.4" opacity=".8"/><circle cx="430" cy="380" r="1.7" opacity=".65"/><circle cx="710" cy="140" r="2" opacity=".7"/>
+ <circle cx="1040" cy="250" r="1.5" opacity=".8"/><circle cx="1320" cy="120" r="2.2" opacity=".72"/><circle cx="1640" cy="330" r="1.7" opacity=".8"/>
+ <circle cx="1780" cy="170" r="2.5" opacity=".65"/><circle cx="250" cy="720" r="1.7" opacity=".7"/><circle cx="580" cy="930" r="2" opacity=".75"/>
+ <circle cx="890" cy="820" r="1.5" opacity=".7"/><circle cx="1210" cy="1030" r="2.2" opacity=".7"/><circle cx="1540" cy="820" r="1.7" opacity=".8"/>
+ <circle cx="1830" cy="700" r="2" opacity=".65"/><circle cx="1020" cy="1080" r="1.5" opacity=".8"/><circle cx="360" cy="1080" r="2.2" opacity=".65"/>
+</g>
+<g fill="none" stroke="#80eaff" stroke-opacity=".14">
+ <circle cx="1510" cy="570" r="190"/><circle cx="1510" cy="570" r="250"/><circle cx="420" cy="520" r="150"/>
+</g>
+<rect width="1920" height="1200" fill="#030b18" opacity=".16"/>
+</svg>
