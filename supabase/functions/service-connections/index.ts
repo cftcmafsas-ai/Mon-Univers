@@ -143,6 +143,30 @@ Deno.serve(async(req:Request)=>{
    const {data,error}=await admin.from("service_connections").select("id,provider,provider_account_id,account_label,status,scopes,provider_metadata,token_expires_at,connected_at,created_at").eq("owner_id",user.id).order("created_at");
    if(error)throw error;return response({connections:data||[]},200,origin);
   }
+  if(action==="check-google"){
+   const {data:connections,error}=await admin.from("service_connections").select("id,owner_id,provider,account_label,status,scopes,encrypted_credentials,token_expires_at").eq("owner_id",user.id).in("provider",["google","google-drive"]).eq("status","connected").is("revoked_at",null);
+   if(error)throw error;
+   const checks=[];
+   for(const connection of connections||[]){
+    try{
+     const credentials=await loadServiceCredentials(admin,connection);
+     const profile=await providers[connection.provider].profile(String(credentials.access_token||""));
+     let driveFiles: number|null=null;
+     if(connection.provider==="google-drive"){
+      const url="https://www.googleapis.com/drive/v3/files?pageSize=1&fields=files(id,name,mimeType)";
+      const api=await fetch(url,{headers:{Authorization:"Bearer "+String(credentials.access_token||"")}});
+      const result=await api.json().catch(()=>({}));
+      if(!api.ok)throw new Error(api.status===401?"GOOGLE_TOKEN_REJECTED":api.status===403?"GOOGLE_DRIVE_PERMISSION_DENIED":"GOOGLE_DRIVE_READ_FAILED");
+      driveFiles=Array.isArray(result.files)?result.files.length:0;
+     }
+     checks.push({connection_id:connection.id,provider:connection.provider,account_label:connection.account_label,health:"operational",profile_verified:true,drive_read_verified:connection.provider==="google-drive",sample_files:driveFiles,token_expires_at:new Date(Number(credentials.expires_at||0)).toISOString()});
+    }catch(error){
+     const code=String((error as Error)?.message||"").slice(0,90);
+     checks.push({connection_id:connection.id,provider:connection.provider,account_label:connection.account_label,health:code==="SERVICE_REAUTH_REQUIRED"?"reauthorization_required":code==="SERVICE_TOKEN_REFRESH_FAILED"||code==="GOOGLE_TOKEN_REJECTED"?"refresh_failed":code==="GOOGLE_DRIVE_PERMISSION_DENIED"?"permission_denied":"check_failed",error_code:code});
+    }
+   }
+   return response({ok:true,checks,checked_at:new Date().toISOString()},200,origin);
+  }
   if(action==="start"){
    const providerId=String(body.provider||"").toLowerCase(),appSlug=String(body.app_slug||"mon-univers"),p=providers[providerId];
    if(!p)return response({error:"FOURNISSEUR_NON_PRIS_EN_CHARGE",provider:providerId},400,origin);
