@@ -89,7 +89,16 @@ body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;backg
 .rail-bottom strong{display:block;font-size:13px;margin:5px 0;color:#e4faff}
 .rail-bottom p{font-size:11px;color:#9eb5d4;margin:0}
 .control-main{min-width:0;display:flex;flex-direction:column;gap:16px}
-.command-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 17px;border:1px solid #6aaaff30;border-radius:18px;background:#0b1831c9;backdrop-filter:blur(18px);box-shadow:0 10px 35px #0004}
+.main-view{display:flex;flex:1;min-height:0;flex-direction:column;gap:13px}
+ .main-view[hidden],.main-content-frame[hidden]{display:none}
+ .main-content-frame{display:block;width:100%;flex:1;min-height:calc(100vh - 175px);height:calc(100vh - 175px);border:1px solid rgba(105,190,255,.25);border-radius:20px;background:#071226;box-shadow:0 18px 48px #0005}
+ .main-view .command-hero{min-height:185px;padding:18px 24px;grid-template-columns:minmax(0,1.2fr) minmax(180px,.8fr)}
+ .main-view .holo-stage{height:150px}.main-view .holo-core{width:112px;height:112px}
+ .main-view .holo-orbit{width:155px;height:155px}.main-view .holo-orbit.two{width:190px;height:190px}
+ .main-view .hero-kpis{margin-top:12px}.main-view .dash-grid{flex:1;min-height:280px;grid-auto-rows:minmax(130px,1fr);align-content:stretch}
+ .main-view .dash-widget{min-height:130px}
+ @media(max-width:700px){.main-content-frame{min-height:calc(100vh - 310px);height:calc(100vh - 310px)}.main-view .command-hero{grid-template-columns:1fr;padding:20px}.main-view .holo-stage{height:150px;grid-row:1}.main-view .hero-copy{grid-row:2}.main-view .dash-grid{min-height:0;grid-auto-rows:minmax(140px,auto)}}
+ .command-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 17px;border:1px solid #6aaaff30;border-radius:18px;background:#0b1831c9;backdrop-filter:blur(18px);box-shadow:0 10px 35px #0004}
 .command-bar small{color:#86a3c8;font-size:11px;letter-spacing:1.1px;text-transform:uppercase}
 .command-bar strong{display:block;font-size:14px;color:#e9f8ff;margin-top:3px}
 .command-actions{display:flex;align-items:center;gap:8px}
@@ -586,13 +595,13 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
   <div class="rail-brand"><span>Interface de pilotage / 01</span><strong>MON UNIVERS</strong></div>
   <div>
    <div class="rail-group-label" data-menu-label="pilotage">Pilotage</div><nav class="rail-links" aria-label="Pilotage" data-menu-group="pilotage">
-     <a class="active" href="#cockpit" data-main-menu="overview"><span>⌘</span>Vue générale</a><a href="applications.html" data-main-menu="apps"><span>▦</span>Mes applications</a><a href="assistant.html" data-main-menu="assistant"><span>✦</span>Intelligence artificielle</a>
+     <a class="active" href="#cockpit" data-main-menu="overview" data-view-page="overview"><span>⌘</span>Vue générale</a><a href="applications.html" data-main-menu="apps" data-view-page="applications" data-page-title="Mes applications"><span>▦</span>Mes applications</a><a href="assistant.html" data-main-menu="assistant" data-view-page="assistant" data-page-title="Intelligence artificielle"><span>✦</span>Intelligence artificielle</a>
     </nav>
     <div class="rail-group-label" data-menu-label="entreprise">Entreprise</div><nav class="rail-links" aria-label="Entreprise" data-menu-group="entreprise">
-     <a href="entreprises.html" data-main-menu="company"><span>⌂</span>Entreprise</a><a href="employes.html" data-main-menu="team"><span>♙</span>Équipe et employés</a>
+     <a href="entreprises.html" data-main-menu="company" data-view-page="entreprises" data-page-title="Entreprise"><span>⌂</span>Entreprise</a><a href="employes.html" data-main-menu="team" data-view-page="employes" data-page-title="Équipe et employés"><span>♙</span>Équipe et employés</a>
     </nav>
     <div class="rail-group-label" data-menu-label="parametres">Paramètres</div><nav class="rail-links" aria-label="Paramètres" data-menu-group="parametres">
-     <a href="settings.html" data-main-menu="settings"><span>⚙</span>Paramètres</a>
+     <a href="settings.html" data-main-menu="settings" data-view-page="settings" data-page-title="Paramètres"><span>⚙</span>Paramètres</a>
     </nav>
   </div>
  </aside>
@@ -601,6 +610,7 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
    <div><small>Centre de contrôle / Tableau de bord</small><strong id="cockpit-clock">Système prêt · aperçu de l'interface</strong></div>
    <div class="command-actions"><button class="cockpit-btn secondary" id="focus-toggle" type="button">Mode concentré</button><button class="cockpit-btn secondary" id="bubble-editor-toggle" type="button" aria-expanded="false">＋ Choisir mes bulles</button><button class="cockpit-btn" id="customize-toggle" type="button">✧ Personnaliser</button></div>
   </div>
+  <section id="overview-view" class="main-view">
   <div id="bubble-editor" class="bubble-editor" hidden>
     <h3>Personnaliser le menu général</h3>
     <p>Les accès essentiels restent disponibles. Choisissez les rubriques secondaires que vous souhaitez afficher.</p>
@@ -650,7 +660,7 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
    <article class="dash-widget wide" draggable="true" data-widget="apps"><div class="widget-head"><span>Mes applications</span><div class="widget-symbol">▦</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">6 applications principales</div><div class="widget-desc">Mon Nuage Photo et Messagerie · Ma Gestion Web · NAVE Navigation · NAVE Messagerie · Espace Créatif · Ma Musique. Les applications complémentaires autorisées s’ajoutent automatiquement.</div><div class="widget-line"><i></i></div></article>
    <article class="dash-widget" draggable="true" data-widget="identity"><div class="widget-head"><span>Profil administrateur</span><div class="widget-symbol">◉</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">Administrateur principal</div><div class="widget-desc">Votre profil et les informations du compte central.</div></article>
    <article class="dash-widget" draggable="true" data-widget="company"><div class="widget-head"><span>Entreprise</span><div class="widget-symbol">⌂</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">Entreprise, équipe et employés</div><div class="widget-desc">Retrouvez ici l’organisation de l’entreprise, les collaborateurs et leurs accès.</div></article>
-   <article class="dash-widget full" draggable="true" data-widget="shortcuts"><div class="widget-head"><span>Mes raccourcis</span><div class="widget-symbol">⌁</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-links"><a class="widget-link" href="applications.html"><b>▦</b>Mes applications</a><a class="widget-link" href="entreprises.html"><b>⌂</b>Entreprise</a><a class="widget-link" href="employes.html"><b>♙</b>Équipe et employés</a><a class="widget-link" href="settings.html"><b>⚙</b>Paramètres</a><a class="widget-link" href="assistant.html"><b>✦</b>Intelligence artificielle</a></div></article>
+   <article class="dash-widget full" draggable="true" data-widget="shortcuts"><div class="widget-head"><span>Mes raccourcis</span><div class="widget-symbol">⌁</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-links"><a class="widget-link" href="applications.html" data-view-page="applications" data-page-title="Mes applications"><b>▦</b>Mes applications</a><a class="widget-link" href="entreprises.html" data-view-page="entreprises" data-page-title="Entreprise"><b>⌂</b>Entreprise</a><a class="widget-link" href="employes.html" data-view-page="employes" data-page-title="Équipe et employés"><b>♙</b>Équipe et employés</a><a class="widget-link" href="settings.html" data-view-page="settings" data-page-title="Paramètres"><b>⚙</b>Paramètres</a><a class="widget-link" href="assistant.html" data-view-page="assistant" data-page-title="Intelligence artificielle"><b>✦</b>Intelligence artificielle</a></div></article>
 
    <article class="dash-widget full fifou-day-widget" data-widget="fifou-day" id="fifou-day-widget" aria-live="polite" hidden>
     <div class="fifou-day-top"><div><div class="widget-head"><span>Votre programme central · FIFOU</span><div class="widget-symbol">✦</div></div><div class="fifou-day-title">Votre journée, organisée avec FIFOU</div><div class="fifou-day-subtitle" id="fifou-day-date">Chargement de votre programme…</div></div><button class="fifou-day-refresh" id="fifou-day-refresh" type="button">↻ Actualiser</button></div>
@@ -662,6 +672,8 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
     <div class="fifou-day-footer" id="fifou-day-footer">Les rendez-vous de l’agenda, les automatisations programmées et les actions terminées sont regroupés ici.</div>
    </article>
   </section>
+  </section>
+  <iframe id="main-content-frame" class="main-content-frame" title="Contenu de Mon Univers" hidden></iframe>
   </div>
 </section>
 
@@ -766,9 +778,43 @@ body[data-theme="light"] .shortcut-bubble .bubble-icon{border-color:#25bfff;box-
  window.addEventListener('pageshow',resetOpening);window.addEventListener('pagehide',resetOpening);
  const clock=document.getElementById('cockpit-clock');
  if(clock){const now=new Date();clock.textContent='Interface locale · '+now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
- document.querySelectorAll('.rail-links a').forEach(a=>a.addEventListener('click',()=>{
-  document.querySelectorAll('.rail-links a').forEach(x=>x.classList.remove('active'));a.classList.add('active');
+ const overview=document.getElementById('overview-view');
+ const contentFrame=document.getElementById('main-content-frame');
+ const sectionLabel=document.querySelector('.command-bar small');
+ const sectionStatus=document.getElementById('cockpit-clock');
+ function setActivePage(key){document.querySelectorAll('[data-view-page]').forEach(link=>link.classList.toggle('active',link.dataset.viewPage===key));}
+ function showOverview(updateHistory=true){
+  if(contentFrame){contentFrame.hidden=true;contentFrame.removeAttribute('src');}
+  if(overview)overview.hidden=false;
+  setActivePage('overview');
+  if(sectionLabel)sectionLabel.textContent='Centre de contrôle / Vue générale';
+  if(sectionStatus)sectionStatus.textContent='Votre interface de pilotage';
+  if(updateHistory)history.pushState({muView:'overview'},'',location.pathname+location.search+'#cockpit');
+ }
+ function showPage(link,updateHistory=true){
+  const href=link.getAttribute('href');if(!href||!contentFrame)return;
+  const target=new URL(href,location.href);if(target.origin!==location.origin)return;
+  const key=link.dataset.viewPage||target.pathname.split('/').pop().replace('.html','');
+  const label=link.dataset.pageTitle||link.textContent.trim();
+  if(overview)overview.hidden=true;
+  contentFrame.hidden=false;contentFrame.title=label;contentFrame.src=target.pathname+target.search+target.hash;
+  setActivePage(key);
+  if(sectionLabel)sectionLabel.textContent='Centre de contrôle / '+label;
+  if(sectionStatus)sectionStatus.textContent='Rubrique ouverte dans Mon Univers';
+  if(updateHistory)history.pushState({muView:key,href:target.pathname+target.search+target.hash},'',location.pathname+location.search+'#view='+encodeURIComponent(key));
+ }
+ document.querySelectorAll('.control-shell a[data-view-page]').forEach(link=>link.addEventListener('click',event=>{
+  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();if(link.dataset.viewPage==='overview')showOverview();else showPage(link);
  }));
+ function restoreViewFromHash(){
+  const params=new URLSearchParams(location.hash.slice(1));const key=params.get('view');
+  if(!key||key==='overview'){showOverview(false);return;}
+  const link=[...document.querySelectorAll('[data-view-page]')].find(item=>item.dataset.viewPage===key);
+  if(link)showPage(link,false);else showOverview(false);
+ }
+ window.addEventListener('popstate',restoreViewFromHash);
+ restoreViewFromHash();
 })();</script>
 
 
@@ -1130,6 +1176,6 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
 </script>
 
 <script src="/ai-panel.js?v=20261206-14" defer></script>
-<script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-4" defer></script>
+
 </body>
 </html>
