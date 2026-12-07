@@ -3,12 +3,13 @@ import { corsHeaders, isAllowedOrigin, jsonResponse } from "../_shared/cors.ts";
 
 type Body = Record<string, unknown>;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+class InputError extends Error {}
 
 function isObject(value: unknown): value is Body {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 function cleanText(value: unknown, max: number, field: string): string | null {
-  if (typeof value !== "string" || value.trim().length > max) throw new Error("Champ invalide : " + field);
+  if (typeof value !== "string" || value.trim().length > max) throw new InputError("Champ invalide : " + field);
   return value.trim();
 }
 
@@ -66,7 +67,7 @@ Deno.serve(async (req: Request) => {
         .eq("owner_id", user.id).order("updated_at", { ascending: false });
       if (body.include_archived !== true) query = query.is("archived_at", null);
       if (typeof body.search === "string" && body.search.trim()) {
-        const term = body.search.trim().slice(0, 100).replace(/[\\%_]/g, "\\$&");
+        const term = body.search.trim().slice(0, 100).replace(/[\\%_(),]/g, " ");
         query = query.or(["display_name","first_name","last_name","email","phone","company"]
           .map(field => field + ".ilike.%" + term + "%").join(","));
       }
@@ -97,7 +98,13 @@ Deno.serve(async (req: Request) => {
       }
       for (const field of ["addresses", "social_links", "tags"] as const) {
         if (body[field] !== undefined) {
-          if (!Array.isArray(body[field]) || body[field].length > 50) return jsonResponse(req, 400, { ok: false, error: "Liste invalide : " + field });
+          if (!Array.isArray(body[field]) || body[field].length > 50 ||
+            new TextEncoder().encode(JSON.stringify(body[field])).length > 65536) {
+            return jsonResponse(req, 400, { ok: false, error: "Liste invalide : " + field });
+          }
+          if (field === "tags" && !body[field].every(v => typeof v === "string" && v.length <= 60)) {
+            return jsonResponse(req, 400, { ok: false, error: "Liste de catégories invalide." });
+          }
           row[field] = body[field];
         }
       }
@@ -130,7 +137,13 @@ Deno.serve(async (req: Request) => {
       }
       for (const field of ["addresses", "social_links", "tags"] as const) {
         if (body[field] !== undefined) {
-          if (!Array.isArray(body[field]) || body[field].length > 50) return jsonResponse(req, 400, { ok: false, error: "Liste invalide : " + field });
+          if (!Array.isArray(body[field]) || body[field].length > 50 ||
+            new TextEncoder().encode(JSON.stringify(body[field])).length > 65536) {
+            return jsonResponse(req, 400, { ok: false, error: "Liste invalide : " + field });
+          }
+          if (field === "tags" && !body[field].every(v => typeof v === "string" && v.length <= 60)) {
+            return jsonResponse(req, 400, { ok: false, error: "Liste de catégories invalide." });
+          }
           patch[field] = body[field];
         }
       }
@@ -153,6 +166,6 @@ Deno.serve(async (req: Request) => {
     }
   } catch (error) {
     console.error("contacts-hub:", error);
-    return jsonResponse(req, 500, { ok: false, error: error instanceof Error ? error.message : "Opération Contacts impossible." });
+    return jsonResponse(req, error instanceof InputError ? 400 : 500, { ok: false, error: error instanceof Error ? error.message : "Opération Contacts impossible." });
   }
 });
