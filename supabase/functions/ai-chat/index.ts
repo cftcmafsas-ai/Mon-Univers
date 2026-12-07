@@ -407,7 +407,7 @@ async function hasActiveAiTrustSession(userId: string): Promise<boolean> {
   const [{ data: profile, error: profileError }, { data: active, error: sessionError }] = await Promise.all([
     admin.from("ai_assistant_profiles").select("workspace_ai_access_granted_at,workspace_ai_access_revoked_at").eq("owner_id", userId).maybeSingle(),
     admin.from("ai_trust_sessions").select("id").eq("owner_id", userId)
-      .or("expires_at.is.null,expires_at.gt." + new Date().toISOString()).limit(1).maybeSingle()
+      .gt("expires_at", new Date().toISOString()).limit(1).maybeSingle()
   ]);
   if (profileError || sessionError || !profile || !active) return false;
   const grantedAt = profile.workspace_ai_access_granted_at ? new Date(profile.workspace_ai_access_granted_at).getTime() : 0;
