@@ -164,6 +164,7 @@ Deno.serve(async (req: Request) => {
       if (!data) return jsonResponse(req, 404, { ok: false, error: "Contact introuvable ou déjà archivé." });
       return jsonResponse(req, 200, { ok: true, data });
     }
+    return jsonResponse(req, 400, { ok: false, error: "Action inconnue." });
   } catch (error) {
     console.error("contacts-hub:", error);
     return jsonResponse(req, error instanceof InputError ? 400 : 500, { ok: false, error: error instanceof Error ? error.message : "Opération Contacts impossible." });
