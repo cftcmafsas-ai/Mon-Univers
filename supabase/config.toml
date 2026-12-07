@@ -28,3 +28,7 @@ verify_jwt = true
 # Gestion centrale des comptes et des accès aux applications.
 [functions.manage-central-users]
 verify_jwt = true
+
+# Tableau de pilotage central FIFOU.
+[functions.fifou-control]
+verify_jwt = true
