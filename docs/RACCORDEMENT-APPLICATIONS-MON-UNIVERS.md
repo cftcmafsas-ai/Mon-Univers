@@ -67,3 +67,15 @@ Toutes les pages authentifiées des applications doivent également charger le g
 ```
 
 Le gestionnaire présente les pages consultées sous forme de vignettes et peut positionner son rail à gauche, à droite, en haut ou en bas selon les paramètres centraux `preferences.windowManager`. Il reste un service d'interface indépendant de l'intelligence FIFOU. Toute nouvelle application et toute nouvelle page doivent hériter de ce raccordement. Le service organise les pages à l'intérieur de l'application web ; il ne contrôle pas les fenêtres système du navigateur ou du bureau.
+
+
+## Administration centrale des utilisateurs
+
+La page `utilisateurs.html` est le point d'entrée de gestion des comptes depuis Mon Univers. Elle utilise la fonction Edge `manage-central-users` pour :
+- lister les profils et les accès par application appartenant au propriétaire ;
+- inviter un utilisateur par e-mail depuis Supabase Auth ;
+- créer ou actualiser son profil central ;
+- attribuer le niveau administrateur, utilisateur ou lecteur sur une sélection d'applications ;
+- modifier ou révoquer chaque accès depuis le registre `app_access`.
+
+Le compte propriétaire ne peut pas être modifié ou révoqué depuis cette interface. Les invitations sont envoyées par le fournisseur d'identité central et redirigent vers le domaine officiel Mon Univers.
