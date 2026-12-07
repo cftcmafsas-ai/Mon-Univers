@@ -24,3 +24,7 @@ verify_jwt = true
 
 [functions.contacts-hub]
 verify_jwt = true
+
+# Gestion centrale des comptes et des accès aux applications.
+[functions.manage-central-users]
+verify_jwt = true
