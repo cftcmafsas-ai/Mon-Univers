@@ -92,8 +92,8 @@ async function load(){const {data,error}=await supabase.auth.getSession();if(err
   const labels={google:'Google / Gmail','google-drive':'Google Drive',microsoft:'Microsoft / Outlook',yahoo:'Yahoo Mail',facebook:'Facebook',instagram:'Instagram',whatsapp:'WhatsApp Business',tiktok:'TikTok',youtube:'YouTube'};
   for(const [id,item] of Object.entries(providerResult.providers)){
    const row=document.createElement('div');row.className='cap-app';const name=document.createElement('strong');name.textContent=labels[id]||item.label||id;
-   const detail=document.createElement('span');detail.className='muted';detail.textContent=item.configured?'Configuration OAuth présente':'Configuration OAuth à compléter';
-   const status=document.createElement('span');status.className='cap-tag '+(item.configured?'read':'delete');status.textContent=item.configured?'Prêt à lancer':'Non configuré';row.append(name,detail,status);providerRoot.append(row);
+   const detail=document.createElement('span');detail.className='muted';detail.textContent=item.configured?'Identifiants OAuth présents':'Identifiants OAuth manquants';
+   const status=document.createElement('span');status.className='cap-tag '+(item.configured?'read':'delete');status.textContent=item.configured?'Identifiants présents':'À configurer';row.append(name,detail,status);providerRoot.append(row);
   }
   const googleStatus=$('google-check-status');googleStatus.style.display='block';googleStatus.textContent='Contrôle automatique des connexions Google et Google Drive…';
   const googleResponse=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/service-connections',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},body:JSON.stringify({action:'check-google'})});
