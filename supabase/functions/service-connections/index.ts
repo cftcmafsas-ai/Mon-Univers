@@ -24,7 +24,7 @@ const bytes=(n:number)=>crypto.getRandomValues(new Uint8Array(n));
 const b64=(b:Uint8Array)=>btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
 const hash=async(s:string)=>new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));
 const hex=(b:Uint8Array)=>Array.from(b).map(x=>x.toString(16).padStart(2,"0")).join("");
-async function encryptionKey(){const raw=env("SERVICE_CONNECTION_ENCRYPTION_KEY")||env("MAIL_ENCRYPTION_KEY");let b:Uint8Array;if(raw){if(/^[0-9a-f]{64}$/i.test(raw))b=Uint8Array.from(raw.match(/.{2}/g)!,x=>parseInt(x,16));else{const s=raw.replace(/-/g,"+").replace(/_/g,"/");b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));}}else{const root=env("SUPABASE_SERVICE_ROLE_KEY");if(!root)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_MISSING");b=await hash("mon-univers/service-connections/v1:"+root);}if(b.length!==32)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_INVALID");return crypto.subtle.importKey("raw",b,{name:"AES-GCM"},false,["encrypt","decrypt"]);}
+async function encryptionKey(){const raw=env("SERVICE_CONNECTION_ENCRYPTION_KEY")||env("MAIL_ENCRYPTION_KEY");let b:Uint8Array;if(raw){if(/^[0-9a-f]{64}$/i.test(raw))b=Uint8Array.from(raw.match(/.{2}/g)!,x=>parseInt(x,16));else{const s=raw.replace(/-/g,"+").replace(/_/g,"/");b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));}}else{const root=env("SUPABASE_SERVICE_ROLE_KEY");if(!root)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_MISSING");b=await hash("mon-univers/service-connections/v1:"+root);}if(b.length!==32)throw new Error("SERVICE_CONNECTION_ENCRYPTION_KEY_INVALID");const keyMaterial=new ArrayBuffer(b.length);new Uint8Array(keyMaterial).set(b);return crypto.subtle.importKey("raw",keyMaterial,{name:"AES-GCM"},false,["encrypt","decrypt"]);}
 async function encrypt(value:unknown){const iv=bytes(12),plain=new TextEncoder().encode(JSON.stringify(value)),cipher=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await encryptionKey(),plain));const packed=new Uint8Array(iv.length+cipher.length);packed.set(iv);packed.set(cipher,iv.length);return "\\x"+hex(packed);}
 async function decryptCredentials(value: unknown): Promise<any> {
   const packedHex=String(value||"").replace(/^\\x/,"");
@@ -113,7 +113,7 @@ async function completeOAuth(admin: any, body: Record<string, unknown>, origin: 
   const mailKeyRaw=env("MAIL_ENCRYPTION_KEY")||env("SERVICE_CONNECTION_ENCRYPTION_KEY");
   let keyBytes:Uint8Array;if(mailKeyRaw){if(/^[0-9a-f]{64}$/i.test(mailKeyRaw))keyBytes=Uint8Array.from(mailKeyRaw.match(/.{2}/g)!,x=>parseInt(x,16));else{const s=mailKeyRaw.replace(/-/g,"+").replace(/_/g,"/");keyBytes=Uint8Array.from(atob(s),c=>c.charCodeAt(0));}}else{const root=env("SUPABASE_SERVICE_ROLE_KEY");if(!root)throw new Error("MAIL_ENCRYPTION_KEY_MISSING");keyBytes=await hash("mon-univers/mail-connections/v1:"+root);}
   if(keyBytes.length!==32)throw new Error("MAIL_ENCRYPTION_KEY_INVALID");
-  const key=await crypto.subtle.importKey("raw",keyBytes,{name:"AES-GCM"},false,["encrypt"]),iv=bytes(12);
+  const mailKeyMaterial=new ArrayBuffer(keyBytes.length);new Uint8Array(mailKeyMaterial).set(keyBytes);const key=await crypto.subtle.importKey("raw",mailKeyMaterial,{name:"AES-GCM"},false,["encrypt"]),iv=bytes(12);
   const mailCredentials={access_token:access,refresh_token:tokens.refresh_token||null,expires_at:Date.now()+expirySeconds*1000};
   const cipher=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(mailCredentials))));
   const packed=new Uint8Array(iv.length+cipher.length);packed.set(iv);packed.set(cipher,iv.length);
@@ -240,7 +240,7 @@ Deno.serve(async(req:Request)=>{
   }
   if(action==="instagram-publish-image"){
     const id=String(body.connection_id||""),accountId=String(body.instagram_account_id||""),imageUrl=String(body.image_url||""),caption=String(body.caption||"").trim();
-    let parsedUrl:URL|null=null;try{parsedUrl=new URL(imageUrl);}catch{}
+    let parsedUrl:URL|null=null;try{parsedUrl=new globalThis.URL(imageUrl);}catch{}
     if(!id||!accountId||!parsedUrl||parsedUrl.protocol!=="https:"||!caption||caption.length>2200)return response({error:"INSTAGRAM_POST_INVALID"},400,origin);
     const {data:connection,error}=await admin.from("service_connections").select("id,owner_id,encrypted_credentials,status").eq("id",id).eq("owner_id",user.id).eq("provider","instagram").eq("status","connected").maybeSingle();
     if(error||!connection)return response({error:"INSTAGRAM_CONNECTION_NOT_FOUND"},404,origin);
@@ -294,7 +294,7 @@ Deno.serve(async(req:Request)=>{
   }
   if(action==="tiktok-publish-video"){
     const id=String(body.connection_id||""),videoUrl=String(body.video_url||""),title=String(body.title||"").trim(),privacy=String(body.privacy_level||"SELF_ONLY");
-    let parsedUrl:URL|null=null;try{parsedUrl=new URL(videoUrl);}catch{}
+    let parsedUrl:URL|null=null;try{parsedUrl=new globalThis.URL(videoUrl);}catch{}
     const allowedPrivacy=new Set(["PUBLIC_TO_EVERYONE","MUTUAL_FOLLOW_FRIENDS","FOLLOWER_OF_CREATOR","SELF_ONLY"]);
     if(!id||!parsedUrl||parsedUrl.protocol!=="https:"||!title||title.length>150||!allowedPrivacy.has(privacy))return response({error:"TIKTOK_POST_INVALID"},400,origin);
     const {data:connection,error}=await admin.from("service_connections").select("id,owner_id,encrypted_credentials,status,scopes").eq("id",id).eq("owner_id",user.id).eq("provider","tiktok").eq("status","connected").maybeSingle();
