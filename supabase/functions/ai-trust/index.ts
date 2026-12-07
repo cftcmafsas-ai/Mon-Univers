@@ -35,6 +35,22 @@ Deno.serve(async (req: Request) => {
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   const action = typeof body.action === "string" ? body.action : "";
+  if (action === "heartbeat") {
+    const sessionToken = typeof body.session_token === "string" ? body.session_token : "";
+    if (!/^[A-Za-z0-9_-]{40,60}$/.test(sessionToken)) return json(req, 400, { ok: false, error: "Jeton de session FIFOU invalide." });
+    const tokenHash = await digest(sessionToken);
+    const now = new Date();
+    const { data: active, error: heartbeatError } = await admin.from("ai_trust_sessions")
+      .select("id").eq("owner_id", user.id).eq("token_hash", tokenHash)
+      .gt("expires_at", now.toISOString()).maybeSingle();
+    if (heartbeatError) return json(req, 500, { ok: false, error: "Renouvellement de la session FIFOU impossible." });
+    if (!active) return json(req, 401, { ok: false, error: "La session FIFOU a expiré. Déverrouillez-la à nouveau." });
+    const expiresAt = new Date(now.getTime() + 5 * 60 * 1000).toISOString();
+    const { error: renewError } = await admin.from("ai_trust_sessions").update({ expires_at: expiresAt })
+      .eq("id", active.id).eq("owner_id", user.id);
+    if (renewError) return json(req, 500, { ok: false, error: "Renouvellement de la session FIFOU impossible." });
+    return json(req, 200, { ok: true, expires_at: expiresAt });
+  }
   if (action === "status") {
     const { data: profileStatus, error: profileStatusError } = await admin.from("ai_assistant_profiles")
       .select("workspace_ai_access_granted_at,workspace_ai_access_revoked_at").eq("owner_id", user.id).maybeSingle();
@@ -91,8 +107,11 @@ Deno.serve(async (req: Request) => {
     return json(req, 400, { ok: false, error: "Action inconnue." });
   }
 
-  const tokenHash = await digest(randomToken());
-  const { error: insertError } = await admin.from("ai_trust_sessions").insert({ owner_id: user.id, token_hash: tokenHash, expires_at: null });
+  const sessionToken = randomToken();
+  const tokenHash = await digest(sessionToken);
+  await admin.from("ai_trust_sessions").delete().eq("owner_id", user.id);
+  const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+  const { error: insertError } = await admin.from("ai_trust_sessions").insert({ owner_id: user.id, token_hash: tokenHash, expires_at: expiresAt });
   if (insertError) return json(req, 500, { ok: false, error: "Impossible d'ouvrir la session centrale de FIFOU." });
   if (rotation) {
     const { error: rotateError } = await admin.from("ai_assistant_profiles").update({
@@ -103,5 +122,5 @@ Deno.serve(async (req: Request) => {
       return json(req, 500, { ok: false, error: "Modification du secret personnel IA impossible." });
     }
   }
-  return json(req, 200, { ok: true, unlocked: true });
+  return json(req, 200, { ok: true, unlocked: true, session_token: sessionToken, expires_at: expiresAt });
 });
