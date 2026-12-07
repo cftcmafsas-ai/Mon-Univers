@@ -1533,6 +1533,9 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  <button type="button" class="pilotage-tile" data-pilotage-view="company"><span>⌂</span><strong>Entreprise</strong></button>
  <button type="button" class="pilotage-tile" data-pilotage-view="team"><span>♙</span><strong>Équipe et employés</strong></button>
  <button type="button" class="pilotage-tile pilotage-tile-wide" data-pilotage-view="settings"><span>⚙</span><strong>Paramètres</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="users"><span>♙</span><strong>Utilisateurs et accès</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="storage"><span>☁</span><strong>Stockage central</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="permissions"><span>✦</span><strong>Autorisations des services</strong></button>
  </div><section class="pilotage-expandable" id="pilotage-preserved" hidden><div class="pilotage-section-title">Pages conservées</div><div class="pilotage-dock-items" id="pilotage-dock-items" aria-live="polite"></div></section></div>
  <section class="pilotage-apps-view" id="pilotage-apps-view" hidden><div class="pilotage-app-groups">
  <section class="pilotage-app-group"><div class="pilotage-section-title">Applications principales</div><div id="pilotage-core-apps"></div><button type="button" class="pilotage-open-selection" id="pilotage-open-selection" disabled>Sélectionnez une ou plusieurs applications</button></section>
@@ -1543,7 +1546,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  const dock=panel.querySelector('#pilotage-dock-items'),preserved=panel.querySelector('#pilotage-preserved'),preservedTile=panel.querySelector('[data-pilotage-view="preserved"]'),count=panel.querySelector('#pilotage-count');
  const coreApps=panel.querySelector('#pilotage-core-apps'),otherSites=panel.querySelector('#pilotage-other-sites'),openSelection=panel.querySelector('#pilotage-open-selection');
  const appConfig={cloud:{slug:'mon-nuage',kind:'managed'},management:{slug:'ma-gestion-web',kind:'managed'},browser:{url:'navigateur.html',kind:'internal'},mail:{url:'messagerie.html',kind:'internal'},creative:{slug:'espace-creatif',kind:'managed'},music:{slug:'ma-musique',kind:'managed'}};
- const pageConfig={assistant:{title:'Intelligence artificielle',url:'assistant.html?ouvrir=1'},company:{title:'Entreprise',url:'entreprises.html'},team:{title:'Équipe et employés',url:'employes.html'},settings:{title:'Paramètres',url:'settings.html'}};
+ const pageConfig={assistant:{title:'Intelligence artificielle',url:'assistant.html?ouvrir=1'},company:{title:'Entreprise',url:'entreprises.html'},team:{title:'Équipe et employés',url:'employes.html'},settings:{title:'Paramètres',url:'settings.html'},users:{title:'Utilisateurs et accès',url:'utilisateurs.html'},storage:{title:'Stockage central',url:'stockage-central.html'},permissions:{title:'Autorisations des services',url:'autorisations.html'}};
  const cards=[...scene.querySelectorAll('[data-app-window]')],cardByKey=new Map(cards.map(card=>[card.dataset.appWindow,card])),selectedApps=new Set();
  let activeCard=null;
  function showBaseView(){baseView.hidden=false;appsView.hidden=true;backButton.hidden=true;panelTitle.textContent='Centre de pilotage';panel.querySelector('#app-picker-toggle')?.setAttribute('aria-expanded','false');}
