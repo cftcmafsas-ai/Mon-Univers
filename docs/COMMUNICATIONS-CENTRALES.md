@@ -20,6 +20,10 @@ Ne pas dupliquer ces systèmes, ni créer de projet Supabase ou de bucket suppl�
 
 Cette architecture n'est pas une fonctionnalité de Mon Nuage. Elle appartient à Mon Univers et s'applique à l'ensemble des applications présentes et futures qui en ont besoin. Mon Univers expose des services centraux versionnés et authentifiés ; chaque application déclare les domaines de données nécessaires et reçoit uniquement les informations autorisées. Les mises à jour doivent être propagées de manière cohérente, traçable et idempotente, avec gestion des conflits, suppression/rectification et révocation des accès. Les interfaces restent adaptées à chaque application, mais elles partagent les mêmes données centrales et règles de sécurité. Une panne ou une indisponibilité d'une application cliente ne doit pas créer une divergence de données ni empêcher les autres applications d'utiliser leurs services autorisés.
 
+## API centrale de communication
+
+La fonction Edge `communication-hub` est ajoutée dans cette branche. Elle utilise le contrôle d'accès central `app_access` via `authorizeRequest`, vérifie le JWT et applique les règles RLS avec le client de l'utilisateur. Les premières actions disponibles dans le code sont : `list`, `get`, `create`, `contact-timeline`, `link-contact`, `unlink-contact` et `update-status`. L'API ne permet pas à une application cliente de choisir `owner_id` : il est toujours dérivé de la session vérifiée. Le raccordement au schéma réel et les tests inter-applications restent à effectuer après validation des migrations.
+
 ## Modèle fonctionnel unifié
 
 Chaque événement de communication doit pouvoir être relié à un ou plusieurs contacts et apparaître dans une chronologie commune.
@@ -74,12 +78,12 @@ Le logiciel préparera des adaptateurs et des contrats d'intégration pour les s
 ## Séquence de réalisation
 
 1. Index d'activité et liens contact-communication dans Mon Univers, sans dupliquer les courriels existants.
-2. Service central authentifié de consultation et d'association des événements aux contacts.
+2. API centrale authentifiée `communication-hub` pour consulter, créer et relier les événements aux contacts.
 3. Raccordement du courrier existant et de ses pièces jointes à la chronologie.
 4. Modèle de conversations instantanées et d'événements téléphoniques.
 5. Traduction bidirectionnelle, transcriptions et résumés avec réglages et consentements.
 6. Identification des numéros, réputation anti-spam et observations de changement de coordonnées.
-7. Interfaces Téléphone / Messages / Contacts dans Mon Nuage, puis déclinaison dans les autres applications autorisées.
+7. Interfaces Téléphone / Messages / Contacts dans les applications autorisées, en commençant par l'application retenue pour la première intégration.
 8. Propagation et synchronisation vers toutes les applications concernées de l'écosystème Mon Univers, puis tests de sécurité, RLS, permissions, synchronisation, pièces jointes, appareils et déploiement.
 
 ## Règles de livraison
