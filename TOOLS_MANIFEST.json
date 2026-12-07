@@ -311,15 +311,15 @@
     },
     {
       "name": "request_service_connection",
-      "description": "Démarre la connexion officielle d'un service externe demandé par le propriétaire. Retourne le lien d'autorisation du fournisseur ; le propriétaire l'accepte une seule fois et la connexion est ensuite partagée centralement.",
+      "description": "Démarre automatiquement la connexion officielle d’un service externe demandé à FIFOU. Réutilise les accès existants et ne demande au propriétaire que l’étape que le fournisseur impose sur son propre site.",
       "endpoint": "/functions/v1/ai-chat",
       "tool_name": "request_service_connection",
       "params": {
         "provider": "string",
         "app_slug": "string?"
       },
-      "permission": "user+",
-      "risk": "write"
+      "permission": "viewer+",
+      "risk": "read"
     },
     {
       "name": "list_service_connections",
