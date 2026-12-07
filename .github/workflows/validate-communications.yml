@@ -9,13 +9,15 @@ on:
       - "supabase/functions/communication-hub/**"
       - "supabase/functions/manage-app-service-permissions/**"
       - "supabase/functions/contacts-hub/**"
-      - "supabase/functions/manage-app-service-permissions/**"
       - "supabase/migrations/**"
       - ".github/workflows/validate-communications.yml"
   pull_request:
     paths:
       - "supabase/functions/_shared/auth.ts"
+      - "supabase/functions/_shared/cors.ts"
       - "supabase/functions/communication-hub/**"
+      - "supabase/functions/manage-app-service-permissions/**"
+      - "supabase/functions/contacts-hub/**"
       - "supabase/migrations/**"
 
 permissions:
