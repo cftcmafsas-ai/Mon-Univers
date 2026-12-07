@@ -90,6 +90,12 @@ Deno.serve(async (req: Request) => {
       });
       if (inviteError) throw inviteError;
       if (!invite.user) throw new Error("Invitation créée sans identifiant utilisateur.");
+      const { error: profileError } = await serviceClient.from("profiles").upsert({
+        id: invite.user.id,
+        full_name: fullName || email,
+        email,
+      }, { onConflict: "id" });
+      if (profileError) throw profileError;
       const rows = selected.map((app) => ({ app_id: app!.id, user_id: invite.user!.id, access_level: level }));
       const { error: accessError } = await serviceClient.from("app_access").upsert(rows, { onConflict: "app_id,user_id" });
       if (accessError) throw accessError;
