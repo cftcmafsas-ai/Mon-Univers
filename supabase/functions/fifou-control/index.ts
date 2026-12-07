@@ -27,11 +27,10 @@ Deno.serve(async (req: Request) => {
   const [appsResult, capabilitiesResult, profileResult, logsResult, sessionsResult] = await Promise.all([
     serviceClient.from("managed_apps").select("slug,name,base_url").eq("owner_id", user.id).order("name"),
     serviceClient.from("ai_capability_catalog").select("capability_key,description,permission_level,risk_level,provider,is_enabled,sort_order").order("sort_order"),
-    serviceClient.from("ai_assistant_profiles").select("assistant_name,secret_configured,workspace_ai_access_granted_at,workspace_ai_access_revoked_at,confirm_actions").eq("owner_id", user.id).maybeSingle(),
+    serviceClient.from("ai_assistant_profiles").select("assistant_name,workspace_ai_access_granted_at,workspace_ai_access_revoked_at,confirm_actions").eq("owner_id", user.id).maybeSingle(),
     serviceClient.from("ai_tool_logs").select("result_status,created_at").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(200),
-    serviceClient.from("ai_trust_sessions").select("id,expires_at").eq("owner_id", user.id).gt("expires_at", new Date().toISOString()).limit(1),
   ]);
-  const errors = [appsResult.error, capabilitiesResult.error, profileResult.error, logsResult.error, sessionsResult.error].filter(Boolean);
+  const errors = [appsResult.error, capabilitiesResult.error, profileResult.error, logsResult.error].filter(Boolean);
   if (errors.length) {
     console.error("fifou-control overview:", errors);
     return jsonResponse(req, 500, { ok: false, error: "Le tableau de pilotage FIFOU est momentanément indisponible." });
@@ -44,9 +43,8 @@ Deno.serve(async (req: Request) => {
     ok: true,
     assistant: {
       name: profileResult.data?.assistant_name ?? "FIFOU",
-      secret_configured: !!profileResult.data?.secret_configured,
       workspace_access_granted: !!grantedAt && revokedAt < grantedAt,
-      session_unlocked: (sessionsResult.data ?? []).length > 0,
+      session_unlocked: !!grantedAt && revokedAt < grantedAt,
       confirm_actions: profileResult.data?.confirm_actions ?? true,
     },
     applications: appsResult.data ?? [],
