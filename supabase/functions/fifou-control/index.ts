@@ -24,21 +24,37 @@ Deno.serve(async (req: Request) => {
   }
   if (body.action !== "overview") return jsonResponse(req, 400, { ok: false, error: "Action inconnue." });
 
-  const [appsResult, capabilitiesResult, profileResult, logsResult, connectionsResult, recordsResult] = await Promise.all([
+  const [appsResult, capabilitiesResult, profileResult, logsResult, connectionsResult, recordsResult, inventoryResults] = await Promise.all([
     serviceClient.from("managed_apps").select("slug,name,base_url").eq("owner_id", user.id).order("name"),
     serviceClient.from("ai_capability_catalog").select("capability_key,description,permission_level,risk_level,provider,is_enabled,sort_order").order("sort_order"),
     serviceClient.from("ai_assistant_profiles").select("assistant_name,workspace_ai_access_granted_at,workspace_ai_access_revoked_at,confirm_actions").eq("owner_id", user.id).maybeSingle(),
     serviceClient.from("ai_tool_logs").select("result_status,created_at").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(200),
     serviceClient.from("service_connections").select("id,provider,account_label,status,scopes,token_expires_at,connected_at,revoked_at").eq("owner_id", user.id).order("provider"),
     serviceClient.from("app_records").select("app_slug").eq("owner_id", user.id),
+    Promise.all([
+      serviceClient.from("app_records").select("id", { count: "exact", head: true }).eq("owner_id", user.id),
+      serviceClient.from("central_contacts").select("id", { count: "exact", head: true }).eq("owner_id", user.id).is("archived_at", null),
+      serviceClient.from("communication_events").select("id", { count: "exact", head: true }).eq("owner_id", user.id).is("deleted_at", null),
+      serviceClient.from("mail_messages").select("id", { count: "exact", head: true }).eq("owner_id", user.id),
+      serviceClient.from("mail_connections").select("id", { count: "exact", head: true }).eq("owner_id", user.id),
+      serviceClient.from("photo_collections").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+      serviceClient.from("photo_contacts").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+      serviceClient.from("files").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+      serviceClient.from("folders").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+      serviceClient.from("storage_file_index").select("id", { count: "exact", head: true }).eq("owner_id", user.id),
+    ]),
   ]);
-  const errors = [appsResult.error, capabilitiesResult.error, profileResult.error, logsResult.error, connectionsResult.error, recordsResult.error].filter(Boolean);
+  const inventoryErrors = inventoryResults.map((item) => item.error).filter(Boolean);
+  const errors = [appsResult.error, capabilitiesResult.error, profileResult.error, logsResult.error, connectionsResult.error, recordsResult.error, ...inventoryErrors].filter(Boolean);
   if (errors.length) {
     console.error("fifou-control overview:", errors);
     return jsonResponse(req, 500, { ok: false, error: "Le tableau de pilotage FIFOU est momentanément indisponible." });
   }
   const capabilities = capabilitiesResult.data ?? [];
   const logs = logsResult.data ?? [];
+  const inventoryLabels = ["Enregistrements applicatifs", "Contacts centraux", "Historique des communications", "Messages de messagerie", "Comptes de messagerie", "Collections photo Mon Nuage", "Contacts photo Mon Nuage", "Fichiers indexés par Ma Gestion Web", "Dossiers Ma Gestion Web", "Fichiers dans le stockage central"];
+  const inventoryKeys = ["app_records", "central_contacts", "communication_events", "mail_messages", "mail_connections", "photo_collections", "photo_contacts", "files", "folders", "storage_file_index"];
+  const dataInventory = inventoryResults.map((item, index) => ({ key: inventoryKeys[index], label: inventoryLabels[index], count: item.count ?? 0 }));
   const now = Date.now();
   const connections = (connectionsResult.data ?? []).map((item) => {
     const expiresAt = item.token_expires_at ? new Date(item.token_expires_at).getTime() : null;
@@ -63,10 +79,12 @@ Deno.serve(async (req: Request) => {
     },
     applications,
     service_connections: connections,
+    data_inventory: dataInventory,
     capabilities,
     totals: {
       applications: applications.length,
       central_records: (recordsResult.data ?? []).length,
+      indexed_data_records: dataInventory.reduce((sum, item) => sum + item.count, 0),
       service_connections: connections.length,
       operational_connections: connections.filter((item) => item.health === "connected").length,
       expired_connections: connections.filter((item) => item.health === "expired").length,
