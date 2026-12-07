@@ -165,7 +165,20 @@ drop policy if exists communication_attachments_update_own on public.communicati
 create policy communication_attachments_update_own on public.communication_attachments
   for update to authenticated
   using (owner_id = (select auth.uid()))
-  with check (owner_id = (select auth.uid()));
+  with check (
+    owner_id = (select auth.uid())
+    and exists (
+      select 1 from public.communication_events e
+      where e.id = event_id and e.owner_id = (select auth.uid())
+    )
+    and (
+      source_mail_attachment_id is null
+      or exists (
+        select 1 from public.mail_attachments a
+        where a.id = source_mail_attachment_id and a.owner_id = (select auth.uid())
+      )
+    )
+  );
 
 comment on table public.communication_events is
   'Index central des événements Téléphone, Messages, e-mails, vocaux et partages. Les messages e-mail restent dans mail_messages et sont référencés sans duplication.';
