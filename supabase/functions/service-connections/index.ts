@@ -143,7 +143,38 @@ Deno.serve(async(req:Request)=>{
    const {data,error}=await admin.from("service_connections").select("id,provider,provider_account_id,account_label,status,scopes,provider_metadata,token_expires_at,connected_at,created_at").eq("owner_id",user.id).order("created_at");
    if(error)throw error;return response({connections:data||[]},200,origin);
   }
-  if(action==="check-google"){
+  if(action==="check-meta"){
+    const {data:connections,error}=await admin.from("service_connections").select("id,owner_id,provider,account_label,status,scopes,encrypted_credentials,token_expires_at,provider_metadata").eq("owner_id",user.id).in("provider",["facebook","instagram","whatsapp"]).eq("status","connected").is("revoked_at",null);
+    if(error)throw error;
+    const checks=[];
+    for(const connection of connections||[]){
+     try{
+      const credentials=await loadServiceCredentials(admin,connection);
+      const profile=await providers[connection.provider].profile(String(credentials.access_token||""));
+      let assets=0,verified=false;
+      if(connection.provider==="facebook"||connection.provider==="instagram"){
+       const fields=connection.provider==="instagram"?"id,name,instagram_business_account{id,username}":"id,name";
+       const api=await fetch("https://graph.facebook.com/v27.0/me/accounts?fields="+encodeURIComponent(fields)+"&access_token="+encodeURIComponent(String(credentials.access_token||"")));
+       const result=await api.json().catch(()=>({}));
+       if(!api.ok)throw new Error(api.status===401?"META_TOKEN_REJECTED":api.status===403?"META_PERMISSION_DENIED":"META_PAGES_READ_FAILED");
+       assets=Array.isArray(result.data)?result.data.length:0;verified=true;
+      }else{
+       const api=await fetch("https://graph.facebook.com/v27.0/me/businesses?fields="+encodeURIComponent("id,name,owned_whatsapp_business_accounts{id,name,phone_numbers{id}}"),{headers:{Authorization:"Bearer "+String(credentials.access_token||"")}});
+       const result=await api.json().catch(()=>({}));
+       if(!api.ok)throw new Error(api.status===401?"META_TOKEN_REJECTED":api.status===403?"META_PERMISSION_DENIED":"WHATSAPP_BUSINESS_READ_FAILED");
+       assets=(result.data||[]).reduce((sum:number,business:Record<string,unknown>)=>sum+(((business.owned_whatsapp_business_accounts as any)?.data||[]).length),0);
+       if(assets===0)throw new Error("WHATSAPP_BUSINESS_ACCOUNT_NOT_FOUND");
+       verified=true;
+      }
+      checks.push({connection_id:connection.id,provider:connection.provider,account_label:connection.account_label||profile.label,health:"operational",profile_verified:true,assets_count:assets,assets_verified:verified,token_expires_at:new Date(Number(credentials.expires_at||0)).toISOString()});
+     }catch(error){
+      const code=String((error as Error)?.message||"").slice(0,90);
+      checks.push({connection_id:connection.id,provider:connection.provider,account_label:connection.account_label,health:code==="SERVICE_REAUTH_REQUIRED"?"reauthorization_required":code==="SERVICE_TOKEN_REFRESH_FAILED"||code==="META_TOKEN_REJECTED"?"refresh_failed":code==="META_PERMISSION_DENIED"?"permission_denied":code==="WHATSAPP_BUSINESS_ACCOUNT_NOT_FOUND"?"business_account_missing":"check_failed",error_code:code});
+     }
+    }
+    return response({ok:true,checks,checked_at:new Date().toISOString()},200,origin);
+   }
+   if(action==="check-google"){
    const {data:connections,error}=await admin.from("service_connections").select("id,owner_id,provider,account_label,status,scopes,encrypted_credentials,token_expires_at").eq("owner_id",user.id).in("provider",["google","google-drive"]).eq("status","connected").is("revoked_at",null);
    if(error)throw error;
    const checks=[];
