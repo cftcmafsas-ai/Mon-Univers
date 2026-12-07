@@ -124,3 +124,8 @@ La suppression des anciennes pages doit être faite dans une livraison séparée
 ## Gouvernance centrale obligatoire
 
 Les fonctions communes (communication, contacts, identité, fichiers, sécurité, traduction, préférences et historique) sont conçues, maintenues et gouvernées dans Mon Univers. Mon Nuage n'est pas le hub technique et ne reçoit pas de privilège particulier sur les autres applications. Ma Gestion Web et toutes les applications présentes ou futures peuvent consommer les mêmes services centraux selon leurs autorisations. Toute nouvelle fonctionnalité commune doit être ajoutée d'abord au socle Mon Univers, puis exposée aux applications concernées par des contrats d'API stables. Les données ne sont pas dupliquées dans chaque application ; seules les vues, caches temporaires explicitement nécessaires et références contrôlées sont admis.
+
+
+## Gouvernance des autorisations applicatives
+
+La fonction Edge `manage-app-service-permissions` est réservée à l'administrateur de Mon Univers. Elle permet de consulter les applications enregistrées et leurs portées, d'accorder ou de révoquer explicitement `communications.read` et `communications.write`. La cible doit être une application déjà enregistrée sous le même propriétaire. Les autorisations sont stockées dans `app_service_permissions` ; aucune application ne peut s'accorder elle-même des droits par cet endpoint. Les interfaces Mon Univers pourront utiliser cette API pour présenter un écran de gestion des accès par application.
