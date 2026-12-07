@@ -532,6 +532,9 @@ Deno.serve(async (req: Request) => {
       let toolResult: JsonObject;
       const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
       if (!isObject(toolDefinition)) toolResult = { ok: false, error: "Outil absent du manifeste autorisé." };
+      else if (confirmSensitiveActions && (toolDefinition.risk === "write" || toolDefinition.risk === "delete")) {
+        toolResult = { ok: false, confirmation_required: true, action: summarizePendingAction(toolName, args), message: "Confirmation explicite du propriétaire requise avant cette opération. Présente l’action et attends son accord dans un message distinct." };
+      }
       else if (toolName === "remember_workflow") { const r = await rememberWorkflow(args, userClient, user.id, appSlug, accessibleApps); toolResult = r.result; if (r.ok) toolsUsed.push(toolName); }
       else if (["list_accessible_apps","get_apps_overview","list_ai_jobs","list_ai_job_runs"].includes(toolName)) {
         if (appSlug !== "mon-univers") toolResult = { ok:false,error:"La vue globale est disponible dans le contexte Général de Mon Univers." };
