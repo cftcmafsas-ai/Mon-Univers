@@ -540,7 +540,6 @@ async function loadConfirmPreference(){const {data,error}=await supabase.from('a
 confirmToggle.addEventListener('click',async()=>{const next=!confirmActions;confirmToggle.disabled=true;try{const {error}=await supabase.from('ai_assistant_profiles').update({confirm_actions:next,updated_at:new Date().toISOString()}).eq('owner_id',session.user.id);if(error)throw error;confirmActions=next;renderConfirmPreference();confirmStatus.textContent=next?'Confirmation globale activée.':'Confirmation globale désactivée. Les autorisations officielles et protections du fournisseur restent obligatoires.';}catch(error){confirmStatus.textContent='Enregistrement impossible : '+error.message;}finally{confirmToggle.disabled=false;}});
 
 let session=null;
-const iterations=310000,verifier='MON_UNIVERS_ACCOUNT_VAULT_V1';
 const providerCatalog={
  social:[['Facebook','https://www.facebook.com/'],['Instagram','https://www.instagram.com/'],['Threads','https://www.threads.net/'],['TikTok','https://www.tiktok.com/'],['X','https://x.com/'],['LinkedIn','https://www.linkedin.com/'],['Pinterest','https://www.pinterest.com/'],['Snapchat','https://www.snapchat.com/'],['YouTube','https://www.youtube.com/'],['Reddit','https://www.reddit.com/'],['Discord','https://discord.com/'],['Twitch','https://www.twitch.tv/']],
  messaging:[['WhatsApp','https://web.whatsapp.com/'],['Telegram','https://web.telegram.org/'],['Signal','https://signal.org/'],['Messenger','https://www.messenger.com/'],['Slack','https://slack.com/'],['Microsoft Teams','https://teams.microsoft.com/'],['Zoom','https://zoom.us/']],
@@ -704,7 +703,7 @@ async function start(){
 }
 supabase.auth.onAuthStateChange((event)=>{
  if(event==='SIGNED_OUT'){
-  sessionStorage.removeItem('mu_ai_unlocked_user');sessionStorage.removeItem('mu_ai_trust_unlocked');sessionStorage.removeItem('mu_ai_trust_token');
+  sessionStorage.removeItem('mu_ai_unlocked_user');
   session=null;aiAccessGranted=false;consentPanel.hidden=true;message('Session Mon Univers fermée.');
  }
 });
