@@ -6,6 +6,11 @@ const SCOPES = new Set([
   "communications.read", "communications.write",
   "contacts.read", "contacts.write",
   "security_scans.read", "security_scans.write",
+  "storage.read", "storage.write", "storage.delete",
+  "apps.read", "apps.write",
+  "users.read", "users.write",
+  "settings.read", "settings.write",
+  "fifou.read", "fifou.write", "fifou.admin",
 ]);
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
