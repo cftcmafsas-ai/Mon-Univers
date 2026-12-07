@@ -170,6 +170,19 @@ Deno.serve(async(req:Request)=>{
   if(action==="start"){
    const providerId=String(body.provider||"").toLowerCase(),appSlug=String(body.app_slug||"mon-univers"),p=providers[providerId];
    if(!p)return response({error:"FOURNISSEUR_NON_PRIS_EN_CHARGE",provider:providerId},400,origin);
+   const {data:existingConnections,error:existingError}=await admin.from("service_connections").select("id,owner_id,provider,provider_account_id,account_label,status,scopes,encrypted_credentials,token_expires_at,provider_metadata").eq("owner_id",user.id).eq("provider",providerId).eq("status","connected").is("revoked_at",null).order("updated_at",{ascending:false}).limit(5);
+   if(existingError)throw existingError;
+   for(const existing of existingConnections||[]){
+    try{
+     const credentials=await loadServiceCredentials(admin,existing);
+     const grantedScopes=Array.isArray(existing.scopes)?existing.scopes:[];
+     const missingScopes=p.scopes.filter(scope=>!grantedScopes.includes(scope));
+     if(!missingScopes.length){
+      const profile=await p.profile(String(credentials.access_token||""));
+      return response({ok:true,already_connected:true,connected:true,connection_id:existing.id,provider:providerId,label:p.label,account_label:existing.account_label||profile.label,authorization_not_required:true},200,origin);
+     }
+    }catch(error){console.warn("Connexion existante à renouveler",providerId,String((error as Error)?.message||"").slice(0,80));}
+   }
    if(!p.clientId()||!p.clientSecret())return response({error:"FOURNISSEUR_NON_CONFIGURE",provider:providerId,label:p.label},503,origin);
    if(appSlug!=="mon-univers"){
     const {data}=await admin.from("app_access").select("id,managed_apps!inner(slug)").eq("user_id",user.id).eq("managed_apps.slug",appSlug).maybeSingle();
