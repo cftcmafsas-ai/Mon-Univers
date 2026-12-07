@@ -2,7 +2,7 @@
 
 ## Décision d'architecture
 
-Mon Univers est l'unique source de vérité pour les contacts, les communications, les pièces jointes, les comptes connectés, les préférences linguistiques, les autorisations et les historiques. Mon Nuage et les autres interfaces autorisées ne possèdent aucune base métier ni stockage persistant autonome : elles consultent et modifient les données centrales via les services authentifiés de Mon Univers.
+Mon Univers est le centre de contrôle, l'unique source de vérité et le point de coordination de tout l'écosystème. Il centralise les contacts, communications, pièces jointes, comptes connectés, préférences linguistiques, autorisations, historiques, sécurité et paramètres communs. Mon Nuage, Ma Gestion Web, GoPro, Ma Musique, Guérisseur de l'Âme, Espace Créatif et toute autre application créée ou autorisée sont des applications clientes de cet écosystème : aucune ne devient propriétaire de ces données centrales ni ne crée de système parallèle. Mon Univers transmet et synchronise les informations vers toutes les applications concernées, selon les droits, besoins fonctionnels et autorisations de chaque application et de chaque utilisateur. Les applications peuvent enrichir les données centrales par les services authentifiés de Mon Univers ; les changements validés deviennent ensuite disponibles aux autres applications autorisées. La circulation est bidirectionnelle au niveau des contributions, mais Mon Univers conserve la gouvernance, la source de vérité et la politique d'accès.
 
 Le Téléphone, Messages et Contacts sont trois vues d'un même système de communication. Ils peuvent avoir des pages distinctes, mais ils partagent les mêmes contacts, événements, conversations, fichiers et autorisations.
 
@@ -15,6 +15,10 @@ Le Téléphone, Messages et Contacts sont trois vues d'un même système de comm
 - `app-records` et `app-preferences` : données structurées et préférences centrales.
 
 Ne pas dupliquer ces systèmes, ni créer de projet Supabase ou de bucket supplémentaire.
+
+## Portée de l'écosystème et propagation des données
+
+Cette architecture n'est pas une fonctionnalité de Mon Nuage. Elle appartient à Mon Univers et s'applique à l'ensemble des applications présentes et futures qui en ont besoin. Mon Univers expose des services centraux versionnés et authentifiés ; chaque application déclare les domaines de données nécessaires et reçoit uniquement les informations autorisées. Les mises à jour doivent être propagées de manière cohérente, traçable et idempotente, avec gestion des conflits, suppression/rectification et révocation des accès. Les interfaces restent adaptées à chaque application, mais elles partagent les mêmes données centrales et règles de sécurité. Une panne ou une indisponibilité d'une application cliente ne doit pas créer une divergence de données ni empêcher les autres applications d'utiliser leurs services autorisés.
 
 ## Modèle fonctionnel unifié
 
@@ -76,7 +80,7 @@ Le logiciel préparera des adaptateurs et des contrats d'intégration pour les s
 5. Traduction bidirectionnelle, transcriptions et résumés avec réglages et consentements.
 6. Identification des numéros, réputation anti-spam et observations de changement de coordonnées.
 7. Interfaces Téléphone / Messages / Contacts dans Mon Nuage, puis déclinaison dans les autres applications autorisées.
-8. Tests de sécurité, RLS, permissions, synchronisation, pièces jointes, appareils et déploiement.
+8. Propagation et synchronisation vers toutes les applications concernées de l'écosystème Mon Univers, puis tests de sécurité, RLS, permissions, synchronisation, pièces jointes, appareils et déploiement.
 
 ## Règles de livraison
 
@@ -111,3 +115,8 @@ L'interface de messagerie NAVE sera retirée lorsque l'interface Messages unifi�
 Avant de retirer les pages NAVE, déplacer les redirections OAuth Google et Microsoft de `https://mon-univers.rodolphetorrestirado.com/messagerie.html` vers la nouvelle page Messages centrale, puis tester connexion, retour OAuth, synchronisation, lecture, envoi et pièces jointes. Ne pas supprimer les tables, les comptes connectés, les jetons ou les données. Ne pas supprimer le Worker navigateur NAVE.
 
 La suppression des anciennes pages doit être faite dans une livraison séparée après validation du remplacement dans Mon Nuage ; jusque-là, elles restent disponibles pour éviter de casser l'accès aux boîtes mail.
+
+
+## Gouvernance centrale obligatoire
+
+Les fonctions communes (communication, contacts, identité, fichiers, sécurité, traduction, préférences et historique) sont conçues, maintenues et gouvernées dans Mon Univers. Mon Nuage n'est pas le hub technique et ne reçoit pas de privilège particulier sur les autres applications. Ma Gestion Web et toutes les applications présentes ou futures peuvent consommer les mêmes services centraux selon leurs autorisations. Toute nouvelle fonctionnalité commune doit être ajoutée d'abord au socle Mon Univers, puis exposée aux applications concernées par des contrats d'API stables. Les données ne sont pas dupliquées dans chaque application ; seules les vues, caches temporaires explicitement nécessaires et références contrôlées sont admis.
