@@ -786,6 +786,15 @@ html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{mi
 .pilotage-site-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid #71e6ff70;border-radius:9px;background:linear-gradient(145deg,#1d8ecb66,#795cff55);font-size:16px}.pilotage-site-copy,.pilotage-more-apps>span:nth-child(2){display:grid;gap:3px;min-width:0}.pilotage-site-copy strong,.pilotage-more-apps strong{font-size:10px;line-height:1.2}.pilotage-site-copy small,.pilotage-more-apps small{color:#91b6d4;font-size:8px;line-height:1.35}.pilotage-site-card>i,.pilotage-more-apps>i{margin-left:auto;color:#83eaff;font-style:normal}.pilotage-more-apps>span:first-child{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;background:#1d8ecb55;color:#baf5ff}
 @media(max-width:390px){.pilotage-app-grid,.pilotage-app-picker .app-picker-grid{grid-template-columns:minmax(0,1fr)}} 
 </style>
+<style id="pilotage-base-mosaic-enforcement">
+/* Force explicitement la mosaïque du centre de pilotage */
+#pilotage-panel #pilotage-base-view{display:block!important;width:100%!important;min-width:0!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;align-items:stretch!important;gap:10px!important;width:100%!important;min-width:0!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{display:flex!important;position:relative!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:94px!important;margin:0!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;white-space:normal!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile-wide{grid-column:1/-1!important;min-height:66px!important;flex-direction:row!important;align-items:center!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>strong{display:block!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important}
+@media(max-width:700px){#pilotage-panel #pilotage-base-view .pilotage-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{min-height:82px!important}}
+</style>
 </head>
 <body>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
