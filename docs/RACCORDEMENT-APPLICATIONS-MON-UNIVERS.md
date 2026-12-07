@@ -2,6 +2,34 @@
 
 Les applications fonctionnelles sont inscrites dans `public.managed_apps` et leurs droits dans `public.app_access`. Les sites de présentation (notamment GoPro et Guérisseur de l’Âme) ne sont pas des applications gérées et ne doivent pas être enregistrés.
 
+## Session unique Mon Univers — protocole d'intégration
+
+Mon Univers est le point d'authentification central. Les applications gérées utilisent le même projet Supabase Auth :
+`lsvfgknxxbhpsgptfxwt`.
+
+Lorsqu'une application externe est ouverte depuis le bureau intégré de Mon Univers :
+
+1. `applications.html` récupère le JWT de la session Mon Univers par le canal `BroadcastChannel` local.
+2. Le navigateur appelle `create-app-session` avec le JWT central et le slug de l'application demandée.
+3. La fonction vérifie le JWT avec Auth, contrôle le droit actif dans `app_access`, puis vérifie que l'URL de destination est un sous-domaine HTTPS officiel.
+4. Elle génère un lien temporaire Supabase Auth et transmet uniquement son `token_hash` à l'application cible, dans le fragment de l'URL.
+5. L'application cible échange ce code avec `auth.verifyOtp({ token_hash, type: "magiclink" })`, puis vérifie sa session et son propre droit `app_access`.
+6. Le client Supabase de chaque application stocke sa session dans `sessionStorage`, avec renouvellement automatique pendant la durée de vie de l'onglet.
+
+Le code temporaire est consommé par l'application cible et retiré de l'URL avec `history.replaceState`. Il ne doit pas être écrit dans les journaux ni conservé dans une base de données applicative.
+
+### État des raccordements vérifiés dans les dépôts
+
+- **Mon Nuage** : `assets/central-auth.js` traite le `token_hash`, utilise `sessionStorage` et vérifie `app_access` pour `mon-nuage`.
+- **Ma Gestion Web** : `login.html` traite le `token_hash` avant d'ouvrir l'espace `/gestion`. L'accès intégré est préalablement contrôlé par `create-app-session`.
+- **Ma Musique** : `mem-backend.js` traite le `token_hash`, vérifie l'utilisateur et le droit `ma-musique`, puis charge les préférences centrales.
+- **Espace Créatif** : son initialisation traite le `token_hash`, vérifie l'utilisateur et le droit `espace-creatif`.
+- **Agenda, NAVE Messagerie et NAVE Navigation** : modules internes au domaine Mon Univers ; ils réutilisent la session centrale du même onglet.
+
+Les applications ne doivent pas créer un compte séparé ni demander une seconde connexion lorsqu'elles sont ouvertes depuis Mon Univers. Les pages de connexion directes éventuellement conservées servent uniquement à l'accès autonome autorisé ; la création et l'administration des comptes restent centralisées dans Mon Univers.
+
+La session navigateur utilise `sessionStorage` et non `localStorage` pour les jetons d'authentification : elle est limitée à l'onglet et disparaît à la fermeture de celui-ci. Aucune session de confiance FIFOU ni aucun secret supplémentaire ne fait partie de ce protocole.
+
 ## Enregistrer une nouvelle application
 
 Depuis une session administrateur Mon Univers, appeler la fonction Edge `register-managed-app` :
