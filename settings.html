@@ -50,7 +50,7 @@ body[data-theme=light] .settings-savebar{background:#f5f7ff;border-color:#d4def0
 .mu-page-brand{display:flex;align-items:center;gap:12px;min-width:0}.mu-page-brand>div{min-width:0}.mu-page-logo{width:42px;height:42px;flex:none;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(65,111,190,.28))}
 </style></head><body><main><header class="top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><p class="top-kicker">Centre de contrôle</p><h1>Paramètres</h1><p style="margin:6px 0 0;color:#b5c8e4">Tous les réglages de votre environnement, de vos connexions et de vos applications sont regroupés ici.</p></div></div><a href="index.html">← Retour au tableau de bord</a></header>
 <nav class="settings-nav" aria-label="Catégories de paramètres">
- <a href="#settings-access-hub">Connexions et accès</a> <a href="#settings-other-sites">Mes autres sites</a> <a href="#settings-ai">Intelligence artificielle</a><a href="#general-settings">Paramètres généraux</a><a href="#settings-window-manager">Gestionnaire de fenêtres</a><a href="#settings-identity">Profil et entreprise</a><a href="#settings-storage">Stockage et NAS</a><a href="#settings-nave">NAVE</a><a href="#settings-cloud">Mon Nuage</a><a href="#settings-management">Ma Gestion Web</a><a href="#settings-music">Ma Musique</a><a href="#settings-creative">Espace Créatif</a>
+ <a href="#settings-access-hub">Connexions et accès</a> <a href="#settings-other-sites">Mes autres sites</a> <a href="#settings-ai">Intelligence artificielle</a><a href="#general-settings">Paramètres généraux</a><a href="#settings-identity">Profil et entreprise</a><a href="#settings-storage">Stockage et NAS</a><a href="#settings-nave">NAVE</a><a href="#settings-cloud">Mon Nuage</a><a href="#settings-management">Ma Gestion Web</a><a href="#settings-music">Ma Musique</a><a href="#settings-creative">Espace Créatif</a>
 </nav>
 <section class="panel" id="settings-access-hub" style="margin-top:18px">
  <h2>Connexions, stockages et protection</h2>
@@ -73,17 +73,7 @@ body[data-theme=light] .settings-savebar{background:#f5f7ff;border-color:#d4def0
  <p class="save-status" id="other-sites-status" role="status" aria-live="polite">Ces préférences seront enregistrées avec les paramètres centraux.</p>
 </section>
 <section class="panel" id="parametres" style="margin-top:18px"><div id="general-settings"></div><h2>Paramètres généraux de Mon Univers</h2><p>Choisissez l’ambiance visuelle de votre centre de contrôle. Les animations holographiques, les halos et les contours lumineux restent actifs dans les deux modes.</p><div class="theme-options" role="group" aria-label="Choisir le thème de l’interface"><button class="theme-choice" type="button" data-theme-choice="dark" aria-pressed="true">☾ Mode sombre</button><button class="theme-choice" type="button" data-theme-choice="light" aria-pressed="false">☀ Mode clair</button></div><div class="settings-savebar"><button class="cockpit-btn" id="save-cloud-settings" type="button">Enregistrer mes paramètres</button><p id="cloud-settings-status" class="save-status" role="status" aria-live="polite">Modifiez vos préférences puis enregistrez-les.</p></div><p class="theme-description" id="theme-description">Mode sombre sélectionné · ambiance spatiale, contrastes lumineux et reflets holographiques.</p>
- <section class="app-settings-card" id="settings-window-manager">
-<h2>Environnement spatial et gestionnaire de fenêtres</h2>
-<p>Le bureau spatial reprend l’ambiance bleu nuit, cyan et violet du centre de contrôle Mon Univers. La barre des fenêtres occupe toute la largeur ou toute la hauteur selon sa position : en haut, en bas, à gauche ou à droite. Le bouton + permet d’ajouter des applications directement depuis cette barre. Vous pouvez déplacer, agrandir, réduire et redimensionner les fenêtres, puis en sélectionner plusieurs pour les organiser dans l’espace. Les commandes fonctionnent à la souris, au clavier et au toucher sur les écrans compatibles.</p>
-<div class="access-row"><div><strong>Activer le bureau spatial</strong><span>Rendre l’environnement de travail accessible dans Mon Univers et les applications raccordées.</span></div><label><input id="window-manager-enabled" type="checkbox" checked> Activé</label></div>
-<div class="access-row"><div><strong>Position de la barre des fenêtres</strong><span>Choisissez son emplacement : en haut, en bas, à gauche ou à droite. Vous pouvez aussi modifier cette position directement depuis le bureau spatial.</span></div><select id="window-manager-position"><option value="bottom">En bas</option><option value="top">En haut</option><option value="left">À gauche</option><option value="right">À droite</option></select></div>
-<div class="access-row"><div><strong>Taille des aperçus</strong><span>Définissez la taille des vignettes de fenêtres dans le dock.</span></div><select id="window-manager-dock-size"><option value="large">Confortable</option><option value="compact">Compacte</option></select></div>
-<div class="access-row"><div><strong>Organisation automatique</strong><span>Répartir proportionnellement les fenêtres visibles dans l’espace de travail.</span></div><label><input id="window-manager-auto" type="checkbox" checked> Activée</label></div>
-<div class="access-row"><div><strong>Manipulation tactile</strong><span>Déplacer et manipuler les fenêtres directement avec les doigts sur les écrans tactiles compatibles.</span></div><label><input id="window-manager-touch" type="checkbox" checked> Activée</label></div>
-<div class="access-row"><div><strong>Sélection de plusieurs fenêtres</strong><span>Sélectionner plusieurs aperçus dans le dock puis les afficher ensemble en mosaïque.</span></div><label><input id="window-manager-multi" type="checkbox" checked> Activée</label></div>
-<div class="actions"><button class="cockpit-btn" id="save-window-manager" type="button">Enregistrer les réglages du bureau</button><p class="save-status" id="window-manager-status" role="status" aria-live="polite">Ces réglages seront partagés avec les applications qui utilisent le socle central Mon Univers.</p></div>
-</section>
+ 
 <section class="app-settings-card" id="settings-ai">
   <h2>Paramètres de l’intelligence artificielle</h2>
   <p>Cette rubrique centralise l’accès à l’assistant, aux programmes, aux commandes, aux automatisations et à la zone d’essai. L’assistant utilise la session et les autorisations de Mon Univers : il ne crée pas de compte séparé pour chaque application.</p>
@@ -229,13 +219,6 @@ async function loadCentralPreferences(user) {
     }
   }
   window.__monUniversCentralPreferences = preferences;
-  const windowManager = preferences.windowManager || {enabled:true,position:'right',autoArrange:true,layout:'mosaic'};
-  const wmEnabled=document.getElementById('window-manager-enabled'); if(wmEnabled) wmEnabled.checked=windowManager.enabled!==false;
-  const wmPosition=document.getElementById('window-manager-position'); if(wmPosition) wmPosition.value=['top','bottom','left','right'].includes(windowManager.position)?windowManager.position:'bottom';
-  const wmDockSize=document.getElementById('window-manager-dock-size'); if(wmDockSize) wmDockSize.value=windowManager.dockSize==='compact'?'compact':'large';
-  const wmTouch=document.getElementById('window-manager-touch'); if(wmTouch) wmTouch.checked=windowManager.touchGestures!==false;
-  const wmMulti=document.getElementById('window-manager-multi'); if(wmMulti) wmMulti.checked=windowManager.multiSelect!==false;
-  const wmAuto=document.getElementById('window-manager-auto'); if(wmAuto) wmAuto.checked=windowManager.autoArrange!==false;
   const otherSites = preferences.otherSites || {};
   const goProToggle = document.getElementById('other-site-go-pro');
   const healerToggle = document.getElementById('other-site-guerisseur');
@@ -461,15 +444,6 @@ async function saveCentralPreferences() {
       goPro: document.getElementById('other-site-go-pro')?.checked !== false,
       guerisseur: document.getElementById('other-site-guerisseur')?.checked !== false
     },
-    windowManager: {
-      enabled: document.getElementById('window-manager-enabled')?.checked !== false,
-      position: document.getElementById('window-manager-position')?.value || 'bottom',
-      autoArrange: document.getElementById('window-manager-auto')?.checked !== false,
-      dockSize: document.getElementById('window-manager-dock-size')?.value || 'large',
-      touchGestures: document.getElementById('window-manager-touch')?.checked !== false,
-      multiSelect: document.getElementById('window-manager-multi')?.checked !== false,
-      layout: 'mosaic'
-    }
   };
   const { error } = await supabase.from('mon_univers_settings').upsert({
     user_id: authData.user.id,
@@ -482,15 +456,12 @@ async function saveCentralPreferences() {
     return;
   }
   window.__monUniversTheme?.save?.();
-  const savedWindowManager=preferences.windowManager;
-  try { localStorage.setItem('mu-window-manager-v1',JSON.stringify(savedWindowManager)); new BroadcastChannel('mu-window-manager-sync-v1').postMessage({type:'prefs',prefs:savedWindowManager}); } catch {}
-  const wmStatus=document.getElementById('window-manager-status'); if(wmStatus) wmStatus.textContent='Préférences du gestionnaire de fenêtres enregistrées dans Mon Univers.';
-  setCloudSettingsStatus('Paramètres généraux, gestionnaire de fenêtres et affichage des autres sites enregistrés dans Mon Univers.');
+   setCloudSettingsStatus('Paramètres généraux et affichage des autres sites enregistrés dans Mon Univers.');
   const otherSitesStatus = document.getElementById('other-sites-status');
   if (otherSitesStatus) otherSitesStatus.textContent = 'Préférences enregistrées dans Mon Univers.';
 }
 cloudSettingsButton?.addEventListener('click', saveCentralPreferences);
-document.getElementById('save-window-manager')?.addEventListener('click', saveCentralPreferences);
+
 supabase.auth.getUser().then(({data,error}) => {
   if (error) setCloudSettingsStatus('Vérification de la session impossible : ' + error.message, true);
   else loadCentralPreferences(data?.user || null);
@@ -625,5 +596,5 @@ if (authError) {
  }));
 </script>
 <script type="module" src="assets/mon-nuage-analysis.js?v=3"></script>
-<script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-4" defer></script>
+
 </body></html>
