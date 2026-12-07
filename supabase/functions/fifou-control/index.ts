@@ -24,19 +24,34 @@ Deno.serve(async (req: Request) => {
   }
   if (body.action !== "overview") return jsonResponse(req, 400, { ok: false, error: "Action inconnue." });
 
-  const [appsResult, capabilitiesResult, profileResult, logsResult] = await Promise.all([
+  const [appsResult, capabilitiesResult, profileResult, logsResult, connectionsResult, recordsResult] = await Promise.all([
     serviceClient.from("managed_apps").select("slug,name,base_url").eq("owner_id", user.id).order("name"),
     serviceClient.from("ai_capability_catalog").select("capability_key,description,permission_level,risk_level,provider,is_enabled,sort_order").order("sort_order"),
     serviceClient.from("ai_assistant_profiles").select("assistant_name,workspace_ai_access_granted_at,workspace_ai_access_revoked_at,confirm_actions").eq("owner_id", user.id).maybeSingle(),
     serviceClient.from("ai_tool_logs").select("result_status,created_at").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(200),
+    serviceClient.from("service_connections").select("id,provider,account_label,status,scopes,token_expires_at,connected_at,revoked_at").eq("owner_id", user.id).order("provider"),
+    serviceClient.from("app_records").select("app_slug"),
   ]);
-  const errors = [appsResult.error, capabilitiesResult.error, profileResult.error, logsResult.error].filter(Boolean);
+  const errors = [appsResult.error, capabilitiesResult.error, profileResult.error, logsResult.error, connectionsResult.error, recordsResult.error].filter(Boolean);
   if (errors.length) {
     console.error("fifou-control overview:", errors);
     return jsonResponse(req, 500, { ok: false, error: "Le tableau de pilotage FIFOU est momentanément indisponible." });
   }
   const capabilities = capabilitiesResult.data ?? [];
   const logs = logsResult.data ?? [];
+  const now = Date.now();
+  const connections = (connectionsResult.data ?? []).map((item) => {
+    const expiresAt = item.token_expires_at ? new Date(item.token_expires_at).getTime() : null;
+    const health = item.revoked_at || item.status === "revoked"
+      ? "revoked"
+      : expiresAt !== null && Number.isFinite(expiresAt) && expiresAt <= now
+        ? "expired"
+        : item.status === "connected" ? "connected" : "attention";
+    return { id: item.id, provider: item.provider, account_label: item.account_label, status: item.status, health, scopes: item.scopes ?? [], token_expires_at: item.token_expires_at, connected_at: item.connected_at };
+  });
+  const recordCounts = new Map<string, number>();
+  for (const record of recordsResult.data ?? []) recordCounts.set(record.app_slug, (recordCounts.get(record.app_slug) ?? 0) + 1);
+  const applications = (appsResult.data ?? []).map((app) => ({ ...app, central_records: recordCounts.get(app.slug) ?? 0 }));
   const grantedAt = profileResult.data?.workspace_ai_access_granted_at ? new Date(profileResult.data.workspace_ai_access_granted_at).getTime() : 0;
   const revokedAt = profileResult.data?.workspace_ai_access_revoked_at ? new Date(profileResult.data.workspace_ai_access_revoked_at).getTime() : 0;
   return jsonResponse(req, 200, {
@@ -46,10 +61,15 @@ Deno.serve(async (req: Request) => {
       workspace_access_granted: !!grantedAt && revokedAt < grantedAt,
       confirm_actions: profileResult.data?.confirm_actions ?? true,
     },
-    applications: appsResult.data ?? [],
+    applications,
+    service_connections: connections,
     capabilities,
     totals: {
-      applications: (appsResult.data ?? []).length,
+      applications: applications.length,
+      central_records: (recordsResult.data ?? []).length,
+      service_connections: connections.length,
+      operational_connections: connections.filter((item) => item.health === "connected").length,
+      expired_connections: connections.filter((item) => item.health === "expired").length,
       capabilities: capabilities.length,
       enabled_capabilities: capabilities.filter((item) => item.is_enabled).length,
       read_capabilities: capabilities.filter((item) => item.risk_level === "read").length,
