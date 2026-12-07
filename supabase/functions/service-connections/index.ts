@@ -191,7 +191,7 @@ Deno.serve(async(req:Request)=>{
    const state=b64(bytes(32)),verifier=b64(bytes(48)),challenge=b64(await hash(verifier)),expires=new Date(Date.now()+10*60*1000).toISOString();
    const {error}=await admin.from("service_connection_oauth_states").insert({state_hash:hex(await hash(state)),owner_id:user.id,provider:providerId,app_slug:appSlug,redirect_uri:CALLBACK,code_verifier:verifier,scopes:p.scopes,expires_at:expires});
    if(error)throw error;
-   const params=new URLSearchParams({[p.clientParam]:p.clientId(),response_type:"code",redirect_uri:CALLBACK,scope:p.scopes.join(" "),state});
+   const params=new URLSearchParams({[p.clientParam]:p.clientId(),response_type:"code",redirect_uri:CALLBACK,scope:providerId==="tiktok"?p.scopes.join(","):p.scopes.join(" "),state});
    if(providerId==="google"||providerId==="google-drive"||providerId==="youtube"||providerId==="microsoft"){params.set("code_challenge",challenge);params.set("code_challenge_method","S256");}
    if(providerId==="google"||providerId==="google-drive"||providerId==="youtube"){params.set("access_type","offline");params.set("prompt","consent");}
    if(providerId==="facebook"||providerId==="instagram"||providerId==="whatsapp"){params.set("auth_type","rerequest");params.set("display","popup");}
