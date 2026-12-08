@@ -179,3 +179,45 @@ Une fonction Edge `fifou-cloudflare` a été ajoutée et reliée à `ai-chat` pa
 Le manifeste central embarqué et `TOOLS_MANIFEST.json` sont maintenant en version 2.5 et contiennent 63 outils, dont les sept outils GitHub et les sept outils Cloudflare.
 
 Le workflow de validation a été étendu pour contrôler les trois fonctions `ai-chat`, `fifou-github` et `fifou-cloudflare` avec Deno sur les branches `fifou/**` et les PR vers `main`.
+
+
+## Socle fondateur Mon Univers / FIFOU — adopté le 8 décembre 2026
+
+Cette spécification est la référence fonctionnelle commune de Mon Univers, de FIFOU et de toutes les applications inscrites ou à venir dans le registre central. Elle doit être conservée dans la documentation versionnée et dans les données centrales Supabase.
+
+### Interface et dossiers
+- L'interface commune utilise des panneaux translucides de type verre dépoli et une mosaïque responsive inspirée des interfaces macOS récentes.
+- Tous les dossiers sont présentés sous forme de tuiles. Le nom du dossier reste visible à l'intérieur de sa tuile.
+- Chaque tuile comporte à droite un médaillon circulaire personnalisable, acceptant librement les éléments visuels choisis par l'utilisateur : photo, logo, image, émoticône, symbole, illustration, objet ou autre média pris en charge.
+- La personnalisation doit pouvoir se faire par import, glisser-déposer ou sélection de fichier. Les réglages durables et les médias sont centralisés dans Mon Univers, pas uniquement dans le stockage local du navigateur.
+- Le socle commun ne doit pas uniformiser les identités visuelles : chaque application conserve sa couleur dominante et son caractère propre.
+
+### Disques, supports et synchronisation
+- Lorsqu'un nouveau disque est détecté par un composant local autorisé, FIFOU demande si l'utilisateur souhaite l'enregistrer.
+- Après accord explicite seulement, FIFOU peut enregistrer le disque, inventorier son contenu, classer et organiser les fichiers, indexer les métadonnées, détecter les doublons, synchroniser dans le périmètre autorisé et suivre l'état du support.
+- Limite technique : une application web ordinaire ne peut pas surveiller silencieusement l'insertion de n'importe quel disque USB. La détection fiable en arrière-plan nécessite un compagnon local installé et autorisé. Les accès navigateur aux dossiers restent soumis aux permissions et capacités du navigateur.
+- FIFOU ne contourne jamais les permissions du système, du navigateur ou le périmètre de synchronisation accordé.
+
+### Classement et doublons
+- Les correspondances exactes sont calculées à partir du contenu, avec des empreintes cryptographiques telles que SHA-256 pour tous les types de fichiers pris en charge ; le nom seul ne suffit jamais.
+- Les dossiers sont comparés à partir de manifestes récursifs de contenu et d'empreintes, jamais à partir du seul nom.
+- Les ressemblances ou doublons probables sont signalés séparément et ne sont pas assimilés à une identité certaine.
+- Toute action automatique de rangement conserve une possibilité de restauration : quarantaine ou corbeille contrôlée, métadonnées de restauration et journal de décision. Aucune suppression irréversible fondée uniquement sur une détection automatique.
+- Les événements de détection et de traitement doivent être traçables : empreinte, origine, motif, action, horodatage et possibilité de restauration.
+
+### Principe opérationnel de FIFOU
+**L'utilisateur ajoute ; FIFOU organise, classe, synchronise, maintient et rend compte.**
+FIFOU supervise le cycle complet : avant (inventaire des dépendances, droits, données, services, tests et déploiement), pendant (mise en œuvre, contrôles, classement, synchronisation, surveillance et journalisation), après (vérification des résultats, régressions, publication et état de santé) et en continu (échecs de synchronisation, anomalies de stockage, tâches planifiées et connexions expirées).
+Aucune opération ne doit être annoncée comme terminée sans résultat vérifiable.
+
+### Données centrales et infrastructure
+- Supabase central Mon Univers est la source de vérité pour les données structurées, les préférences et les métadonnées communes ; les données restent cloisonnées par propriétaire et application.
+- Le stockage central privé `mon-univers` reste la référence ; aucune base métier parallèle ni stockage local navigateur comme seule persistance durable.
+- GitHub reste la source de code et Cloudflare le système de déploiement. Vercel et Netlify sont exclus.
+- Les secrets restent côté serveur et ne sont jamais intégrés au code ou exposés au modèle.
+- Le dépôt AFCC Céramique est hors périmètre et ne doit jamais être modifié.
+
+### État d'adoption
+- Spécification fonctionnelle enregistrée dans `public.app_records`, application `mon-univers`, module `platform_foundation`, clé `mon-univers-fifou-foundation-v1`.
+- Un marqueur de référence est également inscrit dans `public.mon_univers_settings.preferences.platform_foundation`.
+- L'enregistrement de cette spécification ne signifie pas que l'interface mosaïque, le moteur universel de doublons ou le compagnon local de détection de disques sont déjà développés. Ces composants restent des chantiers d'implémentation et de validation distincts.
