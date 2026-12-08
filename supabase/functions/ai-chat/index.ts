@@ -635,95 +635,95 @@ Deno.serve(async (req: Request) => {
   const toolsUsed: string[] = [];
   const executeCapability = async (toolName: string, args: JsonObject, toolDefinition: JsonObject | null): Promise<{ ok: boolean; result: JsonObject }> => {
     const operationStartedAt = performance.now();
-    if (!toolDefinition) return { ok: false, result: { ok: false, error: "Capacité absente du catalogue central." } };
     const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
+    const routeName = typeof toolDefinition?.tool_name === "string" ? toolDefinition.tool_name.trim() : "";
+    const record = async (ok: boolean, result: JsonObject, status: "success" | "error" | "denied" = ok ? "success" : "error") => {
+      const { error: auditError } = await catalogClient.from("ai_operation_events").insert({
+        owner_id: user.id,
+        conversation_id: activeConversationId,
+        source_app_slug: appSlug,
+        app_slug: targetAppSlug,
+        capability_key: toolName,
+        route_name: routeName || toolName,
+        status,
+        duration_ms: Math.max(0, Math.round(performance.now() - operationStartedAt)),
+      });
+      if (auditError) console.error("ai-chat: journal d'opération indisponible", auditError);
+      return { ok, result };
+    };
+    const denied = (message: string) => record(false, { ok: false, error: message }, "denied");
+    if (!toolDefinition) return denied("Capacité absente du catalogue central.");
     if (targetAppSlug !== "mon-univers" && !accessibleApps.some((app) => app.slug === targetAppSlug)) {
-      return { ok: false, result: { ok: false, error: "Cette application n'est pas accessible dans Mon Univers." } };
+      return denied("Cette application n'est pas accessible dans Mon Univers.");
     }
     const targetAccess = accessibleApps.find((app) => app.slug === targetAppSlug)?.access_level;
     const endpoint = typeof toolDefinition.endpoint === "string" ? toolDefinition.endpoint : "";
-    const routeName = typeof toolDefinition.tool_name === "string" ? toolDefinition.tool_name.trim() : "";
-    if (!routeName) return { ok: false, result: { ok: false, error: "Nom de route absent du catalogue central." } };
+    if (!routeName) return denied("Nom de route absent du catalogue central.");
     const appPermission = appPermissions.get(targetAppSlug);
-    if (!appPermission || appPermission.enabled !== true) {
-      return { ok: false, result: { ok: false, error: "FIFOU n'est pas activé pour cette application." } };
-    }
+    if (!appPermission || appPermission.enabled !== true) return denied("FIFOU n'est pas activé pour cette application.");
     const requiredColumns = requiredPermissionColumns(toolName, routeName, String(toolDefinition.risk ?? "read"));
     const deniedColumn = requiredColumns.find((column) => appPermission[column] !== true);
-    if (deniedColumn) {
-      return { ok: false, result: { ok: false, error: "L'autorisation " + deniedColumn + " est désactivée pour FIFOU dans cette application." } };
-    }
-    if (toolDefinition.permission === "admin" && targetAccess !== "admin") {
-      return { ok: false, result: { ok: false, error: "Cette capacité exige un accès administrateur à l'application ciblée." } };
-    }
-    if (toolDefinition.permission === "user+" && targetAccess === "viewer") {
-      return { ok: false, result: { ok: false, error: "Cette capacité exige un accès utilisateur ou administrateur." } };
-    }
+    if (deniedColumn) return denied("L'autorisation " + deniedColumn + " est désactivée pour FIFOU dans cette application.");
+    if (toolDefinition.permission === "admin" && targetAccess !== "admin") return denied("Cette capacité exige un accès administrateur à l'application ciblée.");
+    if (toolDefinition.permission === "user+" && targetAccess === "viewer") return denied("Cette capacité exige un accès utilisateur ou administrateur.");
     if (Array.isArray(toolDefinition.availability_scope) && !toolDefinition.availability_scope.includes("*") && !toolDefinition.availability_scope.includes(targetAppSlug)) {
-      return { ok: false, result: { ok: false, error: "Cette capacité n'est pas disponible dans l'application ciblée." } };
+      return denied("Cette capacité n'est pas disponible dans l'application ciblée.");
     }
-    let r: { ok: boolean; result: JsonObject };
-    if (endpoint === "/functions/v1/duplicate-engine") {
-      if (appSlug !== "mon-univers") return { ok: false, result: { ok: false, error: "L'analyse universelle des doublons est réservée au contexte Général de Mon Univers." } };
-      r = await callFifouDuplicates(supabaseUrl!, anonKey!, bearer, routeName, args);
-    } else if (endpoint === "/functions/v1/fifou-cloudflare") {
-      if (appSlug !== "mon-univers") return { ok: false, result: { ok: false, error: "Les opérations Cloudflare sont réservées au contexte Général de Mon Univers." } };
-      r = await callFifouCloudflare(supabaseUrl!, anonKey!, bearer, routeName, args);
-    } else if (endpoint === "/functions/v1/fifou-github") {
-      if (appSlug !== "mon-univers") return { ok: false, result: { ok: false, error: "Les opérations de développement sont réservées au contexte Général de Mon Univers." } };
-      r = await callFifouGithub(supabaseUrl!, anonKey!, bearer, routeName, args);
-    } else if (endpoint === "/functions/v1/ai-tools") {
-      args.app_slug = targetAppSlug;
-      r = await callAiTool(supabaseUrl!, anonKey!, bearer, routeName, args);
-    } else if (endpoint === "/functions/v1/ai-chat") {
-      if (routeName === "remember_workflow") {
-        r = await rememberWorkflow(args, userClient, user.id, appSlug, accessibleApps);
-      } else if (["list_accessible_apps","get_apps_overview","list_ai_jobs","list_ai_job_runs"].includes(routeName)) {
-        if (appSlug !== "mon-univers") return { ok: false, result: { ok: false, error: "La vue globale est disponible dans le contexte Général de Mon Univers." } };
-        r = await runBuiltinReadTool(routeName, args, userClient, user.id, accessibleApps);
-      } else if (routeName === "request_service_connection") {
-        r = await startServiceConnection(supabaseUrl!, anonKey!, bearer, typeof args.provider === "string" ? args.provider.toLowerCase().trim() : "", targetAppSlug);
-      } else if (routeName === "list_service_connections") {
-        r = await listServiceConnections(supabaseUrl!, anonKey!, bearer);
-      } else if (["list_whatsapp_business_accounts","send_whatsapp_message","send_whatsapp_document"].includes(routeName)) {
-        const actions: Record<string,string> = { list_whatsapp_business_accounts:"whatsapp-assets", send_whatsapp_message:"whatsapp-send-message", send_whatsapp_document:"whatsapp-send-document" };
-        r = await callServiceConnectionAction(supabaseUrl!, anonKey!, bearer, actions[routeName], args);
-      } else if (["list_facebook_pages","publish_facebook_post","list_instagram_accounts","publish_instagram_image","list_tiktok_videos","publish_tiktok_video_url"].includes(routeName)) {
-        const actions: Record<string,string> = { list_facebook_pages:"facebook-pages", publish_facebook_post:"facebook-publish", list_instagram_accounts:"instagram-accounts", publish_instagram_image:"instagram-publish-image", list_tiktok_videos:"tiktok-videos", publish_tiktok_video_url:"tiktok-publish-video" };
-        r = await callServiceConnectionAction(supabaseUrl!, anonKey!, bearer, actions[routeName], args);
-      } else if (routeName === "send_mail") {
-        r = await callMailHub(supabaseUrl!, anonKey!, bearer, "send", args);
-      } else if (["analyze_mail_spam","clean_mail_spam"].includes(routeName)) {
-        const actionName = routeName === "analyze_mail_spam" ? "preview-spam-cleanup" : "clean-spam";
-        r = await callMailHub(supabaseUrl!, anonKey!, bearer, actionName, { connection_id: args.connection_id });
-      } else if (["list_mail_accounts","sync_mail_account","list_mail_messages","list_mail_attachments","get_mail_attachment_link"].includes(routeName)) {
-        const actionName = routeName === "list_mail_accounts" ? "accounts" : routeName === "sync_mail_account" ? "sync" : routeName === "list_mail_messages" ? "messages" : routeName === "list_mail_attachments" ? "list-attachments" : "attachment-link";
-        const params = routeName === "sync_mail_account" ? { connection_id: args.connection_id } : routeName === "list_mail_messages" ? { limit: args.limit } : routeName === "list_mail_attachments" ? { message_id: args.message_id, limit: args.limit } : routeName === "get_mail_attachment_link" ? { attachment_id: args.attachment_id } : {};
-        r = await callMailHub(supabaseUrl!, anonKey!, bearer, actionName, params);
-      } else if (["create_ai_job","update_ai_job","delete_ai_job"].includes(routeName)) {
+    try {
+      let r: { ok: boolean; result: JsonObject };
+      if (endpoint === "/functions/v1/duplicate-engine") {
+        if (appSlug !== "mon-univers") return denied("L'analyse universelle des doublons est réservée au contexte Général de Mon Univers.");
+        r = await callFifouDuplicates(supabaseUrl!, anonKey!, bearer, routeName, args);
+      } else if (endpoint === "/functions/v1/fifou-cloudflare") {
+        if (appSlug !== "mon-univers") return denied("Les opérations Cloudflare sont réservées au contexte Général de Mon Univers.");
+        r = await callFifouCloudflare(supabaseUrl!, anonKey!, bearer, routeName, args);
+      } else if (endpoint === "/functions/v1/fifou-github") {
+        if (appSlug !== "mon-univers") return denied("Les opérations de développement sont réservées au contexte Général de Mon Univers.");
+        r = await callFifouGithub(supabaseUrl!, anonKey!, bearer, routeName, args);
+      } else if (endpoint === "/functions/v1/ai-tools") {
         args.app_slug = targetAppSlug;
-        r = await runBuiltinJobMutation(routeName, args, userClient, user, accessibleApps);
+        r = await callAiTool(supabaseUrl!, anonKey!, bearer, routeName, args);
+      } else if (endpoint === "/functions/v1/ai-chat") {
+        if (routeName === "remember_workflow") {
+          r = await rememberWorkflow(args, userClient, user.id, appSlug, accessibleApps);
+        } else if (["list_accessible_apps","get_apps_overview","list_ai_jobs","list_ai_job_runs"].includes(routeName)) {
+          if (appSlug !== "mon-univers") return denied("La vue globale est disponible dans le contexte Général de Mon Univers.");
+          r = await runBuiltinReadTool(routeName, args, userClient, user.id, accessibleApps);
+        } else if (routeName === "request_service_connection") {
+          r = await startServiceConnection(supabaseUrl!, anonKey!, bearer, typeof args.provider === "string" ? args.provider.toLowerCase().trim() : "", targetAppSlug);
+        } else if (routeName === "list_service_connections") {
+          r = await listServiceConnections(supabaseUrl!, anonKey!, bearer);
+        } else if (["list_whatsapp_business_accounts","send_whatsapp_message","send_whatsapp_document"].includes(routeName)) {
+          const actions: Record<string,string> = { list_whatsapp_business_accounts:"whatsapp-assets", send_whatsapp_message:"whatsapp-send-message", send_whatsapp_document:"whatsapp-send-document" };
+          r = await callServiceConnectionAction(supabaseUrl!, anonKey!, bearer, actions[routeName], args);
+        } else if (["list_facebook_pages","publish_facebook_post","list_instagram_accounts","publish_instagram_image","list_tiktok_videos","publish_tiktok_video_url"].includes(routeName)) {
+          const actions: Record<string,string> = { list_facebook_pages:"facebook-pages", publish_facebook_post:"facebook-publish", list_instagram_accounts:"instagram-accounts", publish_instagram_image:"instagram-publish-image", list_tiktok_videos:"tiktok-videos", publish_tiktok_video_url:"tiktok-publish-video" };
+          r = await callServiceConnectionAction(supabaseUrl!, anonKey!, bearer, actions[routeName], args);
+        } else if (routeName === "send_mail") {
+          r = await callMailHub(supabaseUrl!, anonKey!, bearer, "send", args);
+        } else if (["analyze_mail_spam","clean_mail_spam"].includes(routeName)) {
+          const actionName = routeName === "analyze_mail_spam" ? "preview-spam-cleanup" : "clean-spam";
+          r = await callMailHub(supabaseUrl!, anonKey!, bearer, actionName, { connection_id: args.connection_id });
+        } else if (["list_mail_accounts","sync_mail_account","list_mail_messages","list_mail_attachments","get_mail_attachment_link"].includes(routeName)) {
+          const actionName = routeName === "list_mail_accounts" ? "accounts" : routeName === "sync_mail_account" ? "sync" : routeName === "list_mail_messages" ? "messages" : routeName === "list_mail_attachments" ? "list-attachments" : "attachment-link";
+          const params = routeName === "sync_mail_account" ? { connection_id: args.connection_id } : routeName === "list_mail_messages" ? { limit: args.limit } : routeName === "list_mail_attachments" ? { message_id: args.message_id, limit: args.limit } : routeName === "get_mail_attachment_link" ? { attachment_id: args.attachment_id } : {};
+          r = await callMailHub(supabaseUrl!, anonKey!, bearer, actionName, params);
+        } else if (["create_ai_job","update_ai_job","delete_ai_job"].includes(routeName)) {
+          args.app_slug = targetAppSlug;
+          r = await runBuiltinJobMutation(routeName, args, userClient, user, accessibleApps);
+        } else {
+          return denied("Route non prise en charge pour cette capacité du catalogue central.");
+        }
       } else {
-        return { ok: false, result: { ok: false, error: "Route non prise en charge pour cette capacité du catalogue central." } };
+        return denied("Endpoint non pris en charge par le répartiteur central.");
       }
-    } else {
-      return { ok: false, result: { ok: false, error: "Endpoint non pris en charge par le répartiteur central." } };
+      if (r.ok) toolsUsed.push(toolName);
+      return await record(r.ok, r.result, r.ok ? "success" : "error");
+    } catch (error) {
+      console.error("ai-chat: exception pendant l'exécution d'une capacité", toolName, error);
+      return await record(false, { ok: false, error: "Une erreur interne a interrompu l'exécution de cette capacité." }, "error");
     }
-    if (r.ok) toolsUsed.push(toolName);
-    const { error: auditError } = await catalogClient.from("ai_operation_events").insert({
-      owner_id: user.id,
-      conversation_id: activeConversationId,
-      source_app_slug: appSlug,
-      app_slug: targetAppSlug,
-      capability_key: toolName,
-      route_name: routeName,
-      status: r.ok ? "success" : "error",
-      duration_ms: Math.max(0, Math.round(performance.now() - operationStartedAt)),
-    });
-    if (auditError) console.error("ai-chat: journal d'opération indisponible", auditError);
-    return r;
   };
-
   if (action === "execute_capability") {
     if (appSlug !== "mon-univers") return reply(req, 403, { ok: false, error: "L'exécution directe des capacités est réservée au pilotage central Mon Univers." });
     const requestedConversationId = typeof body.conversation_id === "string" ? body.conversation_id.trim() : "";
