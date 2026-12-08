@@ -571,6 +571,27 @@ Deno.serve(async (req: Request) => {
   try { manifest = await readManifest(catalogClient); geminiTools = convertManifestToGeminiTools(manifest); }
   catch (error) { console.error("ai-chat: manifeste inaccessible/invalide", error); return reply(req, 500, { ok: false, error: "Le manifeste des outils est indisponible ou invalide." }); }
 
+  const { data: permissionRows, error: permissionRowsError } = await catalogClient
+    .from("ai_app_permissions")
+    .select("app_slug, enabled, can_read, can_create, can_update, can_delete, can_send, can_publish, require_confirmation")
+    .eq("owner_id", user.id);
+  if (permissionRowsError) {
+    console.error("ai-chat: lecture des autorisations FIFOU impossible", permissionRowsError);
+    return reply(req, 500, { ok: false, error: "Les autorisations applicatives de FIFOU sont indisponibles." });
+  }
+  const appPermissions = new Map<string, JsonObject>(
+    (permissionRows ?? []).map((row: JsonObject) => [String(row.app_slug), row])
+  );
+  const requiredPermissionColumns = (toolName: string, risk: string): string[] => {
+    if (toolName.startsWith("send_")) return ["can_send"];
+    if (toolName.startsWith("publish_")) return ["can_publish"];
+    if (["create_branch", "create_pull_request", "create_ai_job", "create_record", "create_contact", "create_folder", "upload_file", "remember_workflow", "request_service_connection"].includes(toolName)) return ["can_create"];
+    if (toolName === "upsert_file") return ["can_create", "can_update"];
+    if (["delete_ai_job", "delete_record", "delete_file"].includes(toolName) || risk === "delete") return ["can_delete"];
+    if (["update_ai_job", "update_record", "update_contact", "archive_contact", "restore_contact", "merge_contacts", "move_file", "set_preference", "rollback_pages_deployment", "clean_mail_spam"].includes(toolName)) return ["can_update"];
+    return ["can_read"];
+  };
+
   const toolsUsed: string[] = [];
   const executeCapability = async (toolName: string, args: JsonObject, toolDefinition: JsonObject | null): Promise<{ ok: boolean; result: JsonObject }> => {
     if (!toolDefinition) return { ok: false, result: { ok: false, error: "Capacité absente du catalogue central." } };
@@ -579,6 +600,15 @@ Deno.serve(async (req: Request) => {
       return { ok: false, result: { ok: false, error: "Cette application n'est pas accessible dans Mon Univers." } };
     }
     const targetAccess = accessibleApps.find((app) => app.slug === targetAppSlug)?.access_level;
+    const appPermission = appPermissions.get(targetAppSlug);
+    if (!appPermission || appPermission.enabled !== true) {
+      return { ok: false, result: { ok: false, error: "FIFOU n'est pas activé pour cette application." } };
+    }
+    const requiredColumns = requiredPermissionColumns(toolName, String(toolDefinition.risk ?? "read"));
+    const deniedColumn = requiredColumns.find((column) => appPermission[column] !== true);
+    if (deniedColumn) {
+      return { ok: false, result: { ok: false, error: "L'autorisation " + deniedColumn + " est désactivée pour FIFOU dans cette application." } };
+    }
     if (toolDefinition.permission === "admin" && targetAccess !== "admin") {
       return { ok: false, result: { ok: false, error: "Cette capacité exige un accès administrateur à l'application ciblée." } };
     }
@@ -719,8 +749,8 @@ Deno.serve(async (req: Request) => {
       const toolDefinition = (manifest.tools as unknown[]).find((item) => isObject(item) && item.name === toolName);
       let toolResult: JsonObject;
       if (!isObject(toolDefinition)) toolResult = { ok: false, error: "Outil absent du catalogue autorisé." };
-      else if (confirmSensitiveActions && (toolDefinition.risk === "write" || toolDefinition.risk === "delete")) {
-        toolResult = { ok: false, confirmation_required: true, action: summarizePendingAction(toolName, args), message: "Confirmation explicite du propriétaire requise avant cette opération. Présente l’action et attends son accord dans un message distinct." };
+      else if ((confirmSensitiveActions || appPermissions.get(typeof args.app_slug === "string" ? args.app_slug : appSlug)?.require_confirmation === true) && (toolDefinition.risk === "write" || toolDefinition.risk === "delete")) {
+        toolResult = { ok: false, confirmation_required: true, action: summarizePendingAction(toolName, args), message: "Confirmation explicite requise par les paramètres de sécurité avant cette opération. Présente l’action et attends son accord dans un message distinct." };
       } else {
         const execution = await executeCapability(toolName, args, toolDefinition);
         toolResult = execution.result;
