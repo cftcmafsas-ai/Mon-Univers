@@ -244,3 +244,15 @@ Le composant reste à raccorder aux autres applications et aux autres vues qui e
 - La fonction `app-storage` est configurée sans vérification JWT au niveau passerelle, mais appelle `authorizeRequest` avant toute opération et applique les contrôles d'accès par application et utilisateur. La fonction `communication-hub` exige aussi l'autorisation applicative et les portées `communications.read/write`.
 - La fonction `communication-hub` stocke les champs de transcription, traduction, consentement et chemin d'enregistrement, mais l'API inspectée ne fournit pas encore d'action dédiée à l'ingestion/téléversement d'un enregistrement audio ni à sa transcription automatique. Cette partie doit être implémentée et testée séparément.
 - Les connexions Google et Google Drive restent marquées `connected`, avec des dates d'expiration de jeton dépassées dans les métadonnées. Le renouvellement automatique est présent dans le code, mais le contrôle réel auprès de Google n'a pas encore été exécuté ; ne pas annoncer ces connexions comme opérationnelles avant ce test.
+
+
+### Enregistrements audio des communications — première version déployée (8 décembre 2026)
+
+- `communication-hub` expose désormais les actions `recording-upload-url`, `recording-finalize` et `recording-download-url`.
+- L'envoi utilise exclusivement le bucket privé canonique `mon-univers`. Une tentative de créer un second bucket dédié a été rejetée par le garde-fou SQL qui impose un stockage unique ; aucune modification de bucket n'a été appliquée.
+- Les objets audio sont rangés sous un chemin généré côté serveur et cloisonné par utilisateur, application et événement. Les noms de fichiers fournis par le client ne déterminent pas le chemin.
+- Le serveur ne délivre une URL d'envoi que si l'événement appartient au propriétaire et que le statut de consentement est `granted`. Formats audio autorisés : MP4/M4A, MPEG/MP3, AAC, OGG, WAV, WebM et FLAC ; limite de contrôle final : 50 Mo.
+- La finalisation vérifie l'existence de l'objet dans le stockage privé, son format et sa taille, crée la pièce jointe et rattache le chemin à l'événement. Elle est idempotente pour un même objet. Les liens de lecture sont signés pour 60 secondes.
+- Le code est versionné sur `main` (commit `42b81c06f47395b2c42aac42c3805d5a7b159289`). La fonction Supabase est active, vérification JWT activée, version observée : 22.
+- Le workflow GitHub `Validate central communications` a réussi, y compris le contrôle de types Deno. Le workflow `Deploy Supabase Functions` était encore en cours au moment de l'observation ; la version active a néanmoins été vérifiée directement dans Supabase.
+- Cette étape fournit le stockage et les points d'entrée d'enregistrement audio ; elle ne réalise pas encore la capture automatique du son du navigateur/téléphone, l'enregistrement automatique de tous les appels, ni la transcription automatique. Ces intégrations client et le moteur de transcription restent à construire et à tester.
