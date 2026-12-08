@@ -25,6 +25,7 @@ on:
       - "supabase/functions/communication-hub/**"
       - "supabase/functions/manage-app-service-permissions/**"
       - "supabase/functions/contacts-hub/**"
+      - "supabase/functions/mail-hub/**"
       - "supabase/functions/manage-central-users/**"
       - "supabase/migrations/**"
 
