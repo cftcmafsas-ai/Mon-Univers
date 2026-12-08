@@ -2,9 +2,10 @@ import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const manifest = JSON.parse(await read("../TOOLS_MANIFEST.json"));
-const [catalogSeed, catalogCompletion, aiTools, aiChat, github, cloudflare, duplicates] = await Promise.all([
+const [catalogSeed, catalogCompletion, mailSyncCorrection, aiTools, aiChat, github, cloudflare, duplicates] = await Promise.all([
   read("../supabase/migrations/20261206153149_fifou_universal_capability_catalog.sql"),
   read("../supabase/migrations/20261208234500_complete_fifou_capability_catalog.sql"),
+  read("../supabase/migrations/20261208201500_correct_mail_sync_capability_risk.sql"),
   read("../supabase/functions/ai-tools/index.ts"),
   read("../supabase/functions/ai-chat/index.ts"),
   read("../supabase/functions/fifou-github/index.ts"),
