@@ -88,6 +88,25 @@ for (const [source, actions, label] of [
 if (!duplicates.includes("workspace_ai_access_granted_at") || !duplicates.includes("ai_app_permissions") || !duplicates.includes("permission.can_read !== true")) {
   errors.push("L'analyse universelle des doublons ne vérifie pas les droits FIFOU.");
 }
+if (!aiChat.includes('action === "resolve_pending_action"') ||
+    !aiChat.includes('.eq("status", "pending")') ||
+    !aiChat.includes('status: decision === "confirm" ? "confirmed" : "cancelled"')) {
+  errors.push("Le parcours serveur de confirmation/annulation des actions en attente est incomplet.");
+}
+if (!aiChat.includes('source_app_slug: appSlug, target_app_slug: targetAppSlug, summary') ||
+    !aiChat.includes('pending_actions: pendingActions')) {
+  errors.push("Les actions en attente ne conservent pas leur contexte ou ne sont pas retournées au panneau.");
+}
+if (!aiChat.includes('select("id, conversation_id, tool_name, source_app_slug, target_app_slug, summary, status, created_at, resolved_at")')) {
+  errors.push("L'historique ne retourne pas les informations de confirmation des actions.");
+}
+if (!aiChat.includes('toolDefinition.risk === "write" || toolDefinition.risk === "delete") ||
+    !aiChat.includes('pending_action_id: pending.id')) {
+  errors.push("Les opérations sensibles ne sont pas enregistrées avant confirmation.");
+}
+if (!aiTools.includes("workspace_ai_access_granted_at") || !aiTools.includes("revokedAt >= grantedAt")) {
+  errors.push("Les appels directs ai-tools ne vérifient pas la révocation de FIFOU.");
+}
 if (!aiChat.includes('requestedSlug === "global" && currentAppSlug !== "mon-univers"')) {
   errors.push("La mémoire globale peut être modifiée hors du contexte Mon Univers.");
 }
