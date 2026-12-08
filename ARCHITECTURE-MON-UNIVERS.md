@@ -26,7 +26,7 @@ Mon Univers est l'environnement numérique personnel et professionnel qui évolu
 
 ## Architecture obligatoire
 
-Mon Univers est l'unique infrastructure centrale de données et de fonctionnement. Les sept outils fonctionnels sont des interfaces connectées à cette infrastructure et tous figurent dans le registre applicatif central. Elles permettent de consulter, saisir, modifier et utiliser les contenus, mais ne possèdent aucun stockage, aucune base de données, aucun programme métier ni aucun système de sauvegarde indépendant.
+Mon Univers est l'unique infrastructure centrale de données et de fonctionnement. Les sept outils fonctionnels sont des interfaces connectées à cette infrastructure et doivent tous figurer dans le registre applicatif central. Ils permettent de consulter, saisir, modifier et utiliser les contenus, mais ne possèdent aucun stockage, aucune base de données, aucun programme métier ni aucun système de sauvegarde indépendant.
 
 | Interface | Domaine fonctionnel | Espace central exclusif |
 |---|---|---|
@@ -150,7 +150,7 @@ Le service `ai-chat` utilise le modèle Gemini Flash actuellement maintenu. La v
 
 Cette section complète et **remplace toute formulation antérieure incompatible** dans ce document, les anciens fichiers d'architecture et les consignes des applications.
 
-**Mon Univers est le centre unique de tout l'écosystème numérique**, pas uniquement des sept outils historiques listées plus haut. Toute application existante ou future et tout service externe (Facebook, WhatsApp, Instagram, Google Drive, YouTube, messageries, services professionnels et autres) doivent être ajoutés, connectés, autorisés et gérés par le même système central Mon Univers.
+**Mon Univers est le centre unique de tout l'écosystème numérique**, pas uniquement des sept outils listés plus haut. Toute application existante ou future et tout service externe (Facebook, WhatsApp, Instagram, Google Drive, YouTube, messageries, services professionnels et autres) doivent être ajoutés, connectés, autorisés et gérés par le même système central Mon Univers.
 
 - Toutes les connexions et intégrations réutilisent le registre et les services centraux de Mon Univers. Utiliser les API/OAuth officiels, les scopes réellement accordés et les limites du fournisseur. Ne jamais simuler une connexion ou annoncer une capacité non disponible.
 - Les mots de passe externes ne sont jamais collectés ni stockés en clair. Les jetons et secrets restent côté serveur, chiffrés et soumis au moindre privilège.
