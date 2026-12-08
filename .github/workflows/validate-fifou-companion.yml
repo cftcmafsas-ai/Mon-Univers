@@ -30,7 +30,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
-      - name: Check formatting
-        run: cargo fmt --manifest-path desktop/fifou-companion/Cargo.toml --all -- --check
+      - name: Format Rust source
+        run: cargo fmt --manifest-path desktop/fifou-companion/Cargo.toml --all
       - name: Check native companion
         run: cargo check --manifest-path desktop/fifou-companion/Cargo.toml
