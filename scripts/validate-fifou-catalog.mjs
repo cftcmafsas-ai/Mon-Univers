@@ -13,20 +13,11 @@ const [catalogSeed, catalogCompletion, mailSyncCorrection, aiTools, aiChat, gith
   read("../supabase/functions/duplicate-engine/index.ts"),
 ]);
 
+const errors = [];
 if (!Array.isArray(manifest.tools) || manifest.tools.length !== 64) {
   throw new Error("Le manifeste doit déclarer 64 capacités ; reçu : " + (manifest.tools?.length ?? 0) + ".");
 }
 const names = new Set();
-const routeStart = aiTools.indexOf("const TOOL_ROUTES: Record<string, ToolRoute> = {");
-const routeEnd = aiTools.indexOf("\n};", routeStart);
-if (routeStart < 0 || routeEnd < 0) throw new Error("Table de routage ai-tools introuvable.");
-const aiToolRoutes = new Set(aiTools.slice(routeStart, routeEnd).split("\n").map((line) => line.match(/^  ([a-z0-9_]+):/)?.[1]).filter(Boolean));
-const sources = {
-  "/functions/v1/ai-chat": aiChat,
-  "/functions/v1/fifou-github": github,
-  "/functions/v1/fifou-cloudflare": cloudflare,
-  "/functions/v1/duplicate-engine": duplicates,
-};
 const routeStart = aiTools.indexOf("const TOOL_ROUTES: Record<string, ToolRoute> = {");
 const routeEnd = aiTools.indexOf("\n};", routeStart);
 const permissionStart = aiTools.indexOf("const permissionColumns: Record<string, string[]> = {");
@@ -34,14 +25,20 @@ const permissionEnd = aiTools.indexOf("\n    };", permissionStart);
 if (routeStart < 0 || routeEnd < 0 || permissionStart < 0 || permissionEnd < 0) {
   throw new Error("Table de routes ou de permissions ai-tools introuvable.");
 }
-const aiToolRouteNames = new Set(aiTools.slice(routeStart, routeEnd).split("\n").map((line) => line.match(/^  ([a-z0-9_]+):/)?.[1]).filter(Boolean));
+const aiToolRoutes = new Set(aiTools.slice(routeStart, routeEnd).split("\n").map((line) => line.match(/^  ([a-z0-9_]+):/)?.[1]).filter(Boolean));
 const permissionBlock = aiTools.slice(permissionStart, permissionEnd);
 const permissionNames = new Set([...permissionBlock.matchAll(/^      ([a-z0-9_]+):/gm)].map((match) => match[1]));
-for (const name of aiToolRouteNames) {
+const sources = {
+  "/functions/v1/ai-chat": aiChat,
+  "/functions/v1/fifou-github": github,
+  "/functions/v1/fifou-cloudflare": cloudflare,
+  "/functions/v1/duplicate-engine": duplicates,
+};
+const catalogSql = catalogSeed + "\n" + catalogCompletion + "\n" + mailSyncCorrection;
+
+for (const name of aiToolRoutes) {
   if (!permissionNames.has(name)) errors.push("Route ai-tools sans contrôle de permission : " + name);
 }
-const catalogSql = catalogSeed + "\n" + catalogCompletion + "\n" + mailSyncCorrection;
-const errors = [];
 
 for (const tool of manifest.tools) {
   if (!tool || typeof tool.name !== "string" || names.has(tool.name)) {
@@ -57,6 +54,7 @@ for (const tool of manifest.tools) {
   }
   if (tool.endpoint === "/functions/v1/ai-tools") {
     if (!aiToolRoutes.has(tool.tool_name)) errors.push("Route ai-tools absente : " + tool.name + " → " + tool.tool_name);
+    if (!permissionNames.has(tool.tool_name)) errors.push("Capacité sans garde de permission dans ai-tools : " + tool.name);
   } else {
     const source = sources[tool.endpoint];
     if (!source) errors.push("Endpoint sans adaptateur connu : " + tool.name + " → " + tool.endpoint);
@@ -78,6 +76,9 @@ for (const [name, permission, risk] of [
 if (!aiChat.includes('"request_service_connection"')) errors.push("Route de connexion officielle absente.");
 if (!aiChat.includes('"sync_mail_account"')) errors.push("Route de synchronisation mail absente.");
 if (!aiChat.includes('"remember_workflow"')) errors.push("Route de mémoire de travail absente.");
+if (!aiChat.includes('action === "set_preference") return ["can_create", "can_update"]')) {
+  errors.push("La mise à jour des préférences doit exiger création et modification.");
+}
 
 if (errors.length) {
   for (const error of errors) console.error("✗ " + error);
