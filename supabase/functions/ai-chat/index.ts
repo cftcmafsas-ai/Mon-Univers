@@ -566,6 +566,21 @@ Deno.serve(async (req: Request) => {
     });
     return reply(req, 200, { ok: true, conversations });
   }
+  if (action === "execute_capability") {
+    if (appSlug !== "mon-univers") return reply(req, 403, { ok: false, error: "L'exécution directe des capacités est réservée au pilotage central Mon Univers." });
+    const toolName = typeof body.tool_name === "string" ? body.tool_name.trim() : "";
+    const args: JsonObject = isObject(body.params) ? { ...body.params } : {};
+    if (!toolName) return reply(req, 400, { ok: false, error: "Le nom de la capacité est obligatoire." });
+    const toolDefinition = (manifest.tools as unknown[]).find((item) => isObject(item) && item.name === toolName);
+    if (!isObject(toolDefinition)) return reply(req, 404, { ok: false, error: "Capacité absente ou désactivée dans le catalogue central." });
+    const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : "mon-univers";
+    if (targetAppSlug !== "mon-univers" && !accessibleApps.some((app) => app.slug === targetAppSlug)) return reply(req, 403, { ok: false, error: "Application cible non accessible." });
+    if ((toolDefinition.risk === "write" || toolDefinition.risk === "delete") && body.confirmed !== true) {
+      return reply(req, 409, { ok: false, confirmation_required: true, capability: toolName, action: summarizePendingAction(toolName, args), error: "Confirmation explicite requise avant cette opération." });
+    }
+    const execution = await executeCapability(toolName, args, toolDefinition);
+    return reply(req, execution.ok ? 200 : 400, { ok: execution.ok, capability: toolName, result: execution.result, tools_used: execution.ok ? [toolName] : [] });
+  }
   if (action !== "chat") return reply(req, 400, { ok: false, error: "Action inconnue." });
 
   const message = typeof body.message === "string" ? body.message.trim() : "";
@@ -580,6 +595,69 @@ Deno.serve(async (req: Request) => {
   let manifest: JsonObject; let geminiTools: JsonObject[];
   try { manifest = await readManifest(catalogClient); geminiTools = convertManifestToGeminiTools(manifest); }
   catch (error) { console.error("ai-chat: manifeste inaccessible/invalide", error); return reply(req, 500, { ok: false, error: "Le manifeste des outils est indisponible ou invalide." }); }
+
+  const toolsUsed: string[] = [];
+  const executeCapability = async (toolName: string, args: JsonObject, toolDefinition: JsonObject | null): Promise<{ ok: boolean; result: JsonObject }> => {
+    if (!toolDefinition) return { ok: false, result: { ok: false, error: "Capacité absente du catalogue central." } };
+    const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
+    if (targetAppSlug !== "mon-univers" && !accessibleApps.some((app) => app.slug === targetAppSlug)) {
+      return { ok: false, result: { ok: false, error: "Cette application n'est pas accessible dans Mon Univers." } };
+    }
+    const targetAccess = accessibleApps.find((app) => app.slug === targetAppSlug)?.access_level;
+    if (toolDefinition.permission === "admin" && targetAccess !== "admin") {
+      return { ok: false, result: { ok: false, error: "Cette capacité exige un accès administrateur à l'application ciblée." } };
+    }
+    if (toolDefinition.permission === "user+" && targetAccess === "viewer") {
+      return { ok: false, result: { ok: false, error: "Cette capacité exige un accès utilisateur ou administrateur." } };
+    }
+    if (Array.isArray(toolDefinition.availability_scope) && !toolDefinition.availability_scope.includes("*") && !toolDefinition.availability_scope.includes(targetAppSlug)) {
+      return { ok: false, result: { ok: false, error: "Cette capacité n'est pas disponible dans l'application ciblée." } };
+    }
+    let r: { ok: boolean; result: JsonObject };
+    if (toolName === "scan_universal_duplicates") {
+      if (appSlug !== "mon-univers") return { ok: false, result: { ok: false, error: "L'analyse universelle des doublons est réservée au contexte Général de Mon Univers." } };
+      r = await callFifouDuplicates(supabaseUrl!, anonKey!, bearer, args);
+    } else if (toolName.startsWith("cloudflare_")) {
+      if (appSlug !== "mon-univers") return { ok: false, result: { ok: false, error: "Les opérations Cloudflare sont réservées au contexte Général de Mon Univers." } };
+      r = await callFifouCloudflare(supabaseUrl!, anonKey!, bearer, toolName, args);
+    } else if (toolName.startsWith("github_")) {
+      if (appSlug !== "mon-univers") return { ok: false, result: { ok: false, error: "Les opérations de développement sont réservées au contexte Général de Mon Univers." } };
+      r = await callFifouGithub(supabaseUrl!, anonKey!, bearer, toolName, args);
+    } else if (toolName === "remember_workflow") {
+      r = await rememberWorkflow(args, userClient, user.id, appSlug, accessibleApps);
+    } else if (["list_accessible_apps","get_apps_overview","list_ai_jobs","list_ai_job_runs"].includes(toolName)) {
+      if (appSlug !== "mon-univers") return { ok: false, result: { ok: false, error: "La vue globale est disponible dans le contexte Général de Mon Univers." } };
+      r = await runBuiltinReadTool(toolName, args, userClient, user.id, accessibleApps);
+    } else if (toolName === "request_service_connection") {
+      r = await startServiceConnection(supabaseUrl!, anonKey!, bearer, typeof args.provider === "string" ? args.provider.toLowerCase().trim() : "", targetAppSlug);
+    } else if (toolName === "list_service_connections") {
+      r = await listServiceConnections(supabaseUrl!, anonKey!, bearer);
+    } else if (["list_whatsapp_business_accounts","send_whatsapp_message","send_whatsapp_document"].includes(toolName)) {
+      const actions: Record<string,string> = { list_whatsapp_business_accounts:"whatsapp-assets", send_whatsapp_message:"whatsapp-send-message", send_whatsapp_document:"whatsapp-send-document" };
+      r = await callServiceConnectionAction(supabaseUrl!, anonKey!, bearer, actions[toolName], args);
+    } else if (["list_facebook_pages","publish_facebook_post","list_instagram_accounts","publish_instagram_image","list_tiktok_videos","publish_tiktok_video_url"].includes(toolName)) {
+      const actions: Record<string,string> = { list_facebook_pages:"facebook-pages", publish_facebook_post:"facebook-publish", list_instagram_accounts:"instagram-accounts", publish_instagram_image:"instagram-publish-image", list_tiktok_videos:"tiktok-videos", publish_tiktok_video_url:"tiktok-publish-video" };
+      r = await callServiceConnectionAction(supabaseUrl!, anonKey!, bearer, actions[toolName], args);
+    } else if (toolName === "send_mail") {
+      r = await callMailHub(supabaseUrl!, anonKey!, bearer, "send", args);
+    } else if (["analyze_mail_spam","clean_mail_spam"].includes(toolName)) {
+      const actionName = toolName === "analyze_mail_spam" ? "preview-spam-cleanup" : "clean-spam";
+      r = await callMailHub(supabaseUrl!, anonKey!, bearer, actionName, { connection_id: args.connection_id });
+    } else if (["list_mail_accounts","sync_mail_account","list_mail_messages","list_mail_attachments","get_mail_attachment_link"].includes(toolName)) {
+      const actionName = toolName === "list_mail_accounts" ? "accounts" : toolName === "sync_mail_account" ? "sync" : toolName === "list_mail_messages" ? "messages" : toolName === "list_mail_attachments" ? "list-attachments" : "attachment-link";
+      const params = toolName === "sync_mail_account" ? { connection_id: args.connection_id } : toolName === "list_mail_messages" ? { limit: args.limit } : toolName === "list_mail_attachments" ? { message_id: args.message_id, limit: args.limit } : toolName === "get_mail_attachment_link" ? { attachment_id: args.attachment_id } : {};
+      r = await callMailHub(supabaseUrl!, anonKey!, bearer, actionName, params);
+    } else if (toolDefinition.risk === "write" || toolDefinition.risk === "delete") {
+      args.app_slug = targetAppSlug;
+      r = ["create_ai_job","update_ai_job","delete_ai_job"].includes(toolName)
+        ? await runBuiltinJobMutation(toolName, args, userClient, user, accessibleApps)
+        : await callAiTool(supabaseUrl!, anonKey!, bearer, toolName, args);
+    } else {
+      r = await callAiTool(supabaseUrl!, anonKey!, bearer, toolName, args);
+    }
+    if (r.ok) toolsUsed.push(toolName);
+    return r;
+  };
 
   let conversationId = typeof body.conversation_id === "string" ? body.conversation_id : "";
   let previousMessages: JsonObject[] = [];
@@ -605,7 +683,6 @@ Deno.serve(async (req: Request) => {
   const memoryContext = workingMemory.length ? "\nMémoire durable des méthodes de travail (préférences de l'utilisateur, non autorisations) :\n" + JSON.stringify(workingMemory) : "";
   const contents: JsonObject[] = previousMessages.map((row) => ({ role: row.role === "assistant" ? "model" : "user", parts: [{ text: String(row.content ?? "") }] }));
   contents.push({ role: "user", parts: [{ text: message }] });
-  const toolsUsed: string[] = [];
   let finalText = ""; let totalTokens: number | null = null; let completedIterations = 0;
 
   for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
@@ -634,49 +711,13 @@ Deno.serve(async (req: Request) => {
       if (appSlug !== "mon-univers" && !["create_ai_job", "update_ai_job", "delete_ai_job"].includes(toolName)) args.app_slug = appSlug;
       const toolDefinition = (manifest.tools as unknown[]).find((item) => isObject(item) && item.name === toolName);
       let toolResult: JsonObject;
-      const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
-      if (!isObject(toolDefinition)) toolResult = { ok: false, error: "Outil absent du manifeste autorisé." };
+      if (!isObject(toolDefinition)) toolResult = { ok: false, error: "Outil absent du catalogue autorisé." };
       else if (confirmSensitiveActions && (toolDefinition.risk === "write" || toolDefinition.risk === "delete")) {
         toolResult = { ok: false, confirmation_required: true, action: summarizePendingAction(toolName, args), message: "Confirmation explicite du propriétaire requise avant cette opération. Présente l’action et attends son accord dans un message distinct." };
+      } else {
+        const execution = await executeCapability(toolName, args, toolDefinition);
+        toolResult = execution.result;
       }
-      else if (toolName === "scan_universal_duplicates") {
-        if (appSlug !== "mon-univers") toolResult = { ok: false, error: "L'analyse universelle des doublons est réservée au contexte Général de Mon Univers." };
-        else { const r = await callFifouDuplicates(supabaseUrl, anonKey, bearer, args); toolResult = r.result; if (r.ok) toolsUsed.push(toolName); }
-      }
-      else if (toolName.startsWith("cloudflare_")) {
-        if (appSlug !== "mon-univers") toolResult = { ok: false, error: "Les opérations Cloudflare sont réservées au contexte Général de Mon Univers." };
-        else { const r = await callFifouCloudflare(supabaseUrl, anonKey, bearer, toolName, args); toolResult = r.result; if (r.ok) toolsUsed.push(toolName); }
-      }
-      else if (toolName.startsWith("github_")) {
-        if (appSlug !== "mon-univers") toolResult = { ok: false, error: "Les opérations de développement sont réservées au contexte Général de Mon Univers." };
-        else { const r = await callFifouGithub(supabaseUrl, anonKey, bearer, toolName, args); toolResult = r.result; if (r.ok) toolsUsed.push(toolName); }
-      }
-      else if (toolName === "remember_workflow") { const r = await rememberWorkflow(args, userClient, user.id, appSlug, accessibleApps); toolResult = r.result; if (r.ok) toolsUsed.push(toolName); }
-      else if (["list_accessible_apps","get_apps_overview","list_ai_jobs","list_ai_job_runs"].includes(toolName)) {
-        if (appSlug !== "mon-univers") toolResult = { ok:false,error:"La vue globale est disponible dans le contexte Général de Mon Univers." };
-        else { const r=await runBuiltinReadTool(toolName,args,userClient,user.id,accessibleApps);toolResult=r.result;if(r.ok)toolsUsed.push(toolName); }
-      } else if (toolName === "request_service_connection") {
-        const r=await startServiceConnection(supabaseUrl,anonKey,bearer,typeof args.provider==="string"?args.provider.toLowerCase().trim():"",targetAppSlug);toolResult=r.result;if(r.ok)toolsUsed.push(toolName);
-      } else if (toolName === "list_service_connections") { const r=await listServiceConnections(supabaseUrl,anonKey,bearer);toolResult=r.result;if(r.ok)toolsUsed.push(toolName); }
-      else if (["list_whatsapp_business_accounts","send_whatsapp_message","send_whatsapp_document"].includes(toolName)) {
-         const actions:Record<string,string>={list_whatsapp_business_accounts:"whatsapp-assets",send_whatsapp_message:"whatsapp-send-message",send_whatsapp_document:"whatsapp-send-document"};
-         const r=await callServiceConnectionAction(supabaseUrl,anonKey,bearer,actions[toolName],args);toolResult=r.result;if(r.ok)toolsUsed.push(toolName);
-       } else if (["list_facebook_pages","publish_facebook_post","list_instagram_accounts","publish_instagram_image","list_tiktok_videos","publish_tiktok_video_url"].includes(toolName)) {
-        const actions:Record<string,string>={list_facebook_pages:"facebook-pages",publish_facebook_post:"facebook-publish",list_instagram_accounts:"instagram-accounts",publish_instagram_image:"instagram-publish-image",list_tiktok_videos:"tiktok-videos",publish_tiktok_video_url:"tiktok-publish-video"};
-        const r=await callServiceConnectionAction(supabaseUrl,anonKey,bearer,actions[toolName],args);toolResult=r.result;if(r.ok)toolsUsed.push(toolName);
-      } else if (toolName === "send_mail") { const r=await callMailHub(supabaseUrl,anonKey,bearer,"send",args);toolResult=r.result;if(r.ok)toolsUsed.push(toolName); }
-      else if (["analyze_mail_spam","clean_mail_spam"].includes(toolName)) {
-        const actionName=toolName==="analyze_mail_spam"?"preview-spam-cleanup":"clean-spam";
-        const r=await callMailHub(supabaseUrl,anonKey,bearer,actionName,{connection_id:args.connection_id});toolResult=r.result;if(r.ok)toolsUsed.push(toolName);
-      } else if (["list_mail_accounts","sync_mail_account","list_mail_messages","list_mail_attachments","get_mail_attachment_link"].includes(toolName)) {
-        const actionName=toolName==="list_mail_accounts"?"accounts":toolName==="sync_mail_account"?"sync":toolName==="list_mail_messages"?"messages":toolName==="list_mail_attachments"?"list-attachments":"attachment-link";
-        const a=toolName==="sync_mail_account"?{connection_id:args.connection_id}:toolName==="list_mail_messages"?{limit:args.limit}:toolName==="list_mail_attachments"?{message_id:args.message_id,limit:args.limit}:toolName==="get_mail_attachment_link"?{attachment_id:args.attachment_id}:{};
-        const r=await callMailHub(supabaseUrl,anonKey,bearer,actionName,a);toolResult=r.result;if(r.ok)toolsUsed.push(toolName);
-      } else if (toolDefinition.risk==="write"||toolDefinition.risk==="delete") {
-        args.app_slug=targetAppSlug;
-        const r=["create_ai_job","update_ai_job","delete_ai_job"].includes(toolName)?await runBuiltinJobMutation(toolName,args,userClient,user,accessibleApps):await callAiTool(supabaseUrl,anonKey,bearer,toolName,args);
-        toolResult=r.result;if(r.ok)toolsUsed.push(toolName);
-      } else { const r=await callAiTool(supabaseUrl,anonKey,bearer,toolName,args);toolResult=r.result;if(r.ok)toolsUsed.push(toolName); }
       functionResponses.push({ functionResponse: { name: toolName, response: toolResult } });
     }
     contents.push({ role: "user", parts: functionResponses });
