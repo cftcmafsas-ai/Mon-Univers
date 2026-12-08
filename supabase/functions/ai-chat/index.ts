@@ -566,31 +566,8 @@ Deno.serve(async (req: Request) => {
     });
     return reply(req, 200, { ok: true, conversations });
   }
-  if (action === "execute_capability") {
-    if (appSlug !== "mon-univers") return reply(req, 403, { ok: false, error: "L'exécution directe des capacités est réservée au pilotage central Mon Univers." });
-    const toolName = typeof body.tool_name === "string" ? body.tool_name.trim() : "";
-    const args: JsonObject = isObject(body.params) ? { ...body.params } : {};
-    if (!toolName) return reply(req, 400, { ok: false, error: "Le nom de la capacité est obligatoire." });
-    const toolDefinition = (manifest.tools as unknown[]).find((item) => isObject(item) && item.name === toolName);
-    if (!isObject(toolDefinition)) return reply(req, 404, { ok: false, error: "Capacité absente ou désactivée dans le catalogue central." });
-    const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : "mon-univers";
-    if (targetAppSlug !== "mon-univers" && !accessibleApps.some((app) => app.slug === targetAppSlug)) return reply(req, 403, { ok: false, error: "Application cible non accessible." });
-    if ((toolDefinition.risk === "write" || toolDefinition.risk === "delete") && body.confirmed !== true) {
-      return reply(req, 409, { ok: false, confirmation_required: true, capability: toolName, action: summarizePendingAction(toolName, args), error: "Confirmation explicite requise avant cette opération." });
-    }
-    const execution = await executeCapability(toolName, args, toolDefinition);
-    return reply(req, execution.ok ? 200 : 400, { ok: execution.ok, capability: toolName, result: execution.result, tools_used: execution.ok ? [toolName] : [] });
-  }
-  if (action !== "chat") return reply(req, 400, { ok: false, error: "Action inconnue." });
-
-  const message = typeof body.message === "string" ? body.message.trim() : "";
-  if (!message) return reply(req, 400, { ok: false, error: "Le champ message est obligatoire." });
-  if (message.length > 20000) return reply(req, 413, { ok: false, error: "Le message est trop long." });
-
-  const apiKey = Deno.env.get("GEMINI_API_KEY");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!apiKey || !supabaseUrl || !anonKey || !serviceRoleKey) return reply(req, 500, { ok: false, error: "Configuration serveur incomplète : Gemini ou Supabase absent." });
-
+  if (!supabaseUrl || !anonKey || !serviceRoleKey) return reply(req, 500, { ok: false, error: "Configuration serveur Supabase incomplète." });
   const catalogClient = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
   let manifest: JsonObject; let geminiTools: JsonObject[];
   try { manifest = await readManifest(catalogClient); geminiTools = convertManifestToGeminiTools(manifest); }
@@ -658,6 +635,29 @@ Deno.serve(async (req: Request) => {
     if (r.ok) toolsUsed.push(toolName);
     return r;
   };
+
+  if (action === "execute_capability") {
+    if (appSlug !== "mon-univers") return reply(req, 403, { ok: false, error: "L'exécution directe des capacités est réservée au pilotage central Mon Univers." });
+    const toolName = typeof body.tool_name === "string" ? body.tool_name.trim() : "";
+    const args: JsonObject = isObject(body.params) ? { ...body.params } : {};
+    if (!toolName) return reply(req, 400, { ok: false, error: "Le nom de la capacité est obligatoire." });
+    const toolDefinition = (manifest.tools as unknown[]).find((item) => isObject(item) && item.name === toolName);
+    if (!isObject(toolDefinition)) return reply(req, 404, { ok: false, error: "Capacité absente ou désactivée dans le catalogue central." });
+    const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : "mon-univers";
+    if (targetAppSlug !== "mon-univers" && !accessibleApps.some((app) => app.slug === targetAppSlug)) return reply(req, 403, { ok: false, error: "Application cible non accessible." });
+    if ((toolDefinition.risk === "write" || toolDefinition.risk === "delete") && body.confirmed !== true) {
+      return reply(req, 409, { ok: false, confirmation_required: true, capability: toolName, action: summarizePendingAction(toolName, args), error: "Confirmation explicite requise avant cette opération." });
+    }
+    const execution = await executeCapability(toolName, args, toolDefinition);
+    return reply(req, execution.ok ? 200 : 400, { ok: execution.ok, capability: toolName, result: execution.result, tools_used: execution.ok ? [toolName] : [] });
+  }
+  if (action !== "chat") return reply(req, 400, { ok: false, error: "Action inconnue." });
+
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  if (!message) return reply(req, 400, { ok: false, error: "Le champ message est obligatoire." });
+  if (message.length > 20000) return reply(req, 413, { ok: false, error: "Le message est trop long." });
+  const apiKey = Deno.env.get("GEMINI_API_KEY");
+  if (!apiKey) return reply(req, 500, { ok: false, error: "Configuration serveur incomplète : GEMINI_API_KEY absent." });
 
   let conversationId = typeof body.conversation_id === "string" ? body.conversation_id : "";
   let previousMessages: JsonObject[] = [];
