@@ -224,3 +224,12 @@ Aucune opération ne doit être annoncée comme terminée sans résultat vérifi
 - Spécification fonctionnelle enregistrée dans `public.app_records`, application `mon-univers`, module `platform_foundation`, clé `mon-univers-fifou-foundation-v1`.
 - Un marqueur de référence est également inscrit dans `public.mon_univers_settings.preferences.platform_foundation`.
 - L'enregistrement de cette spécification ne signifie pas que l'interface mosaïque, le moteur universel de doublons ou le compagnon local de détection de disques sont déjà développés. Ces composants restent des chantiers d'implémentation et de validation distincts.
+
+
+### Composant partagé de dossiers — implémentation en cours
+
+Le composant de référence est maintenant présent dans `shared/folder-mosaic.js` et `shared/folder-mosaic.css` sur la branche FIFOU. Il fournit le médaillon circulaire personnalisable, le choix libre d'un symbole/émoticône ou l'import d'un fichier de tout type, la conservation des préférences dans `app_preferences` et le stockage des médias dans le bucket central privé `mon-univers`. Les fichiers importés sont vérifiés par taille et SHA-256, puis inscrits dans l'index central et les réplicas. Aucun fichier importé n'est exécuté.
+
+La première intégration hors Mon Nuage est préparée dans Ma Gestion Web : les espaces de travail du tableau de bord deviennent des tuiles-dossiers virtuelles avec médaillon personnalisable, tout en conservant l'accès aux modules et les données métier. La PR Ma Gestion Web #5 est ouverte en brouillon et le workflow de validation a réussi. Elle n'est pas fusionnée ni publiée.
+
+Le composant reste à raccorder aux autres applications et aux autres vues qui exposent réellement des dossiers. Chaque application conserve sa palette et sa présentation propre ; seule la logique de dossier et de personnalisation est commune.
