@@ -795,7 +795,7 @@ html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{mi
 <style id="pilotage-fullscreen-final-layout">
 /* Centre de pilotage immersif : fond image, mosaïque vitrée, applications en sections superposées. */
 html.pilotage-fullscreen-open,body.pilotage-fullscreen-open{overflow:hidden!important}
-#pilotage-panel.control-rail{position:fixed!important;inset:0!important;z-index:9999!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:clamp(22px,3vw,48px) clamp(18px,4.5vw,76px)!important;box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;border:0!important;border-radius:0!important;background-color:#071326!important;background-image:linear-gradient(115deg,rgba(4,13,29,.43),rgba(7,15,38,.30) 52%,rgba(6,12,30,.46)),url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;box-shadow:none!important;backdrop-filter:none!important;transform:translateX(-105%)!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .26s ease,visibility .26s ease!important}
+#pilotage-panel.control-rail{position:fixed!important;inset:0!important;z-index:9999!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:clamp(22px,3vw,48px) clamp(18px,4.5vw,76px)!important;box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;border:0!important;border-radius:0!important;background-color:#071326!important;background-image:linear-gradient(115deg,rgba(4,13,29,.43),rgba(7,15,38,.30) 52%,rgba(6,12,30,.46)),url("/Ecran%20Pilotage.PNG")!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;box-shadow:none!important;backdrop-filter:none!important;transform:translateX(-105%)!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .26s ease,visibility .26s ease!important}
 #pilotage-panel.control-rail.is-open{transform:translateX(0)!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
 #pilotage-panel .pilotage-panel-head{position:sticky!important;top:-1px!important;z-index:5!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:18px!important;width:min(1480px,100%)!important;margin:0 auto clamp(26px,3vh,42px)!important;padding:8px 0 20px!important;border-bottom:1px solid rgba(135,226,255,.25)!important;background:linear-gradient(180deg,rgba(5,16,36,.82),rgba(5,16,36,.35) 78%,transparent)!important;backdrop-filter:blur(12px)!important}
 #pilotage-panel .pilotage-panel-head>div:first-child{display:flex!important;flex-direction:column!important;gap:7px!important}
@@ -1276,6 +1276,40 @@ body:after{
 }
 </style>
 
+<style id="pilotage-navigation-harmonisee-20261208">
+/* Un seul décor pour tout le Centre de pilotage, indépendant de l'accueil. */
+#pilotage-panel.control-rail{
+ background-color:#071326!important;
+ background-image:linear-gradient(115deg,rgba(3,10,24,var(--pilotage-overlay-opacity,.56)),rgba(4,12,30,var(--pilotage-overlay-opacity,.48)) 52%,rgba(5,10,25,var(--pilotage-overlay-opacity,.58))),url("/Ecran%20Pilotage.PNG")!important;
+ background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;
+ color:var(--pilotage-text-color,#f7fbff)!important;
+}
+#pilotage-panel .pilotage-panel-head{background:linear-gradient(180deg,rgba(4,13,31,.46),rgba(4,13,31,.12))!important;border-bottom-color:rgba(160,226,255,.32)!important}
+#pilotage-panel .pilotage-panel-hint{display:block;margin-top:7px;max-width:760px;color:var(--pilotage-muted-color,rgba(224,239,255,.92));font-size:clamp(11px,.9vw,14px);line-height:1.45}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{
+ background:linear-gradient(140deg,rgba(12,48,78,.34),rgba(18,30,70,.25) 58%,rgba(42,34,91,.30))!important;
+ border:1px solid rgba(164,229,255,.62)!important;border-right:2px solid rgba(190,239,255,.78)!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.2)!important;
+ -webkit-backdrop-filter:blur(13px) saturate(135%)!important;backdrop-filter:blur(13px) saturate(135%)!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible{
+ background:linear-gradient(140deg,rgba(19,81,117,.56),rgba(33,43,91,.43))!important;border-color:rgba(205,247,255,.94)!important;
+}
+#pilotage-panel .pilotage-app-group,#pilotage-panel .pilotage-app-card,
+#pilotage-panel .pilotage-site-card,#pilotage-panel .pilotage-more-apps,
+#pilotage-panel .pilotage-expandable{
+ background:rgba(7,25,48,.24)!important;border-color:rgba(155,224,255,.46)!important;
+ -webkit-backdrop-filter:blur(12px) saturate(130%)!important;backdrop-filter:blur(12px) saturate(130%)!important;
+}
+.app-frame-loading,.app-frame-error{
+ position:absolute;inset:64px 14px 14px;z-index:4;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;
+ padding:22px;text-align:center;color:#eefaff;background:rgba(5,18,38,.94);border:1px solid rgba(112,218,255,.42);border-radius:14px;
+}
+.app-frame-error a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;border:1px solid rgba(132,229,255,.62);border-radius:11px;color:#effbff;background:rgba(25,94,132,.34);text-decoration:none;font-weight:700}
+.app-frame-error a:hover{background:rgba(35,119,159,.5)}
+@media(max-width:700px){#pilotage-panel .pilotage-panel-hint{max-width:calc(100vw - 100px);font-size:11px}}
+</style>
 </head>
 <body>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
@@ -1904,7 +1938,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  if(!panel||!main||!scene||!picker||!headerToggle)return;
  panel.id='pilotage-panel';panel.setAttribute('aria-label','Interface de pilotage');
  panel.innerHTML=`
- <div class="pilotage-panel-head"><div><span>MON UNIVERS</span><strong id="pilotage-panel-title">Centre de pilotage</strong></div><div class="pilotage-head-actions"><button type="button" class="pilotage-back" aria-label="Retour au centre de pilotage" hidden>←</button><button type="button" class="pilotage-panel-close" aria-label="Fermer l’interface de pilotage">×</button></div></div>
+ <div class="pilotage-panel-head"><div><span>MON UNIVERS</span><strong id="pilotage-panel-title">Centre de pilotage</strong><small class="pilotage-panel-hint">Choisissez une rubrique ou ouvrez une application. Le bouton « Retour au pilotage » reste disponible dans chaque espace.</small></div><div class="pilotage-head-actions"><button type="button" class="pilotage-back" aria-label="Retour au centre de pilotage" hidden>←</button><button type="button" class="pilotage-panel-close" aria-label="Fermer l’interface de pilotage">×</button></div></div>
  <div id="pilotage-base-view"><div class="pilotage-mosaic" aria-label="Rubriques du centre de pilotage">
  <button type="button" class="pilotage-tile" data-pilotage-view="overview"><span>⌘</span><strong>Vue générale</strong></button>
  <button type="button" class="pilotage-tile" data-pilotage-view="apps" id="app-picker-toggle" aria-expanded="false"><span>▦</span><strong>Mes applications</strong><i>›</i></button>
@@ -1949,14 +1983,29 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   if(!result.target||!result.token_hash||result.type!=='magiclink')throw new Error('Le transfert sécurisé fourni par Mon Univers est incomplet.');
   const target=new URL(result.target),handoff=new URLSearchParams({token_hash:result.token_hash,type:result.type});;target.hash=handoff.toString();return target.toString();
  }
- function showCardError(card,error){let notice=card.querySelector('.app-frame-error');if(!notice){notice=document.createElement('div');notice.className='app-frame-error';card.append(notice);}notice.textContent=error.message||'Ouverture impossible.';}
+ function showCardError(card,error,url){
+  let notice=card.querySelector('.app-frame-error');
+  if(!notice){notice=document.createElement('div');notice.className='app-frame-error';card.append(notice);}
+  notice.replaceChildren();
+  const message=document.createElement('span');message.textContent=error.message||'Cette page ne répond pas dans le cadre intégré.';
+  notice.append(message);
+  if(url){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Ouvrir cette page séparément';notice.append(link);}
+ }
  function openCardContent(card){
-  if(card.querySelector('.app-frame'))return;card.querySelector('.app-frame-error')?.remove();
+  if(card.querySelector('.app-frame'))return;
+  card.querySelector('.app-frame-error')?.remove();
+  let destinationUrl='';
+  const loading=document.createElement('div');loading.className='app-frame-loading';loading.textContent='Ouverture de '+(card.dataset.pageTitle||card.querySelector('strong')?.textContent||'votre espace')+'…';card.append(loading);
   const frame=document.createElement('iframe');frame.className='app-frame';frame.title=card.dataset.pageTitle||card.querySelector('strong')?.textContent||'Espace Mon Univers';frame.allow='clipboard-read; clipboard-write; fullscreen';frame.loading='eager';frame.referrerPolicy='strict-origin-when-cross-origin';card.append(frame);
-  if(card.dataset.pageUrl){frame.src=new URL(card.dataset.pageUrl,location.href).toString();return;}
-  const config=appConfig[card.dataset.appWindow];if(!config)return;
-  if(config.kind==='internal'){frame.src=new URL(config.url,location.href).toString();return;}
-  resolveManagedTarget(config.slug).then(url=>{if(frame.isConnected&&card.isConnected)frame.src=url;}).catch(error=>{if(frame.isConnected){frame.remove();showCardError(card,error);}});
+  let settled=false;
+  const timer=setTimeout(()=>{if(settled||!frame.isConnected)return;settled=true;frame.remove();loading.remove();showCardError(card,new Error('Le chargement prend trop de temps. Vous pouvez ouvrir cet espace séparément.'),destinationUrl||undefined);},25000);
+  frame.addEventListener('load',()=>{settled=true;clearTimeout(timer);loading.remove();});
+  frame.addEventListener('error',()=>{settled=true;clearTimeout(timer);frame.remove();loading.remove();showCardError(card,new Error('Le navigateur n’a pas pu charger cette page.'),destinationUrl||undefined);});
+  if(card.dataset.pageUrl){destinationUrl=new URL(card.dataset.pageUrl,location.href).toString();frame.src=destinationUrl;return;}
+  const config=appConfig[card.dataset.appWindow];
+  if(!config){clearTimeout(timer);loading.remove();frame.remove();showCardError(card,new Error('Cette application n’a pas encore de destination configurée.'));return;}
+  if(config.kind==='internal'){destinationUrl=new URL(config.url,location.href).toString();frame.src=destinationUrl;return;}
+  resolveManagedTarget(config.slug).then(url=>{destinationUrl=url;if(frame.isConnected&&card.isConnected)frame.src=url;}).catch(error=>{clearTimeout(timer);if(frame.isConnected){frame.remove();loading.remove();showCardError(card,error);}});
  }
  function addActions(card){
   if(card.querySelector('.window-actions'))return;const actions=document.createElement('div');actions.className='window-actions';
@@ -1969,7 +2018,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  function sendToDock(card){if(!card)return;card.classList.remove('is-selected');card.classList.add('is-docked');card.dataset.closed='false';dock.append(card);updateCount();}
  function makePageCard(key){const cfg=pageConfig[key],card=document.createElement('article');card.className='spatial-window';card.dataset.pageCard=key;card.dataset.pageTitle=cfg.title;card.dataset.pageUrl=cfg.url;card.dataset.closed='false';card.tabIndex=0;card.innerHTML='<div class="window-top"><span>MON UNIVERS</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">✦</div><strong></strong><small>Page centrale Mon Univers</small>';card.querySelector('strong').textContent=cfg.title;return card;}
  function activate(card){
-  if(!card||card===activeCard)return;if(activeCard)sendToDock(activeCard);
+  if(!card)return;if(card===activeCard){closePanel();return;}if(activeCard)sendToDock(activeCard);
   if(!card.isConnected||card.dataset.closed==='true')dock.append(card);
   card.classList.remove('is-docked');card.classList.add('is-selected');card.dataset.closed='false';main.append(card);addActions(card);openCardContent(card);
   activeCard=card;main.classList.add('has-active-page');main.classList.remove('is-overview');main.classList.add('has-full-page');closePanel();preserved.hidden=true;updateCount();
@@ -2021,7 +2070,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
 </script></script><script type="module" src="assets/i18n.js"></script>
 <script id="pilotage-automatic-contrast">
 (()=>{
- const imagePath="/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG";
+ const imagePath="/Ecran%20Pilotage.PNG";
  function applyContrast(){
   const panel=document.getElementById("pilotage-panel");
   if(!panel)return;
