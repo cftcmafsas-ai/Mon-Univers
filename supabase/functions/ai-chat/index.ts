@@ -551,7 +551,7 @@ Deno.serve(async (req: Request) => {
       const { data: conversation, error: conversationError } = await userClient.from("ai_conversations").select("id, app_slug").eq("id", conversationId).eq("owner_id", user.id).maybeSingle();
       if (conversationError) return reply(req, 500, { ok: false, error: "Impossible de charger cette conversation." });
       if (!conversation) return reply(req, 404, { ok: false, error: "Conversation introuvable." });
-      const { data: rows, error } = await userClient.from("ai_messages").select("id, role, content, tools_used, iterations, tokens_used, created_at").eq("conversation_id", conversationId).eq("owner_id", user.id).order("created_at", { ascending: true });
+      const { data: rows, error } = await userClient.from("ai_messages").select("id, role, content, context_app_slug, tools_used, iterations, tokens_used, created_at").eq("conversation_id", conversationId).eq("owner_id", user.id).order("created_at", { ascending: true });
       if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les messages." });
       return reply(req, 200, { ok: true, conversation_id: conversationId, app_slug: conversation.app_slug, messages: rows ?? [], pending_actions: [] });
     }
@@ -702,17 +702,22 @@ Deno.serve(async (req: Request) => {
     const { data: conversation, error } = await userClient.from("ai_conversations").select("id, app_slug").eq("id", conversationId).eq("owner_id", user.id).maybeSingle();
     if (error) return reply(req, 500, { ok: false, error: "Impossible de vérifier la conversation." });
     if (!conversation) return reply(req, 404, { ok: false, error: "Conversation introuvable ou inaccessible." });
-    if (conversation.app_slug !== appSlug) return reply(req, 403, { ok: false, error: "Cette conversation appartient à un autre contexte applicatif. Sélectionnez son application avant de continuer." });
-    const { data: previous, error: historyError } = await userClient.from("ai_messages").select("role, content").eq("conversation_id", conversationId).eq("owner_id", user.id).in("role", ["user", "assistant"]).order("created_at", { ascending: false }).limit(20);
+    // Les conversations appartiennent au propriétaire, pas à une application. Le contexte applicatif de chaque tour reste tracé séparément ; les outils disponibles restent limités aux applications accessibles dans la session courante.
+    const { data: previous, error: historyError } = await userClient.from("ai_messages").select("role, content, context_app_slug").eq("conversation_id", conversationId).eq("owner_id", user.id).in("role", ["user", "assistant"]).order("created_at", { ascending: false }).limit(20);
     if (historyError) return reply(req, 500, { ok: false, error: "Impossible de récupérer le contexte précédent." });
-    previousMessages = (previous ?? []).reverse() as JsonObject[];
+    previousMessages = (previous ?? []).reverse().map((row: JsonObject) => ({
+      role: row.role,
+      content: typeof row.context_app_slug === "string" && row.context_app_slug !== appSlug
+        ? "[Contexte applicatif du message précédent : " + row.context_app_slug + "]\\n" + String(row.content ?? "")
+        : String(row.content ?? ""),
+    })) as JsonObject[];
   } else {
     const { data: created, error } = await userClient.from("ai_conversations").insert({ owner_id: user.id, app_slug: appSlug, title: messageTitle(message) }).select("id").single();
     if (error || !created) { console.error("ai-chat: création conversation impossible", error); return reply(req, 500, { ok: false, error: "Impossible de créer une conversation persistante." }); }
     conversationId = created.id as string;
   }
 
-  const { error: saveUserError } = await userClient.from("ai_messages").insert({ conversation_id: conversationId, owner_id: user.id, role: "user", content: message });
+  const { error: saveUserError } = await userClient.from("ai_messages").insert({ conversation_id: conversationId, owner_id: user.id, role: "user", content: message, context_app_slug: appSlug });
   if (saveUserError) { console.error("ai-chat: sauvegarde message utilisateur impossible", saveUserError); return reply(req, 500, { ok: false, error: "Impossible d'enregistrer votre message." }); }
   await userClient.from("ai_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId).eq("owner_id", user.id);
 
@@ -726,7 +731,7 @@ Deno.serve(async (req: Request) => {
     completedIterations = iteration;
     let response: Response;
     try {
-      response = await fetch(GEMINI_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_PROMPT + confirmationInstruction + operationsInstruction + (appSlug === "mon-univers" ? "\nApplications accessibles : " + accessibleApps.map((app) => app.name + " (" + app.slug + ", " + app.access_level + ")").join("; ") : "\nApplication actuelle : " + appSlug) + memoryContext }] }, contents, tools: geminiTools, toolConfig: { functionCallingConfig: { mode: "AUTO" } } }) });
+      response = await fetch(GEMINI_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_PROMPT + "\\nLes conversations sont communes au propriétaire entre Mon Univers et FIFOU. Une conversation peut être poursuivie depuis une autre application : conserve son contexte historique, mais n’utilise que les capacités et les données autorisées dans le contexte applicatif de la session courante. Le contexte d’origine des messages est indiqué lorsqu’il diffère." + confirmationInstruction + operationsInstruction + (appSlug === "mon-univers" ? "\nApplications accessibles : " + accessibleApps.map((app) => app.name + " (" + app.slug + ", " + app.access_level + ")").join("; ") : "\nApplication actuelle : " + appSlug) + memoryContext }] }, contents, tools: geminiTools, toolConfig: { functionCallingConfig: { mode: "AUTO" } } }) });
     } catch (error) { console.error("ai-chat: connexion Gemini impossible", error); return reply(req, 502, { ok: false, error: "Impossible de joindre Gemini.", conversation_id: conversationId }); }
 
     let result: unknown; try { result = await response.json(); } catch { result = null; }
@@ -762,7 +767,7 @@ Deno.serve(async (req: Request) => {
 
   if (!finalText) return reply(req, 200, { ok: false, error: "Limite de " + MAX_ITERATIONS + " itérations atteinte avant une réponse finale.", conversation_id: conversationId, tools_used: toolsUsed, pending_actions: [], iterations: completedIterations });
 
-  const { error: saveAssistantError } = await userClient.from("ai_messages").insert({ conversation_id: conversationId, owner_id: user.id, role: "assistant", content: finalText, tools_used: toolsUsed, iterations: completedIterations, tokens_used: totalTokens });
+  const { error: saveAssistantError } = await userClient.from("ai_messages").insert({ conversation_id: conversationId, owner_id: user.id, role: "assistant", content: finalText, context_app_slug: appSlug, tools_used: toolsUsed, iterations: completedIterations, tokens_used: totalTokens });
   if (saveAssistantError) { console.error("ai-chat: sauvegarde réponse assistant impossible", saveAssistantError); return reply(req, 500, { ok: false, error: "La réponse a été générée mais son enregistrement a échoué.", conversation_id: conversationId }); }
   await userClient.from("ai_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId).eq("owner_id", user.id);
   return reply(req, 200, { ok: true, conversation_id: conversationId, message: finalText, tools_used: toolsUsed, pending_actions: [], iterations: completedIterations });
