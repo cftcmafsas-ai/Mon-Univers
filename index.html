@@ -2014,7 +2014,10 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  const getCentralAccessToken=()=>{
   const getToken=window.__MU_CENTRAL_AUTH__?.getAccessToken;
   if(typeof getToken!=='function')return Promise.reject(new Error('Le service de session central est indisponible.'));
-  return getToken();
+  return getToken().catch(error=>{
+   document.querySelector('[data-mon-univers-entry]')?.click();
+   throw error;
+  });
  };
  async function resolveManagedTarget(slug){
   const accessToken=await getCentralAccessToken(),response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+accessToken},body:JSON.stringify({app:slug}),cache:'no-store'});
@@ -2044,7 +2047,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   const config=appConfig[card.dataset.appWindow];
   if(!config){clearTimeout(timer);loading.remove();frame.remove();showCardError(card,new Error('Cette application n’a pas encore de destination configurée.'));return;}
   if(config.kind==='internal'){destinationUrl=new URL(config.url,location.href).toString();card.dataset.resolvedUrl=destinationUrl;frame.src=destinationUrl;return;}
-  resolveManagedTarget(config.slug).then(url=>{destinationUrl=url;card.dataset.resolvedUrl=url;if(frame.isConnected&&card.isConnected)frame.src=url;}).catch(error=>{clearTimeout(timer);if(frame.isConnected){frame.remove();loading.remove();showCardError(card,error);}});
+  resolveManagedTarget(config.slug).then(url=>{destinationUrl=url;card.dataset.resolvedUrl=url;if(frame.isConnected&&card.isConnected){frame.src=url;history.replaceState(null,'',location.pathname);}}).catch(error=>{clearTimeout(timer);if(frame.isConnected){frame.remove();loading.remove();showCardError(card,error);}});
  }
  function addActions(card){
   if(card.querySelector('.window-actions'))return;const actions=document.createElement('div');actions.className='window-actions';
@@ -2116,7 +2119,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  const requestedApp=new URLSearchParams(location.search).get('open');
  const appKeys={'mon-nuage':'cloud','ma-gestion-web':'management','espace-creatif':'creative','ma-musique':'music','go-pro':'gopro','guerisseur-de-lame':'healer'};
  const requestedKey=appKeys[requestedApp],requestedCard=requestedKey?cardByKey.get(requestedKey):null;
- if(requestedCard){openWindow(requestedCard);history.replaceState(null,'',location.pathname);}
+ if(requestedCard)openWindow(requestedCard);
 })();
 </script><script type="module" src="assets/i18n.js"></script>
 <script id="pilotage-automatic-contrast">
