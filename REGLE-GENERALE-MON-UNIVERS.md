@@ -31,3 +31,32 @@ Cette règle s'applique à toutes les applications existantes et futures, à tou
 ## Référence centrale
 
 Le dépôt **Mon-Univers** et le projet Supabase central `lsvfgknxxbhpsgptfxwt` sont la référence d'architecture. Cette copie est présente dans chaque dépôt pour que la règle soit visible dès son ouverture.
+
+
+## Les sept outils fonctionnels de l'écosystème
+
+Le registre et les services centraux doivent couvrir les sept outils suivants, sans exception :
+| Outil | Slug central | Domaine |
+|---|---|---|
+| Mon Nuage — Messages et Documents | `mon-nuage` | Documents, photos, communications personnelles |
+| Ma Gestion Web | `ma-gestion-web` | Gestion professionnelle |
+| Mon Univers TV | `mon-univers-tv` | Bibliothèque média, films, séries et vidéo |
+| Ma Musique | `ma-musique` | Bibliothèque musicale et playlists |
+| Espace Créatif | `espace-creatif` | Création et projets |
+| GoPro | `go-pro` | Vie professionnelle et vitrine de services |
+| Guérisseur de l'Âme | `guerisseur-de-lame` | Site et services de guérison de l'âme |
+
+Les sept outils sont des interfaces fonctionnelles de Mon Univers, même lorsqu'ils restent accessibles séparément par leur domaine. GoPro et Guérisseur de l'Âme ne sont donc pas exclus du registre central.
+
+L'Agenda, NAVE Navigateur et NAVE Messagerie restent des modules/services internes complémentaires de Mon Univers et ne remplacent aucun des sept outils.
+
+## Règles de performance et de composition
+
+- Privilégier une architecture simple, moderne, maintenable et rapide à démarrer. Ne pas introduire un framework ou une dépendance lourde sans bénéfice mesurable.
+- Réutiliser un seul client Supabase central par contexte d'exécution et des modules partagés ; éviter les clients concurrents, les appels en série inutiles et les doubles chargements.
+- L'ouverture d'un outil doit utiliser un handshake explicite « prêt » après initialisation réelle de l'application, pas seulement l'événement iframe `load`. Ne pas utiliser un délai arbitraire long comme mécanisme normal de navigation.
+- Charger les modules et données à la demande, paralléliser uniquement les requêtes indépendantes, mettre en cache les ressources statiques versionnées et ne pas mettre en cache les réponses privées.
+- Utiliser un bucket privé unique `mon-univers`, avec des chemins `<user_id>/<app_slug>/...` et des contrôles d'accès stricts.
+- Les caches locaux sont temporaires et reconstruisibles. Les préférences et données métier persistantes restent centrales.
+- Les droits applicatifs et scopes de services sont minimaux, explicites et révocables. Aucune permission globale n'est accordée automatiquement à une nouvelle application.
+- Les tests de performance doivent mesurer le démarrage, le temps de première interaction, les appels réseau et les erreurs ; aucune promesse de vitesse sans mesure.
