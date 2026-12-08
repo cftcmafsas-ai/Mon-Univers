@@ -62,7 +62,7 @@ Deno.serve(async (req: Request) => {
   const authorization = await authorizeRequest(req, appSlug);
   if (!authorization.ok) return authorization.response;
   const { user, serviceClient, accessLevel } = authorization.context;
-  const readActions = new Set(["list", "get", "contact-timeline"]);
+  const readActions = new Set(["list", "get", "contact-timeline", "recording-download-url"]);
   const writeActions = new Set(["create", "link-contact", "unlink-contact", "update-status", "recording-upload-url", "recording-finalize"]);
   const requiredScope = readActions.has(String(body.action))
     ? "communications.read"
@@ -129,6 +129,27 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+
+    if (body.action === "recording-download-url") {
+      if (!canRead(accessLevel)) return jsonResponse(req, 403, { ok: false, error: "Lecture interdite." });
+      if (!requiredString(body.event_id, 80)) return jsonResponse(req, 400, { ok: false, error: "event_id obligatoire." });
+      const { data: event, error: eventError } = await serviceClient.from("communication_events")
+        .select("id,recording_storage_path").eq("owner_id", user.id)
+        .eq("source_app", appSlug).eq("id", body.event_id).maybeSingle();
+      if (eventError) throw eventError;
+      if (!event || !event.recording_storage_path) {
+        return jsonResponse(req, 404, { ok: false, error: "Aucun enregistrement disponible." });
+      }
+      const expectedPrefix = `${user.id}/${appSlug}/communications/${event.id}/recordings/`;
+      if (!event.recording_storage_path.startsWith(expectedPrefix)) {
+        return jsonResponse(req, 403, { ok: false, error: "Chemin d'enregistrement non autorisé." });
+      }
+      const { data: signed, error: signedError } = await serviceClient.storage
+        .from("mon-univers").createSignedUrl(event.recording_storage_path, 60);
+      if (signedError) throw signedError;
+      return jsonResponse(req, 200, { ok: true, signed_url: signed.signedUrl, expires_in: 60 });
+    }
+
     if (body.action === "recording-finalize") {
       if (!canCreate(accessLevel)) return jsonResponse(req, 403, { ok: false, error: "Création interdite." });
       if (!requiredString(body.event_id, 80) || !requiredString(body.object_name, 80) ||
@@ -157,17 +178,22 @@ Deno.serve(async (req: Request) => {
         await serviceClient.storage.from("mon-univers").remove([objectPath]);
         return jsonResponse(req, 400, { ok: false, error: "Fichier audio non conforme (format ou taille maximale de 50 Mo)." });
       }
-      const { data: attachment, error: attachmentError } = await serviceClient.from("communication_attachments")
-        .insert({
-          owner_id: user.id,
-          event_id: event.id,
-          file_name: body.object_name,
-          mime_type: mimeType,
-          size_bytes: sizeBytes,
-          storage_bucket: "mon-univers",
-          storage_path: objectPath,
-          source_kind: "storage_object",
-        }).select("*").single();
+      const { data: existingAttachment, error: existingError } = await serviceClient.from("communication_attachments")
+        .select("*").eq("owner_id", user.id).eq("event_id", event.id)
+        .eq("storage_path", objectPath).is("deleted_at", null).maybeSingle();
+      if (existingError) throw existingError;
+      const { data: attachment, error: attachmentError } = existingAttachment
+        ? { data: existingAttachment, error: null }
+        : await serviceClient.from("communication_attachments").insert({
+            owner_id: user.id,
+            event_id: event.id,
+            file_name: body.object_name,
+            mime_type: mimeType,
+            size_bytes: sizeBytes,
+            storage_bucket: "mon-univers",
+            storage_path: objectPath,
+            source_kind: "storage_object",
+          }).select("*").single();
       if (attachmentError) throw attachmentError;
       const { data: updatedEvent, error: updateError } = await serviceClient.from("communication_events")
         .update({ recording_storage_path: objectPath }).eq("owner_id", user.id)
