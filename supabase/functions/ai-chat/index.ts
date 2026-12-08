@@ -62,7 +62,7 @@ async function readManifest(serviceClient: any): Promise<JsonObject> {
     if (!name || seen.has(name)) throw new Error("Clé de capacité absente ou dupliquée dans le catalogue.");
     seen.add(name);
     if (typeof row.description !== "string" || !row.description.trim()) throw new Error("Description absente pour la capacité " + name + ".");
-    if (typeof row.endpoint !== "string" || !/^\\/functions\\/v1\\/[a-z0-9-]+$/.test(row.endpoint)) throw new Error("Endpoint invalide pour la capacité " + name + ".");
+    if (typeof row.endpoint !== "string" || !/^\/functions\/v1\/[a-z0-9-]+$/.test(row.endpoint)) throw new Error("Endpoint invalide pour la capacité " + name + ".");
     if (typeof row.tool_name !== "string" || !row.tool_name.trim()) throw new Error("Nom de route absent pour la capacité " + name + ".");
     if (!isObject(row.params)) throw new Error("Schéma de paramètres invalide pour la capacité " + name + ".");
     if (!["viewer+", "user+", "admin"].includes(String(row.permission_level))) throw new Error("Niveau d'accès invalide pour la capacité " + name + ".");
