@@ -1,23 +1,28 @@
 # Instructions obligatoires — dépôt Mon Univers
 
-Avant toute intervention, lire intégralement `ARCHITECTURE-MON-UNIVERS.md`.
+Avant toute intervention, lire intégralement `ARCHITECTURE-MON-UNIVERS.md` et `REGLE-GENERALE-MON-UNIVERS.md`.
 
-Cette charte est la référence fonctionnelle et technique prioritaire. Ne jamais la remplacer par une interprétation simplifiée.
+Mon Univers est l'unique centre d'identité, d'authentification, de permissions, de données, de fichiers, de paramètres, de connecteurs, de sauvegardes et de pilotage.
 
-- Mon Univers est le cerveau et l'infrastructure uniques.
-- Mon Nuage, Ma Gestion Web, Ma Musique, Espace Créatif, NAVE Navigateur et NAVE Messagerie sont des interfaces connectées, sans stockage ni gestion métier autonomes. L’Agenda reste un module interne de Mon Univers.
-- Toutes les données, tous les fichiers, programmes, comptes, sauvegardes et paramètres sont gérés dans Mon Univers.
-- Maintenir un cloisonnement strict par `app_slug`, bucket privé et politiques RLS. Le registre `managed_apps`/`app_access` est extensible ; toute nouvelle application fonctionnelle doit passer par `register-managed-app`. GoPro et Guérisseur de l’Âme restent des sites de présentation, hors registre.
-- Ne pas dupliquer Supabase et ne pas introduire de stockage persistant local dans les applications.
-- Ne pas désactiver une source existante avant migration et vérification.
-- Tester les flux d'authentification, de lecture, d'écriture, de fichiers et de permissions avant d'annoncer une intégration terminée.
+Les sept outils fonctionnels sont :
+1. Mon Nuage — Messages et Documents (`mon-nuage`)
+2. Ma Gestion Web (`ma-gestion-web`)
+3. Mon Univers TV (`mon-univers-tv`)
+4. Ma Musique (`ma-musique`)
+5. Espace Créatif (`espace-creatif`)
+6. GoPro (`go-pro`)
+7. Guérisseur de l'Âme (`guerisseur-de-lame`)
+
+Ces interfaces peuvent rester accessibles par leur domaine officiel, mais elles ne sont jamais des autorités autonomes. Depuis Mon Univers, elles doivent fonctionner dans l'environnement central sans imposer une nouvelle connexion ni ouvrir un parcours extérieur inutile. L'Agenda, NAVE Navigateur et NAVE Messagerie restent des modules internes/techniques de Mon Univers, distincts des sept outils.
+
+Règles techniques :
+- Un seul projet Supabase central : `lsvfgknxxbhpsgptfxwt`.
+- Un seul bucket privé central `mon-univers`; cloisonnement par utilisateur, `app_slug`, chemin et politiques RLS/Storage. Ne jamais créer un bucket par application.
+- Le registre `managed_apps`/`app_access` doit contenir les sept outils fonctionnels et être la source d'autorisation. Les droits de services sont accordés au moindre privilège, jamais en bloc par défaut.
+- Aucune base, authentification, stockage métier, sauvegarde ou session indépendante dans un outil.
+- `localStorage`, IndexedDB et Cache API ne peuvent contenir que des préférences/cache temporaires non autoritaires. Aucun fichier métier ni donnée de référence ne doit y rester durablement.
+- Les secrets et jetons de fournisseurs restent côté serveur. Les intégrations utilisent les API/OAuth officiels et leurs scopes réels.
+- Ne pas supprimer un ancien projet, une table, une fonction, un bucket ou un objet avant inventaire des dépendances et remplacement vérifié.
 - GitHub + Cloudflare uniquement ; aucun déploiement Vercel/Netlify.
-
-
-## RÈGLE OBLIGATOIRE AVANT TOUTE INTERVENTION
-
-Avant toute lecture technique approfondie, modification, correction, ajout ou déploiement, lire intégralement `REGLE-GENERALE-MON-UNIVERS.md`. Cette charte est prioritaire et s'applique à toutes les applications et à tous les services externes présents ou futurs.
-
-Mon Univers est le centre unique de connexion, d'autorisations, d'intégrations, de données, de fichiers, de paramètres et de gestion. Toute nouvelle application ou intégration (Facebook, WhatsApp, Drive, YouTube, messageries et autres) doit réutiliser les services centraux Mon Univers et les API/OAuth officiels des fournisseurs. Ne jamais créer de système de connexion, stockage, projet Supabase ou bucket autonome. Chaque application conserve sa propre interface et son espace logique cloisonné, mais travaille sur les données centrales autorisées.
-
-Vérifier l'état réel des intégrations avant de les annoncer comme opérationnelles. Ne pas simuler les capacités d'un fournisseur. Secrets et jetons côté serveur. Préserver les données ; aucune suppression ou migration sans autorisation explicite. GitHub + Cloudflare uniquement ; aucun Vercel ni Netlify.
+- AFCC Céramique est hors périmètre absolu : ne pas inspecter, modifier, auditer ou supprimer quoi que ce soit dans ce projet.
+- Ne jamais annoncer une intégration, une migration ou un test réussi sans preuve réelle.
