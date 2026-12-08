@@ -11,6 +11,7 @@ const [catalogSeed, catalogCompletion, mailSyncCorrection, aiTools, aiChat, gith
   read("../supabase/functions/fifou-github/index.ts"),
   read("../supabase/functions/fifou-cloudflare/index.ts"),
   read("../supabase/functions/duplicate-engine/index.ts"),
+  read("../supabase/migrations/20261209010000_create_project_work_tracker.sql"),
 ]);
 
 const aiPanel = await read("../ai-panel.js");
@@ -38,7 +39,7 @@ const sources = {
   "/functions/v1/fifou-cloudflare": cloudflare,
   "/functions/v1/duplicate-engine": duplicates,
 };
-const catalogSql = catalogSeed + "\n" + catalogCompletion + "\n" + mailSyncCorrection + "\n" + memoryCapabilityMigration;
+const catalogSql = catalogSeed + "\n" + catalogCompletion + "\n" + mailSyncCorrection + "\n" + memoryCapabilityMigration + "\n" + projectWorkMigration;
 
 for (const name of aiToolRoutes) {
   if (!permissionNames.has(name)) errors.push("Route ai-tools sans contrôle de permission : " + name);
