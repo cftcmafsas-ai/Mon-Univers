@@ -32,3 +32,11 @@ verify_jwt = true
 # Tableau de pilotage central FIFOU.
 [functions.fifou-control]
 verify_jwt = true
+
+# Messagerie Mon Nuage centralisée dans Mon Univers.
+[functions.mon-nuage-messaging-hub]
+verify_jwt = true
+
+# Transcription audio des messages vocaux via le service Gemini central.
+[functions.transcribe-communication-audio]
+verify_jwt = true

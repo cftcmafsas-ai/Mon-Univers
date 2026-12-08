@@ -65,6 +65,8 @@ Pour répondre, l'utilisateur écrit dans la langue de son choix ; le message es
 
 L'interface doit permettre d'ouvrir la conversation et les fichiers du contact pendant un appel. Les pièces jointes reçues ou envoyées sont consultables sans quitter la communication, sous réserve des capacités de lecture simultanée de l'appareil et de la bande passante.
 
+Les messages vocaux envoyés dans une conversation Mon Nuage sont stockés une seule fois dans le stockage privé central Mon Univers, référencés dans le message et dans la chronologie des communications, puis lus au moyen d'un lien temporaire signé après vérification de l'appartenance à la conversation. Une transcription est produite côté serveur par Gemini à partir du fichier audio privé ; la clé du fournisseur reste exclusivement côté serveur. Le traitement par Gemini est indiqué à l'utilisateur. Si le service de transcription est indisponible, le message vocal reste envoyable et l'absence de transcription est signalée clairement. Un message vocal envoyé par l'utilisateur n'autorise pas l'enregistrement des voix des autres participants ni celui d'un appel téléphonique. L'enregistrement des appels reste soumis à un dispositif natif ou fournisseur compatible et au consentement requis.
+
 Les enregistrements, transcriptions, traductions et résumés d'appels sont optionnels et soumis à l'information, au consentement et aux obligations applicables. Aucun enregistrement silencieux. Les métadonnées de consentement et les droits d'accès doivent être traçables.
 
 ## Reconnaissance vocale et sécurité
@@ -105,6 +107,25 @@ La table `communication_security_scans` conserve le verdict, le score, les caté
 
 ### État opérationnel
 Le registre des résultats et les politiques de sécurité sont préparés dans cette branche. Aucun moteur antivirus, service de réputation d'URL, modèle de détection de voix synthétique ou fournisseur de renseignement n'est encore configuré. Tant que les moteurs ne sont pas sélectionnés, raccordés et testés, il ne faut pas afficher la protection comme active ni bloquer automatiquement sur la base d'un résultat inexistant. Les règles doivent être fail-safe : quarantaine des contenus non analysés dans les flux contrôlés par l'application, avec possibilité de revue.
+
+## Interface unifiée Messages de Mon Nuage — chantier en cours
+
+La navigation de Mon Nuage place désormais Contacts, Téléphone, Messages, Photos et Collections dans cet ordre. Contacts lit le carnet central et présente une fiche par personne. Les historiques sont séparés dans la fiche : SMS, conversations, courriels, appels et enregistrements des communications.
+
+L'application Messages conserve une seule zone de rédaction. Le SMS est le mode par défaut ; l'utilisateur peut choisir une conversation interne ou un courriel. Le courriel utilise les comptes et les messages du service central `mail-hub`, les signatures stockées dans `messagerie_preferences`, et les champs destinataire, copie et objet. Le service `mail-hub` accepte désormais les destinataires en copie (CC) pour Gmail, Microsoft et Yahoo. Les courriels envoyés par cette interface sont également référencés dans la chronologie de communication et reliés à la fiche contact sélectionnée.
+
+Les intentions SMS et appels préparés depuis le navigateur sont enregistrées comme événements en attente, sans les présenter comme des envois ou appels confirmés. Les événements sont reliés au contact lorsqu'il est sélectionné. Les conversations internes sont également référencées dans la chronologie centrale.
+
+Le service central `mail-hub` indexe également les courriels entrants et sortants dans `communication_events` à partir de leur identifiant `mail_messages`, sans recopier le corps complet du courriel. Les participants sont associés aux fiches `central_contacts` par correspondance exacte de l'adresse e-mail. La référence `mail-message:<id>` est idempotente grâce à l'index unique central. Les vues autorisées lisent l'historique partagé quel que soit le site d'origine ; `source_app` conserve la provenance, mais ne cloisonne pas la chronologie d'un contact.
+
+**Éléments qui restent à valider avant toute mise en production :**
+- Appliquer et tester la migration de permissions `mon-nuage` pour Contacts et Communications.
+- Vérifier de bout en bout la lecture, la synchronisation et l'envoi des courriels sur les fournisseurs réellement connectés.
+- Raccorder les courriels entrants à la fiche contact sans créer de doublons dans la chronologie.
+- Migrer les réglages de connexion OAuth et leurs URI de retour de l'ancienne interface NAVE vers Messages ; conserver l'ancienne interface tant que ce test n'est pas réussi.
+- Raccorder l'enregistrement audio, les messages vocaux et les transcriptions à des capacités natives ou fournisseurs compatibles, avec consentement et contrôles d'accès. Une interface web seule ne peut pas enregistrer silencieusement les appels du réseau téléphonique.
+
+Cette tranche est versionnée dans des branches de travail. Elle n'est pas déclarée déployée ni validée en production.
 
 ## Retrait de l'interface Messagerie NAVE
 
