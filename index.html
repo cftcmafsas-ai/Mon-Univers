@@ -720,7 +720,7 @@ html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{mi
 .top .brand small{display:none!important}
 .pilotage-header-toggle{order:1}
 .top-account-actions #mon-univers-logout{order:2}
-.control-shell{display:block!important;position:relative;width:100%;min-height:calc(100dvh - 112px)!important}
+.control-shell{display:grid!important;grid-template-columns:224px minmax(0,1fr)!important;gap:18px!important;align-items:stretch!important;position:relative;width:100%;min-height:720px!important}
 .control-rail#pilotage-panel{position:fixed!important;z-index:2050!important;left:clamp(12px,2vw,30px)!important;top:clamp(92px,12vh,132px)!important;bottom:18px!important;width:min(390px,calc(100vw - 24px))!important;max-height:none!important;height:auto!important;overflow-y:auto!important;overscroll-behavior:contain;padding:16px!important;border:1px solid #65dfff66!important;border-radius:22px!important;background:linear-gradient(145deg,#102847f5,#080f24f7 76%)!important;box-shadow:0 24px 80px #000c,0 0 36px #4cdfff26!important;backdrop-filter:blur(24px);transform:translateX(calc(-100% - 45px));opacity:0;visibility:hidden;pointer-events:none;transition:transform .32s ease,opacity .25s ease,visibility .25s}
 .control-rail#pilotage-panel.is-open{transform:translateX(0);opacity:1;visibility:visible;pointer-events:auto}
 .pilotage-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;padding:2px 3px 13px;border-bottom:1px solid #70dfff33}
@@ -752,7 +752,7 @@ html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{mi
 .pilotage-dock-items .spatial-window strong{font-size:10px!important}
 .pilotage-dock-items .spatial-window small,.pilotage-dock-items .spatial-window .window-icon,.pilotage-dock-items .spatial-window .app-frame{display:none!important}
 .pilotage-dock-items:empty:after{content:"Aucune page conservée pour le moment";grid-column:1/-1;padding:8px 3px;color:#8aa8c7;font-size:10px}
-.control-main{width:100%!important;min-width:0!important;min-height:calc(100dvh - 130px)!important;height:auto!important;overflow:visible!important;position:relative!important}
+.control-main{width:auto!important;min-width:0!important;min-height:calc(100dvh - 130px)!important;height:auto!important;overflow:visible!important;position:relative!important}
 .control-main.is-overview>.command-hero{display:grid!important}
 .control-main.is-overview>.dash-grid{display:grid!important}
 .control-main.is-overview>.pilotage-scene{display:none!important}
