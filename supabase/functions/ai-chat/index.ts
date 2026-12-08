@@ -819,8 +819,10 @@ Deno.serve(async (req: Request) => {
       if (appSlug !== "mon-univers" && !["create_ai_job", "update_ai_job", "delete_ai_job"].includes(toolName)) args.app_slug = appSlug;
       const toolDefinition = (manifest.tools as unknown[]).find((item) => isObject(item) && item.name === toolName);
       let toolResult: JsonObject;
-      if (!isObject(toolDefinition)) toolResult = { ok: false, error: "Outil absent du catalogue autorisé." };
-      else if ((confirmSensitiveActions || appPermissions.get(typeof args.app_slug === "string" ? args.app_slug : appSlug)?.require_confirmation === true) && (toolDefinition.risk === "write" || toolDefinition.risk === "delete")) {
+      if (!isObject(toolDefinition)) {
+        const execution = await executeCapability(toolName, args, null);
+        toolResult = execution.result;
+      } else if ((confirmSensitiveActions || appPermissions.get(typeof args.app_slug === "string" ? args.app_slug : appSlug)?.require_confirmation === true) && (toolDefinition.risk === "write" || toolDefinition.risk === "delete")) {
         toolResult = { ok: false, confirmation_required: true, action: summarizePendingAction(toolName, args), message: "Confirmation explicite requise par les paramètres de sécurité avant cette opération. Présente l’action et attends son accord dans un message distinct." };
         const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
         const { error: auditError } = await catalogClient.from("ai_operation_events").insert({
