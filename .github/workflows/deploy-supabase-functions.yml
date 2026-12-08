@@ -47,13 +47,6 @@ jobs:
       - name: Deploy manage-espace-creatif-access
         run: supabase functions deploy manage-espace-creatif-access --project-ref "$SUPABASE_PROJECT_ID" --yes
 
-
-      - name: Deploy movie-search
-        run: supabase functions deploy movie-search --project-ref "$SUPABASE_PROJECT_ID" --yes
-
-      - name: Deploy video-search
-        run: supabase functions deploy video-search --project-ref "$SUPABASE_PROJECT_ID" --yes
-
       - name: Deploy app-records
         run: supabase functions deploy app-records --project-ref "$SUPABASE_PROJECT_ID" --yes
 
