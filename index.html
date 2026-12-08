@@ -2068,7 +2068,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   activeCard=card;main.classList.add('has-active-page');main.classList.remove('is-overview');main.classList.add('has-full-page');closePanel();preserved.hidden=true;updateCount();
  }
  function showOverview(){if(activeCard){sendToDock(activeCard);activeCard=null;}main.classList.remove('has-active-page','has-full-page');main.classList.add('is-overview');preserved.hidden=true;closePanel();updateCount();}
- function openPage(key){const cfg=pageConfig[key];if(!cfg?.url)return false;const target=new URL(cfg.url,window.location.href);window.location.assign(target.href);return true;}
+ function openPage(key){const cfg=pageConfig[key];if(!cfg?.url)return false;let card=dock.querySelector('[data-page-card="'+key+'"]');if(!card)card=makePageCard(key);activate(card);return true;}
  function refreshSelectionButton(){openSelection.disabled=selectedApps.size===0;openSelection.textContent=selectedApps.size?'Ouvrir les '+selectedApps.size+' applications sélectionnées':'Sélectionnez une ou plusieurs applications';}
  function toggleAppSelection(key,button){
   if(selectedApps.has(key)){selectedApps.delete(key);button.classList.remove('is-selected');button.textContent='×';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Ajouter '+button.dataset.appName+' à la sélection');}
