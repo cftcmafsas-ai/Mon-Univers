@@ -211,6 +211,7 @@
         file.disabled = true; apply.disabled = true; remove.disabled = true;
         status.textContent = "Envoi et vérification dans le stockage central…";
         let path = "";
+        let cataloged = false;
         try {
           const folderPart = safeSegment(folderId);
           const fileName = safeSegment(asset.name).slice(-90) || "visuel";
@@ -221,6 +222,7 @@
           if (uploaded.error) throw uploaded.error;
           const hash = await verifyUpload(client, path, asset);
           await catalog(client, userId, appSlug, path, asset, hash);
+          cataloged = true;
           await save(folderId, {
             kind: "file", path, name: asset.name || fileName,
             mimeType: asset.type || "application/octet-stream",
@@ -230,6 +232,10 @@
           if (btn) await paint(btn, values[folderId], "📁");
           dismiss();
         } catch (error) {
+          if (path && !cataloged) {
+            const cleanup = await client.storage.from(BUCKET).remove([path]);
+            if (cleanup.error) console.warn("Nettoyage du fichier non validé impossible", cleanup.error);
+          }
           status.textContent = "Fichier non validé : " + (error.message || "erreur inconnue");
           file.disabled = false; apply.disabled = false; remove.disabled = false;
         }
