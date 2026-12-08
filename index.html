@@ -1350,6 +1350,48 @@ body:after{
   #cockpit>.control-main>.command-hero .holo-stage{min-height:220px}
 }
 </style>
+
+<style id="mon-univers-transparent-foundation-v1">
+/* Socle visuel validé : transparence intégrale des surfaces, arrière-plan visible. */
+:root{--foundation-surface:transparent;--foundation-surface-hover:rgba(255,255,255,.035)}
+/* Conteneurs, cartes, panneaux et mosaïques : aucune couche opaque ou en verre dépoli. */
+.nav,.app,.panel,.auth-card,.employee-item,.account,.notice,
+.control-rail,.rail-bottom,.command-bar,.command-hero,.hero-kpi,
+.dash-widget,.pilotage-tile,.pilotage-app-group,.pilotage-app-card,
+.pilotage-site-card,.pilotage-more-apps,.pilotage-expandable,
+#presentation,#accueil,#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
+#pilotage-panel .pilotage-panel-content,#pilotage-panel .pilotage-window,
+#cockpit .control-main,.control-main>.section-head{
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  box-shadow:none!important;
+}
+/* Les états interactifs restent perceptibles sans remplir les surfaces. */
+.app:hover,.employee-item:hover,.account:hover,
+.pilotage-tile:hover,.pilotage-tile:focus-visible,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible{
+  background:var(--foundation-surface-hover)!important;
+  box-shadow:none!important;
+}
+/* Les bordures de structure restent fines ; elles ne doivent pas recréer de panneau. */
+.nav,.app,.panel,.auth-card,.employee-item,.account,.notice,
+.control-rail,.rail-bottom,.command-bar,.command-hero,.dash-widget,
+.pilotage-tile,.pilotage-app-group,.pilotage-app-card,.pilotage-site-card,
+.pilotage-more-apps,.pilotage-expandable{
+  backdrop-filter:none!important;
+}
+/* Les popups et menus restent lisibles mais sans plaque opaque. */
+[role="dialog"],.modal,.popover,.dropdown-menu,.context-menu,
+.settings-popover,.floating-panel{
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  box-shadow:none!important;
+}
+</style>
+
 </head>
 <body>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
