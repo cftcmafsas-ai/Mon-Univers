@@ -737,8 +737,11 @@ Deno.serve(async (req: Request) => {
   const toolsUsed: string[] = [];
   const executeCapability = async (toolName: string, args: JsonObject, toolDefinition: JsonObject | null): Promise<{ ok: boolean; result: JsonObject }> => {
     const operationStartedAt = performance.now();
-    const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
     const routeName = typeof toolDefinition?.tool_name === "string" ? toolDefinition.tool_name.trim() : "";
+    const requestedTargetSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
+    const targetAppSlug = requestedTargetSlug === "global" &&
+      ["list_project_work_items", "manage_project_work_item"].includes(routeName)
+      ? appSlug : requestedTargetSlug;
     const record = async (ok: boolean, result: JsonObject, status: "success" | "error" | "denied" = ok ? "success" : "error") => {
       const { error: auditError } = await catalogClient.from("ai_operation_events").insert({
         owner_id: user.id,
