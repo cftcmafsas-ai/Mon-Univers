@@ -10,7 +10,4 @@ cross join (values
   ('communications.write')
 ) as scope(service_scope)
 where app.slug = 'mon-nuage'
-on conflict (owner_id, app_slug, service_scope) do update
-set granted_by = excluded.granted_by,
-    granted_at = now(),
-    revoked_at = null;
+on conflict (owner_id, app_slug, service_scope) do nothing;
