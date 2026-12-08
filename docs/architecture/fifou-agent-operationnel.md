@@ -13,7 +13,7 @@ Les dépôts GitHub sont la source de référence du code. Les publications pass
 - `fifou-control` existe comme fonction de pilotage central.
 - `ai-jobs-runner` exécute les automatisations planifiées, mais son manifeste interne est volontairement limité à des outils de lecture. Il ne constitue pas un agent de développement autonome.
 - Le catalogue `ai_capability_catalog` contient 49 capacités activées. Il inclut des opérations de lecture, d’écriture et de suppression sur les données, fichiers et contacts, ainsi que plusieurs connecteurs de communication.
-- Le compte propriétaire possède actuellement le niveau `admin` dans `app_access` pour les 10 applications du registre, y compris GoPro et Guérisseur de l’Âme. Trois applications (GoPro, Guérisseur de l’Âme et Mon Univers) n’ont toutefois pas de ligne dédiée dans `ai_app_permissions` ; il faut clarifier et uniformiser ces règles avant d’affirmer que toutes les capacités FIFOU sont cohérentes. La préférence globale `confirm_actions` est actuellement activée.
+- Le registre Supabase `managed_apps` contient actuellement 10 entrées : Espace Créatif, GoPro, Guérisseur de l’Âme, Ma Gestion Web, Ma Musique, Mon Nuage, Mon Univers, Agenda, NAVE Messagerie et NAVE Navigation. Le compte propriétaire a le niveau `admin` dans `app_access` sur ces dix entrées. Trois slugs (`go-pro`, `guerisseur-de-lame`, `mon-univers`) n’ont toutefois pas de ligne dédiée dans `ai_app_permissions`. En outre, `AGENTS.md` et `ARCHITECTURE-MON-UNIVERS.md` indiquent encore que GoPro et Guérisseur de l’Âme sont hors registre, ce qui contredit l’état réel de Supabase : cette divergence documentaire doit être résolue en faveur du registre vivant après validation. La préférence globale `confirm_actions` est actuellement activée.
 - Le registre `managed_apps` contient les applications centrales, dont Mon Univers, Mon Nuage, Ma Gestion Web, Ma Musique, Espace Créatif, NAVE Messagerie et NAVE Navigation.
 - Deux connexions de services sont enregistrées : Google et Google Drive. Les scopes Drive actuellement observés sont en lecture seule.
 - Le dépôt et le projet Supabase central doivent rester la référence. Le stockage privé central et les secrets serveur ne doivent pas être supprimés lors du retrait du coffre-fort fonctionnel.
@@ -101,3 +101,19 @@ Une recherche GitHub dans le dépôt Mon-Univers sur les termes `vercel`, `netli
 - La table `ai_pending_actions` existe, mais le code `ai-chat` audité ne l'utilise pas : aucune insertion ni résolution de demande en attente n'a été trouvée. Les réponses d'historique retournent `pending_actions: []`. Le processus décrit dans le manifeste pour les automatisations planifiées n'est donc pas matérialisé par un véritable cycle de confirmation dans cette fonction.
 - Le code `ai-chat` audité ne consulte pas directement `ai_app_permissions` lors de la sélection/exécution d'un outil. Les contrôles visibles reposent notamment sur le JWT, le périmètre `app_access`, le profil FIFOU et le manifeste embarqué. Il faut donc vérifier les fonctions métier en aval et rendre les permissions granulaires effectives côté serveur avant d'élargir l'autonomie.
 - Conséquence : ne pas désactiver globalement `confirm_actions` ni ouvrir les opérations destructrices. Le chantier prioritaire est de créer un flux de validation persistant, lié à la conversation, au propriétaire, à l'application cible, à l'outil et à un résumé vérifiable des paramètres, avec expiration, annulation et exécution idempotente après accord.
+
+
+## Autorité fonctionnelle attendue pour FIFOU
+
+FIFOU doit exercer, dans Mon Univers, les mêmes pouvoirs opérationnels que le centre de pilotage du propriétaire : inventaire, lecture, création, modification, organisation, gestion des autorisations, des connexions et des services, administration des applications du registre, développement, tests, maintenance, supervision et suivi des déploiements. Cette autorité est globale sur les ressources auxquelles le compte propriétaire a réellement accès et s'étend automatiquement aux nouvelles applications enregistrées.
+
+La portée fonctionnelle est celle du registre vivant `managed_apps` et de ses droits `app_access`, pas d'une liste d'applications codée en dur. Les interfaces de présentation ne doivent pas être exclues ou incluses par simple hypothèse documentaire : la divergence constatée entre le registre Supabase et les documents doit être harmonisée.
+
+L'accès complet de FIFOU ne signifie pas que les API de fournisseurs sont connectées sans OAuth, qu'un secret GitHub/Cloudflare est déjà configuré ou que toutes les capacités sont déjà implémentées. Le système doit détecter ces dépendances, les administrer lorsqu'elles sont accessibles et signaler précisément celles qui nécessitent une autorisation officielle ou un secret serveur.
+
+## Synchronisation GitHub / Supabase constatée
+
+- Le dépôt versionne les fonctions Edge dans `supabase/functions/`.
+- `.github/workflows/deploy-supabase-functions.yml` déploie les fonctions Supabase depuis `main` à partir des secrets GitHub `SUPABASE_ACCESS_TOKEN` et `SUPABASE_PROJECT_ID`. Les évolutions de fonctions doivent donc passer par le dépôt et son pipeline, pas par un déploiement direct non versionné.
+- `TOOLS_MANIFEST.json` sur `main` indique la version 2.4, tandis que le manifeste embarqué dans la fonction `ai-chat` active récupérée de Supabase indique 2.5. Le manifeste livré dans le code actif n'est donc pas aligné avec le fichier versionné ; avant d'étendre les outils, il faut réconcilier la source unique et la fonction déployée.
+- Le pipeline déploie `ai-chat`, `ai-tools`, `fifou-control` et `ai-jobs-runner`, ce qui permet de construire les capacités de FIFOU dans le flux GitHub existant.
