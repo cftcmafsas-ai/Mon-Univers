@@ -480,6 +480,11 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 @media(max-width:900px){.spatial-window{width:29%;min-height:138px;padding:11px}.spatial-window.is-selected{width:88%;height:78%}.app-picker{left:12px;top:70px;width:min(440px,calc(100% - 24px))}}
 @media(max-width:700px){.pilotage-scene{height:auto;min-height:820px}.scene-core{top:49%;width:175px}.scene-core-label{top:49%;transform:translate(-50%,125px)}.spatial-window{width:43%;min-height:130px}.spatial-window[data-slot="1"]{left:3%;top:15%}.spatial-window[data-slot="2"]{right:3%;top:15%}.spatial-window[data-slot="3"]{left:3%;bottom:13%}.spatial-window[data-slot="4"]{right:3%;bottom:13%}.spatial-window[data-slot="5"]{left:29%;top:3%;width:42%}.spatial-window[data-slot="6"]{left:29%;bottom:2%;width:42%}.spatial-window.is-selected{left:50%;top:50%;width:92%;height:72%;transform:translate(-50%,-50%)!important}.spatial-window strong{font-size:11px}.spatial-window small{font-size:9px}.scene-heading{left:14px;top:14px}.app-picker{left:8px;top:60px;width:calc(100% - 16px)}.scene-return{right:10px;bottom:10px}}
 @media(prefers-reduced-motion:reduce){.scene-core,.scene-core:before,.scene-core:after{animation:none!important}.spatial-window{transition:none!important}}
+
+/* Accès direct et fiable aux interfaces internes du Centre de pilotage */
+.pilotage-tile-link{display:flex;align-items:flex-start;justify-content:center;text-decoration:none;color:inherit;min-height:94px}
+.pilotage-tile-link:focus-visible{outline:2px solid #a2f4ff;outline-offset:3px}
+.pilotage-tile-link:hover{color:#fff}
 </style>
 <style>
 /* Bulles de raccourcis personnalisables */
@@ -1942,16 +1947,16 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  <div id="pilotage-base-view"><div class="pilotage-mosaic" aria-label="Rubriques du centre de pilotage">
  <button type="button" class="pilotage-tile" data-pilotage-view="overview"><span>⌘</span><strong>Vue générale</strong></button>
  <button type="button" class="pilotage-tile" data-pilotage-view="apps" id="app-picker-toggle" aria-expanded="false"><span>▦</span><strong>Mes applications</strong><i>›</i></button>
- <button type="button" class="pilotage-tile" data-pilotage-view="assistant"><span>✦</span><strong>Intelligence artificielle</strong></button>
+ <a class="pilotage-tile" href="assistant.html"><span>✦</span><strong>Intelligence artificielle</strong></a>
  <button type="button" class="pilotage-tile" data-pilotage-view="preserved" aria-expanded="false"><span>▣</span><strong>Pages conservées</strong><b class="pilotage-count" id="pilotage-count">0</b></button>
- <button type="button" class="pilotage-tile" data-pilotage-view="company"><span>⌂</span><strong>Entreprise</strong></button>
- <button type="button" class="pilotage-tile" data-pilotage-view="agenda"><span>☾</span><strong>Mon Agenda</strong></button>
- <button type="button" class="pilotage-tile" data-pilotage-view="contacts"><span>♧</span><strong>Contacts</strong></button>
- <button type="button" class="pilotage-tile" data-pilotage-view="team"><span>♙</span><strong>Équipe et employés</strong></button>
- <button type="button" class="pilotage-tile pilotage-tile-wide" data-pilotage-view="settings"><span>⚙</span><strong>Paramètres</strong></button>
- <button type="button" class="pilotage-tile" data-pilotage-view="users"><span>♙</span><strong>Utilisateurs et accès</strong></button>
- <button type="button" class="pilotage-tile" data-pilotage-view="storage"><span>☁</span><strong>Stockage central</strong></button>
- <button type="button" class="pilotage-tile" data-pilotage-view="permissions"><span>✦</span><strong>Autorisations des services</strong></button>
+ <a class="pilotage-tile" href="entreprises.html"><span>⌂</span><strong>Entreprise</strong></a>
+ <a class="pilotage-tile" href="agenda.html"><span>☾</span><strong>Mon Agenda</strong></a>
+ <a class="pilotage-tile" href="contacts.html"><span>♧</span><strong>Contacts</strong></a>
+ <a class="pilotage-tile" href="employes.html"><span>♙</span><strong>Équipe et employés</strong></a>
+ <a class="pilotage-tile pilotage-tile-wide" href="settings.html"><span>⚙</span><strong>Paramètres</strong></a>
+ <a class="pilotage-tile" href="utilisateurs.html"><span>♙</span><strong>Utilisateurs et accès</strong></a>
+ <a class="pilotage-tile" href="stockage-central.html"><span>☁</span><strong>Stockage central</strong></a>
+ <a class="pilotage-tile" href="autorisations.html"><span>✦</span><strong>Autorisations des services</strong></a>
  </div><section class="pilotage-expandable" id="pilotage-preserved" hidden><div class="pilotage-section-title">Pages conservées</div><div class="pilotage-dock-items" id="pilotage-dock-items" aria-live="polite"></div></section></div>
  <section class="pilotage-apps-view" id="pilotage-apps-view" hidden><div class="pilotage-app-groups">
  <section class="pilotage-app-group"><div class="pilotage-section-title">Applications principales</div><div id="pilotage-core-apps"></div><button type="button" class="pilotage-open-selection" id="pilotage-open-selection" disabled>Sélectionnez une ou plusieurs applications</button></section>
