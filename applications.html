@@ -430,6 +430,22 @@ p,small,.muted,.page-intro{color:rgba(221,238,255,.82)!important}
 a,button{backdrop-filter:blur(3px)}
 input,select,textarea{background:rgba(8,30,56,.25)!important;color:#f2faff!important;border-color:rgba(157,226,255,.40)!important}
 </style>
+
+<style id="mu-diagonal-total-transparent-v6">
+
+/* V6 — Mes applications en mosaïque diagonale et totalement transparent */
+html,body{min-height:100%;background:transparent!important}
+body{background-image:url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+main,.shell,.page-shell,.apps,.section-head,.top,.page-top,.hero,.app,.app-link,.app-icon,.panel,.auth-card{background:transparent!important;background-color:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+.apps{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:clamp(15px,1.8vw,26px)!important;align-items:start!important}
+.apps>.app{grid-column:span 3!important;min-height:150px!important;border:1px solid rgba(184,229,255,.72)!important;border-radius:20px!important;transform:rotate(-1.3deg)!important}
+.apps>.app:nth-child(3n){transform:translateY(22px) rotate(1.3deg)!important}
+.apps>.app:nth-child(4n){transform:translateY(-12px) rotate(-.8deg)!important}
+.top,.page-top,.hero,.section-head{border:1px solid rgba(184,229,255,.58)!important;transform:rotate(-.6deg)!important}
+@media(max-width:900px){.apps>.app{grid-column:span 4!important}}
+@media(max-width:600px){.apps{grid-template-columns:repeat(2,minmax(0,1fr))!important}.apps>.app{grid-column:span 1!important}}
+
+</style>
 </head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Mes applications</h1></div></div><nav class="page-actions"><a href="index.html">← Mon Univers</a><a href="assistant.html">✦ Intelligence artificielle</a><a href="settings.html">⚙ Paramètres</a></nav></header><p class="page-intro">Retrouvez vos espaces dans un seul environnement. Chaque application s’ouvre dans une nouvelle page indépendante, avec votre connexion centrale.</p><section id="applications">
   <div class="section-head"><div><h2>Applications principales</h2><p>Les six applications principales de votre environnement.</p></div></div>
   <div class="apps" id="mu-core-apps">
