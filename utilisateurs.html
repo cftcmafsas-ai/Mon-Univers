@@ -46,4 +46,4 @@ $('invite').addEventListener('click',async()=>{const button=$('invite');button.d
 $('refresh').addEventListener('click',()=>load().catch(e=>status(e.message,true)));
 client.auth.onAuthStateChange((_event,next)=>{session=next;if(next)load().catch(e=>status(e.message,true));else{users=[];$('users').replaceChildren();status('Session Mon Univers fermée.',true);}});
 load().catch(e=>status(e.message||'Chargement impossible.',true));
-</script></body></html>
+</script><script type="module" src="assets/i18n.js"></script></body></html>
