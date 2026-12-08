@@ -14,7 +14,24 @@ main{max-width:1180px;margin:auto}.top{display:flex;align-items:center;justify-c
 @media(max-width:760px){.cap-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cap-apps{grid-template-columns:repeat(2,minmax(0,1fr))}.cap-list{grid-template-columns:1fr}}
 
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:1fr}}@media(max-width:520px){.grid,.prompts{grid-template-columns:1fr}.tile{min-height:155px}.hero{padding:20px}}
-</style></head><body><main>
+</style><style id="mu-pilotage-transparent-mosaic">
+html,body{min-height:100%;background:#071326!important}
+body{background-image:linear-gradient(115deg,rgba(3,10,24,.12),rgba(4,12,30,.08) 52%,rgba(5,10,25,.14)),url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-position:center!important;background-size:cover!important;background-attachment:fixed!important;color:#edf5ff!important}
+body:before,body:after{opacity:.10!important}
+main,.shell,.page-shell{background:transparent!important}
+.top,.page-top,.hero,.section-head,.panel,.auth-card,.dash-widget,.app,.employee-item,.account,.access-row,.command-bar,.settings-card,.storage-card,.permission-card,.user-card{
+ background:rgba(8,27,53,.11)!important;border:1px solid rgba(157,226,255,.38)!important;
+ box-shadow:0 9px 24px rgba(0,0,0,.08),inset 0 1px rgba(255,255,255,.14)!important;
+ -webkit-backdrop-filter:blur(4px) saturate(115%)!important;backdrop-filter:blur(4px) saturate(115%)!important;
+}
+.top,.page-top{padding:12px 16px!important;border-radius:18px!important}
+.panel,.auth-card,.dash-widget,.app,.employee-item,.account,.storage-card,.permission-card,.user-card{border-radius:18px!important}
+h1,h2,h3,strong{color:#f2faff}
+p,small,.muted,.page-intro{color:rgba(221,238,255,.82)!important}
+a,button{backdrop-filter:blur(3px)}
+input,select,textarea{background:rgba(8,30,56,.25)!important;color:#f2faff!important;border-color:rgba(157,226,255,.40)!important}
+</style>
+</head><body><main>
 <header class="top"><div class="brand"><img src="assets/logos/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado"><div><strong>Mon Univers</strong><small>Centre intelligent et assistant personnel</small></div></div><nav class="top-links"><a href="index.html">← Tableau de bord</a><a href="applications.html">Mes applications</a><a href="settings.html#settings-ai">Paramètres de l’IA</a></nav></header>
 <section class="hero"><div class="eyebrow">Un seul cerveau central · Tout Mon Univers</div><h1>FIFOU, l’intelligence artificielle de Mon Univers</h1><p class="muted">C’est ici que se trouvent l’assistant, ses outils, ses commandes, ses automatisations, ses conversations et ses essais. L’IA travaille avec Mon Univers : elle ne remplace pas le centre de commande. Mon Univers conserve la gestion des comptes, des applications, des droits, des données et des connexions.</p><a class="action" href="assistant.html?ouvrir=1#assistant">🎙 Ouvrir l’assistant central</a></section>
 <div class="section-head"><h2>Tout ce qui concerne l’intelligence artificielle</h2><p>Les fonctions sont regroupées dans cette rubrique, plutôt que dispersées dans le menu.</p></div>
