@@ -558,20 +558,14 @@ Deno.serve(async (req: Request) => {
       .order("created_at", { ascending: false }).limit(limit);
     if (eventsError) return reply(req, 500, { ok: false, error: "Impossible de charger l'historique des opérations." });
 
-    const { data: conversations, error: conversationsError } = await userClient.from("ai_conversations")
-      .select("id").eq("owner_id", user.id).in("app_slug", scopedSlugs).limit(500);
-    if (conversationsError) return reply(req, 500, { ok: false, error: "Impossible de vérifier les conversations des actions en attente." });
-    const conversationIds = (conversations ?? []).map((row: JsonObject) => String(row.id)).filter(Boolean);
-
-    let pendingActions: JsonObject[] = [];
-    if (conversationIds.length) {
-      const { data, error } = await userClient.from("ai_pending_actions")
-        .select("id, conversation_id, tool_name, source_app_slug, target_app_slug, summary, status, created_at, resolved_at")
-        .eq("owner_id", user.id).in("conversation_id", conversationIds)
-        .order("created_at", { ascending: false }).limit(50);
-      if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les actions en attente." });
-      pendingActions = (data ?? []) as JsonObject[];
-    }
+    const { data: pendingRows, error: pendingError } = await userClient.from("ai_pending_actions")
+      .select("id, conversation_id, tool_name, source_app_slug, target_app_slug, summary, status, created_at, resolved_at")
+      .eq("owner_id", user.id)
+      .order("created_at", { ascending: false }).limit(100);
+    if (pendingError) return reply(req, 500, { ok: false, error: "Impossible de charger les actions en attente." });
+    const pendingActions = ((pendingRows ?? []) as JsonObject[]).filter((row) =>
+      scopedSlugs.includes(String(row.source_app_slug)) || scopedSlugs.includes(String(row.target_app_slug))
+    ).slice(0, 50);
 
     const { data: automationRuns, error: runsError } = await userClient.from("ai_job_runs")
       .select("id, job_id, app_slug, status, started_at, finished_at, created_at, conversation_id")
