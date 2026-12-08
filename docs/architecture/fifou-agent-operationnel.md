@@ -93,3 +93,11 @@ Le niveau `admin` dans `app_access` confirme le périmètre d'accès du proprié
 ## Vérification de références d'hébergement
 
 Une recherche GitHub dans le dépôt Mon-Univers sur les termes `vercel`, `netlify` et `cloudflare` n'a retourné aucun résultat. Ce résultat limité ne prouve pas l'absence de références dans tous les fichiers, dépôts ou paramètres de fournisseurs. Un audit exhaustif de l'organisation et des workflows reste requis.
+
+
+## Écarts d'implémentation confirmés dans le moteur actuel
+
+- `ai-chat` applique actuellement la préférence globale `confirm_actions` en bloquant dans la boucle d'outils les capacités marquées `write` ou `delete`. La confirmation est alors demandée dans le texte de la réponse.
+- La table `ai_pending_actions` existe, mais le code `ai-chat` audité ne l'utilise pas : aucune insertion ni résolution de demande en attente n'a été trouvée. Les réponses d'historique retournent `pending_actions: []`. Le processus décrit dans le manifeste pour les automatisations planifiées n'est donc pas matérialisé par un véritable cycle de confirmation dans cette fonction.
+- Le code `ai-chat` audité ne consulte pas directement `ai_app_permissions` lors de la sélection/exécution d'un outil. Les contrôles visibles reposent notamment sur le JWT, le périmètre `app_access`, le profil FIFOU et le manifeste embarqué. Il faut donc vérifier les fonctions métier en aval et rendre les permissions granulaires effectives côté serveur avant d'élargir l'autonomie.
+- Conséquence : ne pas désactiver globalement `confirm_actions` ni ouvrir les opérations destructrices. Le chantier prioritaire est de créer un flux de validation persistant, lié à la conversation, au propriétaire, à l'application cible, à l'outil et à un résumé vérifiable des paramètres, avec expiration, annulation et exécution idempotente après accord.
