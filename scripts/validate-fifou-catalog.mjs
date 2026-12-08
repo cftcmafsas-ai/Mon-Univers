@@ -16,9 +16,11 @@ if (!Array.isArray(manifest.tools) || manifest.tools.length !== 64) {
   throw new Error(`Le manifeste doit déclarer 64 capacités ; reçu : ${manifest.tools?.length ?? 0}.`);
 }
 const names = new Set();
-const routeMap = aiTools.match(/const TOOL_ROUTES: Record<string, ToolRoute> = \\{([\\s\\S]*?)\\n\\};/);
-if (!routeMap) throw new Error("Table de routage ai-tools introuvable.");
-const aiToolRoutes = new Set([...routeMap[1].matchAll(/^\\s{2}([a-z0-9_]+):/gm)].map((match) => match[1]));
+const routeStart = aiTools.indexOf("const TOOL_ROUTES: Record<string, ToolRoute> = {");
+const routeEnd = aiTools.indexOf("\\n};", routeStart);
+if (routeStart < 0 || routeEnd < 0) throw new Error("Table de routage ai-tools introuvable.");
+const routeBlock = aiTools.slice(routeStart, routeEnd);
+const aiToolRoutes = new Set(routeBlock.split("\\n").map((line) => line.match(/^  ([a-z0-9_]+):/)?.[1]).filter(Boolean));
 const sources = {
   "/functions/v1/ai-chat": aiChat,
   "/functions/v1/fifou-github": github,
