@@ -26,7 +26,7 @@ Deno.serve(async (req: Request) => {
 
   const [appsResult, capabilitiesResult, profileResult, logsResult, connectionsResult, recordsResult, inventoryResults] = await Promise.all([
     serviceClient.from("managed_apps").select("slug,name,base_url").eq("owner_id", user.id).order("name"),
-    serviceClient.from("ai_capability_catalog").select("capability_key,description,permission_level,risk_level,provider,is_enabled,sort_order").order("sort_order"),
+    serviceClient.from("ai_capability_catalog").select("capability_key,description,endpoint,tool_name,params,permission_level,risk_level,catalog_version,availability_scope,provider,is_enabled,sort_order").order("sort_order"),
     serviceClient.from("ai_assistant_profiles").select("assistant_name,workspace_ai_access_granted_at,workspace_ai_access_revoked_at,confirm_actions").eq("owner_id", user.id).maybeSingle(),
     serviceClient.from("ai_tool_logs").select("result_status,created_at").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(200),
     serviceClient.from("service_connections").select("id,provider,account_label,status,scopes,token_expires_at,connected_at,revoked_at").eq("owner_id", user.id).order("provider"),
