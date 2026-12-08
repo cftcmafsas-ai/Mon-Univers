@@ -196,6 +196,9 @@ async function rememberWorkflow(
 ): Promise<{ ok: boolean; result: JsonObject }> {
   const requestedSlug = typeof args.app_slug === "string" && args.app_slug.trim()
     ? args.app_slug.trim() : (currentAppSlug === "mon-univers" ? "global" : currentAppSlug);
+  if (requestedSlug === "global" && currentAppSlug !== "mon-univers") {
+    return { ok: false, result: { ok: false, error: "La mémoire globale ne peut être modifiée que depuis Mon Univers." } };
+  }
   if (requestedSlug !== "global" && !accessibleApps.some((app) => app.slug === requestedSlug)) {
     return { ok: false, result: { ok: false, error: "Cette application n'est pas accessible dans Mon Univers." } };
   }
