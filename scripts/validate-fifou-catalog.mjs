@@ -145,6 +145,7 @@ if (!aiPanel.includes('await renderSharedConversation(fresh,conversationId)') ||
 if (!projectWorkMigration.includes("create table if not exists public.ai_project_work_items") ||
     !projectWorkMigration.includes("create table if not exists public.ai_project_work_events") ||
     !projectWorkMigration.includes("enable row level security") ||
+    !projectWorkMigration.includes("join public.managed_apps ma on ma.id = aa.app_id") ||
     !projectWorkMigration.includes("track_ai_project_work_status")) {
   errors.push("Le registre de tâches, son historique de statuts ou ses protections RLS sont incomplets.");
 }
@@ -152,7 +153,8 @@ if (!aiChat.includes('from("ai_project_work_items")') ||
     !aiChat.includes('async function runBuiltinProjectWorkMutation') ||
     !aiChat.includes('routeName === "manage_project_work_item"') ||
     !aiChat.includes('toolName === "list_project_work_items"') ||
-    !aiChat.includes('"manage_project_work_item"].includes(action)')) {
+    !aiChat.includes('"manage_project_work_item"].includes(action)') ||
+    !aiChat.includes('from("ai_project_work_events")')) {
   errors.push("Les routes de lecture et de mise à jour du suivi de projets ne sont pas raccordées au moteur central.");
 }
 if (!sharedMemoryMigration.includes("create table if not exists public.ai_assistant_memory") ||
