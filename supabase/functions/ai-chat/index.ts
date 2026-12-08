@@ -547,13 +547,41 @@ Deno.serve(async (req: Request) => {
 
   if (action === "operation_history") {
     const allowedSlugs = ["mon-univers", ...accessibleApps.map((app) => app.slug)];
+    const scopedSlugs = appSlug === "mon-univers" ? allowedSlugs : [appSlug];
     const limit = Math.min(100, Math.max(1, Number.isInteger(body.limit) ? Number(body.limit) : 50));
-    const { data: events, error } = await userClient.from("ai_operation_events")
+    const { data: events, error: eventsError } = await userClient.from("ai_operation_events")
       .select("id, conversation_id, source_app_slug, app_slug, capability_key, route_name, status, duration_ms, created_at")
-      .eq("owner_id", user.id).in("app_slug", allowedSlugs)
+      .eq("owner_id", user.id).in("app_slug", scopedSlugs)
       .order("created_at", { ascending: false }).limit(limit);
-    if (error) return reply(req, 500, { ok: false, error: "Impossible de charger l'historique des opérations." });
-    return reply(req, 200, { ok: true, events: events ?? [] });
+    if (eventsError) return reply(req, 500, { ok: false, error: "Impossible de charger l'historique des opérations." });
+
+    const { data: conversations, error: conversationsError } = await userClient.from("ai_conversations")
+      .select("id").eq("owner_id", user.id).in("app_slug", scopedSlugs).limit(500);
+    if (conversationsError) return reply(req, 500, { ok: false, error: "Impossible de vérifier les conversations des actions en attente." });
+    const conversationIds = (conversations ?? []).map((row: JsonObject) => String(row.id)).filter(Boolean);
+
+    let pendingActions: JsonObject[] = [];
+    if (conversationIds.length) {
+      const { data, error } = await userClient.from("ai_pending_actions")
+        .select("id, conversation_id, tool_name, status, created_at, resolved_at")
+        .eq("owner_id", user.id).in("conversation_id", conversationIds)
+        .order("created_at", { ascending: false }).limit(50);
+      if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les actions en attente." });
+      pendingActions = (data ?? []) as JsonObject[];
+    }
+
+    const { data: automationRuns, error: runsError } = await userClient.from("ai_job_runs")
+      .select("id, job_id, app_slug, status, started_at, finished_at, created_at, conversation_id")
+      .eq("owner_id", user.id).in("app_slug", scopedSlugs)
+      .order("created_at", { ascending: false }).limit(50);
+    if (runsError) return reply(req, 500, { ok: false, error: "Impossible de charger l'historique des automatisations." });
+
+    return reply(req, 200, {
+      ok: true,
+      events: events ?? [],
+      pending_actions: pendingActions,
+      automation_runs: automationRuns ?? []
+    });
   }
   if (action === "history") {
     const conversationId = typeof body.conversation_id === "string" ? body.conversation_id : "";
