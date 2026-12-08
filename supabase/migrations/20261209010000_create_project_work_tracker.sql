@@ -108,7 +108,7 @@ create trigger set_ai_project_work_updated_at
   for each row execute function public.set_ai_project_work_updated_at();
 
 insert into public.ai_capability_catalog
-  (capability_key, description, endpoint, tool_name, params, permission, risk, catalog_version, allowed_app_slugs, is_enabled, sort_order)
+  (capability_key, description, endpoint, tool_name, params, permission_level, risk_level, catalog_version, availability_scope, is_enabled, sort_order)
 values
   ('list_project_work_items', 'Consulte le suivi central des projets et tâches : éléments planifiés, en cours, bloqués et terminés, filtrés par projet et application accessible.', '/functions/v1/ai-chat', 'list_project_work_items',
    '{"project_key":"string?","app_slug":"string?","status":"string?","limit":"integer?"}'::jsonb, 'viewer+', 'read', '2.8', array['*']::text[], true, 65),
@@ -119,9 +119,9 @@ on conflict (capability_key) do update set
   endpoint = excluded.endpoint,
   tool_name = excluded.tool_name,
   params = excluded.params,
-  permission = excluded.permission,
-  risk = excluded.risk,
+  permission_level = excluded.permission_level,
+  risk_level = excluded.risk_level,
   catalog_version = excluded.catalog_version,
-  allowed_app_slugs = excluded.allowed_app_slugs,
+  availability_scope = excluded.availability_scope,
   is_enabled = excluded.is_enabled,
   sort_order = excluded.sort_order;
