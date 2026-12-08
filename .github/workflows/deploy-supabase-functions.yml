@@ -72,6 +72,9 @@ jobs:
       - name: Deploy fifou-control
         run: supabase functions deploy fifou-control --project-ref "$SUPABASE_PROJECT_ID" --yes
 
+      - name: Deploy fifou-github
+        run: supabase functions deploy fifou-github --project-ref "$SUPABASE_PROJECT_ID" --yes
+
       - name: Deploy contacts-hub
         run: supabase functions deploy contacts-hub --project-ref "$SUPABASE_PROJECT_ID" --yes
 
