@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const manifest = JSON.parse(await read("../TOOLS_MANIFEST.json"));
-const [catalogSeed, catalogCompletion, mailSyncCorrection, aiTools, aiChat, github, cloudflare, duplicates] = await Promise.all([
+const [catalogSeed, catalogCompletion, mailSyncCorrection, aiTools, aiChat, github, cloudflare, duplicates, projectWorkMigration] = await Promise.all([
   read("../supabase/migrations/20261206153149_fifou_universal_capability_catalog.sql"),
   read("../supabase/migrations/20261208234500_complete_fifou_capability_catalog.sql"),
   read("../supabase/migrations/20261208201500_correct_mail_sync_capability_risk.sql"),
@@ -18,8 +18,8 @@ const sharedMemoryMigration = await read("../supabase/migrations/20261209003000_
 const memoryCapabilityMigration = await read("../supabase/migrations/20261209003500_expand_shared_memory_capability.sql");
 
 const errors = [];
-if (!Array.isArray(manifest.tools) || manifest.tools.length !== 64) {
-  throw new Error("Le manifeste doit déclarer 64 capacités ; reçu : " + (manifest.tools?.length ?? 0) + ".");
+if (!Array.isArray(manifest.tools) || manifest.tools.length !== 66) {
+  throw new Error("Le manifeste doit déclarer 66 capacités ; reçu : " + (manifest.tools?.length ?? 0) + ".");
 }
 const names = new Set();
 const routeStart = aiTools.indexOf("const TOOL_ROUTES: Record<string, ToolRoute> = {");
@@ -141,6 +141,19 @@ if (!aiPanel.includes('await renderSharedConversation(fresh,conversationId)') ||
     !aiPanel.includes('if(event==="SIGNED_OUT"){stopConversationSync()')) {
   errors.push("La réconciliation des messages ou le nettoyage de session de la synchronisation est incomplet.");
 }
+if (!projectWorkMigration.includes("create table if not exists public.ai_project_work_items") ||
+    !projectWorkMigration.includes("create table if not exists public.ai_project_work_events") ||
+    !projectWorkMigration.includes("enable row level security") ||
+    !projectWorkMigration.includes("track_ai_project_work_status")) {
+  errors.push("Le registre de tâches, son historique de statuts ou ses protections RLS sont incomplets.");
+}
+if (!aiChat.includes('from("ai_project_work_items")') ||
+    !aiChat.includes('async function runBuiltinProjectWorkMutation') ||
+    !aiChat.includes('routeName === "manage_project_work_item"') ||
+    !aiChat.includes('toolName === "list_project_work_items"') ||
+    !aiChat.includes('"manage_project_work_item"].includes(action)')) {
+  errors.push("Les routes de lecture et de mise à jour du suivi de projets ne sont pas raccordées au moteur central.");
+}
 if (!sharedMemoryMigration.includes("create table if not exists public.ai_assistant_memory") ||
     !sharedMemoryMigration.includes("enable row level security") ||
     !sharedMemoryMigration.includes("unique (owner_id, app_slug, memory_key)") ||
@@ -181,5 +194,5 @@ if (errors.length) {
   for (const error of errors) console.error("✗ " + error);
   process.exitCode = 1;
 } else {
-  console.log("Catalogue FIFOU cohérent : 64 capacités, routes et permissions sensibles vérifiées.");
+  console.log("Catalogue FIFOU cohérent : 66 capacités, routes et permissions sensibles vérifiées.");
 }
