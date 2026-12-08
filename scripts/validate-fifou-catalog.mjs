@@ -88,6 +88,15 @@ for (const [source, actions, label] of [
 if (!duplicates.includes("workspace_ai_access_granted_at") || !duplicates.includes("ai_app_permissions") || !duplicates.includes("permission.can_read !== true")) {
   errors.push("L'analyse universelle des doublons ne vérifie pas les droits FIFOU.");
 }
+if (!aiChat.includes('requestedSlug === "global" && currentAppSlug !== "mon-univers"')) {
+  errors.push("La mémoire globale peut être modifiée hors du contexte Mon Univers.");
+}
+if (!aiChat.includes('scope === "global" || (allowed.has(scope) && (appSlug === "mon-univers" || appSlug === scope))')) {
+  errors.push("La lecture de mémoire ne respecte pas les périmètres applicatifs.");
+}
+if (!aiChat.includes('context_app_slug: appSlug') || !aiChat.includes('row.context_app_slug !== appSlug')) {
+  errors.push("Le contexte applicatif des messages partagés n'est pas conservé.");
+}
 if (!aiTools.includes("workspace_ai_access_granted_at") || !aiTools.includes("revokedAt >= grantedAt")) {
   errors.push("Les appels directs ai-tools ne vérifient pas la révocation de FIFOU.");
 }
