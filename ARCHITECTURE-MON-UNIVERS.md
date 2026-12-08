@@ -157,3 +157,41 @@ Cette section complète et **remplace toute formulation antérieure incompatible
 - GitHub + Cloudflare uniquement ; aucun Vercel ni Netlify.
 
 La centralisation du stockage ne signifie pas que chaque service externe est déjà connecté. Chaque fournisseur doit être intégré et testé séparément selon ses API et autorisations réelles.
+
+
+## Moteur universel de détection des doublons — FIFOU
+
+Le moteur central `duplicate-engine` est une Edge Function de Mon Univers. Elle est réservée à l'administrateur central authentifié et interroge uniquement les lignes de `storage_file_index` appartenant à cet utilisateur.
+
+- Les fichiers identiques sont regroupés par empreinte SHA-256 exacte et taille identique, quel que soit leur `app_slug`.
+- Les dossiers non vides sont comparés par manifeste récursif : chemins relatifs triés, empreintes SHA-256 et tailles. Le nom du dossier n'est pas utilisé comme preuve d'identité.
+- Les fichiers sans empreinte valide sont comptabilisés mais exclus des conclusions exactes. Les groupes d'empreintes présentant des tailles différentes sont signalés comme anomalies, pas comme doublons.
+- Le scan est paginé et plafonné à 20 000 entrées par exécution ; le rapport indique explicitement s'il est tronqué.
+- Le rapport est enregistré dans `app_records`, `app_slug='mon-univers'`, `module_key='duplicate_analysis'`. Les résultats restent cloisonnés par propriétaire.
+- Cette première version est strictement en lecture seule sur les fichiers : elle ne déplace, ne renomme et ne supprime aucun objet Storage. La mise en quarantaine/restauration est une étape distincte qui devra conserver le chemin d'origine et exiger un accord explicite avant tout déplacement.
+
+La fonction est versionnée sur la branche FIFOU `fifou/agent-operationnel`, déclarée dans `supabase/config.toml`, incluse dans le workflow de déploiement Supabase et vérifiée par Deno. Elle n'est pas encore déployée : le déploiement automatique est configuré sur la branche `main`.
+
+## Détection des disques et compagnon local
+
+Un navigateur web ne peut pas surveiller de façon fiable les branchements USB ou les volumes du système d'exploitation en arrière-plan. Le registre central `storage_sync_devices` et le protocole `https_agent` existent déjà ; `storage-sync-manifest` accepte les inventaires de fichiers avec SHA-256 après enregistrement et autorisation d'un appareil.
+
+La suite nécessite un compagnon natif signé pour macOS et Windows. Il devra :
+- détecter les nouveaux volumes sans lire leur contenu avant accord ;
+- présenter une demande d'enregistrement explicite ;
+- après accord, enregistrer l'appareil dans Mon Univers, parcourir les fichiers sans suivre les liens symboliques, calculer les empreintes et envoyer les manifestes par lots ;
+- utiliser la session centrale avec un appairage local sécurisé et conserver les jetons uniquement dans le trousseau système ;
+- synchroniser sans écraser un objet existant et utiliser le moteur universel de doublons avant toute proposition de résolution.
+
+Aucun agent natif n'est encore installé ou activé sur l'ordinateur ; cette partie n'est pas annoncée comme opérationnelle.
+
+
+### Première base native du compagnon FIFOU
+
+Le dossier `desktop/fifou-companion` contient maintenant un premier squelette Tauri 2 / Rust multiplateforme :
+- détection périodique des volumes amovibles via les informations du système ;
+- événement de détection et demande de consentement dans l'interface locale ;
+- autorisation/révocation locale ;
+- aucune lecture de contenu ni aucun transfert réseau à ce stade.
+
+L'interface et le code sont une base de développement, pas encore un installateur ni un agent connecté. L'appairage central, le trousseau macOS/Windows, l'enregistrement Supabase, le calcul des empreintes et la synchronisation sont les prochaines étapes. La compilation et les tests sur les deux systèmes restent à effectuer.

@@ -1,0 +1,33 @@
+name: Validate shared folder mosaic
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "shared/folder-mosaic.js"
+      - "shared/folder-mosaic.css"
+      - "index.html"
+      - ".github/workflows/validate-folder-mosaic.yml"
+  push:
+    branches: ["fifou/**"]
+    paths:
+      - "shared/folder-mosaic.js"
+      - "shared/folder-mosaic.css"
+      - "index.html"
+      - ".github/workflows/validate-folder-mosaic.yml"
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate shared JavaScript
+        run: |
+          node --check shared/folder-mosaic.js
+          grep -q "shared/folder-mosaic.js" index.html
+          grep -q "shared/folder-mosaic.css" index.html
+          grep -q "mu-app-folder-mosaic-init" index.html
+          grep -q "card.dataset.folderId='app:'" index.html

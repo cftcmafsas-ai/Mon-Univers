@@ -72,11 +72,20 @@ jobs:
       - name: Deploy fifou-control
         run: supabase functions deploy fifou-control --project-ref "$SUPABASE_PROJECT_ID" --yes
 
+      - name: Deploy fifou-github
+        run: supabase functions deploy fifou-github --project-ref "$SUPABASE_PROJECT_ID" --yes
+
+      - name: Deploy fifou-cloudflare
+        run: supabase functions deploy fifou-cloudflare --project-ref "$SUPABASE_PROJECT_ID" --yes
+
       - name: Deploy contacts-hub
         run: supabase functions deploy contacts-hub --project-ref "$SUPABASE_PROJECT_ID" --yes
 
       - name: Deploy storage-sync-manifest
         run: supabase functions deploy storage-sync-manifest --project-ref "$SUPABASE_PROJECT_ID" --yes
+
+      - name: Deploy duplicate-engine
+        run: supabase functions deploy duplicate-engine --project-ref "$SUPABASE_PROJECT_ID" --yes
 
       - name: Deploy mail-hub
         run: supabase functions deploy mail-hub --project-ref "$SUPABASE_PROJECT_ID" --yes

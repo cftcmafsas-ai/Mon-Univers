@@ -1,0 +1,36 @@
+name: Validate FIFOU desktop companion
+
+on:
+  push:
+    branches: ["fifou/**"]
+    paths:
+      - "desktop/fifou-companion/**"
+      - "desktop/ui/**"
+      - ".github/workflows/validate-fifou-companion.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "desktop/fifou-companion/**"
+      - "desktop/ui/**"
+      - ".github/workflows/validate-fifou-companion.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Format Rust source
+        run: cargo fmt --manifest-path desktop/fifou-companion/Cargo.toml --all
+      - name: Check native companion
+        run: cargo check --manifest-path desktop/fifou-companion/Cargo.toml
