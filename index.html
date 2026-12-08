@@ -2066,8 +2066,8 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  }
  headerToggle.addEventListener('click',event=>{event.preventDefault();togglePanel();});
  panel.querySelector('.pilotage-panel-close').addEventListener('click',closePanel);backButton.addEventListener('click',showBaseView);
- panel.querySelector('[data-pilotage-view="apps"]').addEventListener('click',showAppsView);
- preservedTile.addEventListener('click',()=>{preserved.hidden=!preserved.hidden;preservedTile.setAttribute('aria-expanded',String(!preserved.hidden));});
+
+
  panel.addEventListener('click',event=>{const tile=event.target.closest('[data-pilotage-view]');if(!tile||!panel.contains(tile))return;const key=tile.dataset.pilotageView;if(key==='apps'){showAppsView();return;}if(key==='preserved'){preserved.hidden=!preserved.hidden;preservedTile.setAttribute('aria-expanded',String(!preserved.hidden));return;}if(key==='overview'){showOverview();document.getElementById('cockpit')?.scrollIntoView({behavior:'smooth',block:'start'});return;}const target=pageConfig[key]?.url;if(target)window.location.assign(target);});
  openSelection.addEventListener('click',openSelectedApps);
  dock.addEventListener('click',event=>{if(event.target.closest('button'))return;const card=event.target.closest('[data-app-window],[data-page-card]');if(card)activate(card);});
