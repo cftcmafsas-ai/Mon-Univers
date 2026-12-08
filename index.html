@@ -2001,18 +2001,19 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   const timer=setTimeout(()=>{if(settled||!frame.isConnected)return;settled=true;frame.remove();loading.remove();showCardError(card,new Error('Le chargement prend trop de temps. Vous pouvez ouvrir cet espace séparément.'),destinationUrl||undefined);},25000);
   frame.addEventListener('load',()=>{settled=true;clearTimeout(timer);loading.remove();});
   frame.addEventListener('error',()=>{settled=true;clearTimeout(timer);frame.remove();loading.remove();showCardError(card,new Error('Le navigateur n’a pas pu charger cette page.'),destinationUrl||undefined);});
-  if(card.dataset.pageUrl){destinationUrl=new URL(card.dataset.pageUrl,location.href).toString();frame.src=destinationUrl;return;}
+  if(card.dataset.pageUrl){destinationUrl=new URL(card.dataset.pageUrl,location.href).toString();card.dataset.resolvedUrl=destinationUrl;frame.src=destinationUrl;return;}
   const config=appConfig[card.dataset.appWindow];
   if(!config){clearTimeout(timer);loading.remove();frame.remove();showCardError(card,new Error('Cette application n’a pas encore de destination configurée.'));return;}
-  if(config.kind==='internal'){destinationUrl=new URL(config.url,location.href).toString();frame.src=destinationUrl;return;}
-  resolveManagedTarget(config.slug).then(url=>{destinationUrl=url;if(frame.isConnected&&card.isConnected)frame.src=url;}).catch(error=>{clearTimeout(timer);if(frame.isConnected){frame.remove();loading.remove();showCardError(card,error);}});
+  if(config.kind==='internal'){destinationUrl=new URL(config.url,location.href).toString();card.dataset.resolvedUrl=destinationUrl;frame.src=destinationUrl;return;}
+  resolveManagedTarget(config.slug).then(url=>{destinationUrl=url;card.dataset.resolvedUrl=url;if(frame.isConnected&&card.isConnected)frame.src=url;}).catch(error=>{clearTimeout(timer);if(frame.isConnected){frame.remove();loading.remove();showCardError(card,error);}});
  }
  function addActions(card){
   if(card.querySelector('.window-actions'))return;const actions=document.createElement('div');actions.className='window-actions';
   const reduce=document.createElement('button');reduce.type='button';reduce.className='window-action window-action-primary';reduce.textContent='← Retour au pilotage';reduce.addEventListener('click',event=>{event.stopPropagation();if(activeCard===card){showOverview();openPanel();}});
   const browse=document.createElement('button');browse.type='button';browse.className='window-action';browse.textContent='Changer de rubrique';browse.addEventListener('click',event=>{event.stopPropagation();openPanel();});
+  const separate=document.createElement('button');separate.type='button';separate.className='window-action';separate.textContent='↗ Ouvrir séparément';separate.addEventListener('click',async event=>{event.stopPropagation();const popup=window.open('about:blank','_blank');if(!popup)return;popup.opener=null;try{let target=card.dataset.resolvedUrl||'';if(!target&&card.dataset.pageUrl)target=new URL(card.dataset.pageUrl,location.href).toString();if(!target){const cfg=appConfig[card.dataset.appWindow];if(cfg?.kind==='internal')target=new URL(cfg.url,location.href).toString();else if(cfg?.kind==='managed')target=await resolveManagedTarget(cfg.slug);}if(!target)throw new Error('Aucune adresse disponible pour cette application.');popup.location.replace(target);}catch(error){popup.close();showCardError(card,error);}});
   const close=document.createElement('button');close.type='button';close.className='window-action window-action-close';close.textContent='Fermer';close.addEventListener('click',event=>{event.stopPropagation();if(activeCard===card)activeCard=null;card.querySelector('.app-frame')?.remove();card.querySelector('.app-frame-error')?.remove();card.classList.remove('is-selected','is-docked');card.dataset.closed='true';card.remove();updateCount();showOverview();openPanel();});
-  actions.append(reduce,browse,close);card.querySelector('.window-top').append(actions);
+  actions.append(reduce,browse,separate,close);card.querySelector('.window-top').append(actions);
  }
  function updateCount(){const n=dock.querySelectorAll('[data-app-window],[data-page-card]').length;count.textContent=String(n);preservedTile.setAttribute('aria-label','Pages conservées : '+n);}
  function sendToDock(card){if(!card)return;card.classList.remove('is-selected');card.classList.add('is-docked');card.dataset.closed='false';dock.append(card);updateCount();}
