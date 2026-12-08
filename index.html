@@ -2061,14 +2061,18 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  function updateCount(){const n=dock.querySelectorAll('[data-app-window],[data-page-card]').length;count.textContent=String(n);preservedTile.setAttribute('aria-label','Pages conservées : '+n);}
  function sendToDock(card){if(!card)return;card.classList.remove('is-selected');card.classList.add('is-docked');card.dataset.closed='false';dock.append(card);updateCount();}
  function makePageCard(key){const cfg=pageConfig[key],card=document.createElement('article');card.className='spatial-window';card.dataset.pageCard=key;card.dataset.pageTitle=cfg.title;card.dataset.pageUrl=cfg.url;card.dataset.closed='false';card.tabIndex=0;card.innerHTML='<div class="window-top"><span>MON UNIVERS</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">✦</div><strong></strong><small>Page centrale Mon Univers</small>';card.querySelector('strong').textContent=cfg.title;return card;}
- function activate(card){
-  if(!card)return;if(card===activeCard){closePanel();return;}if(activeCard)sendToDock(activeCard);
+ function openWindow(card){
+  if(!card)return false;
+  if(card===activeCard){closePanel();return true;}
+  if(activeCard)sendToDock(activeCard);
   if(!card.isConnected||card.dataset.closed==='true')dock.append(card);
-  card.classList.remove('is-docked');card.classList.add('is-selected');card.dataset.closed='false';main.append(card);addActions(card);openCardContent(card);
-  activeCard=card;main.classList.add('has-active-page');main.classList.remove('is-overview');main.classList.add('has-full-page');closePanel();preserved.hidden=true;updateCount();
+  card.classList.remove('is-docked');card.classList.add('is-selected');card.dataset.closed='false';
+  main.append(card);addActions(card);activeCard=card;
+  main.classList.add('has-active-page','has-full-page');main.classList.remove('is-overview');
+  openCardContent(card);closePanel();preserved.hidden=true;updateCount();return true;
  }
  function showOverview(){if(activeCard){sendToDock(activeCard);activeCard=null;}main.classList.remove('has-active-page','has-full-page');main.classList.add('is-overview');preserved.hidden=true;closePanel();updateCount();}
- function openPage(key){const cfg=pageConfig[key];if(!cfg||!cfg.url)return false;let card=activeCard?.dataset.pageCard===key?activeCard:dock.querySelector('[data-page-card="'+key+'"]');if(!card)card=makePageCard(key);if(card!==activeCard){if(activeCard)sendToDock(activeCard);if(!card.isConnected||card.dataset.closed==='true')dock.append(card);card.classList.remove('is-docked');card.classList.add('is-selected');card.dataset.closed='false';main.append(card);addActions(card);activeCard=card;}main.classList.add('has-active-page','has-full-page');main.classList.remove('is-overview');openCardContent(card);closePanel();preserved.hidden=true;updateCount();return true;}
+ function openPage(key){const cfg=pageConfig[key];if(!cfg||!cfg.url)return false;let card=activeCard?.dataset.pageCard===key?activeCard:dock.querySelector('[data-page-card="'+key+'"]');if(!card)card=makePageCard(key);return openWindow(card);}
  function refreshSelectionButton(){openSelection.disabled=selectedApps.size===0;openSelection.textContent=selectedApps.size?'Ouvrir les '+selectedApps.size+' applications sélectionnées':'Sélectionnez une ou plusieurs applications';}
  function toggleAppSelection(key,button){
   if(selectedApps.has(key)){selectedApps.delete(key);button.classList.remove('is-selected');button.textContent='×';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Ajouter '+button.dataset.appName+' à la sélection');}
@@ -2083,7 +2087,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
    const select=document.createElement('button');select.type='button';select.className='pilotage-app-select';select.dataset.selectApp=key;select.dataset.appName=open.querySelector('strong')?.textContent||key;select.textContent='×';select.setAttribute('aria-pressed','false');select.setAttribute('aria-label','Ajouter '+select.dataset.appName+' à la sélection');
    card.append(open,select);original.replaceWith(card);
   });
-  picker.querySelectorAll('.pilotage-app-open[data-open-app]').forEach(button=>button.addEventListener('click',()=>{const card=cardByKey.get(button.dataset.openApp);if(card)activate(card);}));
+  picker.querySelectorAll('.pilotage-app-open[data-open-app]').forEach(button=>button.addEventListener('click',()=>{const card=cardByKey.get(button.dataset.openApp);if(card)openWindow(card);}));
   picker.querySelectorAll('[data-select-app]').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();toggleAppSelection(button.dataset.selectApp,button);}));
   coreApps.append(picker);
  }
@@ -2096,7 +2100,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   const chosen=[...selectedApps].map(key=>cardByKey.get(key)).filter(Boolean);if(!chosen.length)return;
   if(activeCard&&!chosen.includes(activeCard))sendToDock(activeCard);
   chosen.forEach(card=>{if(card!==activeCard&&(!card.isConnected||card.dataset.closed==='true')){card.dataset.closed='false';dock.append(card);}});
-  updateCount();activate(chosen[0]);
+  updateCount();openWindow(chosen[0]);
  }
  headerToggle.addEventListener('click',event=>{event.preventDefault();togglePanel();});
  panel.querySelector('.pilotage-panel-close').addEventListener('click',closePanel);backButton.addEventListener('click',showBaseView);
@@ -2107,9 +2111,9 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  document.querySelector('.control-rail')?.addEventListener('click',event=>{const link=event.target.closest('a[data-main-menu]');if(!link)return;event.preventDefault();navigatePilotage(link.dataset.mainMenu);});
  document.getElementById('pilotage-home-card')?.addEventListener('click',()=>{showOverview();openPanel();});
  openSelection.addEventListener('click',openSelectedApps);
- dock.addEventListener('click',event=>{if(event.target.closest('button'))return;const card=event.target.closest('[data-app-window],[data-page-card]');if(card)activate(card);});
- dock.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){const card=event.target.closest('[data-app-window],[data-page-card]');if(card){event.preventDefault();activate(card);}}});
- cards.forEach(card=>{card.addEventListener('click',event=>{if(event.target.closest('button,a'))return;activate(card);});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();activate(card);}});card.dataset.closed='false';});
+ dock.addEventListener('click',event=>{if(event.target.closest('button'))return;const card=event.target.closest('[data-app-window],[data-page-card]');if(card)openWindow(card);});
+ dock.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){const card=event.target.closest('[data-app-window],[data-page-card]');if(card){event.preventDefault();openWindow(card);}}});
+ cards.forEach(card=>{card.addEventListener('click',event=>{if(event.target.closest('button,a'))return;openWindow(card);});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openWindow(card);}});card.dataset.closed='false';});
  buildPicker();addOtherSite('GoPro','Votre espace professionnel et vos outils.','https://go-pro.rodolphetorrestirado.com/','✦');addOtherSite('Guérisseur de l’Âme','Votre espace spirituel et d’accompagnement.','https://guerisseur-de-lame.rodolphetorrestirado.com/','❀');
  refreshSelectionButton();scene.hidden=true;if(commandBar)commandBar.hidden=true;main.classList.add('is-overview');picker.hidden=false;
  panel.classList.remove('is-open');headerToggle.setAttribute('aria-expanded','false');showBaseView();preserved.hidden=true;updateCount();
