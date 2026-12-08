@@ -40,3 +40,7 @@ verify_jwt = true
 # Adaptateur Cloudflare de FIFOU, protégé par JWT et autorisation administrateur.
 [functions.fifou-cloudflare]
 verify_jwt = true
+
+# Moteur central de détection des doublons exacts et des dossiers identiques (analyse en lecture seule).
+[functions.duplicate-engine]
+verify_jwt = true
