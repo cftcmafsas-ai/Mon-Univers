@@ -1,5 +1,5 @@
 {
-  "version": "2.5",
+  "version": "2.6",
   "endpoint": "/functions/v1/ai-tools",
   "request_format": {
     "tool_name": "string",
@@ -791,6 +791,17 @@
       "endpoint": "/functions/v1/fifou-cloudflare",
       "tool_name": "list_zones",
       "params": {},
+      "permission": "admin",
+      "risk": "read"
+    },
+    {
+      "name": "scan_universal_duplicates",
+      "description": "Analyse l'index central de toutes les applications autorisées pour détecter les fichiers strictement identiques par SHA-256 et les dossiers identiques par manifeste récursif. Lecture seule : aucun fichier n'est déplacé, renommé ou supprimé. Enregistre le rapport dans Mon Univers.",
+      "endpoint": "/functions/v1/duplicate-engine",
+      "tool_name": "scan",
+      "params": {
+        "max_results": "number?"
+      },
       "permission": "admin",
       "risk": "read"
     }
