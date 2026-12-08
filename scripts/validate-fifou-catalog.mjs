@@ -90,7 +90,8 @@ if (!duplicates.includes("workspace_ai_access_granted_at") || !duplicates.includ
 }
 if (!aiChat.includes('action === "resolve_pending_action"') ||
     !aiChat.includes('.eq("status", "pending")') ||
-    !aiChat.includes('status: decision === "confirm" ? "confirmed" : "cancelled"')) {
+    !aiChat.includes('update({ status: "confirmed", resolved_at: new Date().toISOString() })') ||
+    !aiChat.includes('update({ status: "cancelled", resolved_at: new Date().toISOString() })')) {
   errors.push("Le parcours serveur de confirmation/annulation des actions en attente est incomplet.");
 }
 if (!aiChat.includes('source_app_slug: appSlug, target_app_slug: targetAppSlug, summary') ||
