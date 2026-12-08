@@ -28,7 +28,7 @@ const sources = {
   "/functions/v1/fifou-cloudflare": cloudflare,
   "/functions/v1/duplicate-engine": duplicates,
 };
-const catalogSql = catalogSeed + "\n" + catalogCompletion;
+const catalogSql = catalogSeed + "\n" + catalogCompletion + "\n" + mailSyncCorrection;
 const errors = [];
 
 for (const tool of manifest.tools) {
