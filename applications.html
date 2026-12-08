@@ -766,7 +766,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
  });
 
  const requestedApp=new URLSearchParams(location.search).get('open');
- const candidates=[...document.querySelectorAll('#mu-core-apps a.app-link')];
+ const candidates=[...document.querySelectorAll('#mu-core-apps a.app-link, #mu-other-sites a.app-link')];
  const launchLink=candidates.find(link=>link.dataset.managedApp===requestedApp)
   || (requestedApp==='nave-messagerie'?candidates.find(link=>new URL(link.href).pathname==='/messagerie.html')
   :requestedApp==='nave-navigateur'?candidates.find(link=>new URL(link.href).pathname==='/navigateur.html'):null);
