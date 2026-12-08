@@ -103,7 +103,7 @@ input,select,textarea,button{background:transparent!important;backdrop-filter:no
 </style>
 </head><body><main><header class="top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><p class="top-kicker">Centre de contrôle</p><h1>Paramètres</h1><p style="margin:6px 0 0;color:#b5c8e4">Tous les réglages de votre environnement, de vos connexions et de vos applications sont regroupés ici.</p></div></div><a href="index.html">← Retour au tableau de bord</a></header>
 <nav class="settings-nav" aria-label="Catégories de paramètres">
- <a href="#settings-access-hub">Connexions et accès</a> <a href="#settings-other-sites">Mes autres sites</a> <a href="#settings-ai">Intelligence artificielle</a><a href="#general-settings">Paramètres généraux</a><a href="#settings-identity">Profil et entreprise</a><a href="#settings-storage">Stockage et NAS</a><a href="#settings-nave">NAVE</a><a href="#settings-cloud">Mon Nuage</a><a href="#settings-management">Ma Gestion Web</a><a href="#settings-music">Ma Musique</a><a href="#settings-creative">Espace Créatif</a>
+ <a href="#settings-access-hub">Connexions et accès</a> <a href="#settings-managed-apps">Applications gérées</a> <a href="#settings-ai">Intelligence artificielle</a><a href="#general-settings">Paramètres généraux</a><a href="#settings-identity">Profil et entreprise</a><a href="#settings-storage">Stockage et NAS</a><a href="#settings-nave">NAVE</a><a href="#settings-cloud">Mon Nuage</a><a href="#settings-management">Ma Gestion Web</a><a href="#settings-music">Ma Musique</a><a href="#settings-creative">Espace Créatif</a>
 </nav>
 <section class="panel" id="settings-access-hub" style="margin-top:18px">
  <h2>Connexions, stockages et protection</h2>
@@ -118,11 +118,11 @@ input,select,textarea,button{background:transparent!important;backdrop-filter:no
  <div class="access-row"><div><strong>Autorisations</strong><span>Contrôler les droits accordés aux applications et aux utilisateurs.</span></div><a class="cockpit-btn secondary" href="autorisations.html">Gérer les autorisations</a></div>
  <div class="access-row"><div><strong>Sécurité</strong><span>Retrouver les réglages de protection du compte et des espaces.</span></div><a class="cockpit-btn secondary" href="securite.html">Ouvrir la sécurité</a></div>
 </section>
-<section class="panel" id="settings-other-sites" style="margin-top:18px">
- <h2>Mes autres sites</h2>
- <p>GoPro et Guérisseur de l’Âme restent des sites indépendants. Mon Univers les affiche et donne accès à leurs sites, mais ne gère ni leurs comptes, ni leurs données, ni leurs connexions.</p>
- <div class="access-row"><div><strong>GoPro</strong><span>Afficher ou masquer le raccourci dans « Mes autres sites ».</span></div><label><input id="other-site-go-pro" type="checkbox" checked> Afficher</label></div>
- <div class="access-row"><div><strong>Guérisseur de l’Âme</strong><span>Afficher ou masquer le raccourci dans « Mes autres sites ».</span></div><label><input id="other-site-guerisseur" type="checkbox" checked> Afficher</label></div>
+<section class="panel" id="settings-managed-apps" style="margin-top:18px">
+ <h2>Applications gérées par Mon Univers</h2>
+ <p>GoPro et Guérisseur de l’Âme sont pilotés par Mon Univers comme les autres applications. Mon Univers centralise leur accès et leur session ; chaque espace conserve son interface spécialisée.</p>
+ <div class="access-row"><div><strong>GoPro</strong><span>Afficher ou masquer le raccourci dans « Mes applications ».</span></div><label><input id="other-site-go-pro" type="checkbox" checked> Afficher</label></div>
+ <div class="access-row"><div><strong>Guérisseur de l’Âme</strong><span>Afficher ou masquer le raccourci dans « Mes applications ».</span></div><label><input id="other-site-guerisseur" type="checkbox" checked> Afficher</label></div>
  <p class="save-status" id="other-sites-status" role="status" aria-live="polite">Ces préférences seront enregistrées avec les paramètres centraux.</p>
 </section>
 <section class="panel" id="parametres" style="margin-top:18px"><div id="general-settings"></div><h2>Paramètres généraux de Mon Univers</h2><p>Choisissez l’ambiance visuelle de votre centre de contrôle. Les animations holographiques, les halos et les contours lumineux restent actifs dans les deux modes.</p><div class="theme-options" role="group" aria-label="Choisir le thème de l’interface"><button class="theme-choice" type="button" data-theme-choice="dark" aria-pressed="true">☾ Mode sombre</button><button class="theme-choice" type="button" data-theme-choice="light" aria-pressed="false">☀ Mode clair</button></div><div class="employee-item" style="margin-top:16px"><strong for="central-interface-language">Langue de Mon Univers et de mes applications</strong><select id="central-interface-language" aria-describedby="central-language-help" style="display:block;width:100%;margin-top:8px;padding:12px;border:1px solid #6aaaff55;border-radius:10px;background:#102344;color:#eaf8ff;font:inherit"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="nl">Nederlands</option><option value="ar">العربية</option><option value="zh">中文（简体）</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="ru">Русский</option><option value="hi">हिन्दी</option><option value="tr">Türkçe</option><option value="pl">Polski</option><option value="uk">Українська</option><option value="vi">Tiếng Việt</option><option value="id">Bahasa Indonesia</option><option value="sw">Kiswahili</option><option value="fa">فارسی</option></select><small id="central-language-help">Cette préférence sera partagée avec les applications compatibles de votre espace Mon Univers.</small></div><div class="settings-savebar"><button class="cockpit-btn" id="save-cloud-settings" type="button">Enregistrer mes paramètres</button><p id="cloud-settings-status" class="save-status" role="status" aria-live="polite">Modifiez vos préférences puis enregistrez-les.</p></div><p class="theme-description" id="theme-description">Mode sombre sélectionné · ambiance spatiale, contrastes lumineux et reflets holographiques.</p>
@@ -615,45 +615,22 @@ if (authError) {
 }
 
 
- // Ouverture SSO : ce code est dans le même module que le client Supabase.
- document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('click',async event=>{
-  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-  event.preventDefault();
-  if(link.classList.contains('launching'))return;
-  link.classList.add('launching');
-  document.body.classList.add('is-opening');
-  const label=link.textContent.trim()||'Votre espace';
-  const caption=document.querySelector('#open-transition span');
-  if(caption)caption.textContent='Ouverture · '+label;
-  const target=new URL(link.href);
-  const app=target.hostname==='mon-nuage.rodolphetorrestirado.com'?'mon-nuage'
-    :target.hostname==='ma-gestion-web.rodolphetorrestirado.com'?'ma-gestion-web'
-    :target.hostname==='ma-musique.rodolphetorrestirado.com'?'ma-musique'
-    :target.hostname==='espace-creatif.rodolphetorrestirado.com'?'espace-creatif'
-    :target.hostname==='go-pro.rodolphetorrestirado.com'?'go-pro'
-    :target.hostname==='guerisseur-de-lame.rodolphetorrestirado.com'?'guerisseur-de-lame':null;
-  if(!app){window.location.assign(target.toString());return;}
-  try{
-   const {data,error}=await supabase.auth.getSession();
-   if(error||!data?.session)throw new Error('Connectez-vous à Mon Univers avant d’ouvrir cette application.');
-   const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},
-    body:JSON.stringify({app})
-   });
-   const result=await response.json().catch(()=>({}));
-   if(!response.ok||!result.token_hash)throw new Error(result.error||'Connexion automatique indisponible.');
-   const page=app==='mon-nuage'?'/':app==='ma-gestion-web'?'/login.html':'/index.html';
-   const destination=new URL(result.target);
-   destination.pathname=page;
-   destination.hash=new URLSearchParams({token_hash:result.token_hash,type:'magiclink'}).toString();
-   window.location.assign(destination.toString());
-  }catch(error){
-   link.classList.remove('launching');document.body.classList.remove('is-opening');
-   setCloudSettingsStatus('Ouverture impossible : '+error.message,true);
-   document.getElementById('cloud-settings-status')?.scrollIntoView({behavior:'smooth',block:'center'});
-  }
- }));
+  // Toutes les applications sont ouvertes dans l'environnement central de Mon Univers.
+  document.querySelectorAll('.launch-link').forEach(link=>link.addEventListener('click',event=>{
+   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+   event.preventDefault();
+   const target=new URL(link.href,location.href);
+   const app=link.dataset.managedApp||target.searchParams.get('open')||(
+    target.hostname==='mon-nuage.rodolphetorrestirado.com'?'mon-nuage':
+    target.hostname==='ma-gestion-web.rodolphetorrestirado.com'?'ma-gestion-web':
+    target.hostname==='ma-musique.rodolphetorrestirado.com'?'ma-musique':
+    target.hostname==='espace-creatif.rodolphetorrestirado.com'?'espace-creatif':
+    target.hostname==='go-pro.rodolphetorrestirado.com'?'go-pro':
+    target.hostname==='guerisseur-de-lame.rodolphetorrestirado.com'?'guerisseur-de-lame':null
+   );
+   if(!app)return;
+   window.location.assign('/?open='+encodeURIComponent(app));
+  }));
 </script>
 <script type="module" src="assets/mon-nuage-analysis.js?v=3"></script>
 
