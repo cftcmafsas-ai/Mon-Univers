@@ -146,6 +146,8 @@ if (!projectWorkMigration.includes("create table if not exists public.ai_project
     !projectWorkMigration.includes("create table if not exists public.ai_project_work_events") ||
     !projectWorkMigration.includes("enable row level security") ||
     !projectWorkMigration.includes("join public.managed_apps ma on ma.id = aa.app_id") ||
+    !projectWorkMigration.includes("aa.access_level in ('admin','user')") ||
+    !projectWorkMigration.includes("aa.access_level = 'admin'") ||
     !projectWorkMigration.includes("track_ai_project_work_status")) {
   errors.push("Le registre de tâches, son historique de statuts ou ses protections RLS sont incomplets.");
 }
