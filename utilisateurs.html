@@ -29,6 +29,25 @@ p,small,.muted,.page-intro{color:rgba(221,238,255,.82)!important}
 a,button{backdrop-filter:blur(3px)}
 input,select,textarea{background:rgba(8,30,56,.25)!important;color:#f2faff!important;border-color:rgba(157,226,255,.40)!important}
 </style>
+
+<style id="mu-diagonal-total-transparent-v6">
+
+/* V6 — mosaïque diagonale universelle, transparence 100 % */
+html,body{min-height:100%;background:transparent!important}
+body{background-image:url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+body:before,body:after{opacity:0!important;background:transparent!important}
+main,.shell,.page-shell,.page,.container,.content,.content-wrap,.dashboard,.dashboard-grid,.grid,.cards,.card-grid,.sections,.section-grid,.settings-grid,.users-grid,.employees-grid,.storage-grid,.permissions-grid{background:transparent!important;background-color:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+main,.dashboard-grid,.cards,.card-grid,.sections,.section-grid,.settings-grid,.users-grid,.employees-grid,.storage-grid,.permissions-grid{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:clamp(14px,1.7vw,24px)!important;align-items:start!important}
+main>*:not(script):not(style),.dashboard-grid>*,.cards>*,.card-grid>*,.sections>*,.section-grid>*,.settings-grid>*,.users-grid>*,.employees-grid>*,.storage-grid>*,.permissions-grid>*{background:transparent!important;background-color:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border-color:rgba(184,229,255,.62)!important}
+.panel,.card,.auth-card,.dash-widget,.app,.employee-item,.account,.access-row,.command-bar,.settings-card,.storage-card,.permission-card,.user-card,.section-card{border:1px solid rgba(184,229,255,.68)!important;border-radius:20px!important;transform:rotate(-1deg)!important}
+.panel:nth-child(3n),.card:nth-child(3n),.app:nth-child(3n),.employee-item:nth-child(3n),.account:nth-child(3n){transform:translateY(20px) rotate(1.2deg)!important}
+.panel:nth-child(4n),.card:nth-child(4n),.app:nth-child(4n){transform:translateY(-10px) rotate(-1.4deg)!important}
+.top,.page-top,.hero,.section-head{background:transparent!important;border:1px solid rgba(184,229,255,.56)!important;transform:rotate(-.6deg)!important}
+input,select,textarea,button{background:transparent!important;backdrop-filter:none!important}
+@media(max-width:900px){main,.dashboard-grid,.cards,.card-grid,.sections,.section-grid,.settings-grid,.users-grid,.employees-grid,.storage-grid,.permissions-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+@media(max-width:600px){main,.dashboard-grid,.cards,.card-grid,.sections,.section-grid,.settings-grid,.users-grid,.employees-grid,.storage-grid,.permissions-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+</style>
 </head>
 <body><main>
 <header class="top"><div class="brand"><img src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo Rodolphe Torres Tirado"><div><small>Mon Univers · Administration centrale</small><h1>Utilisateurs et accès</h1></div></div><a class="back" href="comptes.html">← Retour aux comptes</a></header>
