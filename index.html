@@ -1223,6 +1223,43 @@ body{background-image:url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!importan
 @media(max-width:680px){.dash-widget,.dash-widget.wide{grid-column:span 6!important}.pilotage-scene{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pilotage-scene .scene-core{grid-column:1/-1!important;grid-row:auto!important}.pilotage-scene .scene-core-label{grid-column:1/-1!important}.pilotage-scene .spatial-window{grid-column:span 1!important}.pilotage-scene .spatial-window:nth-of-type(n){transform:rotate(-1deg)!important}#pilotage-panel #pilotage-base-view .pilotage-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))!important}#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{grid-column:span 1!important;grid-row:auto!important;min-height:145px!important;transform:rotate(-1deg)!important}#pilotage-panel .pilotage-app-groups{grid-template-columns:repeat(2,minmax(0,1fr))!important}#pilotage-panel .pilotage-app-group,#pilotage-panel .pilotage-app-group:nth-child(n){grid-column:span 2!important;transform:rotate(-.5deg)!important}}
 
 </style>
+
+<style id="pilotage-diagonal-total-transparent-v6">
+
+/* V6 — mosaïque diagonale réelle, surfaces 100 % transparentes */
+:root{--mosaic-line:rgba(184,229,255,.72)}
+html,body{background:transparent!important}
+body{background-image:url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
+.control-shell,.control-main,.control-rail,#pilotage-panel,.pilotage-dock,.pilotage-scene,.pilotage-apps-view,.pilotage-app-groups,.pilotage-app-group,.pilotage-expandable,.pilotage-dock-items,.spatial-window,.app-frame,.command-bar,.command-hero,.dash-grid,.dash-widget,.pilotage-mosaic,.pilotage-tile,.pilotage-app-card,.pilotage-site-card,.pilotage-more-apps,.app-picker,.app-picker-grid,.pilotage-home-card{background:transparent!important;background-color:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+.control-shell{background:transparent!important}
+.control-rail,#pilotage-panel{border:0!important}
+.control-main.is-overview{background:transparent!important;border:0!important}
+.command-bar,.command-hero,.dash-widget,.pilotage-tile,.pilotage-app-group,.pilotage-app-card,.pilotage-site-card,.pilotage-more-apps,.spatial-window,.pilotage-home-card{border:1px solid var(--mosaic-line)!important;border-radius:20px!important}
+.dash-grid{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-auto-flow:dense!important;gap:clamp(16px,2vw,28px)!important;align-items:start!important}
+.dash-grid>.dash-widget{grid-column:span 3!important;min-height:145px!important;transform:rotate(-1.3deg)!important}
+.dash-grid>.dash-widget:nth-child(3n){transform:translateY(25px) rotate(1.4deg)!important}
+.dash-grid>.dash-widget:nth-child(4n){transform:translateY(-13px) rotate(-.8deg)!important}
+.dash-grid>.dash-widget.wide{grid-column:span 6!important;min-height:185px!important}
+.dash-grid>.dash-widget.full{grid-column:1/-1!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-auto-flow:dense!important;gap:clamp(15px,1.8vw,26px)!important;align-items:start!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{grid-column:span 3!important;min-height:145px!important;transform:rotate(-1.5deg)!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(1){grid-column:span 5!important;grid-row:span 2!important;min-height:300px!important;transform:rotate(-2deg) translateY(10px)!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(2){grid-column:span 4!important;grid-row:span 2!important;min-height:300px!important;transform:rotate(1.5deg) translateY(27px)!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3){grid-column:span 3!important;grid-row:span 2!important;min-height:300px!important;transform:rotate(-1deg) translateY(-12px)!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(4n){grid-column:span 4!important;transform:translateY(18px) rotate(1.3deg)!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(5n){transform:translateY(-10px) rotate(-1.4deg)!important}
+#pilotage-panel .pilotage-app-groups{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:clamp(15px,1.8vw,26px)!important;align-items:start!important}
+#pilotage-panel .pilotage-app-group{grid-column:span 4!important;transform:rotate(-1deg)!important}
+#pilotage-panel .pilotage-app-group:nth-child(3n){transform:translateY(22px) rotate(1.2deg)!important}
+#pilotage-panel .pilotage-app-group:nth-child(1){grid-column:span 7!important;transform:rotate(-1.3deg) translateY(8px)!important}
+#pilotage-panel .pilotage-app-group:nth-child(2){grid-column:span 5!important;transform:rotate(1.1deg) translateY(25px)!important}
+#pilotage-panel .pilotage-app-card,#pilotage-panel .pilotage-site-card,#pilotage-panel .pilotage-more-apps{transform:rotate(-.8deg)!important}
+#pilotage-panel .pilotage-app-card:nth-child(even){transform:translateY(8px) rotate(1.1deg)!important}
+#pilotage-panel .pilotage-panel-head{background:transparent!important}
+@media(max-width:980px){.dash-grid>.dash-widget{grid-column:span 6!important}#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{grid-column:span 4!important;grid-row:auto!important;min-height:155px!important}}
+@media(max-width:640px){.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dash-grid>.dash-widget,.dash-grid>.dash-widget.wide{grid-column:span 1!important}#pilotage-panel #pilotage-base-view .pilotage-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))!important}#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{grid-column:span 1!important;grid-row:auto!important;min-height:135px!important}}
+
+</style>
 </head>
 <body>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
