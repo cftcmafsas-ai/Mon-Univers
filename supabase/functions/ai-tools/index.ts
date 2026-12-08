@@ -208,6 +208,15 @@ Deno.serve(async (req: Request) => {
   });
 
   if (!internalCall) {
+    const { data: assistantProfile, error: assistantProfileError } = await serviceClient
+      .from("ai_assistant_profiles")
+      .select("workspace_ai_access_granted_at,workspace_ai_access_revoked_at")
+      .eq("owner_id", ownerId).maybeSingle();
+    const grantedAt = assistantProfile?.workspace_ai_access_granted_at ? new Date(assistantProfile.workspace_ai_access_granted_at).getTime() : 0;
+    const revokedAt = assistantProfile?.workspace_ai_access_revoked_at ? new Date(assistantProfile.workspace_ai_access_revoked_at).getTime() : 0;
+    if (assistantProfileError || !grantedAt || revokedAt >= grantedAt) {
+      return response(req, 403, { ok: false, tool_name: toolName, error: "Accès FIFOU non autorisé ou révoqué.", timestamp: new Date().toISOString() });
+    }
     const globalContactTools = new Set(["list_contacts","create_contact","update_contact","archive_contact","restore_contact","find_duplicate_contacts","merge_contacts"]);
     const appSlug = globalContactTools.has(toolName) ? "mon-univers" : String(params.app_slug ?? "");
     const permissionColumns: Record<string, string[]> = {
