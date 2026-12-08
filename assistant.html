@@ -101,6 +101,9 @@ input,select,textarea,button{background:transparent!important;backdrop-filter:no
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);let snapshot=null;
+function openHashDetails(){const target=location.hash?document.getElementById(decodeURIComponent(location.hash.slice(1))):null;if(target instanceof HTMLDetailsElement)target.open=true;}
+window.addEventListener("hashchange",openHashDetails);openHashDetails();
+
 const niceRisk={read:'Lecture',write:'Écriture',delete:'Suppression'};
 function stat(label,value){const d=document.createElement('div');d.className='cap-stat';const n=document.createElement('strong');n.textContent=String(value);const t=document.createElement('span');t.textContent=label;d.append(n,t);return d;}
 function render(){
