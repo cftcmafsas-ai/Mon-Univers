@@ -751,7 +751,14 @@ Deno.serve(async (req: Request) => {
         app_slug: targetAppSlug, capability_key: String(pending.tool_name), route_name: "confirmation",
         status: "skipped", duration_ms: 0,
       });
-      return reply(req, 200, { ok: true, status: "cancelled", message: "Action annulée." });
+      const cancelMessage = "Action annulée : " + String(pending.summary || pending.tool_name) + ".";
+      await userClient.from("ai_messages").insert({
+        conversation_id: activeConversationId, owner_id: user.id, role: "assistant",
+        content: cancelMessage, context_app_slug: appSlug, tools_used: [], iterations: 0, tokens_used: null,
+      });
+      await userClient.from("ai_conversations").update({ updated_at: new Date().toISOString() })
+        .eq("id", activeConversationId).eq("owner_id", user.id);
+      return reply(req, 200, { ok: true, status: "cancelled", message: cancelMessage });
     }
     if (targetAppSlug !== "mon-univers" && !accessibleApps.some((app) => app.slug === targetAppSlug)) {
       return reply(req, 403, { ok: false, error: "L'application cible n'est plus accessible." });
@@ -767,10 +774,19 @@ Deno.serve(async (req: Request) => {
     if (resolveError) return reply(req, 500, { ok: false, error: "Impossible d'enregistrer votre décision." });
     if (!resolved) return reply(req, 409, { ok: false, error: "Cette action a déjà été traitée." });
     const execution = await executeCapability(String(pending.tool_name), params, toolDefinition);
+    const executionMessage = execution.ok
+      ? "Action confirmée et exécutée : " + String(pending.summary || pending.tool_name) + "."
+      : "Action confirmée, mais l'exécution a échoué : " + String(execution.result.error || "erreur non détaillée") + ".";
+    await userClient.from("ai_messages").insert({
+      conversation_id: activeConversationId, owner_id: user.id, role: "assistant",
+      content: executionMessage, context_app_slug: appSlug,
+      tools_used: execution.ok ? [String(pending.tool_name)] : [], iterations: 0, tokens_used: null,
+    });
+    await userClient.from("ai_conversations").update({ updated_at: new Date().toISOString() })
+      .eq("id", activeConversationId).eq("owner_id", user.id);
     return reply(req, execution.ok ? 200 : 400, {
       ok: execution.ok, status: execution.ok ? "succeeded" : "failed",
-      capability: String(pending.tool_name), result: execution.result,
-      message: execution.ok ? "Action confirmée et exécutée." : "L'action confirmée n'a pas pu être exécutée.",
+      capability: String(pending.tool_name), result: execution.result, message: executionMessage,
     });
   }
   if (action === "execute_capability") {
