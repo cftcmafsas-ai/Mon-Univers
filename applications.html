@@ -768,7 +768,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-univers-theme-v1')||lo
  const candidates=[...document.querySelectorAll('#mu-core-apps a.app-link, #mu-internal-modules a.app-link, #mu-connected-app-list a.app-link')];
  const launchLink=candidates.find(link=>link.dataset.managedApp===requestedApp)
   || (requestedApp==='nave-messagerie'?candidates.find(link=>new URL(link.href).pathname==='/messagerie.html')
-  :requestedApp==='nave-navigateur'?candidates.find(link=>new URL(link.href).pathname==='/navigateur.html'):null);
+  :requestedApp==='nave-navigateur'?candidates.find(link=>new URL(link.href).pathname==='/navigateur.html'):requestedApp==='agenda'?candidates.find(link=>new URL(link.href).pathname==='/agenda.html'):null);
  if(launchLink)launchLink.click();
  loadConnectedApps();
  loadConnectedServices();
