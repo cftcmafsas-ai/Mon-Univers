@@ -92,6 +92,7 @@ Deno.serve(async (req: Request) => {
       const limit = Math.min(limitValue, 100);
       let query = serviceClient.from("communication_events").select("*")
         .eq("owner_id", user.id)
+        .eq("source_app", appSlug)
         .is("deleted_at", null)
         .order("occurred_at", { ascending: false });
       if (body.channel !== undefined) {
@@ -124,7 +125,7 @@ Deno.serve(async (req: Request) => {
       const eventIds = [...new Set((links ?? []).map((row) => row.event_id))];
       if (!eventIds.length) return jsonResponse(req, 200, { ok: true, data: [] });
       const { data, error } = await serviceClient.from("communication_events").select("*")
-        .eq("owner_id", user.id).is("deleted_at", null).in("id", eventIds)
+        .eq("owner_id", user.id).eq("source_app", appSlug).is("deleted_at", null).in("id", eventIds)
         .order("occurred_at", { ascending: false }).limit(100);
       if (error) throw error;
       const roles = new Map<string, string>();
@@ -139,7 +140,7 @@ Deno.serve(async (req: Request) => {
       if (!canRead(accessLevel)) return jsonResponse(req, 403, { ok: false, error: "Lecture interdite." });
       if (!requiredString(body.event_id, 80)) return jsonResponse(req, 400, { ok: false, error: "event_id obligatoire." });
       const { data, error } = await serviceClient.from("communication_events").select("*")
-        .eq("owner_id", user.id).eq("id", body.event_id).maybeSingle();
+        .eq("owner_id", user.id).eq("source_app", appSlug).eq("id", body.event_id).maybeSingle();
       if (error) throw error;
       if (!data) return jsonResponse(req, 404, { ok: false, error: "Événement introuvable." });
       const { data: participants, error: participantsError } = await serviceClient.from("communication_event_contacts")
@@ -213,7 +214,7 @@ Deno.serve(async (req: Request) => {
         return jsonResponse(req, 400, { ok: false, error: "Rôle du participant invalide." });
       }
       const [{ data: event, error: eventError }, { data: contact, error: contactError }] = await Promise.all([
-        serviceClient.from("communication_events").select("id").eq("owner_id", user.id).eq("id", body.event_id).maybeSingle(),
+        serviceClient.from("communication_events").select("id").eq("owner_id", user.id).eq("source_app", appSlug).eq("id", body.event_id).maybeSingle(),
         serviceClient.from("central_contacts").select("id").eq("owner_id", user.id).eq("id", body.contact_id).is("archived_at", null).maybeSingle(),
       ]);
       if (eventError) throw eventError;
@@ -240,7 +241,7 @@ Deno.serve(async (req: Request) => {
         return jsonResponse(req, 400, { ok: false, error: "Événement ou état invalide." });
       }
       const { data, error } = await serviceClient.from("communication_events").update({ status: body.status })
-        .eq("owner_id", user.id).eq("id", body.event_id).select("*").maybeSingle();
+        .eq("owner_id", user.id).eq("source_app", appSlug).eq("id", body.event_id).select("*").maybeSingle();
       if (error) throw error;
       if (!data) return jsonResponse(req, 404, { ok: false, error: "Événement introuvable." });
       return jsonResponse(req, 200, { ok: true, data });
