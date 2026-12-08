@@ -229,7 +229,7 @@ Deno.serve(async (req: Request) => {
       .from("ai_app_permissions")
       .select("enabled,can_read,can_create,can_update,can_delete")
       .eq("owner_id", ownerId).eq("app_slug", appSlug).maybeSingle();
-    if (permissionError || permission?.enabled !== true || requiredColumns.some((column) => permission[column] !== true)) {
+    if (permissionError || permission?.enabled !== true || requiredColumns.some((column) => (permission as Record<string, unknown>)[column] !== true)) {
       return response(req, 403, { ok: false, tool_name: toolName, error: "Permission FIFOU insuffisante pour cette opération dans cette application.", timestamp: new Date().toISOString() });
     }
   }
