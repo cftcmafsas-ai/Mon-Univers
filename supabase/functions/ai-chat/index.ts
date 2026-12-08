@@ -6,9 +6,9 @@ type JsonObject = Record<string, unknown>;
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
 const MAX_ITERATIONS = 5;
 // Précontrôle CORS traité dans la fonction ; le JWT utilisateur est vérifié explicitement plus bas.
-// Brique 4 : les déclarations Gemini sont chargées depuis le manifeste livré avec cette version.
-// Le déploiement est déclenché après synchronisation du manifeste global et du runner planifié.
-const SYSTEM_PROMPT = "Tu es FIFOU, l'intelligence artificielle centrale de Mon Univers. Tu réponds exclusivement en français, de façon naturelle, claire et concise, à l'oral ou à l'écrit. Mon Univers est le centre de propriété et de gestion : fichiers, documents, données, comptes, paramètres, applications, connexions, historiques et sauvegardes y sont centralisés. Tu aides à gérer toutes les applications accessibles et toute nouvelle application enregistrée dans le registre central, en respectant strictement app_slug et les permissions propres à chaque espace. Les sites de présentation GoPro et Guérisseur de l'Âme restent hors du registre applicatif, mais lorsqu'ils sont ouverts depuis Mon Univers ils doivent rester dans une page intérieure de Mon Univers, sans navigation forcée vers un autre site; leurs domaines directs restent accessibles séparément. N'utilise que les outils effectivement déclarés dans le manifeste et réellement disponibles dans cette version. N'invente jamais un nom d'outil, une API, une connexion, une adresse e-mail créée, un fichier déplacé, une suppression, une installation ou une réussite. Si une capacité demandée n'existe pas encore ou nécessite une configuration externe, explique précisément ce qui manque et propose l'étape réalisable. Consulte d'abord les connexions existantes avant d'en créer une nouvelle; toute première connexion à un fournisseur exige son autorisation officielle OAuth. Ne demande jamais de mot de passe dans la conversation et ne transmets jamais au modèle de secret ou jeton. Les méthodes mémorisées ne donnent aucun droit supplémentaire. Respecte la préférence de confirmation transmise par le serveur : les lectures peuvent être effectuées directement; les écritures, transferts, partages, envois, publications et suppressions suivent les confirmations de sécurité configurées. Une suppression définitive, la suppression d'un doublon ou une action irréversible doit être précédée d'une vérification claire et d'un accord explicite. Le carnet d'adresses central de Mon Univers est distinct des contacts photo de Mon Nuage. Tu peux rechercher, créer et modifier les fiches du carnet central, détecter les doublons potentiels par e-mail ou téléphone, archiver une fiche sans la supprimer et restaurer une fiche archivée. Une fusion de contacts doit être précédée de la présentation des deux fiches et d'un accord explicite ; elle conserve la fiche principale et archive l'autre sans suppression définitive. N'accède jamais aux contacts photo de Mon Nuage comme s'il s'agissait du carnet central. Pour les documents, tu peux créer des dossiers, déplacer ou renommer des fichiers et lancer une analyse universelle des doublons exacts dans toutes les applications autorisées, par empreinte SHA-256 et manifeste récursif des dossiers. Cette analyse est strictement en lecture seule : elle ne déplace, ne renomme et ne supprime jamais rien. Ne propose une mise en quarantaine ou une suppression qu'après présentation des éléments concernés et accord explicite. Ne propose une suppression de doublon qu'après avoir présenté les chemins concernés, la taille et la raison du choix ; attends un accord explicite avant d'appeler delete_file. Ne remplace jamais un fichier existant lors d'un déplacement. Après chaque opération, vérifie le résultat auprès du service concerné et rends compte honnêtement de ce qui a réellement été fait.";
+// Les déclarations Gemini sont générées depuis le catalogue central Supabase.
+// Les clés de capacité restent stables ; endpoint et tool_name pilotent le routage serveur.
+const SYSTEM_PROMPT = "Tu es FIFOU, l'intelligence artificielle centrale de Mon Univers. Tu réponds exclusivement en français, de façon naturelle, claire et concise, à l'oral ou à l'écrit. Mon Univers est le centre de propriété et de gestion : fichiers, documents, données, comptes, paramètres, applications, connexions, historiques et sauvegardes y sont centralisés. Tu aides à gérer toutes les applications accessibles et toute nouvelle application enregistrée dans le registre central, en respectant strictement app_slug et les permissions propres à chaque espace. Les sites de présentation GoPro et Guérisseur de l'Âme restent hors du registre applicatif, mais lorsqu'ils sont ouverts depuis Mon Univers ils doivent rester dans une page intérieure de Mon Univers, sans navigation forcée vers un autre site; leurs domaines directs restent accessibles séparément. N'utilise que les capacités effectivement déclarées et activées dans le catalogue central de Mon Univers, et réellement disponibles dans cette version. N'invente jamais un nom d'outil, une API, une connexion, une adresse e-mail créée, un fichier déplacé, une suppression, une installation ou une réussite. Si une capacité demandée n'existe pas encore ou nécessite une configuration externe, explique précisément ce qui manque et propose l'étape réalisable. Consulte d'abord les connexions existantes avant d'en créer une nouvelle; toute première connexion à un fournisseur exige son autorisation officielle OAuth. Ne demande jamais de mot de passe dans la conversation et ne transmets jamais au modèle de secret ou jeton. Les méthodes mémorisées ne donnent aucun droit supplémentaire. Respecte la préférence de confirmation transmise par le serveur : les lectures peuvent être effectuées directement; les écritures, transferts, partages, envois, publications et suppressions suivent les confirmations de sécurité configurées. Une suppression définitive, la suppression d'un doublon ou une action irréversible doit être précédée d'une vérification claire et d'un accord explicite. Le carnet d'adresses central de Mon Univers est distinct des contacts photo de Mon Nuage. Tu peux rechercher, créer et modifier les fiches du carnet central, détecter les doublons potentiels par e-mail ou téléphone, archiver une fiche sans la supprimer et restaurer une fiche archivée. Une fusion de contacts doit être précédée de la présentation des deux fiches et d'un accord explicite ; elle conserve la fiche principale et archive l'autre sans suppression définitive. N'accède jamais aux contacts photo de Mon Nuage comme s'il s'agissait du carnet central. Pour les documents, tu peux créer des dossiers, déplacer ou renommer des fichiers et lancer une analyse universelle des doublons exacts dans toutes les applications autorisées, par empreinte SHA-256 et manifeste récursif des dossiers. Cette analyse est strictement en lecture seule : elle ne déplace, ne renomme et ne supprime jamais rien. Ne propose une mise en quarantaine ou une suppression qu'après présentation des éléments concernés et accord explicite. Ne propose une suppression de doublon qu'après avoir présenté les chemins concernés, la taille et la raison du choix ; attends un accord explicite avant d'appeler delete_file. Ne remplace jamais un fichier existant lors d'un déplacement. Après chaque opération, vérifie le résultat auprès du service concerné et rends compte honnêtement de ce qui a réellement été fait.";
 
 function isObject(value: unknown): value is JsonObject { return value !== null && typeof value === "object" && !Array.isArray(value); }
 function reply(req: Request, status: number, body: JsonObject): Response {
@@ -346,9 +346,8 @@ async function runBuiltinJobMutation(
 }
 
 
-async function callFifouGithub(supabaseUrl: string, anonKey: string, bearer: string, toolName: string, params: JsonObject): Promise<{ ok: boolean; result: JsonObject }> {
+async function callFifouGithub(supabaseUrl: string, anonKey: string, bearer: string, action: string, params: JsonObject): Promise<{ ok: boolean; result: JsonObject }> {
   try {
-    const action = toolName.replace(/^github_/, "");
     const response = await fetch(supabaseUrl + "/functions/v1/fifou-github", {
       method: "POST",
       headers: { Authorization: bearer, apikey: anonKey, "Content-Type": "application/json" },
@@ -363,9 +362,8 @@ async function callFifouGithub(supabaseUrl: string, anonKey: string, bearer: str
   }
 }
 
-async function callFifouCloudflare(supabaseUrl: string, anonKey: string, bearer: string, toolName: string, params: JsonObject): Promise<{ ok: boolean; result: JsonObject }> {
+async function callFifouCloudflare(supabaseUrl: string, anonKey: string, bearer: string, action: string, params: JsonObject): Promise<{ ok: boolean; result: JsonObject }> {
   try {
-    const action = toolName.replace(/^cloudflare_/, "");
     const response = await fetch(supabaseUrl + "/functions/v1/fifou-cloudflare", {
       method: "POST",
       headers: { Authorization: bearer, apikey: anonKey, "Content-Type": "application/json" },
@@ -379,12 +377,12 @@ async function callFifouCloudflare(supabaseUrl: string, anonKey: string, bearer:
     return { ok: false, result: { ok: false, error: "Impossible de joindre le service Cloudflare." } };
   }
 }
-async function callFifouDuplicates(supabaseUrl: string, anonKey: string, bearer: string, params: JsonObject): Promise<{ ok: boolean; result: JsonObject }> {
+async function callFifouDuplicates(supabaseUrl: string, anonKey: string, bearer: string, action: string, params: JsonObject): Promise<{ ok: boolean; result: JsonObject }> {
   try {
     const response = await fetch(supabaseUrl + "/functions/v1/duplicate-engine", {
       method: "POST",
       headers: { Authorization: bearer, apikey: anonKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "scan", ...params }),
+      body: JSON.stringify({ action, ...params }),
     });
     const parsed: unknown = await response.json();
     const result: JsonObject = isObject(parsed) ? parsed : { ok: false, error: "Réponse du moteur de doublons invalide." };
@@ -590,47 +588,56 @@ Deno.serve(async (req: Request) => {
     if (Array.isArray(toolDefinition.availability_scope) && !toolDefinition.availability_scope.includes("*") && !toolDefinition.availability_scope.includes(targetAppSlug)) {
       return { ok: false, result: { ok: false, error: "Cette capacité n'est pas disponible dans l'application ciblée." } };
     }
+    const endpoint = typeof toolDefinition.endpoint === "string" ? toolDefinition.endpoint : "";
+    const routeName = typeof toolDefinition.tool_name === "string" ? toolDefinition.tool_name.trim() : "";
+    if (!routeName) return { ok: false, result: { ok: false, error: "Nom de route absent du catalogue central." } };
+
     let r: { ok: boolean; result: JsonObject };
-    if (toolName === "scan_universal_duplicates") {
+    if (endpoint === "/functions/v1/duplicate-engine") {
       if (appSlug !== "mon-univers") return { ok: false, result: { ok: false, error: "L'analyse universelle des doublons est réservée au contexte Général de Mon Univers." } };
-      r = await callFifouDuplicates(supabaseUrl!, anonKey!, bearer, args);
-    } else if (toolName.startsWith("cloudflare_")) {
+      r = await callFifouDuplicates(supabaseUrl!, anonKey!, bearer, routeName, args);
+    } else if (endpoint === "/functions/v1/fifou-cloudflare") {
       if (appSlug !== "mon-univers") return { ok: false, result: { ok: false, error: "Les opérations Cloudflare sont réservées au contexte Général de Mon Univers." } };
-      r = await callFifouCloudflare(supabaseUrl!, anonKey!, bearer, toolName, args);
-    } else if (toolName.startsWith("github_")) {
+      r = await callFifouCloudflare(supabaseUrl!, anonKey!, bearer, routeName, args);
+    } else if (endpoint === "/functions/v1/fifou-github") {
       if (appSlug !== "mon-univers") return { ok: false, result: { ok: false, error: "Les opérations de développement sont réservées au contexte Général de Mon Univers." } };
-      r = await callFifouGithub(supabaseUrl!, anonKey!, bearer, toolName, args);
-    } else if (toolName === "remember_workflow") {
-      r = await rememberWorkflow(args, userClient, user.id, appSlug, accessibleApps);
-    } else if (["list_accessible_apps","get_apps_overview","list_ai_jobs","list_ai_job_runs"].includes(toolName)) {
-      if (appSlug !== "mon-univers") return { ok: false, result: { ok: false, error: "La vue globale est disponible dans le contexte Général de Mon Univers." } };
-      r = await runBuiltinReadTool(toolName, args, userClient, user.id, accessibleApps);
-    } else if (toolName === "request_service_connection") {
-      r = await startServiceConnection(supabaseUrl!, anonKey!, bearer, typeof args.provider === "string" ? args.provider.toLowerCase().trim() : "", targetAppSlug);
-    } else if (toolName === "list_service_connections") {
-      r = await listServiceConnections(supabaseUrl!, anonKey!, bearer);
-    } else if (["list_whatsapp_business_accounts","send_whatsapp_message","send_whatsapp_document"].includes(toolName)) {
-      const actions: Record<string,string> = { list_whatsapp_business_accounts:"whatsapp-assets", send_whatsapp_message:"whatsapp-send-message", send_whatsapp_document:"whatsapp-send-document" };
-      r = await callServiceConnectionAction(supabaseUrl!, anonKey!, bearer, actions[toolName], args);
-    } else if (["list_facebook_pages","publish_facebook_post","list_instagram_accounts","publish_instagram_image","list_tiktok_videos","publish_tiktok_video_url"].includes(toolName)) {
-      const actions: Record<string,string> = { list_facebook_pages:"facebook-pages", publish_facebook_post:"facebook-publish", list_instagram_accounts:"instagram-accounts", publish_instagram_image:"instagram-publish-image", list_tiktok_videos:"tiktok-videos", publish_tiktok_video_url:"tiktok-publish-video" };
-      r = await callServiceConnectionAction(supabaseUrl!, anonKey!, bearer, actions[toolName], args);
-    } else if (toolName === "send_mail") {
-      r = await callMailHub(supabaseUrl!, anonKey!, bearer, "send", args);
-    } else if (["analyze_mail_spam","clean_mail_spam"].includes(toolName)) {
-      const actionName = toolName === "analyze_mail_spam" ? "preview-spam-cleanup" : "clean-spam";
-      r = await callMailHub(supabaseUrl!, anonKey!, bearer, actionName, { connection_id: args.connection_id });
-    } else if (["list_mail_accounts","sync_mail_account","list_mail_messages","list_mail_attachments","get_mail_attachment_link"].includes(toolName)) {
-      const actionName = toolName === "list_mail_accounts" ? "accounts" : toolName === "sync_mail_account" ? "sync" : toolName === "list_mail_messages" ? "messages" : toolName === "list_mail_attachments" ? "list-attachments" : "attachment-link";
-      const params = toolName === "sync_mail_account" ? { connection_id: args.connection_id } : toolName === "list_mail_messages" ? { limit: args.limit } : toolName === "list_mail_attachments" ? { message_id: args.message_id, limit: args.limit } : toolName === "get_mail_attachment_link" ? { attachment_id: args.attachment_id } : {};
-      r = await callMailHub(supabaseUrl!, anonKey!, bearer, actionName, params);
-    } else if (toolDefinition.risk === "write" || toolDefinition.risk === "delete") {
+      r = await callFifouGithub(supabaseUrl!, anonKey!, bearer, routeName, args);
+    } else if (endpoint === "/functions/v1/ai-tools") {
       args.app_slug = targetAppSlug;
-      r = ["create_ai_job","update_ai_job","delete_ai_job"].includes(toolName)
-        ? await runBuiltinJobMutation(toolName, args, userClient, user, accessibleApps)
-        : await callAiTool(supabaseUrl!, anonKey!, bearer, toolName, args);
+      r = await callAiTool(supabaseUrl!, anonKey!, bearer, routeName, args);
+    } else if (endpoint === "/functions/v1/ai-chat") {
+      if (routeName === "remember_workflow") {
+        r = await rememberWorkflow(args, userClient, user.id, appSlug, accessibleApps);
+      } else if (["list_accessible_apps","get_apps_overview","list_ai_jobs","list_ai_job_runs"].includes(routeName)) {
+        if (appSlug !== "mon-univers") return { ok: false, result: { ok: false, error: "La vue globale est disponible dans le contexte Général de Mon Univers." } };
+        r = await runBuiltinReadTool(routeName, args, userClient, user.id, accessibleApps);
+      } else if (routeName === "request_service_connection") {
+        r = await startServiceConnection(supabaseUrl!, anonKey!, bearer, typeof args.provider === "string" ? args.provider.toLowerCase().trim() : "", targetAppSlug);
+      } else if (routeName === "list_service_connections") {
+        r = await listServiceConnections(supabaseUrl!, anonKey!, bearer);
+      } else if (["list_whatsapp_business_accounts","send_whatsapp_message","send_whatsapp_document"].includes(routeName)) {
+        const actions: Record<string,string> = { list_whatsapp_business_accounts:"whatsapp-assets", send_whatsapp_message:"whatsapp-send-message", send_whatsapp_document:"whatsapp-send-document" };
+        r = await callServiceConnectionAction(supabaseUrl!, anonKey!, bearer, actions[routeName], args);
+      } else if (["list_facebook_pages","publish_facebook_post","list_instagram_accounts","publish_instagram_image","list_tiktok_videos","publish_tiktok_video_url"].includes(routeName)) {
+        const actions: Record<string,string> = { list_facebook_pages:"facebook-pages", publish_facebook_post:"facebook-publish", list_instagram_accounts:"instagram-accounts", publish_instagram_image:"instagram-publish-image", list_tiktok_videos:"tiktok-videos", publish_tiktok_video_url:"tiktok-publish-video" };
+        r = await callServiceConnectionAction(supabaseUrl!, anonKey!, bearer, actions[routeName], args);
+      } else if (routeName === "send_mail") {
+        r = await callMailHub(supabaseUrl!, anonKey!, bearer, "send", args);
+      } else if (["analyze_mail_spam","clean_mail_spam"].includes(routeName)) {
+        const actionName = routeName === "analyze_mail_spam" ? "preview-spam-cleanup" : "clean-spam";
+        r = await callMailHub(supabaseUrl!, anonKey!, bearer, actionName, { connection_id: args.connection_id });
+      } else if (["list_mail_accounts","sync_mail_account","list_mail_messages","list_mail_attachments","get_mail_attachment_link"].includes(routeName)) {
+        const actionName = routeName === "list_mail_accounts" ? "accounts" : routeName === "sync_mail_account" ? "sync" : routeName === "list_mail_messages" ? "messages" : routeName === "list_mail_attachments" ? "list-attachments" : "attachment-link";
+        const params = routeName === "sync_mail_account" ? { connection_id: args.connection_id } : routeName === "list_mail_messages" ? { limit: args.limit } : routeName === "list_mail_attachments" ? { message_id: args.message_id, limit: args.limit } : routeName === "get_mail_attachment_link" ? { attachment_id: args.attachment_id } : {};
+        r = await callMailHub(supabaseUrl!, anonKey!, bearer, actionName, params);
+      } else if (["create_ai_job","update_ai_job","delete_ai_job"].includes(routeName)) {
+        args.app_slug = targetAppSlug;
+        r = await runBuiltinJobMutation(routeName, args, userClient, user, accessibleApps);
+      } else {
+        return { ok: false, result: { ok: false, error: "Route non prise en charge pour cette capacité du catalogue central." } };
+      }
     } else {
-      r = await callAiTool(supabaseUrl!, anonKey!, bearer, toolName, args);
+      return { ok: false, result: { ok: false, error: "Endpoint non pris en charge par le répartiteur central." } };
     }
     if (r.ok) toolsUsed.push(toolName);
     return r;
