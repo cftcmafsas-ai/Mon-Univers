@@ -678,6 +678,31 @@ Deno.serve(async (req: Request) => {
       automation_runs: automationRuns ?? []
     });
   }
+  if (action === "project_work_history") {
+    const allowedSlugs = ["global", ...accessibleApps.map((app) => app.slug)];
+    const scopedSlugs = appSlug === "mon-univers" ? allowedSlugs : ["global", appSlug];
+    const projectKey = typeof body.project_key === "string" ? body.project_key.trim() : "";
+    const status = typeof body.status === "string" ? body.status.trim() : "";
+    if (status && !["planned","in_progress","blocked","completed"].includes(status)) {
+      return reply(req, 400, { ok: false, error: "Filtre de statut invalide." });
+    }
+    let itemQuery = userClient.from("ai_project_work_items")
+      .select("id, project_key, app_slug, task_key, title, description, status, priority, due_at, completed_at, last_update_note, source_app_slug, updated_at")
+      .eq("owner_id", user.id).in("app_slug", scopedSlugs)
+      .order("updated_at", { ascending: false }).limit(100);
+    if (projectKey) itemQuery = itemQuery.eq("project_key", projectKey);
+    if (status) itemQuery = itemQuery.eq("status", status);
+    const { data: items, error: itemsError } = await itemQuery;
+    if (itemsError) return reply(req, 500, { ok: false, error: "Impossible de charger le suivi des chantiers." });
+    let eventQuery = userClient.from("ai_project_work_events")
+      .select("id, item_id, project_key, app_slug, previous_status, new_status, note, source_app_slug, created_at")
+      .eq("owner_id", user.id).in("app_slug", scopedSlugs)
+      .order("created_at", { ascending: false }).limit(30);
+    if (projectKey) eventQuery = eventQuery.eq("project_key", projectKey);
+    const { data: events, error: eventsError } = await eventQuery;
+    if (eventsError) return reply(req, 500, { ok: false, error: "Impossible de charger les évolutions des chantiers." });
+    return reply(req, 200, { ok: true, items: items ?? [], events: events ?? [], scope: appSlug === "mon-univers" ? "global et applications accessibles" : "global et " + appSlug });
+  }
   if (action === "history") {
     const conversationId = typeof body.conversation_id === "string" ? body.conversation_id : "";
     if (conversationId) {
