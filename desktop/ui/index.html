@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FIFOU — Appareils et disques</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#10121c;color:#f5f2ff}
+    *{box-sizing:border-box}body{margin:0;padding:28px;background:transparent}
+    h1{font-size:25px;margin:0 0 8px}p{line-height:1.5;color:#d4cde8}
+    .volume{border:1px solid #986dff;border-radius:18px;padding:18px;margin:16px 0;background:transparent}
+    .row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+    button{border:1px solid #bd9cff;border-radius:999px;background:transparent;color:#fff;padding:10px 16px;cursor:pointer}
+    button:hover{border-color:#fff}small{color:#c8bddf}.status{margin-top:12px;color:#d7c6ff}
+  </style>
+</head>
+<body>
+  <h1>FIFOU — Appareils et disques</h1>
+  <p>Lorsqu'un nouveau disque amovible est détecté, FIFOU te demande avant toute analyse. Aucun fichier n'est lu ni transféré avant ton accord.</p>
+  <div id="volumes" aria-live="polite"><p>Recherche des disques amovibles…</p></div>
+  <p class="status" id="status">Compagnon local : détection activée. Aucune synchronisation distante n'est encore activée.</p>
+  <script>
+    const volumes=document.getElementById('volumes');
+    const status=document.getElementById('status');
+    const seen=new Set();
+    function human(bytes){if(bytes<1024)return bytes+' o';const units=['Ko','Mo','Go','To'];let n=bytes/1024,i=0;while(n>=1024&&i<3){n/=1024;i++}return n.toFixed(1)+' '+units[i]}
+    function addVolume(v){
+      if(seen.has(v.fingerprint))return;seen.add(v.fingerprint);
+      const card=document.createElement('section');card.className='volume';
+      const title=document.createElement('h2');title.textContent=v.label;
+      const info=document.createElement('p');info.textContent=v.mount_point+' · '+v.file_system+' · '+human(v.total_bytes);
+      const row=document.createElement('div');row.className='row';
+      const accept=document.createElement('button');accept.textContent='Autoriser l’analyse locale';
+      const reject=document.createElement('button');reject.textContent='Ignorer';
+      accept.addEventListener('click',async()=>{try{await window.__TAURI__.core.invoke('approve_local_scan',{fingerprint:v.fingerprint});status.textContent='Autorisation locale enregistrée pour '+v.label+'. Le raccordement au registre central et à la synchronisation reste à finaliser.';accept.disabled=true}catch(e){status.textContent=String(e)}});
+      reject.addEventListener('click',()=>{card.remove();status.textContent='Volume ignoré. Aucun contenu n’a été lu.'});
+      row.append(accept,reject);card.append(title,info,row);volumes.prepend(card);
+    }
+    window.__TAURI__.event.listen('fifou-volume-detected',event=>addVolume(event.payload));
+    window.__TAURI__.core.invoke('list_removable_volumes').then(items=>{if(items.length){items.forEach(addVolume)}else{volumes.innerHTML='<p>Aucun disque amovible détecté pour le moment.</p>'}});
+  </script>
+</body>
+</html>
