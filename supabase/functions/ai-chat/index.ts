@@ -225,7 +225,7 @@ async function rememberWorkflow(
 
 async function runBuiltinReadTool(
   toolName: string, args: JsonObject, userClient: any,
-  userId: string, accessibleApps: AccessibleApp[]
+  userId: string, accessibleApps: AccessibleApp[], currentAppSlug: string
 ): Promise<{ ok: boolean; result: JsonObject }> {
   if (toolName === "list_accessible_apps") return { ok: true, result: { ok: true, apps: accessibleApps } };
   if (toolName === "get_apps_overview") {
@@ -246,6 +246,34 @@ async function runBuiltinReadTool(
       });
     }
     return { ok: true, result: { ok: true, apps: overview, scope: "Métadonnées et volumes uniquement ; aucun contenu métier n'est exposé par cette vue." } };
+  }
+  if (toolName === "list_project_work_items") {
+    const requested = typeof args.app_slug === "string" && args.app_slug.trim()
+      ? args.app_slug.trim() : (currentAppSlug === "mon-univers" ? "" : currentAppSlug);
+    if (requested && requested !== "global" && !accessibleApps.some((app) => app.slug === requested)) {
+      return { ok: false, result: { ok: false, error: "Cette application ne fait pas partie de vos accès." } };
+    }
+    if (currentAppSlug !== "mon-univers" && requested && requested !== "global" && requested !== currentAppSlug) {
+      return { ok: false, result: { ok: false, error: "Depuis cette application, le suivi est limité à son périmètre et au suivi global." } };
+    }
+    const status = typeof args.status === "string" ? args.status : "";
+    if (status && !["planned","in_progress","blocked","completed"].includes(status)) {
+      return { ok: false, result: { ok: false, error: "Filtre de statut invalide." } };
+    }
+    let query = userClient.from("ai_project_work_items")
+      .select("id, project_key, app_slug, task_key, title, description, status, priority, due_at, completed_at, source_app_slug, created_at, updated_at")
+      .eq("owner_id", userId).order("updated_at", { ascending: false })
+      .limit(Math.min(100, Math.max(1, Number(args.limit) || 50)));
+    if (typeof args.project_key === "string" && args.project_key.trim()) query = query.eq("project_key", args.project_key.trim());
+    if (requested) query = query.eq("app_slug", requested);
+    else if (currentAppSlug !== "mon-univers") query = query.in("app_slug", ["global", currentAppSlug]);
+    if (status) query = query.eq("status", status);
+    const { data, error } = await query;
+    if (error) return { ok: false, result: { ok: false, error: "Impossible de charger le suivi des projets." } };
+    const items = data ?? [];
+    const summary = { total: items.length, planned: 0, in_progress: 0, blocked: 0, completed: 0 };
+    for (const item of items) if (item.status in summary) summary[item.status as keyof typeof summary]++;
+    return { ok: true, result: { ok: true, items, summary, scope: currentAppSlug === "mon-univers" ? "global et applications accessibles" : "global et " + currentAppSlug } };
   }
   if (toolName === "list_ai_jobs") {
     const requested = typeof args.app_slug === "string" ? args.app_slug : "";
@@ -272,6 +300,69 @@ async function runBuiltinReadTool(
     return { ok: true, result: { ok: true, runs: data ?? [] } };
   }
   return { ok: false, result: { ok: false, error: "Outil de lecture globale inconnu." } };
+}
+
+async function runBuiltinProjectWorkMutation(
+  args: JsonObject, userClient: any, user: { id: string },
+  accessibleApps: AccessibleApp[], currentAppSlug: string
+): Promise<{ ok: boolean; result: JsonObject }> {
+  const action = typeof args.action === "string" ? args.action.trim().toLowerCase() : "";
+  const projectKey = typeof args.project_key === "string" ? args.project_key.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").slice(0, 80) : "";
+  const taskKey = typeof args.task_key === "string" ? args.task_key.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").slice(0, 80) : "";
+  const targetSlug = typeof args.app_slug === "string" && args.app_slug.trim()
+    ? args.app_slug.trim() : (currentAppSlug === "mon-univers" ? "global" : currentAppSlug);
+  if (!["upsert","set_status"].includes(action)) {
+    return { ok: false, result: { ok: false, error: "Action attendue : upsert ou set_status." } };
+  }
+  if (!projectKey || !taskKey) return { ok: false, result: { ok: false, error: "La clé du projet et la clé de la tâche sont obligatoires." } };
+  if (targetSlug === "global" && currentAppSlug !== "mon-univers") {
+    return { ok: false, result: { ok: false, error: "Le suivi global ne peut être modifié que depuis Mon Univers." } };
+  }
+  const app = targetSlug === "global" ? null : accessibleApps.find((item) => item.slug === targetSlug);
+  if (targetSlug !== "global" && !app) return { ok: false, result: { ok: false, error: "Aucun accès à l'application cible." } };
+  if (app?.access_level === "viewer") return { ok: false, result: { ok: false, error: "Votre niveau viewer autorise la lecture, pas la modification du suivi." } };
+  const { data: existing, error: lookupError } = await userClient.from("ai_project_work_items")
+    .select("id, status").eq("owner_id", user.id).eq("project_key", projectKey)
+    .eq("app_slug", targetSlug).eq("task_key", taskKey).maybeSingle();
+  if (lookupError) return { ok: false, result: { ok: false, error: "Impossible de vérifier cette tâche." } };
+  const statuses = ["planned","in_progress","blocked","completed"];
+  if (action === "set_status") {
+    const status = typeof args.status === "string" ? args.status.trim() : "";
+    if (!existing) return { ok: false, result: { ok: false, error: "Tâche introuvable ; crée-la d'abord avec l'action upsert." } };
+    if (!statuses.includes(status)) return { ok: false, result: { ok: false, error: "Statut attendu : planned, in_progress, blocked ou completed." } };
+    const { data, error } = await userClient.from("ai_project_work_items")
+      .update({ status, source_app_slug: currentAppSlug })
+      .eq("id", existing.id).eq("owner_id", user.id)
+      .select("id, project_key, app_slug, task_key, title, status, priority, due_at, completed_at, updated_at").single();
+    if (error || !data) return { ok: false, result: { ok: false, error: "Impossible de mettre à jour le statut de cette tâche." } };
+    return { ok: true, result: { ok: true, item: data, previous_status: existing.status, note: typeof args.note === "string" ? args.note.slice(0, 1000) : "" } };
+  }
+  const title = typeof args.title === "string" ? args.title.trim() : "";
+  const description = typeof args.description === "string" ? args.description.trim() : "";
+  const status = typeof args.status === "string" ? args.status.trim() : (existing?.status ?? "planned");
+  const priority = typeof args.priority === "string" ? args.priority.trim() : "normal";
+  if (!title || title.length > 160 || description.length > 4000) return { ok: false, result: { ok: false, error: "Un titre (1 à 160 caractères) et une description de 4 000 caractères maximum sont requis." } };
+  if (!statuses.includes(status)) return { ok: false, result: { ok: false, error: "Statut attendu : planned, in_progress, blocked ou completed." } };
+  if (!["low","normal","high","urgent"].includes(priority)) return { ok: false, result: { ok: false, error: "Priorité attendue : low, normal, high ou urgent." } };
+  let dueAt: string | null | undefined;
+  if (typeof args.due_at === "string") {
+    const parsed = Date.parse(args.due_at);
+    if (!Number.isFinite(parsed)) return { ok: false, result: { ok: false, error: "Date d'échéance invalide." } };
+    dueAt = new Date(parsed).toISOString();
+  }
+  const values: JsonObject = {
+    owner_id: user.id, project_key: projectKey, app_slug: targetSlug, task_key: taskKey,
+    title, description, status, priority, source_app_slug: currentAppSlug,
+    ...(dueAt !== undefined ? { due_at: dueAt } : {}),
+    ...(status === "completed" ? { completed_at: new Date().toISOString() } : { completed_at: null })
+  };
+  const { data, error } = existing
+    ? await userClient.from("ai_project_work_items").update(values).eq("id", existing.id).eq("owner_id", user.id)
+        .select("id, project_key, app_slug, task_key, title, description, status, priority, due_at, completed_at, updated_at").single()
+    : await userClient.from("ai_project_work_items").insert(values)
+        .select("id, project_key, app_slug, task_key, title, description, status, priority, due_at, completed_at, created_at, updated_at").single();
+  if (error || !data) return { ok: false, result: { ok: false, error: "Impossible d'enregistrer cette tâche dans le suivi central." } };
+  return { ok: true, result: { ok: true, item: data, operation: existing ? "updated" : "created" } };
 }
 
 async function runBuiltinJobMutation(
@@ -688,9 +779,9 @@ Deno.serve(async (req: Request) => {
       } else if (endpoint === "/functions/v1/ai-chat") {
         if (routeName === "remember_workflow") {
           r = await rememberWorkflow(args, userClient, user.id, appSlug, accessibleApps);
-        } else if (["list_accessible_apps","get_apps_overview","list_ai_jobs","list_ai_job_runs"].includes(routeName)) {
+        } else if (["list_accessible_apps","get_apps_overview","list_ai_jobs","list_ai_job_runs","list_project_work_items"].includes(routeName)) {
           if (appSlug !== "mon-univers") return denied("La vue globale est disponible dans le contexte Général de Mon Univers.");
-          r = await runBuiltinReadTool(routeName, args, userClient, user.id, accessibleApps);
+          r = await runBuiltinReadTool(routeName, args, userClient, user.id, accessibleApps, appSlug);
         } else if (routeName === "request_service_connection") {
           r = await startServiceConnection(supabaseUrl!, anonKey!, bearer, typeof args.provider === "string" ? args.provider.toLowerCase().trim() : "", targetAppSlug);
         } else if (routeName === "list_service_connections") {
@@ -710,6 +801,8 @@ Deno.serve(async (req: Request) => {
           const actionName = routeName === "list_mail_accounts" ? "accounts" : routeName === "sync_mail_account" ? "sync" : routeName === "list_mail_messages" ? "messages" : routeName === "list_mail_attachments" ? "list-attachments" : "attachment-link";
           const params = routeName === "sync_mail_account" ? { connection_id: args.connection_id } : routeName === "list_mail_messages" ? { limit: args.limit } : routeName === "list_mail_attachments" ? { message_id: args.message_id, limit: args.limit } : routeName === "get_mail_attachment_link" ? { attachment_id: args.attachment_id } : {};
           r = await callMailHub(supabaseUrl!, anonKey!, bearer, actionName, params);
+        } else if (routeName === "manage_project_work_item") {
+          r = await runBuiltinProjectWorkMutation(args, userClient, user, accessibleApps, appSlug);
         } else if (["create_ai_job","update_ai_job","delete_ai_job"].includes(routeName)) {
           args.app_slug = targetAppSlug;
           r = await runBuiltinJobMutation(routeName, args, userClient, user, accessibleApps);
