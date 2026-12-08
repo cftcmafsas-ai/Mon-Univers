@@ -524,7 +524,7 @@ Deno.serve(async (req: Request) => {
   const { data: assistantProfile } = await userClient.from("ai_assistant_profiles").select("confirm_actions,workspace_ai_access_granted_at,workspace_ai_access_revoked_at").eq("owner_id", user.id).maybeSingle();
   const grantedAt = assistantProfile?.workspace_ai_access_granted_at ? new Date(assistantProfile.workspace_ai_access_granted_at).getTime() : 0;
   const revokedAt = assistantProfile?.workspace_ai_access_revoked_at ? new Date(assistantProfile.workspace_ai_access_revoked_at).getTime() : 0;
-  if (!grantedAt || revokedAt >= grantedAt) {
+  if (action !== "execute_capability" && (!grantedAt || revokedAt >= grantedAt)) {
     return reply(req, 403, { ok: false, error: "L’accès de FIFOU à votre environnement n’est pas encore autorisé. Activez-le dans les paramètres de l’assistant." });
   }
   const confirmSensitiveActions = assistantProfile?.confirm_actions !== false;
