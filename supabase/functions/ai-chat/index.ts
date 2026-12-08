@@ -593,8 +593,10 @@ Deno.serve(async (req: Request) => {
     return ["can_read"];
   };
 
+  let activeConversationId: string | null = null;
   const toolsUsed: string[] = [];
   const executeCapability = async (toolName: string, args: JsonObject, toolDefinition: JsonObject | null): Promise<{ ok: boolean; result: JsonObject }> => {
+    const operationStartedAt = performance.now();
     if (!toolDefinition) return { ok: false, result: { ok: false, error: "Capacité absente du catalogue central." } };
     const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
     if (targetAppSlug !== "mon-univers" && !accessibleApps.some((app) => app.slug === targetAppSlug)) {
@@ -670,6 +672,17 @@ Deno.serve(async (req: Request) => {
       return { ok: false, result: { ok: false, error: "Endpoint non pris en charge par le répartiteur central." } };
     }
     if (r.ok) toolsUsed.push(toolName);
+    const { error: auditError } = await catalogClient.from("ai_operation_events").insert({
+      owner_id: user.id,
+      conversation_id: activeConversationId,
+      source_app_slug: appSlug,
+      app_slug: targetAppSlug,
+      capability_key: toolName,
+      route_name: routeName,
+      status: r.ok ? "success" : "error",
+      duration_ms: Math.max(0, Math.round(performance.now() - operationStartedAt)),
+    });
+    if (auditError) console.error("ai-chat: journal d'opération indisponible", auditError);
     return r;
   };
 
@@ -716,6 +729,7 @@ Deno.serve(async (req: Request) => {
     if (error || !created) { console.error("ai-chat: création conversation impossible", error); return reply(req, 500, { ok: false, error: "Impossible de créer une conversation persistante." }); }
     conversationId = created.id as string;
   }
+  activeConversationId = conversationId;
 
   const { error: saveUserError } = await userClient.from("ai_messages").insert({ conversation_id: conversationId, owner_id: user.id, role: "user", content: message, context_app_slug: appSlug });
   if (saveUserError) { console.error("ai-chat: sauvegarde message utilisateur impossible", saveUserError); return reply(req, 500, { ok: false, error: "Impossible d'enregistrer votre message." }); }
