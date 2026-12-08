@@ -211,3 +211,19 @@ Mon Univers et FIFOU constituent **un seul système intelligent**, et non deux p
 - **Critère de livraison :** aucune nouvelle capacité n'est considérée terminée tant que son usage direct dans Mon Univers et son accès par FIFOU n'ont pas été vérifiés, ou que la raison technique documentée d'une différence d'interface n'est pas établie. Les tests de parité doivent couvrir les deux points d'entrée et vérifier qu'ils appellent le même service central.
 
 Cette règle s'applique à toutes les fonctions existantes et futures, y compris la saisie intelligente, la correction et la prédiction de mots, la messagerie, les fichiers, les paramètres, les applications connectées et les automatisations.
+
+
+## État technique de la parité — 8 décembre 2026
+
+La première tranche de parité du registre central est maintenant implémentée et déployée :
+
+- La table Supabase `public.ai_capability_catalog` contient 64 capacités activées, avec 64 identifiants uniques ; le contrôle a relevé zéro endpoint invalide et zéro schéma de paramètres invalide.
+- `ai-chat` charge les déclarations depuis ce catalogue central à chaque initialisation du moteur. Le manifeste embarqué dans le code n'est plus la source de vérité.
+- FIFOU et la console directe de Mon Univers passent par le même répartiteur `executeCapability`, avec les mêmes routes, niveaux de risque, contrôles d'accès par application et périmètres de disponibilité.
+- L'action directe `execute_capability` est réservée au propriétaire de Mon Univers. Elle ne dépend pas de l'activation conversationnelle de FIFOU ; les écritures et suppressions exigent une confirmation explicite.
+- `fifou-control` expose à Mon Univers les définitions complètes du catalogue : endpoint, nom de route, paramètres, version, portée, autorisation et risque.
+- La console directe est intégrée à `assistant.html` : sélection de capacité, sélection de l'application cible lorsque nécessaire, paramètres et affichage du résultat.
+- Vérification des correspondances entre catalogue et routes : 22/22 capacités `ai-tools`, 27/27 `ai-chat`, 7/7 GitHub, 7/7 Cloudflare et 1/1 moteur de doublons ; aucune route manquante ni route supplémentaire dans `ai-tools`.
+- Déploiement Supabase du moteur et du tableau de pilotage confirmé ; le contrôle TypeScript GitHub est passé après correction de l'ordre d'initialisation.
+
+**Limite à conserver clairement :** cette tranche établit la parité d'exécution des 64 capacités du catalogue. Elle ne prouve pas encore que toutes les fonctions métier présentes dans chaque écran de toutes les applications ont été ajoutées au registre, ni que chaque action a fait l'objet d'un test réel de bout en bout avec une session propriétaire. Le chantier reste ouvert jusqu'à cet audit fonctionnel complet.
