@@ -106,6 +106,23 @@ La table `communication_security_scans` conserve le verdict, le score, les caté
 ### État opérationnel
 Le registre des résultats et les politiques de sécurité sont préparés dans cette branche. Aucun moteur antivirus, service de réputation d'URL, modèle de détection de voix synthétique ou fournisseur de renseignement n'est encore configuré. Tant que les moteurs ne sont pas sélectionnés, raccordés et testés, il ne faut pas afficher la protection comme active ni bloquer automatiquement sur la base d'un résultat inexistant. Les règles doivent être fail-safe : quarantaine des contenus non analysés dans les flux contrôlés par l'application, avec possibilité de revue.
 
+## Interface unifiée Messages de Mon Nuage — chantier en cours
+
+La navigation de Mon Nuage place désormais Contacts, Téléphone, Messages, Photos et Collections dans cet ordre. Contacts lit le carnet central et présente une fiche par personne. Les historiques sont séparés dans la fiche : SMS, conversations, courriels, appels et enregistrements des communications.
+
+L'application Messages conserve une seule zone de rédaction. Le SMS est le mode par défaut ; l'utilisateur peut choisir une conversation interne ou un courriel. Le courriel utilise les comptes et les messages du service central `mail-hub`, les signatures stockées dans `messagerie_preferences`, et les champs destinataire, copie et objet. Le service `mail-hub` accepte désormais les destinataires en copie (CC) pour Gmail, Microsoft et Yahoo. Les courriels envoyés par cette interface sont également référencés dans la chronologie de communication et reliés à la fiche contact sélectionnée.
+
+Les intentions SMS et appels préparés depuis le navigateur sont enregistrées comme événements en attente, sans les présenter comme des envois ou appels confirmés. Les événements sont reliés au contact lorsqu'il est sélectionné. Les conversations internes sont également référencées dans la chronologie centrale.
+
+**Éléments qui restent à valider avant toute mise en production :**
+- Appliquer et tester la migration de permissions `mon-nuage` pour Contacts et Communications.
+- Vérifier de bout en bout la lecture, la synchronisation et l'envoi des courriels sur les fournisseurs réellement connectés.
+- Raccorder les courriels entrants à la fiche contact sans créer de doublons dans la chronologie.
+- Migrer les réglages de connexion OAuth et leurs URI de retour de l'ancienne interface NAVE vers Messages ; conserver l'ancienne interface tant que ce test n'est pas réussi.
+- Raccorder l'enregistrement audio, les messages vocaux et les transcriptions à des capacités natives ou fournisseurs compatibles, avec consentement et contrôles d'accès. Une interface web seule ne peut pas enregistrer silencieusement les appels du réseau téléphonique.
+
+Cette tranche est versionnée dans des branches de travail. Elle n'est pas déclarée déployée ni validée en production.
+
 ## Retrait de l'interface Messagerie NAVE
 
 L'interface de messagerie NAVE sera retirée lorsque l'interface Messages unifiée de Mon Nuage sera prête et que les URI de redirection OAuth auront été basculées et vérifiées. Cela concerne les écrans historiques `messagerie.html` et `messagerie/index.html`, pas les services centraux.
