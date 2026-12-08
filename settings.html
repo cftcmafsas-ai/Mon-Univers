@@ -200,8 +200,7 @@ input,select,textarea,button{background:transparent!important;backdrop-filter:no
 (()=>{let selected='dark';function setTheme(theme){selected=theme==='light'?'light':'dark';document.body.dataset.theme=selected;document.querySelectorAll('[data-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===selected)));const d=document.getElementById('theme-description');if(d)d.textContent=selected==='light'?'Aperçu du mode clair · fonds blancs, textes bleu profond et accents bleu-violet adoucis.':'Aperçu du mode sombre · fonds bleu nuit, textes clairs et accents cyan-violet lumineux.';}setTheme('dark');document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.themeChoice)));window.__monUniversTheme={get:()=>selected,set:setTheme,save:()=>true};})();
 </script>
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-const supabase = createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co', 'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM', { auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+import supabase from './assets/central-client.js';
 
 async function loadConnectedServices(){
  const target=document.getElementById('mu-connected-service-list');
@@ -629,8 +628,10 @@ if (authError) {
   const target=new URL(link.href);
   const app=target.hostname==='mon-nuage.rodolphetorrestirado.com'?'mon-nuage'
     :target.hostname==='ma-gestion-web.rodolphetorrestirado.com'?'ma-gestion-web'
-    :target.hostname==='mon-espace-musique.rodolphetorrestirado.com'?'ma-musique'
-    :target.hostname==='espace-creatif.rodolphetorrestirado.com'?'espace-creatif':null;
+    :target.hostname==='ma-musique.rodolphetorrestirado.com'?'ma-musique'
+    :target.hostname==='espace-creatif.rodolphetorrestirado.com'?'espace-creatif'
+    :target.hostname==='go-pro.rodolphetorrestirado.com'?'go-pro'
+    :target.hostname==='guerisseur-de-lame.rodolphetorrestirado.com'?'guerisseur-de-lame':null;
   if(!app){window.location.assign(target.toString());return;}
   try{
    const {data,error}=await supabase.auth.getSession();
@@ -642,8 +643,11 @@ if (authError) {
    });
    const result=await response.json().catch(()=>({}));
    if(!response.ok||!result.token_hash)throw new Error(result.error||'Connexion automatique indisponible.');
-   const page=app==='mon-nuage'?'/home.html':app==='ma-gestion-web'?'/login.html':'/index.html';
-   window.location.assign(result.target+page+'#token_hash='+encodeURIComponent(result.token_hash)+'&type=magiclink');
+   const page=app==='mon-nuage'?'/':app==='ma-gestion-web'?'/login.html':'/index.html';
+   const destination=new URL(result.target);
+   destination.pathname=page;
+   destination.hash=new URLSearchParams({token_hash:result.token_hash,type:'magiclink'}).toString();
+   window.location.assign(destination.toString());
   }catch(error){
    link.classList.remove('launching');document.body.classList.remove('is-opening');
    setCloudSettingsStatus('Ouverture impossible : '+error.message,true);
