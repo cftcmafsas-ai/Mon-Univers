@@ -629,6 +629,7 @@ Deno.serve(async (req: Request) => {
   };
 
   let activeConversationId: string | null = null;
+  let operationSourceAppSlug = appSlug;
   const toolsUsed: string[] = [];
   const executeCapability = async (toolName: string, args: JsonObject, toolDefinition: JsonObject | null): Promise<{ ok: boolean; result: JsonObject }> => {
     const operationStartedAt = performance.now();
@@ -638,7 +639,7 @@ Deno.serve(async (req: Request) => {
       const { error: auditError } = await catalogClient.from("ai_operation_events").insert({
         owner_id: user.id,
         conversation_id: activeConversationId,
-        source_app_slug: appSlug,
+        source_app_slug: operationSourceAppSlug,
         app_slug: targetAppSlug,
         capability_key: toolName,
         route_name: routeName || toolName,
@@ -740,6 +741,7 @@ Deno.serve(async (req: Request) => {
     const targetAppSlug = String(pending.target_app_slug || "mon-univers");
     params.app_slug = targetAppSlug;
     activeConversationId = String(pending.conversation_id);
+    operationSourceAppSlug = String(pending.source_app_slug || appSlug);
     if (decision === "cancel") {
       const { data: cancelled, error: cancelError } = await userClient.from("ai_pending_actions")
         .update({ status: "cancelled", resolved_at: new Date().toISOString() })
