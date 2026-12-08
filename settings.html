@@ -200,8 +200,7 @@ input,select,textarea,button{background:transparent!important;backdrop-filter:no
 (()=>{let selected='dark';function setTheme(theme){selected=theme==='light'?'light':'dark';document.body.dataset.theme=selected;document.querySelectorAll('[data-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===selected)));const d=document.getElementById('theme-description');if(d)d.textContent=selected==='light'?'Aperçu du mode clair · fonds blancs, textes bleu profond et accents bleu-violet adoucis.':'Aperçu du mode sombre · fonds bleu nuit, textes clairs et accents cyan-violet lumineux.';}setTheme('dark');document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.themeChoice)));window.__monUniversTheme={get:()=>selected,set:setTheme,save:()=>true};})();
 </script>
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-const supabase = createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co', 'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM', { auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+import supabase from './assets/central-client.js';
 
 async function loadConnectedServices(){
  const target=document.getElementById('mu-connected-service-list');
