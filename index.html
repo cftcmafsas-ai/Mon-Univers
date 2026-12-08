@@ -1194,6 +1194,32 @@ body:before,body:after{background:none!important;opacity:0!important}
     transform:none!important;
   }
 }
+
+/* Priorité au fond totalement transparent du panneau plein écran : neutralise les anciennes règles plus spécifiques. */
+#pilotage-panel.control-rail{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  box-shadow:none!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>span{
+  background:transparent!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
 </style>
 </head>
 <body>
