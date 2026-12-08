@@ -13,42 +13,42 @@ const [catalogSeed, catalogCompletion, aiTools, aiChat, github, cloudflare, dupl
 ]);
 
 if (!Array.isArray(manifest.tools) || manifest.tools.length !== 64) {
-  throw new Error(`Le manifeste doit déclarer 64 capacités ; reçu : ${manifest.tools?.length ?? 0}.`);
+  throw new Error(\`Le manifeste doit déclarer 64 capacités ; reçu : \${manifest.tools?.length ?? 0}.\`);
 }
 const names = new Set();
 const routeStart = aiTools.indexOf("const TOOL_ROUTES: Record<string, ToolRoute> = {");
-const routeEnd = aiTools.indexOf("\\n};", routeStart);
+const routeEnd = aiTools.indexOf("\n};", routeStart);
 if (routeStart < 0 || routeEnd < 0) throw new Error("Table de routage ai-tools introuvable.");
 const routeBlock = aiTools.slice(routeStart, routeEnd);
-const aiToolRoutes = new Set(routeBlock.split("\\n").map((line) => line.match(/^  ([a-z0-9_]+):/)?.[1]).filter(Boolean));
+const aiToolRoutes = new Set(routeBlock.split("\n").map((line) => line.match(/^  ([a-z0-9_]+):/)?.[1]).filter(Boolean));
 const sources = {
   "/functions/v1/ai-chat": aiChat,
   "/functions/v1/fifou-github": github,
   "/functions/v1/fifou-cloudflare": cloudflare,
   "/functions/v1/duplicate-engine": duplicates,
 };
-const catalogSql = catalogSeed + "\\n" + catalogCompletion;
+const catalogSql = catalogSeed + "\n" + catalogCompletion;
 const errors = [];
 
 for (const tool of manifest.tools) {
   if (!tool || typeof tool.name !== "string" || names.has(tool.name)) {
-    errors.push(`Nom de capacité absent ou dupliqué : ${tool?.name ?? "(vide)"}`);
+    errors.push(\`Nom de capacité absent ou dupliqué : \${tool?.name ?? "(vide)"}\`);
     continue;
   }
   names.add(tool.name);
   if (!tool.params || typeof tool.params !== "object" || Array.isArray(tool.params)) {
-    errors.push(`Schéma de paramètres invalide : ${tool.name}`);
+    errors.push(\`Schéma de paramètres invalide : \${tool.name}\`);
   }
-  if (!catalogSql.includes(`('${tool.name}',`)) {
-    errors.push(`Capacité absente des migrations du catalogue : ${tool.name}`);
+  if (!catalogSql.includes(\`('\${tool.name}',\`)) {
+    errors.push(\`Capacité absente des migrations du catalogue : \${tool.name}\`);
   }
   if (tool.endpoint === "/functions/v1/ai-tools") {
-    if (!aiToolRoutes.has(tool.tool_name)) errors.push(`Route ai-tools absente : ${tool.name} → ${tool.tool_name}`);
+    if (!aiToolRoutes.has(tool.tool_name)) errors.push(\`Route ai-tools absente : \${tool.name} → \${tool.tool_name}\`);
   } else {
     const source = sources[tool.endpoint];
-    if (!source) errors.push(`Endpoint sans adaptateur connu : ${tool.name} → ${tool.endpoint}`);
-    else if (!source.includes(`"${tool.tool_name}"`)) {
-      errors.push(`Route non déclarée dans l'adaptateur : ${tool.name} → ${tool.tool_name}`);
+    if (!source) errors.push(\`Endpoint sans adaptateur connu : \${tool.name} → \${tool.endpoint}\`);
+    else if (!source.includes(\`"\${tool.tool_name}"\`)) {
+      errors.push(\`Route non déclarée dans l'adaptateur : \${tool.name} → \${tool.tool_name}\`);
     }
   }
 }
@@ -56,5 +56,5 @@ if (errors.length) {
   for (const error of errors) console.error("✗ " + error);
   process.exitCode = 1;
 } else {
-  console.log(`Catalogue FIFOU cohérent : ${manifest.tools.length} capacités, migrations et routes vérifiées.`);
+  console.log(\`Catalogue FIFOU cohérent : \${manifest.tools.length} capacités, migrations et routes vérifiées.\`);
 }
