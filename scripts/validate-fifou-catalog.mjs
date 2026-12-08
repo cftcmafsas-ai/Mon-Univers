@@ -94,6 +94,10 @@ if (!aiChat.includes('action === "resolve_pending_action"') ||
     !aiChat.includes('update({ status: "cancelled", resolved_at: new Date().toISOString() })')) {
   errors.push("Le parcours serveur de confirmation/annulation des actions en attente est incomplet.");
 }
+if (!aiChat.includes('content: executionMessage, context_app_slug: appSlug') ||
+    !aiChat.includes('content: cancelMessage, context_app_slug: appSlug')) {
+  errors.push("Les décisions de confirmation ne sont pas conservées dans l'historique partagé.");
+}
 if (!aiChat.includes('operationSourceAppSlug = String(pending.source_app_slug || appSlug)') ||
     !aiChat.includes('source_app_slug: operationSourceAppSlug')) {
   errors.push("Le journal perd l'application d'origine lors d'une confirmation croisée.");
