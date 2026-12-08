@@ -46,6 +46,7 @@ Deno.serve(async (req: Request) => {
       .eq("user_id", userData.user.id)
       .eq("access_level", "admin")
       .eq("managed_apps.slug", "mon-univers")
+      .eq("managed_apps.owner_id", userData.user.id)
       .limit(1);
     if (rightsError) throw rightsError;
     if (!existingAdmin?.length) return jsonResponse(req, 403, { ok: false, error: "Seul un administrateur central peut enregistrer une application." });
