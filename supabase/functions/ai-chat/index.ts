@@ -736,17 +736,16 @@ Deno.serve(async (req: Request) => {
     const { data: conversation, error: conversationError } = await userClient.from("ai_conversations")
       .select("id").eq("id", pending.conversation_id).eq("owner_id", user.id).maybeSingle();
     if (conversationError || !conversation) return reply(req, 404, { ok: false, error: "La conversation d'origine n'est plus accessible." });
-    const { data: resolved, error: resolveError } = await userClient.from("ai_pending_actions")
-      .update({ status: decision === "confirm" ? "confirmed" : "cancelled", resolved_at: new Date().toISOString() })
-      .eq("id", pendingId).eq("owner_id", user.id).eq("status", "pending")
-      .select("id").maybeSingle();
-    if (resolveError) return reply(req, 500, { ok: false, error: "Impossible d'enregistrer votre décision." });
-    if (!resolved) return reply(req, 409, { ok: false, error: "Cette action a déjà été traitée." });
     const params: JsonObject = isObject(pending.params) ? { ...pending.params } : {};
     const targetAppSlug = String(pending.target_app_slug || "mon-univers");
     params.app_slug = targetAppSlug;
     activeConversationId = String(pending.conversation_id);
     if (decision === "cancel") {
+      const { data: cancelled, error: cancelError } = await userClient.from("ai_pending_actions")
+        .update({ status: "cancelled", resolved_at: new Date().toISOString() })
+        .eq("id", pendingId).eq("owner_id", user.id).eq("status", "pending").select("id").maybeSingle();
+      if (cancelError) return reply(req, 500, { ok: false, error: "Impossible d'enregistrer votre annulation." });
+      if (!cancelled) return reply(req, 409, { ok: false, error: "Cette action a déjà été traitée." });
       await catalogClient.from("ai_operation_events").insert({
         owner_id: user.id, conversation_id: activeConversationId, source_app_slug: String(pending.source_app_slug),
         app_slug: targetAppSlug, capability_key: String(pending.tool_name), route_name: "confirmation",
@@ -761,6 +760,12 @@ Deno.serve(async (req: Request) => {
     if (!isObject(toolDefinition) || (toolDefinition.risk !== "write" && toolDefinition.risk !== "delete")) {
       return reply(req, 409, { ok: false, error: "La capacité n'est plus disponible ou ne correspond plus à une opération sensible." });
     }
+    const { data: resolved, error: resolveError } = await userClient.from("ai_pending_actions")
+      .update({ status: "confirmed", resolved_at: new Date().toISOString() })
+      .eq("id", pendingId).eq("owner_id", user.id).eq("status", "pending")
+      .select("id").maybeSingle();
+    if (resolveError) return reply(req, 500, { ok: false, error: "Impossible d'enregistrer votre décision." });
+    if (!resolved) return reply(req, 409, { ok: false, error: "Cette action a déjà été traitée." });
     const execution = await executeCapability(String(pending.tool_name), params, toolDefinition);
     return reply(req, execution.ok ? 200 : 400, {
       ok: execution.ok, status: execution.ok ? "succeeded" : "failed",
