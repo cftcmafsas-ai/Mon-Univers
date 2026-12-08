@@ -58,11 +58,13 @@ create policy ai_project_work_insert_self on public.ai_project_work_items
         select 1 from public.app_access aa
         join public.managed_apps ma on ma.id = aa.app_id
         where aa.user_id = (select auth.uid()) and ma.slug = 'mon-univers'
+          and aa.access_level in ('admin','user')
       ))
       or exists (
         select 1 from public.app_access aa
         join public.managed_apps ma on ma.id = aa.app_id
         where aa.user_id = (select auth.uid()) and ma.slug = ai_project_work_items.app_slug
+          and aa.access_level in ('admin','user')
       )
     )
   );
@@ -75,11 +77,13 @@ create policy ai_project_work_update_self on public.ai_project_work_items
         select 1 from public.app_access aa
         join public.managed_apps ma on ma.id = aa.app_id
         where aa.user_id = (select auth.uid()) and ma.slug = 'mon-univers'
+          and aa.access_level in ('admin','user')
       ))
       or exists (
         select 1 from public.app_access aa
         join public.managed_apps ma on ma.id = aa.app_id
         where aa.user_id = (select auth.uid()) and ma.slug = ai_project_work_items.app_slug
+          and aa.access_level in ('admin','user')
       )
     )
   )
@@ -90,11 +94,13 @@ create policy ai_project_work_update_self on public.ai_project_work_items
         select 1 from public.app_access aa
         join public.managed_apps ma on ma.id = aa.app_id
         where aa.user_id = (select auth.uid()) and ma.slug = 'mon-univers'
+          and aa.access_level in ('admin','user')
       ))
       or exists (
         select 1 from public.app_access aa
         join public.managed_apps ma on ma.id = aa.app_id
         where aa.user_id = (select auth.uid()) and ma.slug = ai_project_work_items.app_slug
+          and aa.access_level in ('admin','user')
       )
     )
   );
@@ -107,11 +113,13 @@ create policy ai_project_work_delete_self on public.ai_project_work_items
         select 1 from public.app_access aa
         join public.managed_apps ma on ma.id = aa.app_id
         where aa.user_id = (select auth.uid()) and ma.slug = 'mon-univers'
+          and aa.access_level = 'admin'
       ))
       or exists (
         select 1 from public.app_access aa
         join public.managed_apps ma on ma.id = aa.app_id
         where aa.user_id = (select auth.uid()) and ma.slug = ai_project_work_items.app_slug
+          and aa.access_level = 'admin'
       )
     )
   );
