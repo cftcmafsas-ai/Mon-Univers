@@ -1467,7 +1467,7 @@ body:after{
     <label><input type="checkbox" data-bubble-choice="nave"> NAVE Navigation</label>
     <label><input type="checkbox" data-bubble-choice="mail" checked disabled> NAVE Messagerie</label>
     <label><input type="checkbox" data-bubble-choice="agenda"> Agenda</label>
-    <label><input type="checkbox" data-bubble-choice="cloud"> Mon Nuage Photo et Messagerie</label>
+    <label><input type="checkbox" data-bubble-choice="cloud"> Mon Nuage</label>
     <label><input type="checkbox" data-bubble-choice="apps"> Mes applications</label>
     <label><input type="checkbox" data-bubble-choice="tools"> Mes outils</label>
     <label><input type="checkbox" data-bubble-choice="account"> Mon compte</label>
@@ -1486,7 +1486,7 @@ body:after{
   </section>
   <div class="customize-note" id="customize-note">Mode personnalisation activé : fais glisser les panneaux pour les réorganiser. Utilise × pour masquer un panneau. Tes préférences seront conservées sur cet appareil.</div>
   <section class="dash-grid" id="dash-grid" aria-label="Widgets du tableau de bord personnalisable">
-   <article class="dash-widget wide" draggable="true" data-widget="apps"><div class="widget-head"><span>Mes applications</span><div class="widget-symbol">▦</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">6 applications principales</div><div class="widget-desc">Mon Nuage Photo et Messagerie · Ma Gestion Web · NAVE Navigation · NAVE Messagerie · Espace Créatif · Ma Musique. Les applications complémentaires autorisées s’ajoutent automatiquement.</div><div class="widget-line"><i></i></div></article>
+   <article class="dash-widget wide" draggable="true" data-widget="apps"><div class="widget-head"><span>Mes applications</span><div class="widget-symbol">▦</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">6 applications principales</div><div class="widget-desc">Mon Nuage · Ma Gestion Web · NAVE Navigation · NAVE Messagerie · Espace Créatif · Ma Musique. Les applications complémentaires autorisées s’ajoutent automatiquement.</div><div class="widget-line"><i></i></div></article>
    <article class="dash-widget" draggable="true" data-widget="identity"><div class="widget-head"><span>Profil administrateur</span><div class="widget-symbol">◉</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">Administrateur principal</div><div class="widget-desc">Votre profil et les informations du compte central.</div></article>
    <article class="dash-widget" draggable="true" data-widget="company"><div class="widget-head"><span>Entreprise</span><div class="widget-symbol">⌂</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-number">Entreprise, équipe et employés</div><div class="widget-desc">Retrouvez ici l’organisation de l’entreprise, les collaborateurs et leurs accès.</div></article>
    <article class="dash-widget full" draggable="true" data-widget="shortcuts"><div class="widget-head"><span>Mes raccourcis</span><div class="widget-symbol">⌁</div><button class="widget-hide" aria-label="Masquer ce panneau" title="Masquer">×</button></div><div class="widget-links"><a class="widget-link" href="applications.html"><b>▦</b>Mes applications</a><a class="widget-link" href="entreprises.html"><b>⌂</b>Entreprise</a><a class="widget-link" href="employes.html"><b>♙</b>Équipe et employés</a><a class="widget-link" href="settings.html"><b>⚙</b>Paramètres</a><a class="widget-link" href="assistant.html"><b>✦</b>Intelligence artificielle</a></div></article>
@@ -1798,11 +1798,11 @@ loadCentralTheme(session);
 supabase.auth.onAuthStateChange((_event,currentSession)=>{updateAccountState(currentSession);loadCentralTheme(currentSession);completeNaveSsoReturn(currentSession);});
 backdrop.hidden=true;document.body.style.overflow='';if(new URLSearchParams(location.search).get('connexion')==='1'){history.replaceState(null,'',location.pathname);openAuth('login');}
 document.addEventListener('click',event=>{
- const link=event.target.closest('a.launch-link[href*="mon-nuage"],a.launch-link[href*="ma-gestion-web"],a.launch-link[href*="mon-espace-musique"],a.launch-link[href*="espace-creatif"],a.shortcut-bubble[href*="applications.html?open="]');
+ const link=event.target.closest('a.launch-link[href*="mon-nuage"],a.launch-link[href*="ma-gestion-web"],a.launch-link[href*="ma-musique"],a.launch-link[href*="mon-espace-musique"],a.launch-link[href*="espace-creatif"],a.shortcut-bubble[href*="applications.html?open="]');
  if(!link)return;
  event.preventDefault();
  const requested=new URL(link.href,location.href);
- const app=requested.searchParams.get('open')||(link.href.includes('mon-nuage')?'mon-nuage':link.href.includes('ma-gestion-web')?'ma-gestion-web':link.href.includes('mon-espace-musique')?'ma-musique':'espace-creatif');
+ const app=requested.searchParams.get('open')||(link.href.includes('mon-nuage')?'mon-nuage':link.href.includes('ma-gestion-web')?'ma-gestion-web':(link.href.includes('ma-musique')||link.href.includes('mon-espace-musique'))?'ma-musique':'espace-creatif');
  if(typeof window.__MU_OPEN_APP__==='function'&&window.__MU_OPEN_APP__(app))return;location.assign('/?open='+encodeURIComponent(app));
 });
 </script>
@@ -1813,7 +1813,7 @@ document.addEventListener('click',event=>{
  const definitions=[
   {id:'mon-univers',label:'Mon Univers',icon:'✦',href:'#cockpit',entry:true},
   {id:'nave',label:'NAVE Navigation',icon:'◉',href:'navigateur.html?v=nave-electric-violet-20261130e'},
-  {id:'cloud',label:'Mon Nuage Photo et Messagerie',icon:'☁',href:'applications.html?open=mon-nuage'},
+  {id:'cloud',label:'Mon Nuage',icon:'☁',href:'applications.html?open=mon-nuage'},
   {id:'apps',label:'Mes applications',icon:'▦',href:'applications.html'},
   {id:'mail',label:'NAVE Messagerie',icon:'✉',href:'messagerie.html'},
   {id:'agenda',label:'Agenda',icon:'☾',href:'agenda.html'},
