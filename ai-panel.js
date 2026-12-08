@@ -70,7 +70,7 @@ async function loadSharedConversation(id){
   if(!messages.children.length)messages.innerHTML='<p class="fifou-intro">Cette conversation ne contient aucun message.</p>';
   const operations=await request({action:"operation_history",app_slug:appContext.slug,limit:100});
   const pending=(Array.isArray(operations.pending_actions)?operations.pending_actions:[]).filter(item=>item.conversation_id===id&&item.status==="pending");
-  for(const item of pending){const last=messages.lastElementChild||addMessage("assistant","Une action attend votre confirmation.");renderPendingActionCard(item,last);}
+  for(const item of pending){const notice=addMessage("assistant","Une action est toujours en attente de confirmation.");renderPendingActionCard(item,notice);}
   messages.scrollTop=messages.scrollHeight;panel.hidden=true;
  }catch(error){panel.replaceChildren();const failed=document.createElement("div");failed.className="fifou-history-item";failed.textContent=error?.message||"Impossible d’ouvrir cette conversation.";panel.append(failed);}
 }
@@ -92,7 +92,7 @@ async function showSharedConversations(before=""){
   if(entries.length)conversationListCursor=entries[entries.length-1].updated_at;
   if(data.has_more&&conversationListCursor){
    const more=document.createElement("button");more.type="button";more.className="fifou-history-toggle";more.style.cssText="margin:9px 0;padding:8px 10px";more.textContent="Charger les conversations plus anciennes";
-   more.addEventListener("click",()=>{more.disabled=true;showSharedConversations(conversationListCursor);});panel.append(more);
+   more.addEventListener("click",()=>{more.disabled=true;more.remove();showSharedConversations(conversationListCursor);});panel.append(more);
   }
  }catch(error){loading.textContent=error?.message||"Impossible de charger les conversations.";}
 }
