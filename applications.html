@@ -451,7 +451,6 @@ main,.shell,.page-shell,.apps,.section-head,.top,.page-top,.hero,.app,.app-link,
   <div class="apps" id="mu-core-apps">
     <a class="app app-link" href="/?open=mon-nuage" data-managed-app="mon-nuage"><div class="app-icon">☁</div><h3>Mon Nuage — Messages et Documents</h3><p>Vos photos, documents, conversations et communications personnelles.</p><div class="status"><i class="dot"></i>Ouverture sécurisée via Mon Univers</div></a>
     <a class="app app-link" href="/?open=ma-gestion-web" data-managed-app="ma-gestion-web"><div class="app-icon">⌘</div><h3>Ma Gestion Web</h3><p>Votre espace de gestion professionnelle.</p><div class="status"><i class="dot"></i>Ouverture sécurisée via Mon Univers</div></a>
-    <a class="app app-link" href="https://mon-univers.rodolphetorrestirado.com/messagerie.html"><div class="app-icon">✉</div><h3>NAVE Messagerie</h3><p>Vos comptes et messages réunis dans la messagerie centrale.</p><div class="status"><i class="dot"></i>Accéder directement</div></a>
     <a class="app app-link" href="/?open=espace-creatif" data-managed-app="espace-creatif"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre atelier de création et vos projets.</p><div class="status"><i class="dot"></i>Ouverture sécurisée via Mon Univers</div></a>
     <a class="app app-link" href="/?open=ma-musique" data-managed-app="ma-musique"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace musical et vos bibliothèques.</p><div class="status"><i class="dot"></i>Ouverture sécurisée via Mon Univers</div></a>
     <a class="app app-link" href="#" aria-disabled="true" data-domain-pending="mon-univers-tv"><div class="app-icon">▣</div><h3>Mon Univers TV</h3><p>Votre bibliothèque média, vos films et vos séries.</p><div class="status"><i class="dot"></i>Adresse officielle à raccorder</div></a>
@@ -459,9 +458,11 @@ main,.shell,.page-shell,.apps,.section-head,.top,.page-top,.hero,.app,.app-link,
     <a class="app app-link" href="/?open=guerisseur-de-lame" data-managed-app="guerisseur-de-lame"><div class="app-icon">❀</div><h3>Guérisseur de l’Âme</h3><p>Votre espace spirituel et d’accompagnement.</p><div class="status"><i class="dot"></i>Ouverture sécurisée via Mon Univers</div></a>
    </div>
 
-   <div class="section-head" id="mu-other-sites-heading" style="margin-top:24px"><div><h3>Modules internes Mon Univers</h3><p>NAVE et Agenda restent pilotés directement depuis le centre.</p></div></div>
-   <div class="apps" id="mu-other-sites">
+   <div class="section-head" id="mu-internal-modules-heading" style="margin-top:24px"><div><h3>Modules internes Mon Univers</h3><p>NAVE et Agenda restent pilotés directement depuis le centre.</p></div></div>
+   <div class="apps" id="mu-internal-modules">
     <a class="app app-link" href="https://mon-univers.rodolphetorrestirado.com/navigateur.html"><div class="app-icon">◉</div><h3>NAVE Navigateur</h3><p>Navigation, favoris et préférences centralisés.</p><div class="status"><i class="dot"></i>Ouvrir le module</div></a>
+     <a class="app app-link" href="messagerie.html"><div class="app-icon">✉</div><h3>NAVE Messagerie</h3><p>Comptes et messages pilotés par Mon Univers.</p><div class="status"><i class="dot"></i>Ouvrir le module</div></a>
+     <a class="app app-link" href="agenda.html"><div class="app-icon">☾</div><h3>Agenda</h3><p>Votre calendrier et vos rendez-vous centralisés.</p><div class="status"><i class="dot"></i>Ouvrir le module</div></a>
    </div>
    <div class="section-head" id="mu-other-apps-heading" style="margin-top:24px"><div><h2>Applications complémentaires</h2><p>Les autres applications enregistrées et autorisées apparaissent automatiquement dans votre environnement.</p></div></div>
    <div class="apps" id="mu-connected-app-list"><p class="connection-empty">Chargement des applications complémentaires…</p></div>
@@ -479,8 +480,8 @@ import client from "./assets/central-client.js";
 try{document.body.dataset.theme=localStorage.getItem('mon-univers-theme-v1')||localStorage.getItem('mon-administration-theme-v1')||'dark'}catch(e){}
 (()=>{
  async function applyOtherSitesVisibility(){
-  const heading=document.getElementById('mu-other-sites-heading');
-  const container=document.getElementById('mu-other-sites');
+  const heading=document.getElementById('mu-internal-modules-heading');
+  const container=document.getElementById('mu-internal-modules');
   const links=[...(container?.querySelectorAll('[data-other-site]')||[])];
   if(!container||!heading||!links.length)return;
   try{
@@ -764,7 +765,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-univers-theme-v1')||lo
  });
 
  const requestedApp=new URLSearchParams(location.search).get('open');
- const candidates=[...document.querySelectorAll('#mu-core-apps a.app-link, #mu-other-sites a.app-link, #mu-connected-app-list a.app-link')];
+ const candidates=[...document.querySelectorAll('#mu-core-apps a.app-link, #mu-internal-modules a.app-link, #mu-connected-app-list a.app-link')];
  const launchLink=candidates.find(link=>link.dataset.managedApp===requestedApp)
   || (requestedApp==='nave-messagerie'?candidates.find(link=>new URL(link.href).pathname==='/messagerie.html')
   :requestedApp==='nave-navigateur'?candidates.find(link=>new URL(link.href).pathname==='/navigateur.html'):null);
