@@ -2002,3 +2002,81 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
 })();
 </script></script><script type="module" src="assets/i18n.js"></script></body>
 </html>
+
+<style id="pilotage-mosaique-uniforme-v7">
+/* V7 — toutes les rubriques ont strictement le même gabarit */
+#pilotage-panel #pilotage-base-view .pilotage-mosaic{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-rows:clamp(142px,14vw,176px)!important;
+  grid-auto-flow:row!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+  gap:clamp(12px,1.35vw,20px)!important;
+  padding:18px 22px 26px!important;
+  perspective:1100px!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n){
+  box-sizing:border-box!important;
+  grid-column:auto!important;
+  grid-row:auto!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  aspect-ratio:auto!important;
+  align-self:stretch!important;
+  justify-self:stretch!important;
+  margin:0!important;
+  padding:18px!important;
+  transform:rotate(-1deg) skewY(-.35deg)!important;
+  transform-origin:center center!important;
+  border-radius:18px!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  position:relative!important;
+  z-index:1!important;
+}
+/* Décalage de rangées régulier : même format, progression diagonale */
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n+5):nth-child(-n+8){
+  transform:translate(12px,8px) rotate(-1deg) skewY(-.35deg)!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n+9){
+  transform:translate(24px,16px) rotate(-1deg) skewY(-.35deg)!important;
+}
+/* Vue générale : même taille, mais positionnée en retrait à gauche */
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:first-child{
+  transform:translate(-8px,-8px) rotate(-1deg) skewY(-.35deg)!important;
+  z-index:0!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile-wide{
+  grid-column:auto!important;
+}
+@media(max-width:980px){
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-auto-rows:150px!important;
+  }
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n){
+    transform:rotate(-.7deg)!important;
+  }
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:first-child{
+    transform:translate(-5px,-5px) rotate(-.7deg)!important;
+  }
+}
+@media(max-width:640px){
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-rows:138px!important;
+    gap:10px!important;
+    padding:12px!important;
+  }
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n){
+    transform:none!important;
+  }
+}
+</style>
