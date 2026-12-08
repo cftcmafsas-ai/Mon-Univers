@@ -162,3 +162,6 @@ Une première fonction Edge `fifou-github` a été ajoutée sur `fifou/agent-ope
 Garde-fous intégrés : authentification propriétaire Mon Univers et niveau `admin`, accès FIFOU non révoqué, liste blanche de dépôts de l'écosystème, exclusion explicite d'AFCC Céramique, lecture/modification des fichiers secrets bloquée, écritures uniquement sur branches `fifou/`, pull requests créées en brouillon et aucun push direct sur `main`. Le workflow GitHub de déploiement Supabase et `supabase/config.toml` incluent la nouvelle fonction.
 
 **État : code préparé, pas déployé.** La fonction requiert le secret serveur Supabase `GITHUB_TOKEN` disposant des droits nécessaires sur les dépôts autorisés. Ce secret n'est pas créé par le commit et aucune valeur de jeton n'est enregistrée dans GitHub ou dans le code. Tant que ce secret n'est pas configuré et que la PR n'est pas fusionnée, les outils GitHub ne sont pas opérationnels depuis FIFOU dans le site.
+
+
+Un workflow de validation GitHub Actions, `validate-fifou-github.yml`, a également été ajouté à la branche : il lance `deno check` sur `ai-chat` et `fifou-github` à chaque PR concernée. Le résultat de cette vérification doit être consulté avant fusion.
