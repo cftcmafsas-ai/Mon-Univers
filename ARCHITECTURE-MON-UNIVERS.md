@@ -35,7 +35,7 @@ Mon Univers est l'unique infrastructure centrale de données et de fonctionnemen
 | Ma Musique | Bibliothèque, titres, playlists et musique | Mon Univers — espace `ma-musique` |
 | Espace Créatif | Contenus et activités de l'espace créatif | Mon Univers — espace `espace-creatif` |\n| NAVE Navigateur | Navigation, favoris, historique et préférences | Mon Univers — espace `nave-navigateur` et `preferences.nave` |\n| NAVE Messagerie | Comptes, messages, dossiers et pièces jointes | Mon Univers — espace `nave-messagerie` et service `mail-hub` |\n| Agenda | Rendez-vous, tâches, notes et rappels | Module Mon Univers — `preferences.agenda.events` |
 
-Les espaces restent séparés logiquement et par autorisations : une application ne doit jamais accéder aux données d'une autre. Cette séparation logique ne crée pas quatre infrastructures autonomes : tout réside dans le projet central Mon Univers.
+Les espaces restent séparés logiquement et par autorisations : une application ne doit jamais accéder aux données d'une autre. Cette séparation logique ne crée aucune infrastructure autonome : tout réside dans le projet central Mon Univers.
 
 
 ## Paramètres centraux Mon Univers
@@ -81,14 +81,14 @@ Les sources sont gérées dans GitHub. La publication se fait par le déploiemen
 Cette directive prévaut sur toute ancienne consigne ambiguë.
 
 - Mon Univers est le seul système autorisé à conserver durablement les fichiers, données, programmes métier, paramètres, comptes et sauvegardes des applications fonctionnelles.
-- Les quatre sites ne sont que des vitrines/interfaces : ils transmettent les lectures et écritures aux services centraux de Mon Univers. Ils ne créent aucun stockage autonome, aucune base séparée et aucune sauvegarde locale persistante.
+- Les sept outils sont des interfaces fonctionnelles : ils transmettent les lectures et écritures aux services centraux de Mon Univers. Ils ne créent aucun stockage autonome, aucune base séparée et aucune sauvegarde locale persistante.
 - Tout nouvel ajout ou toute modification doit être enregistré immédiatement dans l'espace central correspondant (mon-nuage, ma-gestion-web, ma-musique ou espace-creatif). L'interface ne doit annoncer un enregistrement réussi qu'après confirmation du service central.
 - Les données d'essai de l'ancien stockage Mon Nuage, dont les 68 objets physiques, sont à abandonner et supprimer via l'API Storage officielle. Elles ne doivent pas être réimportées ni conservées comme données de référence.
-- Avant de verrouiller les écritures indépendantes, inventorier et transférer les seules données utiles des quatre applications. Une fois la centralisation opérationnelle et les écritures centrales raccordées, désactiver les écritures autonomes sur chaque vitrine et afficher explicitement : « Stockage centralisé dans Mon Univers — aucun enregistrement indépendant sur ce site. »
+- Avant de verrouiller les écritures indépendantes, inventorier et transférer les seules données utiles des sept outils. Une fois la centralisation opérationnelle et les écritures centrales raccordées, désactiver les écritures autonomes sur chaque vitrine et afficher explicitement : « Stockage centralisé dans Mon Univers — aucun enregistrement indépendant sur ce site. »
 - Ne jamais supprimer des objets Storage par SQL direct : utiliser exclusivement l'API Storage.
 - GitHub + Cloudflare uniquement. Aucun déploiement Vercel ou Netlify.
 
-**État de préparation :** le projet Supabase central est actif et les quatre espaces privés sont créés. Leur inventaire récent indiquait zéro objet dans ces quatre buckets et zéro ligne dans app_records ; la centralisation complète des données et des envois n'est donc pas encore validée. Les vérifications matérielles attendront les disques et le boîtier.
+**État de préparation :** le projet Supabase central est actif et les un espace de stockage privé central et sept préfixes applicatifs sont créés. Leur inventaire récent indiquait zéro objet dans ces quatre buckets et zéro ligne dans app_records ; la centralisation complète des données et des envois n'est donc pas encore validée. Les vérifications matérielles attendront les disques et le boîtier.
 
 
 ## Préférences centralisées complémentaires
@@ -121,7 +121,7 @@ L'Agenda reste un module intégré directement à Mon Univers, sans domaine ind�
 
 Le registre `managed_apps` et les autorisations `app_access` sont la source de vérité pour toutes les applications fonctionnelles. Les services `app-records`, `app-preferences`, `app-storage` et `create-app-session` doivent se baser sur ce registre, jamais sur une liste figée des applications. La fonction `register-managed-app` prépare automatiquement l'entrée du registre, le droit administrateur du créateur et le bucket privé `<slug>-private`. Elle limite les destinations aux sous-domaines HTTPS officiels.
 
-GoPro et Guérisseur de l'Âme sont des sites de présentation et d'information : ils ne doivent pas être inscrits dans `managed_apps`, ne reçoivent pas de bucket privé central et ne sont pas traités comme des applications fonctionnelles.
+GoPro et Guérisseur de l'Âme font partie des sept outils fonctionnels : ils doivent être inscrits dans `managed_apps` et `app_access`, et utilisent le même bucket privé central `mon-univers` avec leurs préfixes applicatifs respectifs.
 
 
 ## Coffre-fort central des comptes externes
@@ -144,7 +144,7 @@ Le service `ai-chat` utilise le modèle Gemini Flash actuellement maintenu. La v
 
 Cette section complète et **remplace toute formulation antérieure incompatible** dans ce document, les anciens fichiers d'architecture et les consignes des applications.
 
-**Mon Univers est le centre unique de tout l'écosystème numérique**, pas uniquement des quatre applications historiques listées plus haut. Toute application existante ou future et tout service externe (Facebook, WhatsApp, Instagram, Google Drive, YouTube, messageries, services professionnels et autres) doivent être ajoutés, connectés, autorisés et gérés par le même système central Mon Univers.
+**Mon Univers est le centre unique de tout l'écosystème numérique**, pas uniquement des sept outils historiques listées plus haut. Toute application existante ou future et tout service externe (Facebook, WhatsApp, Instagram, Google Drive, YouTube, messageries, services professionnels et autres) doivent être ajoutés, connectés, autorisés et gérés par le même système central Mon Univers.
 
 - Toutes les connexions et intégrations réutilisent le registre et les services centraux de Mon Univers. Utiliser les API/OAuth officiels, les scopes réellement accordés et les limites du fournisseur. Ne jamais simuler une connexion ou annoncer une capacité non disponible.
 - Les mots de passe externes ne sont jamais collectés ni stockés en clair. Les jetons et secrets restent côté serveur, chiffrés et soumis au moindre privilège.
