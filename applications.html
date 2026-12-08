@@ -786,7 +786,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     const target=new URL(result.target);
     if(target.origin!==destination.origin)throw new Error('La destination de cette application ne correspond pas au site officiel.');
     const handoff=new URLSearchParams({token_hash:result.token_hash,type:result.type});target.hash=handoff.toString();
-    window.location.assign(target.toString());
+    window.location.assign('/?open='+encodeURIComponent(app));
    }catch(error){
     link.dataset.launching='false';
     if(status)status.textContent=error.message||'Ouverture de l’application impossible.';
