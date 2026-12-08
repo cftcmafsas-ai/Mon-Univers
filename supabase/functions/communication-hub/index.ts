@@ -63,7 +63,7 @@ Deno.serve(async (req: Request) => {
   if (!authorization.ok) return authorization.response;
   const { user, serviceClient, accessLevel } = authorization.context;
   const readActions = new Set(["list", "get", "contact-timeline"]);
-  const writeActions = new Set(["create", "link-contact", "unlink-contact", "update-status"]);
+  const writeActions = new Set(["create", "link-contact", "unlink-contact", "update-status", "recording-upload-url", "recording-finalize"]);
   const requiredScope = readActions.has(String(body.action))
     ? "communications.read"
     : writeActions.has(String(body.action))
@@ -82,6 +82,105 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
     if (permissionError) throw permissionError;
     if (!permission) return jsonResponse(req, 403, { ok: false, error: "Cette application n'est pas autorisée à utiliser ce service." });
+
+    // Audio recordings use the existing private Mon Univers bucket. A dedicated
+    // top-level bucket is intentionally not created: this project enforces one
+    // canonical storage bucket. The object path is owner/app/event scoped.
+    if (body.action === "recording-upload-url") {
+      if (!canCreate(accessLevel)) return jsonResponse(req, 403, { ok: false, error: "Création interdite." });
+      if (!requiredString(body.event_id, 80) || typeof body.mime_type !== "string") {
+        return jsonResponse(req, 400, { ok: false, error: "Événement et format audio obligatoires." });
+      }
+      const audioTypes: Record<string, string> = {
+        "audio/mp4": "m4a",
+        "audio/mpeg": "mp3",
+        "audio/aac": "aac",
+        "audio/ogg": "ogg",
+        "audio/wav": "wav",
+        "audio/webm": "webm",
+        "audio/x-m4a": "m4a",
+        "audio/flac": "flac",
+      };
+      const extension = audioTypes[body.mime_type];
+      if (!extension) return jsonResponse(req, 400, { ok: false, error: "Format audio non autorisé." });
+      const { data: event, error: eventError } = await serviceClient.from("communication_events")
+        .select("id,recording_consent_status").eq("owner_id", user.id)
+        .eq("source_app", appSlug).eq("id", body.event_id).maybeSingle();
+      if (eventError) throw eventError;
+      if (!event) return jsonResponse(req, 404, { ok: false, error: "Communication introuvable." });
+      if (event.recording_consent_status !== "granted") {
+        return jsonResponse(req, 403, { ok: false, error: "Le consentement explicite à l'enregistrement est requis." });
+      }
+      const objectName = crypto.randomUUID() + "." + extension;
+      const folder = `${user.id}/${appSlug}/communications/${event.id}/recordings`;
+      const objectPath = `${folder}/${objectName}`;
+      const { data: signed, error: signedError } = await serviceClient.storage
+        .from("mon-univers").createSignedUploadUrl(objectPath, { upsert: false });
+      if (signedError) throw signedError;
+      return jsonResponse(req, 200, {
+        ok: true,
+        bucket: "mon-univers",
+        path: objectPath,
+        object_name: objectName,
+        token: signed.token,
+        signed_url: signed.signedUrl,
+        max_size_bytes: 52428800,
+        mime_type: body.mime_type,
+      });
+    }
+
+    if (body.action === "recording-finalize") {
+      if (!canCreate(accessLevel)) return jsonResponse(req, 403, { ok: false, error: "Création interdite." });
+      if (!requiredString(body.event_id, 80) || !requiredString(body.object_name, 80) ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(m4a|mp3|aac|ogg|wav|webm|flac)$/i.test(body.object_name)) {
+        return jsonResponse(req, 400, { ok: false, error: "Référence de fichier invalide." });
+      }
+      const { data: event, error: eventError } = await serviceClient.from("communication_events")
+        .select("id,recording_consent_status").eq("owner_id", user.id)
+        .eq("source_app", appSlug).eq("id", body.event_id).maybeSingle();
+      if (eventError) throw eventError;
+      if (!event) return jsonResponse(req, 404, { ok: false, error: "Communication introuvable." });
+      if (event.recording_consent_status !== "granted") {
+        return jsonResponse(req, 403, { ok: false, error: "Le consentement à l'enregistrement n'est plus valide." });
+      }
+      const folder = `${user.id}/${appSlug}/communications/${event.id}/recordings`;
+      const objectPath = `${folder}/${body.object_name}`;
+      const { data: objects, error: listError } = await serviceClient.storage.from("mon-univers")
+        .list(folder, { search: body.object_name, limit: 10 });
+      if (listError) throw listError;
+      const object = (objects ?? []).find((item) => item.name === body.object_name);
+      if (!object) return jsonResponse(req, 404, { ok: false, error: "Fichier audio téléversé introuvable." });
+      const sizeBytes = Number(object.metadata?.size ?? object.metadata?.contentLength ?? 0);
+      const mimeType = String(object.metadata?.mimetype ?? object.metadata?.contentType ?? "");
+      const allowedTypes = new Set(["audio/mp4","audio/mpeg","audio/aac","audio/ogg","audio/wav","audio/webm","audio/x-m4a","audio/flac"]);
+      if (!Number.isFinite(sizeBytes) || sizeBytes < 1 || sizeBytes > 52428800 || !allowedTypes.has(mimeType)) {
+        await serviceClient.storage.from("mon-univers").remove([objectPath]);
+        return jsonResponse(req, 400, { ok: false, error: "Fichier audio non conforme (format ou taille maximale de 50 Mo)." });
+      }
+      const { data: attachment, error: attachmentError } = await serviceClient.from("communication_attachments")
+        .insert({
+          owner_id: user.id,
+          event_id: event.id,
+          file_name: body.object_name,
+          mime_type: mimeType,
+          size_bytes: sizeBytes,
+          storage_bucket: "mon-univers",
+          storage_path: objectPath,
+          source_kind: "storage_object",
+        }).select("*").single();
+      if (attachmentError) throw attachmentError;
+      const { data: updatedEvent, error: updateError } = await serviceClient.from("communication_events")
+        .update({ recording_storage_path: objectPath }).eq("owner_id", user.id)
+        .eq("source_app", appSlug).eq("id", event.id).select("*").maybeSingle();
+      if (updateError || !updatedEvent) {
+        await serviceClient.from("communication_attachments").delete().eq("owner_id", user.id).eq("id", attachment.id);
+        await serviceClient.storage.from("mon-univers").remove([objectPath]);
+        if (updateError) throw updateError;
+        return jsonResponse(req, 404, { ok: false, error: "Communication introuvable lors de la finalisation." });
+      }
+      return jsonResponse(req, 201, { ok: true, attachment, event: updatedEvent });
+    }
+
     if (body.action === "list") {
       if (!canRead(accessLevel)) return jsonResponse(req, 403, { ok: false, error: "Lecture interdite." });
       const limitValue = body.limit === undefined ? 50 : Number(body.limit);
