@@ -100,11 +100,14 @@ Deno.serve(async(req:Request)=>{
    if(readError)throw readError;
    const byMessage=new Map<string,any[]>();
    for(const receipt of readReceipts??[]){const group=byMessage.get(receipt.message_id)??[];group.push({user_id:receipt.user_id,read_at:receipt.read_at});byMessage.set(receipt.message_id,group);}
+   const {data:storagePermission,error:storagePermissionError}=await service.from("app_service_permissions").select("id").eq("owner_id",user.id).eq("app_slug",APP).eq("service_scope","storage.read").is("revoked_at",null).maybeSingle();
+   if(storagePermissionError)throw storagePermissionError;
+   const canReadAudio=!!storagePermission;
    const enriched=await Promise.all((messages??[]).map(async(message:any)=>{
      const metadata=isObject(message.metadata)?message.metadata:{};
      const audioPath=typeof metadata.audio_storage_path==="string"?metadata.audio_storage_path:"";
      let audioUrl=null;
-     if(audioPath&&message.sender_user_id&&audioPath.startsWith(String(message.sender_user_id)+"/mon-nuage/")&&!audioPath.split("/").includes("..")){
+     if(canReadAudio&&audioPath&&message.sender_user_id&&audioPath.startsWith(String(message.sender_user_id)+"/mon-nuage/")&&!audioPath.split("/").includes("..")){
       const {data:signed}=await service.storage.from("mon-univers").createSignedUrl(audioPath,3600);
       audioUrl=signed?.signedUrl??null;
      }
