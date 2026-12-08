@@ -899,6 +899,76 @@ html.pilotage-fullscreen-open,body.pilotage-fullscreen-open{overflow:hidden!impo
 @media(prefers-reduced-motion:reduce){#pilotage-panel.control-rail,#pilotage-panel .pilotage-app-card,#pilotage-panel .pilotage-site-card,#pilotage-panel .pilotage-more-apps{transition:none!important}}
 </style>
 
+
+<style id="pilotage-transparent-mosaic-final">
+/* Mosaïque vitrée : le fond d'écran reste clairement visible derrière chaque bloc. */
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{
+ background:linear-gradient(138deg,rgba(19,65,99,.20),rgba(20,31,68,.12) 58%,rgba(39,34,88,.17))!important;
+ -webkit-backdrop-filter:blur(10px) saturate(125%)!important;
+ backdrop-filter:blur(10px) saturate(125%)!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.13),inset 0 1px rgba(255,255,255,.16)!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible{
+ background:linear-gradient(138deg,rgba(27,92,129,.32),rgba(30,40,89,.22) 58%,rgba(61,46,117,.25))!important;
+}
+#pilotage-panel .pilotage-app-group{
+ background:linear-gradient(135deg,rgba(12,40,69,.19),rgba(19,25,61,.13) 65%,rgba(40,31,83,.17))!important;
+ -webkit-backdrop-filter:blur(10px) saturate(125%)!important;
+ backdrop-filter:blur(10px) saturate(125%)!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.12),inset 0 1px rgba(255,255,255,.13)!important;
+}
+#pilotage-panel .pilotage-app-card,
+#pilotage-panel .pilotage-site-card,
+#pilotage-panel .pilotage-more-apps{
+ background:linear-gradient(145deg,rgba(24,73,108,.20),rgba(24,32,72,.13))!important;
+ -webkit-backdrop-filter:blur(9px) saturate(125%)!important;
+ backdrop-filter:blur(9px) saturate(125%)!important;
+ box-shadow:0 9px 22px rgba(0,0,0,.12),inset 0 1px rgba(255,255,255,.13)!important;
+}
+#pilotage-panel .pilotage-expandable,
+#pilotage-panel .pilotage-dock-items .spatial-window{
+ background:rgba(7,23,44,.20)!important;
+ -webkit-backdrop-filter:blur(10px) saturate(125%)!important;
+ backdrop-filter:blur(10px) saturate(125%)!important;
+}
+#pilotage-panel .pilotage-open-selection{
+ background:linear-gradient(100deg,rgba(19,123,155,.48),rgba(91,73,159,.48))!important;
+ -webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;
+}
+#pilotage-panel .pilotage-app-open,
+#pilotage-panel .pilotage-app-select{background-color:rgba(18,65,96,.20)!important}
+#pilotage-panel .pilotage-app-open{background:transparent!important}
+#pilotage-panel .pilotage-panel-head{
+ background:linear-gradient(180deg,rgba(5,16,36,.48),rgba(5,16,36,.16) 78%,transparent)!important;
+}
+#pilotage-panel .pilotage-panel-close,#pilotage-panel .pilotage-back{
+ background:linear-gradient(145deg,rgba(26,79,112,.36),rgba(36,38,91,.30))!important;
+}
+.control-main.is-overview>.dash-grid .dash-widget{
+ background:linear-gradient(145deg,rgba(19,41,76,.28),rgba(10,23,48,.20))!important;
+ -webkit-backdrop-filter:blur(12px) saturate(130%)!important;
+ backdrop-filter:blur(12px) saturate(130%)!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.14)!important;
+}
+.control-main.is-overview>.command-hero{
+ background:radial-gradient(ellipse at 75% 48%,rgba(40,93,156,.22),transparent 35%),radial-gradient(ellipse at 12% 0%,rgba(91,67,166,.18),transparent 45%),linear-gradient(115deg,rgba(13,35,69,.36),rgba(17,27,59,.24) 65%,rgba(10,24,49,.32))!important;
+ -webkit-backdrop-filter:blur(12px) saturate(125%)!important;
+ backdrop-filter:blur(12px) saturate(125%)!important;
+}
+.control-main.is-overview>.dash-grid .dash-widget .widget-symbol,
+.control-main.is-overview>.dash-grid .dash-widget .widget-link,
+.control-main.is-overview>.dash-grid .dash-widget .fifou-day-column{
+ background-color:rgba(7,21,45,.18)!important;
+}
+@media(prefers-reduced-transparency:reduce){
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
+ #pilotage-panel .pilotage-app-group,#pilotage-panel .pilotage-app-card,
+ #pilotage-panel .pilotage-site-card,#pilotage-panel .pilotage-more-apps,
+ .control-main.is-overview>.dash-grid .dash-widget{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+</style>
+
 </head>
 <body>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
