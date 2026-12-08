@@ -215,6 +215,35 @@ body:before{
 @media(max-width:900px){.week-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:620px){.calendar-panel{transform:translateY(-5px)}.calendar-heading{display:block}.calendar-heading>.month-controls{margin-top:12px;justify-content:space-between}.view-switch{margin-top:10px}.view-btn{padding:7px 12px}.week-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.week-column{min-height:155px;padding:6px}.calendar-event{padding:6px}.week-add{font-size:9px}}
 </style>
+<style id="mu-pilotage-transparent-mosaic">
+html,body{min-height:100%;background:#071326!important}
+body{color:#edf5ff!important;background-image:linear-gradient(115deg,rgba(3,10,24,.12),rgba(4,12,30,.08) 52%,rgba(5,10,25,.14)),url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-position:center!important;background-size:cover!important;background-attachment:fixed!important}
+body:before{opacity:.12!important}
+.shell{max-width:1600px!important;padding:clamp(12px,2vw,24px)!important}
+.topbar,.hero,.layers,.lower-grid,.agenda-grid{background:transparent!important}
+.topbar,.hero{padding:10px 14px!important;border:1px solid rgba(157,226,255,.30)!important;border-radius:18px!important;background:rgba(8,27,53,.08)!important;backdrop-filter:blur(4px)!important}
+.hero{margin:10px 0 14px!important}
+.layers{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:clamp(10px,1.2vw,18px)!important}
+.calendar-panel{grid-column:span 8!important}
+.side{grid-column:span 4!important}
+.glass,.today-panel,.level-stack,.calendar-panel,.layer-card,.date-chip,.event-line,.day,.weekdays span,.timeline-card,.agenda-card,.event-card,.modal-card,.dialog-card{
+ background:rgba(8,27,53,.11)!important;border:1px solid rgba(157,226,255,.38)!important;
+ box-shadow:0 9px 24px rgba(0,0,0,.08),inset 0 1px rgba(255,255,255,.14)!important;
+ -webkit-backdrop-filter:blur(4px) saturate(115%)!important;backdrop-filter:blur(4px) saturate(115%)!important;
+}
+.glass:before{opacity:.25!important}
+.day{color:#f0f8ff!important}
+.day.muted{opacity:.38!important}
+.day:hover,.day.today,.day.selected{background:rgba(40,117,166,.20)!important}
+.weekdays span,.month-title,.panel-head h2,.today-top h2,.stack-label strong,.hero h1{color:#f2faff!important}
+.hero p,.panel-head p,.today-top p,.stack-label span,.brand small,.more-events{color:rgba(221,238,255,.78)!important}
+.event-line{color:#f0f8ff!important}
+.event-time,.event-info small{color:#c3ddf4!important}
+.btn,.month-controls button,.event-actions button{background:rgba(15,58,89,.20)!important;color:#f1faff!important;border-color:rgba(157,226,255,.40)!important}
+input,select,textarea{background:rgba(8,30,56,.28)!important;color:#f2faff!important;border-color:rgba(157,226,255,.40)!important}
+@media(max-width:850px){.layers{grid-template-columns:repeat(2,minmax(0,1fr))!important}.calendar-panel{grid-column:1/-1!important}.side{grid-column:1/-1!important}}
+@media(max-width:560px){.layers{grid-template-columns:minmax(0,1fr)!important}.calendar-panel,.side{grid-column:1/-1!important}.shell{padding:9px!important}}
+</style>
 </head>
 <body>
 <main class="shell">
