@@ -445,14 +445,22 @@ main,.shell,.page-shell,.apps,.section-head,.top,.page-top,.hero,.app,.app-link,
 @media(max-width:900px){.apps>.app{grid-column:span 4!important}}
 @media(max-width:600px){.apps{grid-template-columns:repeat(2,minmax(0,1fr))!important}.apps>.app{grid-column:span 1!important}}
 
+
+/* Applications externes affichées dans l'espace Mon Univers */
+#mu-app-workspace{display:none;position:fixed;inset:0;z-index:10020;background:rgba(3,8,22,.96);padding:clamp(8px,2vw,24px)}
+#mu-app-workspace.is-open{display:flex;flex-direction:column}
+#mu-app-workspace .workspace-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;color:#eaf7ff}
+#mu-app-workspace .workspace-bar button{border:1px solid rgba(126,211,255,.5);border-radius:12px;background:#10264a;color:#fff;padding:10px 16px;cursor:pointer}
+#mu-app-workspace iframe{flex:1;width:100%;min-height:0;border:1px solid rgba(126,211,255,.3);border-radius:16px;background:#fff}
 </style>
-</head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Mes applications</h1></div></div><nav class="page-actions"><a href="index.html">← Mon Univers</a><a href="assistant.html">✦ Intelligence artificielle</a><a href="settings.html">⚙ Paramètres</a></nav></header><p class="page-intro">Retrouvez vos espaces dans un seul environnement. Chaque application s’ouvre dans une nouvelle page indépendante, avec votre connexion centrale.</p><section id="applications">
+</head><body data-theme="dark"><section id="mu-app-workspace" aria-label="Application dans Mon Univers" aria-hidden="true"><div class="workspace-bar"><strong id="mu-workspace-title">Application</strong><button type="button" id="mu-workspace-close">Fermer ✕</button></div><iframe id="mu-workspace-frame" title="Application intégrée" allow="clipboard-read; clipboard-write; microphone; camera; fullscreen; autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></section>
+<main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Mes applications</h1></div></div><nav class="page-actions"><a href="index.html">← Mon Univers</a><a href="assistant.html">✦ Intelligence artificielle</a><a href="settings.html">⚙ Paramètres</a></nav></header><p class="page-intro">Retrouvez vos espaces dans un seul environnement. Chaque application s’ouvre dans une nouvelle page indépendante, avec votre connexion centrale.</p><section id="applications">
   <div class="section-head"><div><h2>Applications principales</h2><p>Les applications accessibles depuis votre environnement Mon Univers.</p></div></div>
   <div class="apps" id="mu-core-apps">
     <a class="app app-link" href="https://mon-univers.rodolphetorrestirado.com/navigateur.html"><div class="app-icon">◉</div><h3>NAVE Navigation</h3><p>Votre navigateur intégré à la session centrale.</p><div class="status"><i class="dot"></i>Ouvrir l’application</div></a>
-    <a class="app app-link" href="https://espace-creatif.rodolphetorrestirado.com/"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre atelier de création et vos projets.</p><div class="status"><i class="dot"></i>Ouvrir l’application</div></a>
-    <a class="app app-link" href="https://ma-musique.rodolphetorrestirado.com/"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace musical et vos bibliothèques.</p><div class="status"><i class="dot"></i>Ouvrir l’application</div></a>
-    <a class="app app-link" href="https://go-pro.rodolphetorrestirado.com/"><div class="app-icon">✦</div><h3>GoPro</h3><p>Votre espace professionnel et vos outils.</p><div class="status"><i class="dot"></i>Ouvrir l’application</div></a>
+    <a class="app app-link" href="https://www.espace-creatif.rodolphetorrestirado.com/"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre atelier de création et vos projets.</p><div class="status"><i class="dot"></i>Ouvrir l’application</div></a>
+    <a class="app app-link" href="https://www.ma-musique.rodolphetorrestirado.com/"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace musical et vos bibliothèques.</p><div class="status"><i class="dot"></i>Ouvrir l’application</div></a>
+    <a class="app app-link" href="https://www.go-pro.rodolphetorrestirado.com/"><div class="app-icon">✦</div><h3>GoPro</h3><p>Votre espace professionnel et vos outils.</p><div class="status"><i class="dot"></i>Ouvrir l’application</div></a>
     <a class="app app-link" href="https://www.guerisseur-dame.rodolphetorrestirado.com/"><div class="app-icon">❀</div><h3>Guérisseur de l’Âme</h3><p>Votre espace spirituel et d’accompagnement.</p><div class="status"><i class="dot"></i>Ouvrir l’application</div></a>
    </div>
    <div class="section-head" id="mu-other-apps-heading" style="margin-top:24px"><div><h2>Applications complémentaires</h2><p>Les autres applications enregistrées et autorisées apparaissent automatiquement dans votre environnement.</p></div></div>
@@ -744,9 +752,9 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   // Les applications sur leur propre domaine reçoivent une session centrale
   // temporaire. NAVE reste sur le même domaine et conserve la session active.
   const appByHost={
-   'espace-creatif.rodolphetorrestirado.com':'espace-creatif',
-   'ma-musique.rodolphetorrestirado.com':'ma-musique',
-   'go-pro.rodolphetorrestirado.com':'go-pro',
+   'www.espace-creatif.rodolphetorrestirado.com':'espace-creatif',
+   'www.ma-musique.rodolphetorrestirado.com':'ma-musique',
+   'www.go-pro.rodolphetorrestirado.com':'go-pro',
    'www.guerisseur-dame.rodolphetorrestirado.com':'guerisseur-de-lame'
   };
   const app=appByHost[destination.hostname];
@@ -773,7 +781,17 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     const target=new URL(result.target);
     if(target.origin!==destination.origin)throw new Error('La destination de cette application ne correspond pas au site officiel.');
     const handoff=new URLSearchParams({token_hash:result.token_hash,type:result.type});target.hash=handoff.toString();
-    window.location.assign(target.toString());
+    if(app==='go-pro'||app==='guerisseur-de-lame'){
+     const workspace=document.getElementById('mu-app-workspace');
+     const frame=document.getElementById('mu-workspace-frame');
+     document.getElementById('mu-workspace-title').textContent=link.querySelector('h3')?.textContent||'Application';
+     frame.src=target.toString();
+     workspace.classList.add('is-open');workspace.setAttribute('aria-hidden','false');
+     document.body.style.overflow='hidden';
+     if(status)status.textContent='Application ouverte dans Mon Univers';
+    }else{
+     window.location.assign(target.toString());
+    }
    }catch(error){
     link.dataset.launching='false';
     if(status)status.textContent=error.message||'Ouverture de l’application impossible.';
@@ -782,11 +800,18 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   })();
  });
 
+ const workspaceClose=document.getElementById('mu-workspace-close');
+ if(workspaceClose)workspaceClose.addEventListener('click',()=>{
+  const workspace=document.getElementById('mu-app-workspace');
+  const frame=document.getElementById('mu-workspace-frame');
+  frame.src='about:blank';workspace.classList.remove('is-open');workspace.setAttribute('aria-hidden','true');document.body.style.overflow='';
+ });
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.getElementById('mu-app-workspace')?.classList.contains('is-open'))workspaceClose?.click();});
  const requestedApp=new URLSearchParams(location.search).get('open');
  const appDestinations={
-  'espace-creatif':url=>url.hostname==='espace-creatif.rodolphetorrestirado.com',
-  'ma-musique':url=>url.hostname==='ma-musique.rodolphetorrestirado.com',
-  'go-pro':url=>url.hostname==='go-pro.rodolphetorrestirado.com',
+  'espace-creatif':url=>url.hostname==='www.espace-creatif.rodolphetorrestirado.com',
+  'ma-musique':url=>url.hostname==='www.ma-musique.rodolphetorrestirado.com',
+  'go-pro':url=>url.hostname==='www.go-pro.rodolphetorrestirado.com',
   'guerisseur-de-lame':url=>url.hostname==='www.guerisseur-dame.rodolphetorrestirado.com',
   'nave-navigateur':url=>url.origin===location.origin&&url.pathname==='/navigateur.html'
  };
