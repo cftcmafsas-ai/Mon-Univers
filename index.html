@@ -1072,6 +1072,105 @@ html.pilotage-fullscreen-open,body.pilotage-fullscreen-open{overflow:hidden!impo
 }
 </style>
 
+
+<style id="pilotage-total-mosaic-transparent-v4">
+/* Un seul langage visuel pour tout le centre de pilotage et ses fenêtres intégrées. */
+html,body{min-height:100%;background:#071326!important}
+.control-shell,.control-main,.control-rail{background:transparent!important}
+.control-rail{border:1px solid rgba(146,218,255,.28)!important;background:rgba(5,19,40,.10)!important;backdrop-filter:blur(5px)!important}
+.control-main.is-overview{
+ background-image:linear-gradient(115deg,rgba(3,10,24,.10),rgba(4,12,30,.07) 52%,rgba(5,10,25,.13)),url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;
+ background-position:center!important;background-size:cover!important;background-attachment:fixed!important;
+ border:1px solid rgba(151,225,255,.28)!important;border-radius:24px!important;padding:clamp(12px,1.8vw,24px)!important;
+}
+.control-main.is-overview>.command-bar,.control-main.is-overview>.command-hero,
+.control-main.is-overview>.dash-grid .dash-widget{
+ background:rgba(8,27,53,.13)!important;border:1px solid rgba(151,225,255,.38)!important;
+ box-shadow:0 10px 26px rgba(0,0,0,.10),inset 0 1px rgba(255,255,255,.16)!important;
+ -webkit-backdrop-filter:blur(5px) saturate(120%)!important;backdrop-filter:blur(5px) saturate(120%)!important;
+}
+.control-main.is-overview>.dash-grid{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:clamp(10px,1.2vw,18px)!important}
+.control-main.is-overview>.dash-grid .dash-widget{grid-column:span 3!important;min-width:0!important}
+.control-main.is-overview>.dash-grid .dash-widget.wide{grid-column:span 6!important}
+.control-main.is-overview>.dash-grid .dash-widget.full{grid-column:span 12!important}
+#pilotage-panel.control-rail{
+ background-color:#071326!important;
+ background-image:linear-gradient(115deg,rgba(3,10,24,.10),rgba(4,12,30,.07) 52%,rgba(5,10,25,.13)),url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;
+ background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
+}
+#pilotage-panel .pilotage-panel-head{background:rgba(4,12,28,.08)!important;backdrop-filter:blur(4px)!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic{
+ display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;
+ grid-auto-rows:minmax(145px,auto)!important;grid-auto-flow:dense!important;
+ gap:clamp(12px,1.35vw,20px)!important;padding:4px 0 34px!important
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{
+ grid-column:span 3!important;grid-row:auto!important;min-height:150px!important;
+ background:linear-gradient(135deg,rgba(11,35,65,.10),rgba(17,29,62,.055) 58%,rgba(43,31,83,.085))!important;
+ border:1px solid rgba(157,226,255,.48)!important;border-radius:22px!important;
+ box-shadow:0 9px 24px rgba(0,0,0,.09),inset 0 1px rgba(255,255,255,.18)!important;
+ -webkit-backdrop-filter:blur(4px) saturate(115%)!important;backdrop-filter:blur(4px) saturate(115%)!important
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(1){grid-column:span 5!important;grid-row:span 2!important;min-height:310px!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(2){grid-column:span 4!important;grid-row:span 2!important;min-height:310px!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3){grid-column:span 3!important;grid-row:span 2!important;min-height:310px!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(4){grid-column:span 4!important;min-height:155px!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(5),
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(6){grid-column:span 3!important;min-height:155px!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(7){grid-column:span 2!important;min-height:155px!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n+8){grid-column:span 3!important;min-height:132px!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible{background:rgba(23,75,111,.19)!important}
+#pilotage-panel .pilotage-app-groups{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:auto!important;gap:clamp(12px,1.35vw,20px)!important}
+#pilotage-panel .pilotage-app-group{
+ background:rgba(8,27,53,.10)!important;border:1px solid rgba(157,226,255,.43)!important;
+ box-shadow:0 9px 24px rgba(0,0,0,.08),inset 0 1px rgba(255,255,255,.16)!important;
+ -webkit-backdrop-filter:blur(4px) saturate(115%)!important;backdrop-filter:blur(4px) saturate(115%)!important
+}
+#pilotage-panel .pilotage-app-group:nth-child(1){grid-column:span 8!important;grid-row:span 2!important}
+#pilotage-panel .pilotage-app-group:nth-child(2),#pilotage-panel .pilotage-app-group:nth-child(3){grid-column:span 4!important;grid-row:auto!important}
+#pilotage-panel #pilotage-core-apps .app-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+#pilotage-panel .pilotage-app-card,#pilotage-panel .pilotage-site-card,#pilotage-panel .pilotage-more-apps{
+ background:rgba(9,34,62,.10)!important;border:1px solid rgba(157,226,255,.40)!important;
+ box-shadow:0 7px 18px rgba(0,0,0,.07)!important;backdrop-filter:blur(3px)!important
+}
+#pilotage-panel .pilotage-expandable,#pilotage-panel .pilotage-dock-items .spatial-window{background:rgba(7,23,44,.09)!important}
+#pilotage-panel .pilotage-app-open{background:transparent!important}
+#pilotage-panel .pilotage-app-select{background:rgba(12,56,86,.15)!important}
+#pilotage-panel .pilotage-open-selection{background:rgba(19,123,155,.25)!important;backdrop-filter:blur(4px)!important}
+#pilotage-panel .pilotage-panel-close,#pilotage-panel .pilotage-back{background:rgba(20,66,93,.20)!important;backdrop-filter:blur(4px)!important}
+.control-main>.spatial-window.is-selected{
+ background:rgba(5,18,38,.10)!important;border:1px solid rgba(151,225,255,.38)!important;
+ box-shadow:0 10px 26px rgba(0,0,0,.09)!important;backdrop-filter:blur(4px)!important
+}
+.control-main>.spatial-window.is-selected .app-frame,
+.pilotage-dock-items .spatial-window .app-frame{background:transparent!important;border:0!important}
+@media(max-width:1050px){
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(1),
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(2){grid-column:span 3!important;grid-row:span 2!important}
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n+3){grid-column:span 2!important;grid-row:auto!important;min-height:132px!important}
+ #pilotage-panel .pilotage-app-groups{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ #pilotage-panel .pilotage-app-group:nth-child(1){grid-column:span 4!important;grid-row:span 2!important}
+ #pilotage-panel .pilotage-app-group:nth-child(2),#pilotage-panel .pilotage-app-group:nth-child(3){grid-column:span 2!important}
+}
+@media(max-width:700px){
+ .control-main.is-overview>.dash-grid .dash-widget,.control-main.is-overview>.dash-grid .dash-widget.wide{grid-column:span 6!important}
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(118px,auto)!important;gap:9px!important}
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n){grid-column:span 1!important;grid-row:auto!important;min-height:118px!important}
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(1){grid-column:span 2!important;min-height:148px!important}
+ #pilotage-panel .pilotage-app-groups{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #pilotage-panel .pilotage-app-group:nth-child(1){grid-column:1/-1!important;grid-row:auto!important}
+ #pilotage-panel .pilotage-app-group:nth-child(2),#pilotage-panel .pilotage-app-group:nth-child(3){grid-column:span 1!important}
+ #pilotage-panel #pilotage-core-apps .app-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:370px){
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic{grid-template-columns:minmax(0,1fr)!important}
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n){grid-column:span 1!important}
+ #pilotage-panel .pilotage-app-groups{grid-template-columns:minmax(0,1fr)!important}
+ #pilotage-panel .pilotage-app-group:nth-child(n){grid-column:span 1!important;grid-row:auto!important}
+}
+</style>
 </head>
 <body>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
