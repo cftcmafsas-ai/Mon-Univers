@@ -104,6 +104,15 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
     if (permissionError) throw permissionError;
     if (!permission) return response(req, 403, { ok:false, error:"La transcription des communications n'est pas autorisée pour ce compte." });
+    const { data:storagePermission, error:storagePermissionError } = await service.from("app_service_permissions")
+      .select("id")
+      .eq("owner_id", user.id)
+      .eq("app_slug", APP)
+      .eq("service_scope", "storage.read")
+      .is("revoked_at", null)
+      .maybeSingle();
+    if (storagePermissionError) throw storagePermissionError;
+    if (!storagePermission) return response(req, 403, { ok:false, error:"La lecture du stockage central n'est pas autorisée pour ce compte." });
 
     const { data:audio, error:downloadError } = await service.storage.from(BUCKET).download(audioPath);
     if (downloadError || !audio) return response(req, 404, { ok:false, error:"Enregistrement audio introuvable dans le stockage central." });
