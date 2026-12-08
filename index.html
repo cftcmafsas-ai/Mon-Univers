@@ -1320,38 +1320,100 @@ body:after{
 @media(max-width:700px){#pilotage-panel .pilotage-panel-hint{max-width:calc(100vw - 100px);font-size:11px}}
 </style>
 
-<style id="restore-original-left-cockpit">
-/* Retour à l'interface d'origine : navigation fixe à gauche et tableau de bord à droite. */
+<style id="restore-original-centered-welcome">
+/* Accueil Mon Univers : bienvenue centrée sur toute la page, pilotage horizontal en haut. */
 #cockpit.control-shell{
  display:grid!important;
- grid-template-columns:224px minmax(0,1fr)!important;
- gap:18px!important;
- align-items:stretch!important;
- min-height:720px!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ gap:14px!important;
+ width:100%!important;
+ min-height:0!important;
+ margin:8px 0 24px!important;
+ align-items:start!important;
 }
 #cockpit>.control-rail{
  position:relative!important;
  inset:auto!important;
- width:auto!important;
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:wrap!important;
+ align-items:center!important;
+ gap:12px 22px!important;
+ width:100%!important;
  max-width:none!important;
+ min-width:0!important;
  height:auto!important;
- max-height:calc(100dvh - 110px)!important;
+ max-height:none!important;
  min-height:0!important;
- overflow-y:auto!important;
+ overflow:visible!important;
+ padding:12px 18px!important;
  transform:none!important;
  opacity:1!important;
  visibility:visible!important;
  pointer-events:auto!important;
 }
-#cockpit>.control-main{min-width:0!important;min-height:0!important;height:auto!important;overflow:visible!important}
-#cockpit>.control-main>.command-bar{display:none!important}
-#cockpit>.control-main>.pilotage-scene{display:none!important}
-#cockpit>.control-main>.command-hero{display:flex!important}
-#cockpit>.control-main>.dash-grid{display:grid!important}
+#cockpit>.control-rail>.rail-brand{flex:0 0 auto!important;margin:0!important}
+#cockpit>.control-rail>div{display:flex!important;flex:1 1 620px!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 18px!important;min-width:0!important}
+#cockpit>.control-rail .rail-group-label{display:none!important}
+#cockpit>.control-rail .rail-links{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;overflow:visible!important}
+#cockpit>.control-rail .rail-links a{white-space:nowrap!important}
+#cockpit>.control-rail .pilotage-dock{display:none!important}
+#cockpit>.control-main{
+ position:relative!important;
+ display:flex!important;
+ flex-direction:column!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:0!important;
+ height:auto!important;
+ overflow:visible!important;
+}
+#cockpit>.control-main>.command-bar,
+#cockpit>.control-main>.pilotage-scene,
+#cockpit>.control-main>#bubble-editor,
+#cockpit>.control-main>.shortcut-bubbles,
+#cockpit>.control-main>.customize-note,
+#cockpit>.control-main>.dash-grid{display:none!important}
+#cockpit>.control-main>.command-hero{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ place-items:center!important;
+ width:100%!important;
+ max-width:none!important;
+ min-height:calc(100svh - 190px)!important;
+ height:auto!important;
+ margin:0!important;
+ padding:clamp(28px,5vh,64px) 24px!important;
+ text-align:center!important;
+}
+#cockpit>.control-main>.command-hero .hero-copy{
+ width:min(100%,1000px)!important;
+ margin:0 auto!important;
+ text-align:center!important;
+}
+#cockpit>.control-main>.command-hero .hero-copy h1{
+ margin-left:auto!important;
+ margin-right:auto!important;
+ text-align:center!important;
+}
+#cockpit>.control-main>.command-hero .hero-copy p{
+ max-width:760px!important;
+ margin-left:auto!important;
+ margin-right:auto!important;
+ text-align:center!important;
+}
+#cockpit>.control-main>.command-hero .hero-kpis{justify-content:center!important}
+#cockpit>.control-main>.command-hero .holo-stage{
+ width:100%!important;
+ margin:10px auto 0!important;
+}
 @media(max-width:700px){
- #cockpit.control-shell{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;min-height:0!important}
- #cockpit>.control-rail{width:100%!important;max-height:none!important;height:auto!important;overflow:visible!important}
- #cockpit>.control-main{width:100%!important;min-height:0!important}
+ #cockpit.control-shell{gap:10px!important;margin-top:6px!important}
+ #cockpit>.control-rail{padding:10px!important;gap:8px!important}
+ #cockpit>.control-rail>.rail-brand{width:100%!important}
+ #cockpit>.control-rail>div{flex:1 1 100%!important;gap:6px!important}
+ #cockpit>.control-rail .rail-links{flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100%!important;padding-bottom:4px!important}
+ #cockpit>.control-main>.command-hero{min-height:calc(100svh - 190px)!important;padding:24px 14px!important}
 }
 </style>
 
