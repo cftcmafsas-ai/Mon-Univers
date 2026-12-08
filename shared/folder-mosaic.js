@@ -53,11 +53,16 @@
         file_name: file.name || "Visuel de dossier",
         mime_type: file.type || "application/octet-stream",
         size_bytes: Number(file.size) || 0,
+        sha256: hash,
         modified_at: file.lastModified ? new Date(file.lastModified).toISOString() : null,
         metadata: { source: "mon-univers-folder-mosaic", sha256: hash, purpose: "folder-medallion" }
       }).select("id").single();
       if (inserted.error) throw inserted.error;
       fileId = inserted.data.id;
+    } else {
+      const indexed = await client.from("storage_file_index").update({ sha256: hash })
+        .eq("id", fileId).eq("owner_id", userId);
+      if (indexed.error) throw indexed.error;
     }
     const existing = await client.from("storage_file_replicas").select("id")
       .eq("owner_id", userId).eq("file_id", fileId).eq("target", "cloud")
@@ -66,7 +71,8 @@
     const row = {
       owner_id: userId, file_id: fileId, target: "cloud", bucket_id: BUCKET,
       object_path: path, size_bytes: Number(file.size) || 0,
-      replica_status: "verified", sha256: hash
+      replica_status: "verified", sha256: hash,
+      verified_at: new Date().toISOString(), last_checked_at: new Date().toISOString()
     };
     const saved = existing.data
       ? await client.from("storage_file_replicas").update(row).eq("id", existing.data.id).eq("owner_id", userId)
