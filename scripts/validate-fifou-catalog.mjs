@@ -76,6 +76,18 @@ for (const [name, permission, risk] of [
 if (!aiChat.includes('"request_service_connection"')) errors.push("Route de connexion officielle absente.");
 if (!aiChat.includes('"sync_mail_account"')) errors.push("Route de synchronisation mail absente.");
 if (!aiChat.includes('"remember_workflow"')) errors.push("Route de mémoire de travail absente.");
+for (const [source, actions, label] of [
+  [github, ["list_repositories", "get_tree", "get_file", "list_workflow_runs", "create_branch", "upsert_file", "create_pull_request"], "GitHub"],
+  [cloudflare, ["list_pages_projects", "get_pages_project", "list_pages_deployments", "get_pages_deployment", "rollback_pages_deployment", "list_workers", "list_zones"], "Cloudflare"],
+]) {
+  if (!source.includes("requiredPermissionColumns")) errors.push("Contrôle direct des permissions absent : " + label);
+  for (const action of actions) {
+    if (!source.includes(action + ": [")) errors.push("Action sans permission explicite dans " + label + " : " + action);
+  }
+}
+if (!duplicates.includes("workspace_ai_access_granted_at") || !duplicates.includes("ai_app_permissions") || !duplicates.includes("permission.can_read === true")) {
+  errors.push("L'analyse universelle des doublons ne vérifie pas les droits FIFOU.");
+}
 if (!aiChat.includes('action === "set_preference") return ["can_create", "can_update"]')) {
   errors.push("La mise à jour des préférences doit exiger création et modification.");
 }
