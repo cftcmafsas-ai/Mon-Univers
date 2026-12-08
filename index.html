@@ -1073,192 +1073,127 @@ html.pilotage-fullscreen-open,body.pilotage-fullscreen-open{overflow:hidden!impo
 </style>
 
 
-<style id="pilotage-total-mosaic-transparent-v4">
-/* Un seul langage visuel pour tout le centre de pilotage et ses fenêtres intégrées. */
-html,body{min-height:100%;background:#071326!important}
-.control-shell,.control-main,.control-rail{background:transparent!important}
-.control-rail{border:1px solid rgba(146,218,255,.28)!important;background:rgba(5,19,40,.10)!important;backdrop-filter:blur(5px)!important}
-.control-main.is-overview{
- background-image:linear-gradient(115deg,rgba(3,10,24,.10),rgba(4,12,30,.07) 52%,rgba(5,10,25,.13)),url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;
- background-position:center!important;background-size:cover!important;background-attachment:fixed!important;
- border:1px solid rgba(151,225,255,.28)!important;border-radius:24px!important;padding:clamp(12px,1.8vw,24px)!important;
+<style id="mon-univers-home-transparent-pilotage-mosaic-v8">
+/* Accueil : présentation classique, sans mosaïque ni inclinaison. Le fond d'écran reste visible. */
+html,body{min-height:100%;background-color:transparent!important}
+body{
+  background-image:url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;
+  background-position:center center!important;background-size:cover!important;
+  background-repeat:no-repeat!important;background-attachment:fixed!important;
 }
-.control-main.is-overview>.command-bar,.control-main.is-overview>.command-hero,
-.control-main.is-overview>.dash-grid .dash-widget{
- background:rgba(8,27,53,.13)!important;border:1px solid rgba(151,225,255,.38)!important;
- box-shadow:0 10px 26px rgba(0,0,0,.10),inset 0 1px rgba(255,255,255,.16)!important;
- -webkit-backdrop-filter:blur(5px) saturate(120%)!important;backdrop-filter:blur(5px) saturate(120%)!important;
+body:before,body:after{background:none!important;opacity:0!important}
+.shell,.top,#presentation,#cockpit,.control-shell,.control-main,.control-rail,
+.control-main.is-overview,.control-main.is-overview>.command-bar,
+.control-main.is-overview>.command-hero,.control-main.is-overview>.dash-grid,
+.control-main.is-overview>.dash-grid>.dash-widget,.pilotage-scene,
+.pilotage-scene .spatial-window,.pilotage-scene .spatial-window.is-selected{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:none!important;
 }
-.control-main.is-overview>.dash-grid{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:clamp(10px,1.2vw,18px)!important}
-.control-main.is-overview>.dash-grid .dash-widget{grid-column:span 3!important;min-width:0!important}
-.control-main.is-overview>.dash-grid .dash-widget.wide{grid-column:span 6!important}
-.control-main.is-overview>.dash-grid .dash-widget.full{grid-column:span 12!important}
-#pilotage-panel.control-rail{
- background-color:#071326!important;
- background-image:linear-gradient(115deg,rgba(3,10,24,.10),rgba(4,12,30,.07) 52%,rgba(5,10,25,.13)),url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;
- background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
+#presentation,.control-rail,.control-main.is-overview,.command-bar,.command-hero,
+.dash-grid>.dash-widget,.pilotage-scene,.pilotage-scene .spatial-window{
+  border-color:transparent!important;
 }
-#pilotage-panel .pilotage-panel-head{background:rgba(4,12,28,.08)!important;backdrop-filter:blur(4px)!important}
+#presentation{border-radius:0!important}
+.brand-logo{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+.top-account-btn,.cockpit-btn,.scene-return{
+  background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+.control-main.is-overview>.command-bar,
+.control-main.is-overview>.command-hero,
+.control-main.is-overview>.dash-grid>.dash-widget{
+  transform:none!important;
+}
+.pilotage-scene .spatial-window,
+.pilotage-scene .spatial-window:nth-of-type(n),
+.pilotage-scene .spatial-window.is-selected{
+  transform:none!important;
+}
+.pilotage-scene .spatial-window:hover{transform:none!important;filter:none!important}
+
+/* Interface de pilotage uniquement : rubriques de même gabarit, en profondeur diagonale régulière. */
 #pilotage-panel #pilotage-base-view .pilotage-mosaic{
- display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;
- grid-auto-rows:minmax(145px,auto)!important;grid-auto-flow:dense!important;
- gap:clamp(12px,1.35vw,20px)!important;padding:4px 0 34px!important
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-rows:clamp(142px,14vw,176px)!important;
+  grid-auto-flow:row!important;
+  align-items:stretch!important;justify-items:stretch!important;
+  gap:clamp(12px,1.35vw,20px)!important;
+  padding:22px 26px 34px!important;
+  perspective:1400px!important;perspective-origin:28% 42%!important;
+  transform-style:preserve-3d!important;
+  overflow:visible!important;
 }
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{
- grid-column:span 3!important;grid-row:auto!important;min-height:150px!important;
- background:linear-gradient(135deg,rgba(11,35,65,.10),rgba(17,29,62,.055) 58%,rgba(43,31,83,.085))!important;
- border:1px solid rgba(157,226,255,.48)!important;border-radius:22px!important;
- box-shadow:0 9px 24px rgba(0,0,0,.09),inset 0 1px rgba(255,255,255,.18)!important;
- -webkit-backdrop-filter:blur(4px) saturate(115%)!important;backdrop-filter:blur(4px) saturate(115%)!important
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n){
+  box-sizing:border-box!important;
+  grid-column:auto!important;grid-row:auto!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  aspect-ratio:auto!important;align-self:stretch!important;justify-self:stretch!important;
+  margin:0!important;padding:18px!important;
+  transform:translate3d(0,0,0) rotateY(-13deg) rotateX(4deg) skewY(-1deg)!important;
+  transform-origin:center center!important;transform-style:preserve-3d!important;
+  border:1px solid rgba(166,224,255,.72)!important;
+  border-right:2px solid rgba(190,235,255,.86)!important;
+  border-bottom:2px solid rgba(125,194,235,.78)!important;
+  border-radius:16px!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  position:relative!important;z-index:1!important;
 }
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(1){grid-column:span 5!important;grid-row:span 2!important;min-height:310px!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(2){grid-column:span 4!important;grid-row:span 2!important;min-height:310px!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3){grid-column:span 3!important;grid-row:span 2!important;min-height:310px!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(4){grid-column:span 4!important;min-height:155px!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(5),
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(6){grid-column:span 3!important;min-height:155px!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(7){grid-column:span 2!important;min-height:155px!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n+8){grid-column:span 3!important;min-height:132px!important}
+/* Décalage en diagonale par rangée, sans modifier la taille des cartes. */
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n+5):nth-child(-n+8){
+  transform:translate3d(15px,9px,-18px) rotateY(-13deg) rotateX(4deg) skewY(-1deg)!important;
+  z-index:2!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n+9){
+  transform:translate3d(30px,18px,-36px) rotateY(-13deg) rotateX(4deg) skewY(-1deg)!important;
+  z-index:3!important;
+}
+/* Vue générale reste à gauche et légèrement en retrait dans la composition. */
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:first-child{
+  transform:translate3d(-10px,-8px,-48px) rotateY(-13deg) rotateX(4deg) skewY(-1deg)!important;
+  z-index:0!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile-wide{
+  grid-column:auto!important;width:100%!important;height:100%!important;
+}
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible{background:rgba(23,75,111,.19)!important}
-#pilotage-panel .pilotage-app-groups{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:auto!important;gap:clamp(12px,1.35vw,20px)!important}
-#pilotage-panel .pilotage-app-group{
- background:rgba(8,27,53,.10)!important;border:1px solid rgba(157,226,255,.43)!important;
- box-shadow:0 9px 24px rgba(0,0,0,.08),inset 0 1px rgba(255,255,255,.16)!important;
- -webkit-backdrop-filter:blur(4px) saturate(115%)!important;backdrop-filter:blur(4px) saturate(115%)!important
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible{
+  background:transparent!important;box-shadow:none!important;filter:none!important;
 }
-#pilotage-panel .pilotage-app-group:nth-child(1){grid-column:span 8!important;grid-row:span 2!important}
-#pilotage-panel .pilotage-app-group:nth-child(2),#pilotage-panel .pilotage-app-group:nth-child(3){grid-column:span 4!important;grid-row:auto!important}
-#pilotage-panel #pilotage-core-apps .app-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
-#pilotage-panel .pilotage-app-card,#pilotage-panel .pilotage-site-card,#pilotage-panel .pilotage-more-apps{
- background:rgba(9,34,62,.10)!important;border:1px solid rgba(157,226,255,.40)!important;
- box-shadow:0 7px 18px rgba(0,0,0,.07)!important;backdrop-filter:blur(3px)!important
+/* Les autres vues du pilotage restent transparentes sans leur imposer une mosaïque. */
+#pilotage-panel,#pilotage-panel .pilotage-panel-head,
+#pilotage-panel .pilotage-apps-view,#pilotage-panel .pilotage-app-groups,
+#pilotage-panel .pilotage-app-group,#pilotage-panel .pilotage-app-card,
+#pilotage-panel .pilotage-site-card,#pilotage-panel .pilotage-more-apps,
+#pilotage-panel .pilotage-expandable,#pilotage-panel .pilotage-dock,
+#pilotage-panel .pilotage-dock-items,#pilotage-panel .pilotage-dock-items .spatial-window,
+#pilotage-panel .pilotage-home-card,#pilotage-panel .app-picker,
+#pilotage-panel .app-picker-grid,#pilotage-panel .app-picker button{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;
 }
-#pilotage-panel .pilotage-expandable,#pilotage-panel .pilotage-dock-items .spatial-window{background:rgba(7,23,44,.09)!important}
-#pilotage-panel .pilotage-app-open{background:transparent!important}
-#pilotage-panel .pilotage-app-select{background:rgba(12,56,86,.15)!important}
-#pilotage-panel .pilotage-open-selection{background:rgba(19,123,155,.25)!important;backdrop-filter:blur(4px)!important}
-#pilotage-panel .pilotage-panel-close,#pilotage-panel .pilotage-back{background:rgba(20,66,93,.20)!important;backdrop-filter:blur(4px)!important}
-.control-main>.spatial-window.is-selected{
- background:rgba(5,18,38,.10)!important;border:1px solid rgba(151,225,255,.38)!important;
- box-shadow:0 10px 26px rgba(0,0,0,.09)!important;backdrop-filter:blur(4px)!important
+#pilotage-panel .pilotage-app-group,#pilotage-panel .pilotage-app-card,
+#pilotage-panel .pilotage-site-card,#pilotage-panel .pilotage-more-apps,
+#pilotage-panel .pilotage-expandable,#pilotage-panel .pilotage-home-card{
+  border-color:transparent!important;
 }
-.control-main>.spatial-window.is-selected .app-frame,
-.pilotage-dock-items .spatial-window .app-frame{background:transparent!important;border:0!important}
-@media(max-width:1050px){
- #pilotage-panel #pilotage-base-view .pilotage-mosaic{grid-template-columns:repeat(6,minmax(0,1fr))!important}
- #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(1),
- #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(2){grid-column:span 3!important;grid-row:span 2!important}
- #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n+3){grid-column:span 2!important;grid-row:auto!important;min-height:132px!important}
- #pilotage-panel .pilotage-app-groups{grid-template-columns:repeat(6,minmax(0,1fr))!important}
- #pilotage-panel .pilotage-app-group:nth-child(1){grid-column:span 4!important;grid-row:span 2!important}
- #pilotage-panel .pilotage-app-group:nth-child(2),#pilotage-panel .pilotage-app-group:nth-child(3){grid-column:span 2!important}
+@media(max-width:980px){
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:150px!important;
+  }
 }
-@media(max-width:700px){
- .control-main.is-overview>.dash-grid .dash-widget,.control-main.is-overview>.dash-grid .dash-widget.wide{grid-column:span 6!important}
- #pilotage-panel #pilotage-base-view .pilotage-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(118px,auto)!important;gap:9px!important}
- #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n){grid-column:span 1!important;grid-row:auto!important;min-height:118px!important}
- #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(1){grid-column:span 2!important;min-height:148px!important}
- #pilotage-panel .pilotage-app-groups{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- #pilotage-panel .pilotage-app-group:nth-child(1){grid-column:1/-1!important;grid-row:auto!important}
- #pilotage-panel .pilotage-app-group:nth-child(2),#pilotage-panel .pilotage-app-group:nth-child(3){grid-column:span 1!important}
- #pilotage-panel #pilotage-core-apps .app-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media(max-width:640px){
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:138px!important;
+    gap:10px!important;padding:12px!important;
+  }
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n){
+    transform:none!important;
+  }
 }
-@media(max-width:370px){
- #pilotage-panel #pilotage-base-view .pilotage-mosaic{grid-template-columns:minmax(0,1fr)!important}
- #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n){grid-column:span 1!important}
- #pilotage-panel .pilotage-app-groups{grid-template-columns:minmax(0,1fr)!important}
- #pilotage-panel .pilotage-app-group:nth-child(n){grid-column:span 1!important;grid-row:auto!important}
-}
-</style>
-
-<style id="pilotage-diagonal-total-transparent-v5">
-/* MOSAÏQUE DIAGONALE — transparence intégrale */
-html,body{min-height:100%;background:#050b19!important}
-body{background-image:url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
-.control-shell,.control-main,.control-rail,#pilotage-panel,.pilotage-scene,.command-bar,.command-hero,.dash-grid,.dash-widget,.pilotage-apps-view,.pilotage-app-groups,.pilotage-app-group,.pilotage-expandable,.pilotage-dock-items,.spatial-window,.app-frame,.app-picker,.bubble-editor,.shortcut-bubbles{background-color:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
-.control-shell{gap:clamp(16px,2vw,30px)!important}
-.control-rail,#pilotage-panel{border:0!important}
-.control-main{isolation:isolate}
-.control-main.is-overview{background:transparent!important;border:0!important;padding:clamp(12px,2vw,28px)!important}
-.command-bar,.command-hero,.dash-widget,.pilotage-tile,.pilotage-app-group,.pilotage-app-card,.pilotage-site-card,.pilotage-more-apps,.spatial-window{border:1px solid rgba(166,224,255,.62)!important;border-radius:20px!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.command-bar{transform:rotate(-.8deg) translateY(3px)!important}
-.command-hero{transform:rotate(.9deg) translateY(8px)!important}
-.dash-grid{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-auto-flow:dense!important;gap:clamp(14px,1.8vw,26px)!important;align-items:start!important}
-.dash-widget{grid-column:span 3!important;min-height:150px!important;position:relative!important;transform:rotate(-1.1deg)!important}
-.dash-widget:nth-child(3n){transform:translateY(22px) rotate(1.2deg)!important}
-.dash-widget:nth-child(4n){transform:translateY(-12px) rotate(-.6deg)!important}
-.dash-widget.wide{grid-column:span 6!important;min-height:185px!important}
-.dash-widget.full{grid-column:span 12!important}
-.dash-widget.fifou-day-widget{transform:rotate(.45deg)!important}
-.pilotage-scene{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-auto-rows:minmax(76px,auto)!important;gap:clamp(12px,1.6vw,24px)!important;align-items:center!important;padding:24px 12px!important;perspective:1200px}
-.pilotage-scene .scene-heading{grid-column:1/-1!important;transform:rotate(-.8deg)!important}
-.pilotage-scene .scene-core{grid-column:5/span 4!important;grid-row:2/span 2!important;justify-self:center!important;align-self:center!important}
-.pilotage-scene .scene-core-label{grid-column:5/span 4!important;text-align:center!important}
-.pilotage-scene .spatial-window{grid-column:span 3!important;min-height:150px!important;transform:rotate(-2deg) skewY(-1deg)!important}
-.pilotage-scene .spatial-window:nth-of-type(2n){transform:translateY(22px) rotate(1.8deg) skewY(1deg)!important}
-.pilotage-scene .spatial-window:nth-of-type(3n){transform:translateY(-14px) rotate(-1deg)!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-auto-flow:dense!important;gap:clamp(12px,1.6vw,22px)!important;align-items:stretch!important;padding:10px 4px 30px!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{grid-column:span 3!important;min-height:145px!important;background:transparent!important;border:1px solid rgba(166,224,255,.68)!important;box-shadow:none!important;backdrop-filter:none!important;transform:rotate(-1.4deg)!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(1){grid-column:span 5!important;grid-row:span 2!important;min-height:300px!important;transform:rotate(-1.8deg) translateY(8px)!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(2){grid-column:span 4!important;grid-row:span 2!important;min-height:300px!important;transform:rotate(1.4deg) translateY(24px)!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3){grid-column:span 3!important;grid-row:span 2!important;min-height:300px!important;transform:rotate(-1deg) translateY(-10px)!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(4){grid-column:span 4!important;transform:rotate(1.2deg)!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(5){grid-column:span 3!important;transform:translateY(16px) rotate(-1.2deg)!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(6){grid-column:span 3!important;transform:translateY(-10px) rotate(1.5deg)!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(7){grid-column:span 2!important;transform:translateY(20px) rotate(-1.4deg)!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n+8){grid-column:span 3!important;transform:rotate(1deg)!important}
-#pilotage-panel .pilotage-app-groups{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:clamp(12px,1.6vw,22px)!important}
-#pilotage-panel .pilotage-app-group{grid-column:span 4!important;transform:rotate(-1deg)!important}
-#pilotage-panel .pilotage-app-group:nth-child(1){grid-column:span 7!important;transform:rotate(-1.2deg) translateY(8px)!important}
-#pilotage-panel .pilotage-app-group:nth-child(2){grid-column:span 5!important;transform:rotate(1.1deg) translateY(25px)!important}
-#pilotage-panel .pilotage-app-group:nth-child(3){grid-column:span 6!important;transform:rotate(-.8deg) translateY(-8px)!important}
-#pilotage-panel .pilotage-app-card,#pilotage-panel .pilotage-site-card,#pilotage-panel .pilotage-more-apps{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
-#pilotage-panel .pilotage-app-card:nth-child(odd){transform:rotate(-1.4deg) translateY(5px)!important}
-#pilotage-panel .pilotage-app-card:nth-child(even){transform:rotate(1.2deg) translateY(-5px)!important}
-#pilotage-panel .pilotage-app-open,#pilotage-panel .pilotage-app-select{background:transparent!important}
-.control-main>.spatial-window.is-selected,.pilotage-dock-items .spatial-window{background:transparent!important;backdrop-filter:none!important;box-shadow:none!important}
-#pilotage-panel .pilotage-panel-head{background:transparent!important;backdrop-filter:none!important}
-@media(max-width:980px){.dash-widget{grid-column:span 6!important}.dash-widget.wide{grid-column:span 6!important}.pilotage-scene .spatial-window{grid-column:span 4!important}#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{grid-column:span 4!important;grid-row:auto!important;min-height:155px!important}}
-@media(max-width:680px){.dash-widget,.dash-widget.wide{grid-column:span 6!important}.pilotage-scene{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pilotage-scene .scene-core{grid-column:1/-1!important;grid-row:auto!important}.pilotage-scene .scene-core-label{grid-column:1/-1!important}.pilotage-scene .spatial-window{grid-column:span 1!important}.pilotage-scene .spatial-window:nth-of-type(n){transform:rotate(-1deg)!important}#pilotage-panel #pilotage-base-view .pilotage-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))!important}#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{grid-column:span 1!important;grid-row:auto!important;min-height:145px!important;transform:rotate(-1deg)!important}#pilotage-panel .pilotage-app-groups{grid-template-columns:repeat(2,minmax(0,1fr))!important}#pilotage-panel .pilotage-app-group,#pilotage-panel .pilotage-app-group:nth-child(n){grid-column:span 2!important;transform:rotate(-.5deg)!important}}
-
-</style>
-
-<style id="pilotage-diagonal-total-transparent-v6">
-
-/* V6 — mosaïque diagonale réelle, surfaces 100 % transparentes */
-:root{--mosaic-line:rgba(184,229,255,.72)}
-html,body{background:transparent!important}
-body{background-image:url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
-.control-shell,.control-main,.control-rail,#pilotage-panel,.pilotage-dock,.pilotage-scene,.pilotage-apps-view,.pilotage-app-groups,.pilotage-app-group,.pilotage-expandable,.pilotage-dock-items,.spatial-window,.app-frame,.command-bar,.command-hero,.dash-grid,.dash-widget,.pilotage-mosaic,.pilotage-tile,.pilotage-app-card,.pilotage-site-card,.pilotage-more-apps,.app-picker,.app-picker-grid,.pilotage-home-card{background:transparent!important;background-color:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
-.control-shell{background:transparent!important}
-.control-rail,#pilotage-panel{border:0!important}
-.control-main.is-overview{background:transparent!important;border:0!important}
-.command-bar,.command-hero,.dash-widget,.pilotage-tile,.pilotage-app-group,.pilotage-app-card,.pilotage-site-card,.pilotage-more-apps,.spatial-window,.pilotage-home-card{border:1px solid var(--mosaic-line)!important;border-radius:20px!important}
-.dash-grid{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-auto-flow:dense!important;gap:clamp(16px,2vw,28px)!important;align-items:start!important}
-.dash-grid>.dash-widget{grid-column:span 3!important;min-height:145px!important;transform:rotate(-1.3deg)!important}
-.dash-grid>.dash-widget:nth-child(3n){transform:translateY(25px) rotate(1.4deg)!important}
-.dash-grid>.dash-widget:nth-child(4n){transform:translateY(-13px) rotate(-.8deg)!important}
-.dash-grid>.dash-widget.wide{grid-column:span 6!important;min-height:185px!important}
-.dash-grid>.dash-widget.full{grid-column:1/-1!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-auto-flow:dense!important;gap:clamp(15px,1.8vw,26px)!important;align-items:start!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{grid-column:span 3!important;min-height:145px!important;transform:rotate(-1.5deg)!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(1){grid-column:span 5!important;grid-row:span 2!important;min-height:300px!important;transform:rotate(-2deg) translateY(10px)!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(2){grid-column:span 4!important;grid-row:span 2!important;min-height:300px!important;transform:rotate(1.5deg) translateY(27px)!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3){grid-column:span 3!important;grid-row:span 2!important;min-height:300px!important;transform:rotate(-1deg) translateY(-12px)!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(4n){grid-column:span 4!important;transform:translateY(18px) rotate(1.3deg)!important}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(5n){transform:translateY(-10px) rotate(-1.4deg)!important}
-#pilotage-panel .pilotage-app-groups{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:clamp(15px,1.8vw,26px)!important;align-items:start!important}
-#pilotage-panel .pilotage-app-group{grid-column:span 4!important;transform:rotate(-1deg)!important}
-#pilotage-panel .pilotage-app-group:nth-child(3n){transform:translateY(22px) rotate(1.2deg)!important}
-#pilotage-panel .pilotage-app-group:nth-child(1){grid-column:span 7!important;transform:rotate(-1.3deg) translateY(8px)!important}
-#pilotage-panel .pilotage-app-group:nth-child(2){grid-column:span 5!important;transform:rotate(1.1deg) translateY(25px)!important}
-#pilotage-panel .pilotage-app-card,#pilotage-panel .pilotage-site-card,#pilotage-panel .pilotage-more-apps{transform:rotate(-.8deg)!important}
-#pilotage-panel .pilotage-app-card:nth-child(even){transform:translateY(8px) rotate(1.1deg)!important}
-#pilotage-panel .pilotage-panel-head{background:transparent!important}
-@media(max-width:980px){.dash-grid>.dash-widget{grid-column:span 6!important}#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{grid-column:span 4!important;grid-row:auto!important;min-height:155px!important}}
-@media(max-width:640px){.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dash-grid>.dash-widget,.dash-grid>.dash-widget.wide{grid-column:span 1!important}#pilotage-panel #pilotage-base-view .pilotage-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))!important}#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{grid-column:span 1!important;grid-row:auto!important;min-height:135px!important}}
-
 </style>
 </head>
 <body>
@@ -2003,80 +1938,3 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
 </script></script><script type="module" src="assets/i18n.js"></script></body>
 </html>
 
-<style id="pilotage-mosaique-uniforme-v7">
-/* V7 — toutes les rubriques ont strictement le même gabarit */
-#pilotage-panel #pilotage-base-view .pilotage-mosaic{
-  display:grid!important;
-  grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  grid-auto-rows:clamp(142px,14vw,176px)!important;
-  grid-auto-flow:row!important;
-  align-items:stretch!important;
-  justify-items:stretch!important;
-  gap:clamp(12px,1.35vw,20px)!important;
-  padding:18px 22px 26px!important;
-  perspective:1100px!important;
-}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n){
-  box-sizing:border-box!important;
-  grid-column:auto!important;
-  grid-row:auto!important;
-  width:100%!important;
-  min-width:0!important;
-  min-height:0!important;
-  height:100%!important;
-  aspect-ratio:auto!important;
-  align-self:stretch!important;
-  justify-self:stretch!important;
-  margin:0!important;
-  padding:18px!important;
-  transform:rotate(-1deg) skewY(-.35deg)!important;
-  transform-origin:center center!important;
-  border-radius:18px!important;
-  background:transparent!important;
-  background-color:transparent!important;
-  box-shadow:none!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-  position:relative!important;
-  z-index:1!important;
-}
-/* Décalage de rangées régulier : même format, progression diagonale */
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n+5):nth-child(-n+8){
-  transform:translate(12px,8px) rotate(-1deg) skewY(-.35deg)!important;
-}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n+9){
-  transform:translate(24px,16px) rotate(-1deg) skewY(-.35deg)!important;
-}
-/* Vue générale : même taille, mais positionnée en retrait à gauche */
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:first-child{
-  transform:translate(-8px,-8px) rotate(-1deg) skewY(-.35deg)!important;
-  z-index:0!important;
-}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile-wide{
-  grid-column:auto!important;
-}
-@media(max-width:980px){
-  #pilotage-panel #pilotage-base-view .pilotage-mosaic{
-    grid-template-columns:repeat(3,minmax(0,1fr))!important;
-    grid-auto-rows:150px!important;
-  }
-  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n){
-    transform:rotate(-.7deg)!important;
-  }
-  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:first-child{
-    transform:translate(-5px,-5px) rotate(-.7deg)!important;
-  }
-}
-@media(max-width:640px){
-  #pilotage-panel #pilotage-base-view .pilotage-mosaic{
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    grid-auto-rows:138px!important;
-    gap:10px!important;
-    padding:12px!important;
-  }
-  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n){
-    transform:none!important;
-  }
-}
-</style>
