@@ -97,7 +97,7 @@ if (!aiChat.includes('source_app_slug: appSlug, target_app_slug: targetAppSlug, 
     !aiChat.includes('pending_actions: pendingActions')) {
   errors.push("Les actions en attente ne conservent pas leur contexte ou ne sont pas retournées au panneau.");
 }
-if (!aiChat.includes('select("id, conversation_id, tool_name, source_app_slug, target_app_slug, summary, status, created_at, resolved_at")')) {
+if (!aiChat.includes('select("id, conversation_id, tool_name, source_app_slug, target_app_slug, summary, status, created_at, resolved_at")') || !aiChat.includes('scopedSlugs.includes(String(row.source_app_slug)) || scopedSlugs.includes(String(row.target_app_slug))')) {
   errors.push("L'historique ne retourne pas les informations de confirmation des actions.");
 }
 if (!aiChat.includes('toolDefinition.risk === "write" || toolDefinition.risk === "delete") ||
