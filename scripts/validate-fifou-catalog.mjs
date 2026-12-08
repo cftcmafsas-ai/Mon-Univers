@@ -14,6 +14,8 @@ const [catalogSeed, catalogCompletion, mailSyncCorrection, aiTools, aiChat, gith
 ]);
 
 const aiPanel = await read("../ai-panel.js");
+const sharedMemoryMigration = await read("../supabase/migrations/20261209003000_create_shared_assistant_memory.sql");
+const memoryCapabilityMigration = await read("../supabase/migrations/20261209003500_expand_shared_memory_capability.sql");
 
 const errors = [];
 if (!Array.isArray(manifest.tools) || manifest.tools.length !== 64) {
@@ -36,7 +38,7 @@ const sources = {
   "/functions/v1/fifou-cloudflare": cloudflare,
   "/functions/v1/duplicate-engine": duplicates,
 };
-const catalogSql = catalogSeed + "\n" + catalogCompletion + "\n" + mailSyncCorrection;
+const catalogSql = catalogSeed + "\n" + catalogCompletion + "\n" + mailSyncCorrection + "\n" + memoryCapabilityMigration;
 
 for (const name of aiToolRoutes) {
   if (!permissionNames.has(name)) errors.push("Route ai-tools sans contrôle de permission : " + name);
@@ -138,6 +140,19 @@ if (!aiPanel.includes('await renderSharedConversation(fresh,conversationId)') ||
     !aiPanel.includes('function stopConversationSync()') ||
     !aiPanel.includes('if(event==="SIGNED_OUT"){stopConversationSync()')) {
   errors.push("La réconciliation des messages ou le nettoyage de session de la synchronisation est incomplet.");
+}
+if (!sharedMemoryMigration.includes("create table if not exists public.ai_assistant_memory") ||
+    !sharedMemoryMigration.includes("enable row level security") ||
+    !sharedMemoryMigration.includes("unique (owner_id, app_slug, memory_key)") ||
+    !sharedMemoryMigration.includes("jsonb_array_elements") ||
+    !sharedMemoryMigration.includes("on conflict (owner_id, app_slug, memory_key)")) {
+  errors.push("La mémoire partagée durable, sa protection RLS ou la migration des anciennes méthodes est incomplète.");
+}
+if (!aiChat.includes('from("ai_assistant_memory")') ||
+    !aiChat.includes('["instruction", "decision", "project", "preference", "workflow"]') ||
+    !aiChat.includes('source_app_slug: currentAppSlug') ||
+    !memoryCapabilityMigration.includes('"memory_type":"string?"')) {
+  errors.push("Les catégories de mémoire (consignes, décisions, projets, préférences et méthodes) ne sont pas correctement raccordées.");
 }
 if (!aiChat.includes('requestedSlug === "global" && currentAppSlug !== "mon-univers"')) {
   errors.push("La mémoire globale peut être modifiée hors du contexte Mon Univers.");
