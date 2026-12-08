@@ -231,3 +231,16 @@ Le composant de référence est maintenant présent dans `shared/folder-mosaic.j
 La première intégration hors Mon Nuage est préparée dans Ma Gestion Web : les espaces de travail du tableau de bord deviennent des tuiles-dossiers virtuelles avec médaillon personnalisable, tout en conservant l'accès aux modules et les données métier. La PR Ma Gestion Web #5 est ouverte en brouillon et le workflow de validation a réussi. Elle n'est pas fusionnée ni publiée.
 
 Le composant reste à raccorder aux autres applications et aux autres vues qui exposent réellement des dossiers. Chaque application conserve sa palette et sa présentation propre ; seule la logique de dossier et de personnalisation est commune.
+
+
+### Audit complémentaire Supabase — privilèges des données privées (8 décembre 2026)
+
+- La migration `20261208191250_revoke_anon_access_from_owner_data_tables` a été appliquée au projet central et versionnée dans `supabase/migrations/`.
+- Les privilèges SQL du rôle `anon` ont été révoqués sur `files`, `folders`, `photo_contacts`, `photo_collections`, `photo_collection_items` et `storage_file_index`. Vérification post-migration : aucun privilège `anon` restant sur ces six tables.
+- Les politiques RLS restent actives et limitent ces données au propriétaire authentifié. Les accès authentifiés ne sont pas supprimés.
+- Les tables de contacts centraux et de communication possèdent des politiques RLS d'appartenance par `owner_id`. Les liens événement-contact contrôlent également que l'événement et le contact appartiennent au même propriétaire.
+- Les deux buckets de stockage présents (`mon-univers` et `mon-univers-private`) sont privés. Aucun objet n'était présent lors de l'audit.
+- Les tables de contacts, fichiers, versions et événements de communication étaient vides lors du contrôle ; cela décrit l'état des données au moment de l'audit et ne préjuge pas des futures écritures.
+- La fonction `app-storage` est configurée sans vérification JWT au niveau passerelle, mais appelle `authorizeRequest` avant toute opération et applique les contrôles d'accès par application et utilisateur. La fonction `communication-hub` exige aussi l'autorisation applicative et les portées `communications.read/write`.
+- La fonction `communication-hub` stocke les champs de transcription, traduction, consentement et chemin d'enregistrement, mais l'API inspectée ne fournit pas encore d'action dédiée à l'ingestion/téléversement d'un enregistrement audio ni à sa transcription automatique. Cette partie doit être implémentée et testée séparément.
+- Les connexions Google et Google Drive restent marquées `connected`, avec des dates d'expiration de jeton dépassées dans les métadonnées. Le renouvellement automatique est présent dans le code, mais le contrôle réel auprès de Google n'a pas encore été exécuté ; ne pas annoncer ces connexions comme opérationnelles avant ce test.
