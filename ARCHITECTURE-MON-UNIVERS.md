@@ -26,16 +26,22 @@ Mon Univers est l'environnement numérique personnel et professionnel qui évolu
 
 ## Architecture obligatoire
 
-Mon Univers est l'unique infrastructure centrale de données et de fonctionnement. Les applications fonctionnelles sont des interfaces connectées à cette infrastructure ; les sites de présentation restent hors du registre applicatif. Elles permettent de consulter, saisir, modifier et utiliser les contenus, mais ne possèdent aucun stockage, aucune base de données, aucun programme métier ni aucun système de sauvegarde indépendant.
+Mon Univers est l'unique infrastructure centrale de données et de fonctionnement. Les sept outils fonctionnels sont des interfaces connectées à cette infrastructure et tous figurent dans le registre applicatif central. Elles permettent de consulter, saisir, modifier et utiliser les contenus, mais ne possèdent aucun stockage, aucune base de données, aucun programme métier ni aucun système de sauvegarde indépendant.
 
 | Interface | Domaine fonctionnel | Espace central exclusif |
 |---|---|---|
-| Mon Nuage | Vie personnelle et documents personnels | Mon Univers — espace `mon-nuage` |
-| Ma Gestion Web | Travail et activité professionnelle | Mon Univers — espace `ma-gestion-web` |
-| Ma Musique | Bibliothèque, titres, playlists et musique | Mon Univers — espace `ma-musique` |
-| Espace Créatif | Contenus et activités de l'espace créatif | Mon Univers — espace `espace-creatif` |\n| NAVE Navigateur | Navigation, favoris, historique et préférences | Mon Univers — espace `nave-navigateur` et `preferences.nave` |\n| NAVE Messagerie | Comptes, messages, dossiers et pièces jointes | Mon Univers — espace `nave-messagerie` et service `mail-hub` |\n| Agenda | Rendez-vous, tâches, notes et rappels | Module Mon Univers — `preferences.agenda.events` |
+| Mon Nuage — Messages et Documents | Documents, photos et communications personnelles | Mon Univers — espace `mon-nuage` |
+| Ma Gestion Web | Gestion professionnelle | Mon Univers — espace `ma-gestion-web` |
+| Mon Univers TV | Bibliothèque média, films, séries et vidéos personnelles | Mon Univers — espace `mon-univers-tv` |
+| Ma Musique | Bibliothèque musicale et playlists | Mon Univers — espace `ma-musique` |
+| Espace Créatif | Création et projets | Mon Univers — espace `espace-creatif` |
+| GoPro | Vie professionnelle et vitrine de services | Mon Univers — espace `go-pro` |
+| Guérisseur de l'Âme | Site et services de guérison de l'âme | Mon Univers — espace `guerisseur-de-lame` |
+| NAVE Navigateur | Navigation, favoris, historique et préférences | Mon Univers — `preferences.nave` |
+| NAVE Messagerie | Comptes, messages, dossiers et pièces jointes | Mon Univers — service `mail-hub` |
+| Agenda | Rendez-vous, tâches, notes et rappels | Module Mon Univers — `preferences.agenda.events` |
 
-Les espaces restent séparés logiquement et par autorisations : une application ne doit jamais accéder aux données d'une autre. Cette séparation logique ne crée aucune infrastructure autonome : tout réside dans le projet central Mon Univers.
+Les sept espaces restent séparés logiquement et par autorisations : un outil ne doit jamais accéder aux données d'un autre. Cette séparation logique ne crée aucune infrastructure autonome : tout réside dans le projet central Mon Univers.
 
 
 ## Paramètres centraux Mon Univers
@@ -54,7 +60,7 @@ Les sources des fonctions Edge déployées doivent être versionnées dans `supa
 2. Tous les enregistrements, fichiers, programmes de gestion, paramètres, sauvegardes et autorisations sont centralisés dans Mon Univers.
 3. Aucune application fonctionnelle ne doit créer ni conserver de base de données, de stockage cloud, de sauvegarde, de compte ou de programme métier autonome.
 4. Toute lecture ou modification depuis une application passe par les services centraux Mon Univers et respecte son identifiant d'espace (`app_slug`).
-5. Les fichiers sont stockés dans les espaces privés centraux dédiés à chaque application. Aucun partage implicite entre espaces n'est permis.
+5. Les fichiers sont stockés dans le seul bucket privé central `mon-univers`, sous des chemins cloisonnés par utilisateur et slug applicatif. Aucun partage implicite entre espaces n'est permis.
 6. Le stockage navigateur (IndexedDB, Cache API, localStorage) ne doit jamais devenir une source persistante de fichiers, de données métier ou de sauvegardes. Un cache temporaire non autoritaire peut être utilisé uniquement si sa synchronisation centrale est garantie et documentée.
 7. L'authentification, les sessions, les permissions, les sauvegardes, l'indexation, la recherche universelle et les automatisations sont pilotés par Mon Univers.
 8. Ne jamais couper un ancien stockage ou une fonction locale avant d'avoir vérifié la migration, l'intégrité et l'accès aux données utiles.
@@ -82,7 +88,7 @@ Cette directive prévaut sur toute ancienne consigne ambiguë.
 
 - Mon Univers est le seul système autorisé à conserver durablement les fichiers, données, programmes métier, paramètres, comptes et sauvegardes des applications fonctionnelles.
 - Les sept outils sont des interfaces fonctionnelles : ils transmettent les lectures et écritures aux services centraux de Mon Univers. Ils ne créent aucun stockage autonome, aucune base séparée et aucune sauvegarde locale persistante.
-- Tout nouvel ajout ou toute modification doit être enregistré immédiatement dans l'espace central correspondant (mon-nuage, ma-gestion-web, ma-musique ou espace-creatif). L'interface ne doit annoncer un enregistrement réussi qu'après confirmation du service central.
+- Tout nouvel ajout ou toute modification doit être enregistré immédiatement dans l'espace central correspondant (mon-nuage, ma-gestion-web, mon-univers-tv, ma-musique, espace-creatif, go-pro ou guerisseur-de-lame). L'interface ne doit annoncer un enregistrement réussi qu'après confirmation du service central.
 - Les données d'essai de l'ancien stockage Mon Nuage, dont les 68 objets physiques, sont à abandonner et supprimer via l'API Storage officielle. Elles ne doivent pas être réimportées ni conservées comme données de référence.
 - Avant de verrouiller les écritures indépendantes, inventorier et transférer les seules données utiles des sept outils. Une fois la centralisation opérationnelle et les écritures centrales raccordées, désactiver les écritures autonomes sur chaque vitrine et afficher explicitement : « Stockage centralisé dans Mon Univers — aucun enregistrement indépendant sur ce site. »
 - Ne jamais supprimer des objets Storage par SQL direct : utiliser exclusivement l'API Storage.
