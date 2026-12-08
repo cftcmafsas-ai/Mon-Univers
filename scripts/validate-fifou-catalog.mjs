@@ -85,7 +85,7 @@ for (const [source, actions, label] of [
     if (!source.includes(action + ": [")) errors.push("Action sans permission explicite dans " + label + " : " + action);
   }
 }
-if (!duplicates.includes("workspace_ai_access_granted_at") || !duplicates.includes("ai_app_permissions") || !duplicates.includes("permission.can_read === true")) {
+if (!duplicates.includes("workspace_ai_access_granted_at") || !duplicates.includes("ai_app_permissions") || !duplicates.includes("permission.can_read !== true")) {
   errors.push("L'analyse universelle des doublons ne vérifie pas les droits FIFOU.");
 }
 if (!aiChat.includes('action === "set_preference") return ["can_create", "can_update"]')) {
