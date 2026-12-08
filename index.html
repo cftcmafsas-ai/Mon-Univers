@@ -485,6 +485,10 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 .pilotage-tile-link{display:flex;align-items:flex-start;justify-content:center;text-decoration:none;color:inherit;min-height:94px}
 .pilotage-tile-link:focus-visible{outline:2px solid #a2f4ff;outline-offset:3px}
 .pilotage-tile-link:hover{color:#fff}
+
+/* Une seule famille de commandes pour toutes les rubriques du pilotage */
+.pilotage-tile{font:inherit;cursor:pointer;text-decoration:none}
+.pilotage-tile:focus-visible{outline:2px solid #a2f4ff;outline-offset:3px}
 </style>
 <style>
 /* Bulles de raccourcis personnalisables */
@@ -1947,16 +1951,16 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  <div id="pilotage-base-view"><div class="pilotage-mosaic" aria-label="Rubriques du centre de pilotage">
  <button type="button" class="pilotage-tile" data-pilotage-view="overview"><span>⌘</span><strong>Vue générale</strong></button>
  <button type="button" class="pilotage-tile" data-pilotage-view="apps" id="app-picker-toggle" aria-expanded="false"><span>▦</span><strong>Mes applications</strong><i>›</i></button>
- <a class="pilotage-tile" href="assistant.html"><span>✦</span><strong>Intelligence artificielle</strong></a>
+ <button class="pilotage-tile" data-pilotage-view="assistant"><span>✦</span><strong>Intelligence artificielle</strong></button>
  <button type="button" class="pilotage-tile" data-pilotage-view="preserved" aria-expanded="false"><span>▣</span><strong>Pages conservées</strong><b class="pilotage-count" id="pilotage-count">0</b></button>
- <a class="pilotage-tile" href="entreprises.html"><span>⌂</span><strong>Entreprise</strong></a>
- <a class="pilotage-tile" href="agenda.html"><span>☾</span><strong>Mon Agenda</strong></a>
- <a class="pilotage-tile" href="contacts.html"><span>♧</span><strong>Contacts</strong></a>
- <a class="pilotage-tile" href="employes.html"><span>♙</span><strong>Équipe et employés</strong></a>
- <a class="pilotage-tile pilotage-tile-wide" href="settings.html"><span>⚙</span><strong>Paramètres</strong></a>
- <a class="pilotage-tile" href="utilisateurs.html"><span>♙</span><strong>Utilisateurs et accès</strong></a>
- <a class="pilotage-tile" href="stockage-central.html"><span>☁</span><strong>Stockage central</strong></a>
- <a class="pilotage-tile" href="autorisations.html"><span>✦</span><strong>Autorisations des services</strong></a>
+ <button class="pilotage-tile" data-pilotage-view="company"><span>⌂</span><strong>Entreprise</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="agenda"><span>☾</span><strong>Mon Agenda</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="contacts"><span>♧</span><strong>Contacts</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="team"><span>♙</span><strong>Équipe et employés</strong></button>
+ <button class="pilotage-tile pilotage-tile-wide" data-pilotage-view="settings"><span>⚙</span><strong>Paramètres</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="users"><span>♙</span><strong>Utilisateurs et accès</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="storage"><span>☁</span><strong>Stockage central</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="permissions"><span>✦</span><strong>Autorisations des services</strong></button>
  </div><section class="pilotage-expandable" id="pilotage-preserved" hidden><div class="pilotage-section-title">Pages conservées</div><div class="pilotage-dock-items" id="pilotage-dock-items" aria-live="polite"></div></section></div>
  <section class="pilotage-apps-view" id="pilotage-apps-view" hidden><div class="pilotage-app-groups">
  <section class="pilotage-app-group"><div class="pilotage-section-title">Applications principales</div><div id="pilotage-core-apps"></div><button type="button" class="pilotage-open-selection" id="pilotage-open-selection" disabled>Sélectionnez une ou plusieurs applications</button></section>
@@ -2064,7 +2068,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  panel.querySelector('.pilotage-panel-close').addEventListener('click',closePanel);backButton.addEventListener('click',showBaseView);
  panel.querySelector('[data-pilotage-view="apps"]').addEventListener('click',showAppsView);
  preservedTile.addEventListener('click',()=>{preserved.hidden=!preserved.hidden;preservedTile.setAttribute('aria-expanded',String(!preserved.hidden));});
- panel.querySelectorAll('[data-pilotage-view]').forEach(tile=>tile.addEventListener('click',()=>{const key=tile.dataset.pilotageView;if(key==='apps'||key==='preserved')return;if(key==='overview'){showOverview();return;}openPage(key);}));
+ panel.addEventListener('click',event=>{const tile=event.target.closest('[data-pilotage-view]');if(!tile||!panel.contains(tile))return;const key=tile.dataset.pilotageView;if(key==='apps'){showAppsView();return;}if(key==='preserved'){preserved.hidden=!preserved.hidden;preservedTile.setAttribute('aria-expanded',String(!preserved.hidden));return;}if(key==='overview'){showOverview();document.getElementById('cockpit')?.scrollIntoView({behavior:'smooth',block:'start'});return;}const target=pageConfig[key]?.url;if(target)window.location.assign(target);});
  openSelection.addEventListener('click',openSelectedApps);
  dock.addEventListener('click',event=>{if(event.target.closest('button'))return;const card=event.target.closest('[data-app-window],[data-page-card]');if(card)activate(card);});
  dock.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){const card=event.target.closest('[data-app-window],[data-page-card]');if(card){event.preventDefault();activate(card);}}});
