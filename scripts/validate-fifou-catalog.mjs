@@ -88,6 +88,12 @@ for (const [source, actions, label] of [
 if (!duplicates.includes("workspace_ai_access_granted_at") || !duplicates.includes("ai_app_permissions") || !duplicates.includes("permission.can_read !== true")) {
   errors.push("L'analyse universelle des doublons ne vérifie pas les droits FIFOU.");
 }
+if (!aiTools.includes("workspace_ai_access_granted_at") || !aiTools.includes("revokedAt >= grantedAt")) {
+  errors.push("Les appels directs ai-tools ne vérifient pas la révocation de FIFOU.");
+}
+if (aiChat.includes('action !== "execute_capability" && (!grantedAt')) {
+  errors.push("Une action confirmée peut contourner la révocation de FIFOU.");
+}
 if (!aiChat.includes('action === "set_preference") return ["can_create", "can_update"]')) {
   errors.push("La mise à jour des préférences doit exiger création et modification.");
 }
