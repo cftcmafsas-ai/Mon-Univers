@@ -1,6 +1,14 @@
 name: Validate FIFOU Edge Functions
 
 on:
+  push:
+    branches:
+      - "fifou/**"
+    paths:
+      - "supabase/functions/ai-chat/**"
+      - "supabase/functions/fifou-github/**"
+      - "supabase/functions/_shared/**"
+      - ".github/workflows/validate-fifou-github.yml"
   pull_request:
     branches:
       - main
