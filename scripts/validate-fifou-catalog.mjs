@@ -27,6 +27,19 @@ const sources = {
   "/functions/v1/fifou-cloudflare": cloudflare,
   "/functions/v1/duplicate-engine": duplicates,
 };
+const routeStart = aiTools.indexOf("const TOOL_ROUTES: Record<string, ToolRoute> = {");
+const routeEnd = aiTools.indexOf("\n};", routeStart);
+const permissionStart = aiTools.indexOf("const permissionColumns: Record<string, string[]> = {");
+const permissionEnd = aiTools.indexOf("\n    };", permissionStart);
+if (routeStart < 0 || routeEnd < 0 || permissionStart < 0 || permissionEnd < 0) {
+  throw new Error("Table de routes ou de permissions ai-tools introuvable.");
+}
+const aiToolRouteNames = new Set(aiTools.slice(routeStart, routeEnd).split("\n").map((line) => line.match(/^  ([a-z0-9_]+):/)?.[1]).filter(Boolean));
+const permissionBlock = aiTools.slice(permissionStart, permissionEnd);
+const permissionNames = new Set([...permissionBlock.matchAll(/^      ([a-z0-9_]+):/gm)].map((match) => match[1]));
+for (const name of aiToolRouteNames) {
+  if (!permissionNames.has(name)) errors.push("Route ai-tools sans contrôle de permission : " + name);
+}
 const catalogSql = catalogSeed + "\n" + catalogCompletion + "\n" + mailSyncCorrection;
 const errors = [];
 
