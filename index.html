@@ -1803,8 +1803,7 @@ document.addEventListener('click',event=>{
  event.preventDefault();
  const requested=new URL(link.href,location.href);
  const app=requested.searchParams.get('open')||(link.href.includes('mon-nuage')?'mon-nuage':link.href.includes('ma-gestion-web')?'ma-gestion-web':link.href.includes('mon-espace-musique')?'ma-musique':'espace-creatif');
- const launch=window.open('applications.html?open='+encodeURIComponent(app),'_blank');
- if(!launch){const notice=document.getElementById('bubble-editor-status');if(notice)notice.textContent='Autorisez les nouvelles fenêtres pour ouvrir cette application.';}
+ location.assign('/?open='+encodeURIComponent(app));
 });
 </script>
 
@@ -2114,6 +2113,10 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  buildPicker();
  refreshSelectionButton();scene.hidden=true;if(commandBar)commandBar.hidden=true;main.classList.add('is-overview');picker.hidden=false;
  panel.classList.remove('is-open');headerToggle.setAttribute('aria-expanded','false');showBaseView();preserved.hidden=true;updateCount();
+ const requestedApp=new URLSearchParams(location.search).get('open');
+ const appKeys={'mon-nuage':'cloud','ma-gestion-web':'management','espace-creatif':'creative','ma-musique':'music','go-pro':'gopro','guerisseur-de-lame':'healer'};
+ const requestedKey=appKeys[requestedApp],requestedCard=requestedKey?cardByKey.get(requestedKey):null;
+ if(requestedCard){openWindow(requestedCard);history.replaceState(null,'',location.pathname);}
 })();
 </script><script type="module" src="assets/i18n.js"></script>
 <script id="pilotage-automatic-contrast">
