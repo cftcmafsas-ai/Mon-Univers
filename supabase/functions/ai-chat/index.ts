@@ -588,14 +588,20 @@ Deno.serve(async (req: Request) => {
       if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les messages." });
       return reply(req, 200, { ok: true, conversation_id: conversationId, app_slug: conversation.app_slug, messages: rows ?? [], pending_actions: [] });
     }
-    const { data: rows, error } = await userClient.from("ai_conversations").select("id, app_slug, title, updated_at, ai_messages(count)").eq("owner_id", user.id).eq("archived", false).order("updated_at", { ascending: false }).limit(10);
-    if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les conversations récentes." });
-    const conversations = (rows ?? []).map((row: JsonObject) => {
+    const before = typeof body.before_updated_at === "string" ? body.before_updated_at : "";
+    let conversationQuery = userClient.from("ai_conversations")
+      .select("id, app_slug, title, updated_at, archived, ai_messages(count)")
+      .eq("owner_id", user.id).order("updated_at", { ascending: false });
+    if (before) conversationQuery = conversationQuery.lt("updated_at", before);
+    const { data: rows, error } = await conversationQuery.limit(51);
+    if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les conversations." });
+    const hasMore = (rows ?? []).length > 50;
+    const conversations = (rows ?? []).slice(0, 50).map((row: JsonObject) => {
       const relation = Array.isArray(row.ai_messages) ? row.ai_messages[0] : null;
       const count = isObject(relation) && typeof relation.count === "number" ? relation.count : 0;
-      return { id: row.id, app_slug: row.app_slug, title: row.title, updated_at: row.updated_at, message_count: count };
+      return { id: row.id, app_slug: row.app_slug, title: row.title, updated_at: row.updated_at, archived: row.archived === true, message_count: count };
     });
-    return reply(req, 200, { ok: true, conversations });
+    return reply(req, 200, { ok: true, conversations, has_more: hasMore });
   }
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !anonKey || !serviceRoleKey) return reply(req, 500, { ok: false, error: "Configuration serveur Supabase incomplète." });
