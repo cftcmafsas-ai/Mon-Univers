@@ -13,7 +13,7 @@ Les dépôts GitHub sont la source de référence du code. Les publications pass
 - `fifou-control` existe comme fonction de pilotage central.
 - `ai-jobs-runner` exécute les automatisations planifiées, mais son manifeste interne est volontairement limité à des outils de lecture. Il ne constitue pas un agent de développement autonome.
 - Le catalogue `ai_capability_catalog` contient 49 capacités activées. Il inclut des opérations de lecture, d’écriture et de suppression sur les données, fichiers et contacts, ainsi que plusieurs connecteurs de communication.
-- Les autorisations sont enregistrées par application dans `ai_app_permissions`. La préférence globale `confirm_actions` est actuellement activée.
+- Le compte propriétaire possède actuellement le niveau `admin` dans `app_access` pour les 10 applications du registre, y compris GoPro et Guérisseur de l’Âme. Trois applications (GoPro, Guérisseur de l’Âme et Mon Univers) n’ont toutefois pas de ligne dédiée dans `ai_app_permissions` ; il faut clarifier et uniformiser ces règles avant d’affirmer que toutes les capacités FIFOU sont cohérentes. La préférence globale `confirm_actions` est actuellement activée.
 - Le registre `managed_apps` contient les applications centrales, dont Mon Univers, Mon Nuage, Ma Gestion Web, Ma Musique, Espace Créatif, NAVE Messagerie et NAVE Navigation.
 - Deux connexions de services sont enregistrées : Google et Google Drive. Les scopes Drive actuellement observés sont en lecture seule.
 - Le dépôt et le projet Supabase central doivent rester la référence. Le stockage privé central et les secrets serveur ne doivent pas être supprimés lors du retrait du coffre-fort fonctionnel.
@@ -78,3 +78,18 @@ Les dépôts GitHub sont la source de référence du code. Les publications pass
 Le connecteur GitHub est disponible dans l’environnement de travail de l’assistant, mais cela ne signifie pas encore que FIFOU, dans l’application Mon Univers, dispose de son propre jeton ou adaptateur serveur GitHub. Aucun connecteur Cloudflare utilisable par FIFOU n’a été identifié dans les outils actuellement disponibles. Ces deux intégrations doivent être implémentées et configurées côté serveur avant de promettre une autonomie complète depuis l’interface FIFOU.
 
 Ce document décrit l’état observé et la trajectoire de mise en œuvre ; il ne prétend pas que les chantiers non réalisés sont déjà actifs.
+
+
+## Exigence de pilotage complet demandée par le propriétaire
+
+FIFOU doit superviser le cycle complet de chaque application :
+- **Avant** : inventorier le dépôt, les dépendances, les secrets référencés (sans lire ni exposer leurs valeurs), les tables, les fonctions Edge, les permissions, les connexions, les tests et l'état du déploiement.
+- **Pendant** : préparer les modifications, exécuter les contrôles, surveiller les journaux, traiter les erreurs et conserver une trace des décisions et changements.
+- **Après** : vérifier les tests, le commit, le déploiement Cloudflare, les routes et fonctions touchées, puis contrôler les régressions et maintenir un historique de santé.
+- **En continu** : surveiller les tâches planifiées, les échecs de synchronisation, les expirations OAuth, les anomalies de stockage, les erreurs applicatives et les changements de configuration.
+
+Le niveau `admin` dans `app_access` confirme le périmètre d'accès du propriétaire, mais ne remplace ni les autorisations OAuth des fournisseurs, ni les permissions GitHub/Cloudflare, ni les contrôles techniques des outils. Les lignes manquantes de `ai_app_permissions` doivent être normalisées à partir d'une politique explicite, sans ouvrir de capacités destructrices par défaut.
+
+## Vérification de références d'hébergement
+
+Une recherche GitHub dans le dépôt Mon-Univers sur les termes `vercel`, `netlify` et `cloudflare` n'a retourné aucun résultat. Ce résultat limité ne prouve pas l'absence de références dans tous les fichiers, dépôts ou paramètres de fournisseurs. Un audit exhaustif de l'organisation et des workflows reste requis.
