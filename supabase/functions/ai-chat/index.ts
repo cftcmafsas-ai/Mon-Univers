@@ -698,6 +698,14 @@ Deno.serve(async (req: Request) => {
 
   if (action === "execute_capability") {
     if (appSlug !== "mon-univers") return reply(req, 403, { ok: false, error: "L'exécution directe des capacités est réservée au pilotage central Mon Univers." });
+    const requestedConversationId = typeof body.conversation_id === "string" ? body.conversation_id.trim() : "";
+    if (requestedConversationId) {
+      const { data: conversation, error: conversationError } = await userClient.from("ai_conversations")
+        .select("id").eq("id", requestedConversationId).eq("owner_id", user.id).maybeSingle();
+      if (conversationError) return reply(req, 500, { ok: false, error: "Impossible de vérifier la conversation liée à cette opération." });
+      if (!conversation) return reply(req, 404, { ok: false, error: "Conversation liée introuvable." });
+      activeConversationId = requestedConversationId;
+    }
     const toolName = typeof body.tool_name === "string" ? body.tool_name.trim() : "";
     const args: JsonObject = isObject(body.params) ? { ...body.params } : {};
     if (!toolName) return reply(req, 400, { ok: false, error: "Le nom de la capacité est obligatoire." });
@@ -707,7 +715,7 @@ Deno.serve(async (req: Request) => {
     if (targetAppSlug !== "mon-univers" && !accessibleApps.some((app) => app.slug === targetAppSlug)) return reply(req, 403, { ok: false, error: "Application cible non accessible." });
     if ((toolDefinition.risk === "write" || toolDefinition.risk === "delete") && body.confirmed !== true) {
       const { error: auditError } = await catalogClient.from("ai_operation_events").insert({
-        owner_id: user.id, source_app_slug: appSlug, app_slug: targetAppSlug,
+        owner_id: user.id, conversation_id: activeConversationId, source_app_slug: appSlug, app_slug: targetAppSlug,
         capability_key: toolName, route_name: String(toolDefinition.tool_name ?? ""),
         status: "confirmation_required", duration_ms: 0,
       });
