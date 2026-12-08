@@ -144,3 +144,12 @@ La présence d'un dépôt ne prouve pas qu'il s'agit de la source active d'un si
 ## Réglage propriétaire appliqué le 8 décembre 2026
 
 La préférence `ai_assistant_profiles.confirm_actions` du propriétaire a été réglée à `false` à sa demande. La mise à jour SQL a retourné `assistant_name = FIFOU`, `confirm_actions = false`, un accès workspace accordé et non révoqué. Dans la version de `ai-chat` actuellement analysée, ce réglage autorise l'exécution directe des outils `write` et `delete` présents au manifeste, sous réserve des contrôles JWT, `app_access`, de l'outil métier et des autorisations fournisseurs. Ce réglage n'ajoute pas à lui seul de nouveaux outils GitHub/Cloudflare ni de pouvoirs non implémentés. Les actions externes ne doivent être lancées que lorsqu'elles sont explicitement demandées ; les suppressions définitives, migrations et changements de production doivent conserver des contrôles d'intégrité et une traçabilité.
+
+
+## Manifeste versionné synchronisé
+
+Sur la branche de travail `fifou/agent-operationnel`, `TOOLS_MANIFEST.json` a été synchronisé sur la version 2.5 du manifeste embarqué dans `supabase/functions/ai-chat/index.ts` : 49 outils. La synchronisation retire l'ancien outil `list_saved_accounts`, qui exposait les métadonnées du coffre-fort supprimé du périmètre, et ajoute les outils WhatsApp et de gestion des pièces jointes/analyse du spam mail déjà présents dans le manifeste actif. Cette mise à jour est uniquement sur la branche de travail ; elle ne sera pas publiée tant que la PR n'est pas fusionnée dans `main`.
+
+## Portée actuelle des permissions FIFOU
+
+La base confirme maintenant les 10 entrées du registre avec `app_access = admin` pour le propriétaire. Les 10 lignes correspondantes de `ai_app_permissions` sont actives avec `can_read`, `can_create`, `can_update`, `can_delete`, `can_send`, `can_publish` à `true` et `require_confirmation = false`. Le profil global FIFOU est actif, non révoqué et `confirm_actions = false`. Ces droits sont des autorisations applicatives ; les opérations GitHub, Cloudflare et fournisseurs externes restent conditionnées à la présence de leurs adaptateurs, jetons et scopes réels.
