@@ -213,7 +213,8 @@ Deno.serve(async (req: Request) => {
     const permissionColumns: Record<string, string[]> = {
       list_records: ["can_read"], get_record: ["can_read"],
       list_files: ["can_read"], find_duplicate_files: ["can_read"], download_file: ["can_read"],
-      get_preference: ["can_read"], list_preferences: ["can_read"],\n      list_contacts: ["can_read"], find_duplicate_contacts: ["can_read"],
+      get_preference: ["can_read"], list_preferences: ["can_read"],
+      list_contacts: ["can_read"], find_duplicate_contacts: ["can_read"],
       create_record: ["can_create"], create_folder: ["can_create"], upload_file: ["can_create"],
       create_contact: ["can_create"],
       update_record: ["can_update"], move_file: ["can_update"], update_contact: ["can_update"],
