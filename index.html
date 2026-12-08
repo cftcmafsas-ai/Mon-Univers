@@ -1424,7 +1424,7 @@ body:after{
  </aside>
  <div class="control-main">
   <div class="app-picker" id="app-picker" hidden><h3>Choisir un espace</h3><div class="app-picker-grid">
-<button type="button" data-open-app="cloud"><span>☁</span><strong>Mon Nuage</strong></button><button type="button" data-open-app="management"><span>⌘</span><strong>Ma Gestion Web</strong></button><button type="button" data-open-app="browser"><span>◉</span><strong>NAVE Navigateur</strong></button><button type="button" data-open-app="mail"><span>✉</span><strong>NAVE Messagerie</strong></button><button type="button" data-open-app="creative"><span>✧</span><strong>Espace Créatif</strong></button><button type="button" data-open-app="music"><span>♫</span><strong>Ma Musique</strong></button>
+<button type="button" data-open-app="cloud"><span>☁</span><strong>Mon Nuage</strong></button><button type="button" data-open-app="management"><span>⌘</span><strong>Ma Gestion Web</strong></button><button type="button" data-open-app="browser"><span>◉</span><strong>NAVE Navigateur</strong></button><button type="button" data-open-app="mail"><span>✉</span><strong>NAVE Messagerie</strong></button><button type="button" data-open-app="creative"><span>✧</span><strong>Espace Créatif</strong></button><button type="button" data-open-app="music"><span>♫</span><strong>Ma Musique</strong></button><button type="button" data-open-app="gopro"><span>✦</span><strong>GoPro</strong></button><button type="button" data-open-app="healer"><span>❀</span><strong>Guérisseur de l’Âme</strong></button>
 </div></div><div class="command-bar">
    <div><small>Centre de contrôle / Tableau de bord</small><strong id="cockpit-clock">Système prêt · aperçu de l'interface</strong></div>
    <div class="command-actions"><button class="cockpit-btn secondary" id="focus-toggle" type="button">Mode concentré</button><button class="cockpit-btn secondary" id="bubble-editor-toggle" type="button" aria-expanded="false">＋ Choisir mes bulles</button><button class="cockpit-btn" id="customize-toggle" type="button">✧ Personnaliser</button></div>
@@ -1438,6 +1438,8 @@ body:after{
 <article class="spatial-window" data-slot="4" data-app-window="mail" tabindex="0"><div class="window-top"><span>NAVE · MESSAGERIE</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">✉</div><strong>NAVE Messagerie</strong><small>Vos messages et vos comptes</small></article>
 <article class="spatial-window" data-slot="5" data-app-window="creative" tabindex="0"><div class="window-top"><span>ATELIER CRÉATIF</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">✧</div><strong>Espace Créatif</strong><small>Vos projets et créations</small></article>
 <article class="spatial-window" data-slot="6" data-app-window="music" tabindex="0"><div class="window-top"><span>UNIVERS MUSICAL</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">♫</div><strong>Ma Musique</strong><small>Votre bibliothèque musicale</small></article>
+ <article class="spatial-window" data-slot="7" data-app-window="gopro" tabindex="0"><div class="window-top"><span>ESPACE PROFESSIONNEL</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">✦</div><strong>GoPro</strong><small>Créer votre vie professionnelle</small></article>
+ <article class="spatial-window" data-slot="8" data-app-window="healer" tabindex="0"><div class="window-top"><span>ESPACE D’ACCOMPAGNEMENT</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">❀</div><strong>Guérisseur de l’Âme</strong><small>Votre espace spirituel et d’accompagnement</small></article>
 <button class="scene-return" id="scene-return" type="button" hidden>↗ Revenir à la mosaïque</button></section><div id="bubble-editor" class="bubble-editor" hidden>
     <h3>Personnaliser le menu général</h3>
     <p>Les accès essentiels restent disponibles. Choisissez les rubriques secondaires que vous souhaitez afficher.</p>
@@ -1998,13 +2000,12 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  </div><section class="pilotage-expandable" id="pilotage-preserved" hidden><div class="pilotage-section-title">Pages conservées</div><div class="pilotage-dock-items" id="pilotage-dock-items" aria-live="polite"></div></section></div>
  <section class="pilotage-apps-view" id="pilotage-apps-view" hidden><div class="pilotage-app-groups">
  <section class="pilotage-app-group"><div class="pilotage-section-title">Applications principales</div><div id="pilotage-core-apps"></div><button type="button" class="pilotage-open-selection" id="pilotage-open-selection" disabled>Sélectionnez une ou plusieurs applications</button></section>
- <section class="pilotage-app-group"><div class="pilotage-section-title">Mes autres sites</div><div class="pilotage-app-grid" id="pilotage-other-sites"></div></section>
  <section class="pilotage-app-group"><div class="pilotage-section-title">Mes autres applications</div><a class="pilotage-more-apps" href="applications.html#mu-other-apps-heading"><span>▦</span><span><strong>Applications complémentaires</strong><small>Retrouver les applications supplémentaires enregistrées dans Mon Univers</small></span><i>›</i></a></section>
  </div></section>`;
  const baseView=panel.querySelector('#pilotage-base-view'),appsView=panel.querySelector('#pilotage-apps-view'),panelTitle=panel.querySelector('#pilotage-panel-title'),backButton=panel.querySelector('.pilotage-back');
  const dock=panel.querySelector('#pilotage-dock-items'),preserved=panel.querySelector('#pilotage-preserved'),preservedTile=panel.querySelector('[data-pilotage-view="preserved"]'),count=panel.querySelector('#pilotage-count');
- const coreApps=panel.querySelector('#pilotage-core-apps'),otherSites=panel.querySelector('#pilotage-other-sites'),openSelection=panel.querySelector('#pilotage-open-selection');
- const appConfig={cloud:{slug:'mon-nuage',kind:'managed'},management:{slug:'ma-gestion-web',kind:'managed'},browser:{url:'navigateur.html',kind:'internal'},mail:{url:'messagerie.html',kind:'internal'},creative:{slug:'espace-creatif',kind:'managed'},music:{slug:'ma-musique',kind:'managed'}};
+ const coreApps=panel.querySelector('#pilotage-core-apps'),openSelection=panel.querySelector('#pilotage-open-selection');
+  const appConfig={cloud:{slug:'mon-nuage',kind:'managed'},management:{slug:'ma-gestion-web',kind:'managed'},browser:{url:'navigateur.html',kind:'internal'},mail:{url:'messagerie.html',kind:'internal'},creative:{slug:'espace-creatif',kind:'managed'},music:{slug:'ma-musique',kind:'managed'},gopro:{slug:'go-pro',kind:'managed'},healer:{slug:'guerisseur-de-lame',kind:'managed'}};
  const pageConfig={assistant:{title:'Intelligence artificielle',url:'assistant.html?v=20261208-2'},company:{title:'Entreprise',url:'entreprises.html'},agenda:{title:'Mon Agenda',url:'agenda.html'},contacts:{title:'Contacts',url:'contacts.html?v=20261208-1'},team:{title:'Équipe et employés',url:'employes.html'},settings:{title:'Paramètres',url:'settings.html'},users:{title:'Utilisateurs et accès',url:'utilisateurs.html'},storage:{title:'Stockage central',url:'stockage-central.html'},permissions:{title:'Autorisations des services',url:'autorisations.html'}};
  const cards=[...scene.querySelectorAll('[data-app-window]')],cardByKey=new Map(cards.map(card=>[card.dataset.appWindow,card])),selectedApps=new Set();
  let activeCard=null;
@@ -2013,13 +2014,17 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  function closePanel(){panel.classList.remove('is-open');headerToggle.setAttribute('aria-expanded','false');showBaseView();}
  function openPanel(){showBaseView();panel.classList.add('is-open');headerToggle.setAttribute('aria-expanded','true');}
  function togglePanel(){panel.classList.contains('is-open')?closePanel():openPanel();}
- const getCentralAccessToken=()=>new Promise((resolve,reject)=>{
-  if(typeof BroadcastChannel==='undefined'){reject(new Error('Le navigateur ne permet pas le transfert sécurisé de session.'));return;}
-  const channel=new BroadcastChannel('mu-central-session-bridge-v1'),nonce=(crypto.randomUUID?.()||String(Date.now())+Math.random());
-  const timeout=setTimeout(()=>{channel.close();reject(new Error('Aucune session Mon Univers active. Connectez-vous puis réessayez.'));},4500);
-  channel.addEventListener('message',event=>{const data=event.data||{};if(data.type!=='MU_CENTRAL_SESSION_RESPONSE'||data.nonce!==nonce||!data.access_token)return;clearTimeout(timeout);channel.close();resolve(data.access_token);});
-  channel.postMessage({type:'MU_CENTRAL_SESSION_REQUEST',nonce});
- });
+  const getCentralAccessToken=()=>{
+   const getToken=window.__MU_CENTRAL_AUTH__?.getAccessToken;
+   if(typeof getToken==="function")return getToken();
+   return new Promise((resolve,reject)=>{
+    if(typeof BroadcastChannel==="undefined"){reject(new Error("Le service de session central est indisponible."));return;}
+    const channel=new BroadcastChannel("mu-central-session-bridge-v1"),nonce=(crypto.randomUUID?.()||String(Date.now())+Math.random());
+    const timeout=setTimeout(()=>{channel.close();reject(new Error("Aucune session Mon Univers active. Connectez-vous puis réessayez."));},4500);
+    channel.addEventListener("message",event=>{const data=event.data||{};if(data.type!=="MU_CENTRAL_SESSION_RESPONSE"||data.nonce!==nonce||!data.access_token)return;clearTimeout(timeout);channel.close();resolve(data.access_token);});
+    channel.postMessage({type:"MU_CENTRAL_SESSION_REQUEST",nonce});
+   });
+  };
  async function resolveManagedTarget(slug){
   const accessToken=await getCentralAccessToken(),response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+accessToken},body:JSON.stringify({app:slug}),cache:'no-store'});
   const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'La connexion sécurisée à cet espace a échoué.');
@@ -2071,6 +2076,19 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   main.classList.add('has-active-page','has-full-page');main.classList.remove('is-overview');
   openCardContent(card);closePanel();preserved.hidden=true;updateCount();return true;
  }
+  function openManagedApp(slug,title){
+   const keys={"mon-nuage":"cloud","ma-gestion-web":"management","espace-creatif":"creative","ma-musique":"music","go-pro":"gopro","guerisseur-de-lame":"healer"};
+   const key=keys[slug]||slug,existing=cardByKey.get(key);
+   if(existing)return openWindow(existing);
+   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug||""))return false;
+   const label=String(title||slug).slice(0,100);
+   appConfig[key]={kind:"managed",slug,title:label};
+   const card=document.createElement("article");card.className="spatial-window";card.dataset.appWindow=key;card.dataset.pageTitle=label;card.dataset.closed="false";card.tabIndex=0;
+   card.innerHTML='<div class="window-top"><span>APPLICATION GÉRÉE</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">✦</div><strong></strong><small>Application centralisée dans Mon Univers</small>';
+   card.querySelector("strong").textContent=label;cardByKey.set(key,card);dock.append(card);
+   return openWindow(card);
+  }
+  window.__MU_OPEN_APP__=openManagedApp;
  function showOverview(){if(activeCard){sendToDock(activeCard);activeCard=null;}main.classList.remove('has-active-page','has-full-page');main.classList.add('is-overview');preserved.hidden=true;closePanel();updateCount();}
  function openPage(key){const cfg=pageConfig[key];if(!cfg||!cfg.url)return false;let card=activeCard?.dataset.pageCard===key?activeCard:dock.querySelector('[data-page-card="'+key+'"]');if(!card)card=makePageCard(key);return openWindow(card);}
  function refreshSelectionButton(){openSelection.disabled=selectedApps.size===0;openSelection.textContent=selectedApps.size?'Ouvrir les '+selectedApps.size+' applications sélectionnées':'Sélectionnez une ou plusieurs applications';}
@@ -2087,14 +2105,9 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
    const select=document.createElement('button');select.type='button';select.className='pilotage-app-select';select.dataset.selectApp=key;select.dataset.appName=open.querySelector('strong')?.textContent||key;select.textContent='×';select.setAttribute('aria-pressed','false');select.setAttribute('aria-label','Ajouter '+select.dataset.appName+' à la sélection');
    card.append(open,select);original.replaceWith(card);
   });
-  picker.querySelectorAll('.pilotage-app-open[data-open-app]').forEach(button=>button.addEventListener('click',()=>{const card=cardByKey.get(button.dataset.openApp);if(card)openWindow(card);}));
+  picker.querySelectorAll('.pilotage-app-open[data-open-app]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.openApp,card=cardByKey.get(key);if(card)openWindow(card);else{const config=appConfig[key];if(config?.kind==='managed')openManagedApp(config.slug,config.title||button.querySelector('strong')?.textContent);}}));
   picker.querySelectorAll('[data-select-app]').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();toggleAppSelection(button.dataset.selectApp,button);}));
   coreApps.append(picker);
- }
- function addOtherSite(name,description,url,icon){
-  const link=document.createElement('a');link.className='pilotage-site-card';link.href=url;link.target='_blank';link.rel='noopener noreferrer';
-  const mark=document.createElement('span');mark.className='pilotage-site-icon';mark.textContent=icon;
-  const copy=document.createElement('span');copy.className='pilotage-site-copy';const title=document.createElement('strong');title.textContent=name;const detail=document.createElement('small');detail.textContent=description;const arrow=document.createElement('i');arrow.textContent='↗';copy.append(title,detail);link.append(mark,copy,arrow);otherSites.append(link);
  }
  function openSelectedApps(){
   const chosen=[...selectedApps].map(key=>cardByKey.get(key)).filter(Boolean);if(!chosen.length)return;
@@ -2119,9 +2132,11 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  dock.addEventListener('click',event=>{if(event.target.closest('button'))return;const card=event.target.closest('[data-app-window],[data-page-card]');if(card)openWindow(card);});
  dock.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){const card=event.target.closest('[data-app-window],[data-page-card]');if(card){event.preventDefault();openWindow(card);}}});
  cards.forEach(card=>{card.addEventListener('click',event=>{if(event.target.closest('button,a'))return;openWindow(card);});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openWindow(card);}});card.dataset.closed='false';});
- buildPicker();addOtherSite('GoPro','Votre espace professionnel et vos outils.','https://go-pro.rodolphetorrestirado.com/','✦');addOtherSite('Guérisseur de l’Âme','Votre espace spirituel et d’accompagnement.','https://guerisseur-de-lame.rodolphetorrestirado.com/','❀');
+  buildPicker();
  refreshSelectionButton();scene.hidden=true;if(commandBar)commandBar.hidden=true;main.classList.add('is-overview');picker.hidden=false;
  panel.classList.remove('is-open');headerToggle.setAttribute('aria-expanded','false');showBaseView();preserved.hidden=true;updateCount();
+  const requestedParams=new URLSearchParams(location.search),requestedApp=requestedParams.get("open"),requestedTitle=requestedParams.get("app_name");
+  if(requestedApp)window.__MU_OPEN_APP__(requestedApp,requestedTitle);
 })();
 </script><script type="module" src="assets/i18n.js"></script>
 <script id="pilotage-automatic-contrast">
