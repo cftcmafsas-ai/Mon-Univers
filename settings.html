@@ -63,6 +63,26 @@ main{width:min(100%,1500px)!important;display:grid!important;grid-template-colum
 @media(max-width:760px){main{grid-template-columns:repeat(2,minmax(0,1fr))!important}.top,.settings-nav,.settings-savebar,.footer{grid-column:1/-1!important}.panel,.app-settings-card{grid-column:span 1!important}}
 @media(max-width:480px){main{grid-template-columns:minmax(0,1fr)!important}.panel,.app-settings-card{grid-column:1/-1!important}}
 </style>
+
+<style id="mu-diagonal-total-transparent-v5">
+/* Paramètres — panneaux totalement transparents en mosaïque diagonale */
+html,body{min-height:100%;background:#050b19!important}
+body{padding:clamp(12px,2vw,24px)!important;background-image:url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-position:center!important;background-size:cover!important;background-attachment:fixed!important}
+main{width:min(100%,1600px)!important;display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:clamp(14px,1.8vw,26px)!important;align-items:start!important}
+main>.top,main>.settings-nav,main>.settings-savebar,main>.footer{grid-column:1/-1!important}
+.top,.settings-nav,.settings-savebar,.panel,.app-settings-card,.employee-item,.settings-connection,.settings-connection-panel,.access-row,.theme-choice,.settings-coming{background:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+.top,.settings-nav{border:1px solid rgba(166,224,255,.55)!important;border-radius:18px!important;transform:rotate(-.7deg)!important}
+.panel,.app-settings-card{grid-column:span 6!important;min-width:0!important;margin:0!important;padding:clamp(15px,1.7vw,25px)!important;border:1px solid rgba(166,224,255,.64)!important;border-radius:20px!important;transform:rotate(-1deg)!important}
+.panel:nth-of-type(odd),.app-settings-card:nth-of-type(even){transform:translateY(20px) rotate(1deg)!important}
+.panel:nth-of-type(3n),.app-settings-card:nth-of-type(3n){transform:translateY(-9px) rotate(-1.5deg)!important}
+.employee-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.employee-item,.settings-connection,.settings-connection-panel{border:1px solid rgba(166,224,255,.45)!important;border-radius:15px!important}
+.access-row{border-bottom:1px solid rgba(166,224,255,.36)!important}
+input,select,textarea,button{background:transparent!important;backdrop-filter:none!important}
+@media(max-width:760px){main{grid-template-columns:repeat(2,minmax(0,1fr))!important}.panel,.app-settings-card{grid-column:span 1!important}}
+@media(max-width:480px){main{grid-template-columns:1fr!important}.panel,.app-settings-card{grid-column:1/-1!important}}
+
+</style>
 </head><body><main><header class="top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><p class="top-kicker">Centre de contrôle</p><h1>Paramètres</h1><p style="margin:6px 0 0;color:#b5c8e4">Tous les réglages de votre environnement, de vos connexions et de vos applications sont regroupés ici.</p></div></div><a href="index.html">← Retour au tableau de bord</a></header>
 <nav class="settings-nav" aria-label="Catégories de paramètres">
  <a href="#settings-access-hub">Connexions et accès</a> <a href="#settings-other-sites">Mes autres sites</a> <a href="#settings-ai">Intelligence artificielle</a><a href="#general-settings">Paramètres généraux</a><a href="#settings-identity">Profil et entreprise</a><a href="#settings-storage">Stockage et NAS</a><a href="#settings-nave">NAVE</a><a href="#settings-cloud">Mon Nuage</a><a href="#settings-management">Ma Gestion Web</a><a href="#settings-music">Ma Musique</a><a href="#settings-creative">Espace Créatif</a>
