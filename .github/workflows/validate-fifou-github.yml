@@ -7,6 +7,7 @@ on:
     paths:
       - "supabase/functions/ai-chat/**"
       - "supabase/functions/fifou-github/**"
+      - "supabase/functions/fifou-cloudflare/**"
       - "supabase/functions/_shared/**"
       - ".github/workflows/validate-fifou-github.yml"
   pull_request:
@@ -32,4 +33,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check FIFOU chat and GitHub adapter
-        run: deno check --no-lock supabase/functions/ai-chat/index.ts supabase/functions/fifou-github/index.ts
+        run: deno check --no-lock supabase/functions/ai-chat/index.ts supabase/functions/fifou-github/index.ts supabase/functions/fifou-cloudflare/index.ts
