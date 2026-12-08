@@ -268,6 +268,27 @@ input,select,textarea,.btn,.month-controls button,.event-actions button{backgrou
 @media(max-width:560px){.layers{grid-template-columns:1fr!important}.calendar-panel,.side{grid-column:1/-1!important}.shell{padding:9px!important}}
 
 </style>
+
+<style id="mu-diagonal-total-transparent-v6">
+
+/* V6 — mosaïque diagonale, transparence absolue */
+html,body{min-height:100%;background:transparent!important}
+body{background-image:url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+.shell{max-width:1700px!important}
+.shell,.topbar,.hero,.layers,.lower-grid,.agenda-grid,.glass,.today-panel,.level-stack,.calendar-panel,.layer-card,.date-chip,.event-line,.day,.weekdays span,.timeline-card,.agenda-card,.event-card,.modal-card,.dialog-card{background:transparent!important;background-color:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+.topbar,.hero{border:1px solid rgba(184,229,255,.58)!important;transform:rotate(-.7deg)!important}
+.layers{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:clamp(15px,1.8vw,26px)!important;align-items:start!important}
+.calendar-panel{grid-column:span 8!important;border:1px solid rgba(184,229,255,.72)!important;border-radius:22px!important;transform:rotate(-1deg) translateY(8px)!important}
+.side{grid-column:span 4!important;display:grid!important;gap:18px!important}
+.side>section{border:1px solid rgba(184,229,255,.62)!important;border-radius:20px!important;transform:rotate(1.2deg)!important}
+.side>section:nth-child(even){transform:translateY(18px) rotate(-1.2deg)!important}
+.day,.layer-card,.event-line,.timeline-card,.agenda-card,.event-card,.modal-card{border:1px solid rgba(184,229,255,.44)!important;border-radius:14px!important}
+.day:hover,.day.today,.day.selected{background:transparent!important}
+input,select,textarea,.btn,.month-controls button,.event-actions button{background:transparent!important;backdrop-filter:none!important}
+@media(max-width:850px){.layers{grid-template-columns:repeat(2,minmax(0,1fr))!important}.calendar-panel,.side{grid-column:1/-1!important}}
+@media(max-width:560px){.layers{grid-template-columns:1fr!important}.calendar-panel,.side{grid-column:1/-1!important}}
+
+</style>
 </head>
 <body>
 <main class="shell">
