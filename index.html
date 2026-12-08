@@ -2015,7 +2015,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   const getToken=window.__MU_CENTRAL_AUTH__?.getAccessToken;
   if(typeof getToken!=='function')return Promise.reject(new Error('Le service de session central est indisponible.'));
   return getToken().catch(error=>{
-   document.querySelector('[data-mon-univers-entry]')?.click();
+   if(/Aucune session Mon Univers active/i.test(error?.message||''))document.querySelector('[data-mon-univers-entry]')?.click();
    throw error;
   });
  };
