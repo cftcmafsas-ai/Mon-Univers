@@ -34,17 +34,87 @@ create index if not exists ai_project_work_owner_scope_idx
 alter table public.ai_project_work_items enable row level security;
 drop policy if exists ai_project_work_select_self on public.ai_project_work_items;
 create policy ai_project_work_select_self on public.ai_project_work_items
-  for select to authenticated using ((select auth.uid()) = owner_id);
+  for select to authenticated using (
+    (select auth.uid()) = owner_id
+    and (
+      (app_slug = 'global' and exists (
+        select 1 from public.app_access aa
+        join public.managed_apps ma on ma.id = aa.app_id
+        where aa.user_id = (select auth.uid()) and ma.slug = 'mon-univers'
+      ))
+      or exists (
+        select 1 from public.app_access aa
+        join public.managed_apps ma on ma.id = aa.app_id
+        where aa.user_id = (select auth.uid()) and ma.slug = ai_project_work_items.app_slug
+      )
+    )
+  );
 drop policy if exists ai_project_work_insert_self on public.ai_project_work_items;
 create policy ai_project_work_insert_self on public.ai_project_work_items
-  for insert to authenticated with check ((select auth.uid()) = owner_id);
+  for insert to authenticated with check (
+    (select auth.uid()) = owner_id
+    and (
+      (app_slug = 'global' and exists (
+        select 1 from public.app_access aa
+        join public.managed_apps ma on ma.id = aa.app_id
+        where aa.user_id = (select auth.uid()) and ma.slug = 'mon-univers'
+      ))
+      or exists (
+        select 1 from public.app_access aa
+        join public.managed_apps ma on ma.id = aa.app_id
+        where aa.user_id = (select auth.uid()) and ma.slug = ai_project_work_items.app_slug
+      )
+    )
+  );
 drop policy if exists ai_project_work_update_self on public.ai_project_work_items;
 create policy ai_project_work_update_self on public.ai_project_work_items
-  for update to authenticated using ((select auth.uid()) = owner_id)
-  with check ((select auth.uid()) = owner_id);
+  for update to authenticated using (
+    (select auth.uid()) = owner_id
+    and (
+      (app_slug = 'global' and exists (
+        select 1 from public.app_access aa
+        join public.managed_apps ma on ma.id = aa.app_id
+        where aa.user_id = (select auth.uid()) and ma.slug = 'mon-univers'
+      ))
+      or exists (
+        select 1 from public.app_access aa
+        join public.managed_apps ma on ma.id = aa.app_id
+        where aa.user_id = (select auth.uid()) and ma.slug = ai_project_work_items.app_slug
+      )
+    )
+  )
+  with check (
+    (select auth.uid()) = owner_id
+    and (
+      (app_slug = 'global' and exists (
+        select 1 from public.app_access aa
+        join public.managed_apps ma on ma.id = aa.app_id
+        where aa.user_id = (select auth.uid()) and ma.slug = 'mon-univers'
+      ))
+      or exists (
+        select 1 from public.app_access aa
+        join public.managed_apps ma on ma.id = aa.app_id
+        where aa.user_id = (select auth.uid()) and ma.slug = ai_project_work_items.app_slug
+      )
+    )
+  );
 drop policy if exists ai_project_work_delete_self on public.ai_project_work_items;
 create policy ai_project_work_delete_self on public.ai_project_work_items
-  for delete to authenticated using ((select auth.uid()) = owner_id);
+  for delete to authenticated using (
+    (select auth.uid()) = owner_id
+    and (
+      (app_slug = 'global' and exists (
+        select 1 from public.app_access aa
+        join public.managed_apps ma on ma.id = aa.app_id
+        where aa.user_id = (select auth.uid()) and ma.slug = 'mon-univers'
+      ))
+      or exists (
+        select 1 from public.app_access aa
+        join public.managed_apps ma on ma.id = aa.app_id
+        where aa.user_id = (select auth.uid()) and ma.slug = ai_project_work_items.app_slug
+      )
+    )
+  );
 grant select, insert, update, delete on public.ai_project_work_items to authenticated;
 
 create table if not exists public.ai_project_work_events (
@@ -65,7 +135,21 @@ create index if not exists ai_project_work_events_owner_created_idx
 alter table public.ai_project_work_events enable row level security;
 drop policy if exists ai_project_work_events_select_self on public.ai_project_work_events;
 create policy ai_project_work_events_select_self on public.ai_project_work_events
-  for select to authenticated using ((select auth.uid()) = owner_id);
+  for select to authenticated using (
+    (select auth.uid()) = owner_id
+    and (
+      (app_slug = 'global' and exists (
+        select 1 from public.app_access aa
+        join public.managed_apps ma on ma.id = aa.app_id
+        where aa.user_id = (select auth.uid()) and ma.slug = 'mon-univers'
+      ))
+      or exists (
+        select 1 from public.app_access aa
+        join public.managed_apps ma on ma.id = aa.app_id
+        where aa.user_id = (select auth.uid()) and ma.slug = ai_project_work_events.app_slug
+      )
+    )
+  );
 grant select on public.ai_project_work_events to authenticated;
 revoke insert, update, delete on public.ai_project_work_events from authenticated;
 
