@@ -149,6 +149,9 @@ if (!projectWorkMigration.includes("create table if not exists public.ai_project
     !projectWorkMigration.includes("track_ai_project_work_status")) {
   errors.push("Le registre de tâches, son historique de statuts ou ses protections RLS sont incomplets.");
 }
+if (!aiChat.includes('requestedTargetSlug === "global"') || !aiChat.includes('["list_project_work_items", "manage_project_work_item"].includes(routeName)')) {
+  errors.push("Le suivi global ne rattache pas correctement ses permissions au contexte Mon Univers courant.");
+}
 if (!aiChat.includes('from("ai_project_work_items")') ||
     !aiChat.includes('async function runBuiltinProjectWorkMutation') ||
     !aiChat.includes('routeName === "manage_project_work_item"') ||
