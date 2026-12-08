@@ -580,7 +580,7 @@ Deno.serve(async (req: Request) => {
     return reply(req, 500, { ok: false, error: "Les autorisations applicatives de FIFOU sont indisponibles." });
   }
   const appPermissions = new Map<string, JsonObject>(
-    (permissionRows ?? []).map((row: JsonObject) => [String(row.app_slug), row])
+    (permissionRows ?? []).map((row: JsonObject) => [String(row.app_slug), row] as [string, JsonObject])
   );
   const requiredPermissionColumns = (toolName: string, risk: string): string[] => {
     if (toolName.startsWith("send_")) return ["can_send"];
