@@ -139,3 +139,8 @@ L'organisation GitHub consultée expose actuellement 12 dépôts. Les dépôts i
 `Amenagement-Interrieur` est également visible, mais aucun lien fonctionnel avec le registre Mon Univers n'a été établi pendant cet inventaire. `afcc-ceramiques` est explicitement hors périmètre et ne doit jamais être modifié dans ce chantier.
 
 La présence d'un dépôt ne prouve pas qu'il s'agit de la source active d'un site. Avant toute intervention, FIFOU doit faire correspondre le domaine officiel, le dépôt, le projet Cloudflare, le workflow, le commit publié et le registre Supabase, puis conserver ce lien dans son inventaire central.
+
+
+## Réglage propriétaire appliqué le 8 décembre 2026
+
+La préférence `ai_assistant_profiles.confirm_actions` du propriétaire a été réglée à `false` à sa demande. La mise à jour SQL a retourné `assistant_name = FIFOU`, `confirm_actions = false`, un accès workspace accordé et non révoqué. Dans la version de `ai-chat` actuellement analysée, ce réglage autorise l'exécution directe des outils `write` et `delete` présents au manifeste, sous réserve des contrôles JWT, `app_access`, de l'outil métier et des autorisations fournisseurs. Ce réglage n'ajoute pas à lui seul de nouveaux outils GitHub/Cloudflare ni de pouvoirs non implémentés. Les actions externes ne doivent être lancées que lorsqu'elles sont explicitement demandées ; les suppressions définitives, migrations et changements de production doivent conserver des contrôles d'intégrité et une traçabilité.
