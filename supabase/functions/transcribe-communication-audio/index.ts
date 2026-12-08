@@ -19,7 +19,7 @@ function response(req: Request, status: number, body: Obj) {
     "Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info",
     "Access-Control-Allow-Methods":"POST, OPTIONS"
   };
-  if (/^https:\/\/[a-z0-9-]+\.rodolphetorrestirado\.com$/i.test(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  if (origin === "https://www.mon-univers.rodolphetorrestirado.com" || /^https:\/\/[a-z0-9-]+\.rodolphetorrestirado\.com$/i.test(origin)) headers["Access-Control-Allow-Origin"] = origin;
   return new Response(JSON.stringify(body), { status, headers });
 }
 function bytesToBase64(bytes: Uint8Array): string {
@@ -35,7 +35,7 @@ function validText(value: unknown, max: number): value is string {
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin") ?? "";
-  const allowedOrigin = !origin || /^https:\/\/[a-z0-9-]+\.rodolphetorrestirado\.com$/i.test(origin);
+  const allowedOrigin = !origin || origin === "https://www.mon-univers.rodolphetorrestirado.com" || /^https:\/\/[a-z0-9-]+\.rodolphetorrestirado\.com$/i.test(origin);
   if (req.method === "OPTIONS") {
     if (!allowedOrigin) return response(req, 403, { ok:false, error:"Origine refusée." });
     const headers: Record<string,string> = {
