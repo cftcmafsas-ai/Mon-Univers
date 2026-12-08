@@ -330,7 +330,7 @@ async function runBuiltinProjectWorkMutation(
   if (targetSlug !== "global" && !app) return { ok: false, result: { ok: false, error: "Aucun accès à l'application cible." } };
   if (app?.access_level === "viewer") return { ok: false, result: { ok: false, error: "Votre niveau viewer autorise la lecture, pas la modification du suivi." } };
   const { data: existing, error: lookupError } = await userClient.from("ai_project_work_items")
-    .select("id, status").eq("owner_id", user.id).eq("project_key", projectKey)
+    .select("id, status, description, priority, due_at").eq("owner_id", user.id).eq("project_key", projectKey)
     .eq("app_slug", targetSlug).eq("task_key", taskKey).maybeSingle();
   if (lookupError) return { ok: false, result: { ok: false, error: "Impossible de vérifier cette tâche." } };
   const statuses = ["planned","in_progress","blocked","completed"];
@@ -346,9 +346,9 @@ async function runBuiltinProjectWorkMutation(
     return { ok: true, result: { ok: true, item: data, previous_status: existing.status } };
   }
   const title = typeof args.title === "string" ? args.title.trim() : "";
-  const description = typeof args.description === "string" ? args.description.trim() : "";
+  const description = typeof args.description === "string" ? args.description.trim() : String(existing?.description ?? "");
   const status = typeof args.status === "string" ? args.status.trim() : (existing?.status ?? "planned");
-  const priority = typeof args.priority === "string" ? args.priority.trim() : "normal";
+  const priority = typeof args.priority === "string" ? args.priority.trim() : String(existing?.priority ?? "normal");
   if (!title || title.length > 160 || description.length > 4000) return { ok: false, result: { ok: false, error: "Un titre (1 à 160 caractères) et une description de 4 000 caractères maximum sont requis." } };
   if (!statuses.includes(status)) return { ok: false, result: { ok: false, error: "Statut attendu : planned, in_progress, blocked ou completed." } };
   if (!["low","normal","high","urgent"].includes(priority)) return { ok: false, result: { ok: false, error: "Priorité attendue : low, normal, high ou urgent." } };
