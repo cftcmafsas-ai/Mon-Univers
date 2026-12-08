@@ -726,9 +726,9 @@ Deno.serve(async (req: Request) => {
     if (action.startsWith("send_")) return ["can_send"];
     if (action.startsWith("publish_")) return ["can_publish"];
     if (["create_branch", "create_pull_request", "create_ai_job", "create_record", "create_contact", "create_folder", "upload_file", "request_service_connection"].includes(action)) return ["can_create"];
-    if (action === "upsert_file" || action === "set_preference") return ["can_create", "can_update"];
+    if (action === "upsert_file" || action === "set_preference" || action === "manage_project_work_item") return ["can_create", "can_update"];
     if (["delete_ai_job", "delete_record", "delete_file"].includes(action) || risk === "delete") return ["can_delete"];
-    if (["update_ai_job", "update_record", "update_contact", "archive_contact", "restore_contact", "merge_contacts", "move_file", "rollback_pages_deployment", "clean_mail_spam", "sync_mail_account", "remember_workflow", "manage_project_work_item"].includes(action)) return ["can_update"];
+    if (["update_ai_job", "update_record", "update_contact", "archive_contact", "restore_contact", "merge_contacts", "move_file", "rollback_pages_deployment", "clean_mail_spam", "sync_mail_account", "remember_workflow"].includes(action)) return ["can_update"];
     return risk === "write" ? ["can_update"] : ["can_read"];
   };
 
