@@ -23,4 +23,8 @@ jobs:
         with:
           node-version: "22"
       - name: Validate shared JavaScript
-        run: node --check shared/folder-mosaic.js
+        run: |
+          node --check shared/folder-mosaic.js
+          grep -q "shared/folder-mosaic.js" index.html
+          grep -q "mu-app-folder-mosaic-init" index.html
+          grep -q "data-folder-id='app:'" index.html
