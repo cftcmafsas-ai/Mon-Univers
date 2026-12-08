@@ -244,6 +244,30 @@ input,select,textarea{background:rgba(8,30,56,.28)!important;color:#f2faff!impor
 @media(max-width:850px){.layers{grid-template-columns:repeat(2,minmax(0,1fr))!important}.calendar-panel{grid-column:1/-1!important}.side{grid-column:1/-1!important}}
 @media(max-width:560px){.layers{grid-template-columns:minmax(0,1fr)!important}.calendar-panel,.side{grid-column:1/-1!important}.shell{padding:9px!important}}
 </style>
+
+<style id="mu-diagonal-total-transparent-v5">
+/* Agenda — transparence totale et mosaïque en diagonale */
+html,body{min-height:100%;background:#050b19!important}
+body{color:#edf5ff!important;background-image:url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-position:center!important;background-size:cover!important;background-attachment:fixed!important}
+.shell{max-width:1700px!important;padding:clamp(12px,2vw,28px)!important}
+.topbar,.hero,.layers,.lower-grid,.agenda-grid,.glass,.today-panel,.level-stack,.calendar-panel,.layer-card,.date-chip,.event-line,.day,.weekdays span,.timeline-card,.agenda-card,.event-card,.modal-card,.dialog-card{background:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+.topbar,.hero{border:1px solid rgba(166,224,255,.5)!important;border-radius:18px!important;transform:rotate(-.7deg)!important}
+.layers{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:clamp(14px,1.8vw,26px)!important;align-items:start!important}
+.calendar-panel{grid-column:span 8!important;border:1px solid rgba(166,224,255,.62)!important;border-radius:22px!important;transform:rotate(-.9deg) translateY(6px)!important}
+.side{grid-column:span 4!important;display:grid!important;gap:clamp(14px,1.8vw,24px)!important}
+.side>section{border:1px solid rgba(166,224,255,.58)!important;border-radius:20px!important;transform:rotate(1deg)!important}
+.side>section:nth-child(even){transform:translateY(16px) rotate(-1deg)!important}
+.day{border:1px solid rgba(166,224,255,.32)!important}
+.day:hover,.day.today,.day.selected{background:rgba(255,255,255,.10)!important}
+.weekdays span{border:0!important}
+.layer-card,.event-line,.timeline-card,.agenda-card,.event-card{border:1px solid rgba(166,224,255,.42)!important;border-radius:14px!important}
+.modal{background:transparent!important}
+.modal-card{border:1px solid rgba(166,224,255,.7)!important}
+input,select,textarea,.btn,.month-controls button,.event-actions button{background:transparent!important;backdrop-filter:none!important}
+@media(max-width:850px){.layers{grid-template-columns:repeat(2,minmax(0,1fr))!important}.calendar-panel,.side{grid-column:1/-1!important}}
+@media(max-width:560px){.layers{grid-template-columns:1fr!important}.calendar-panel,.side{grid-column:1/-1!important}.shell{padding:9px!important}}
+
+</style>
 </head>
 <body>
 <main class="shell">
