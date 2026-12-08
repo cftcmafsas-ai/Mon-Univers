@@ -280,10 +280,26 @@ Deno.serve(async (req: Request) => {
     } catch (error) {
       const message = error instanceof Error ? error.message : "Erreur inconnue pendant l'automatisation.";
       console.error("ai-jobs-runner: exécution échouée", job.id, message);
+      const billingBlocked = /HTTP 402\\b/.test(message);
+      const recordedMessage = billingBlocked
+        ? "Gemini indisponible : le fournisseur a refusé la requête (HTTP 402, généralement lié aux crédits ou à la facturation). La mission reste activée, mais sa prochaine tentative est reportée d'au moins 24 heures."
+        : message.slice(0, 1000);
+
+      if (billingBlocked) {
+        const retryAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+        const { error: deferError } = await admin.from("ai_jobs")
+          .update({ next_run_at: retryAt })
+          .eq("id", job.id)
+          .eq("enabled", true);
+        if (deferError) {
+          console.error("ai-jobs-runner: report de la mission après HTTP 402 impossible", job.id, deferError);
+        }
+      }
+
       await admin.from("ai_job_runs").update({
         conversation_id: conversationId,
         status: "failed",
-        error_message: message.slice(0, 1000),
+        error_message: recordedMessage,
         finished_at: new Date().toISOString()
       }).eq("id", run.id);
       failed++;
