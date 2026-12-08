@@ -186,10 +186,13 @@ Le workflow de validation a été étendu pour contrôler les trois fonctions `a
 Cette spécification est la référence fonctionnelle commune de Mon Univers, de FIFOU et de toutes les applications inscrites ou à venir dans le registre central. Elle doit être conservée dans la documentation versionnée et dans les données centrales Supabase.
 
 ### Interface et dossiers
+- La règle de dossiers est **universelle**, et non limitée à Mon Nuage : elle s'applique à Mon Univers, Ma Gestion Web, Go Pro, Ma Musique, Espace Créatif, Guérisseur de l'Âme et à toute application actuelle ou future enregistrée dans Mon Univers.
+- Quel que soit le site ou l'application depuis lequel l'utilisateur ouvre ou crée un dossier, le rendu doit rester identique dans son fonctionnement : mosaïque responsive totalement transparente, nom visible dans la tuile et médaillon circulaire personnalisable à droite.
+- Cette règle s'applique à tous les niveaux de dossiers et à toutes les vues de gestion de fichiers, collections et espaces de stockage, sous réserve de préserver les spécificités métier de chaque application.
+- Le médaillon accepte librement les éléments visuels choisis par l'utilisateur : photo, logo, image, émoticône, symbole, illustration, objet ou autre média pris en charge. La personnalisation peut se faire par import, glisser-déposer ou sélection de fichier.
+- Les médias et préférences sont centralisés dans Mon Univers, indexés par identifiants stables de dossier et cloisonnés par propriétaire/application ; ils ne dépendent pas uniquement du stockage local du navigateur.
+- Mon Nuage PR #4 constitue une première implémentation de référence, pas la limite du périmètre. Un composant partagé et son intégration dans chaque application restent nécessaires.
 - L'interface commune est totalement transparente : on voit à travers les surfaces, comme sur les sites actuellement. Aucun panneau opaque, aucun verre dépoli ni fond ajouté qui masque l'arrière-plan. La mosaïque responsive s'inspire des interfaces macOS récentes tout en conservant cette transparence intégrale.
-- Tous les dossiers sont présentés sous forme de tuiles. Le nom du dossier reste visible à l'intérieur de sa tuile.
-- Chaque tuile comporte à droite un médaillon circulaire personnalisable, acceptant librement les éléments visuels choisis par l'utilisateur : photo, logo, image, émoticône, symbole, illustration, objet ou autre média pris en charge.
-- La personnalisation doit pouvoir se faire par import, glisser-déposer ou sélection de fichier. Les réglages durables et les médias sont centralisés dans Mon Univers, pas uniquement dans le stockage local du navigateur.
 - Le socle commun ne doit pas uniformiser les identités visuelles : chaque application conserve sa couleur dominante et son caractère propre.
 
 ### Disques, supports et synchronisation
