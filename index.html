@@ -489,6 +489,43 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 /* Une seule famille de commandes pour toutes les rubriques du pilotage */
 .pilotage-tile{font:inherit;cursor:pointer;text-decoration:none}
 .pilotage-tile:focus-visible{outline:2px solid #a2f4ff;outline-offset:3px}
+
+/* Dossiers des applications : transparence intégrale, médaillon libre à droite. */
+#pilotage-panel .pilotage-app-card{
+  grid-template-columns:minmax(0,1fr) 32px 54px!important;
+  align-items:center!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  border:1px solid rgba(135,224,255,.48)!important;
+}
+#pilotage-panel .pilotage-app-card:hover{
+  background:transparent!important;
+  box-shadow:0 0 16px rgba(76,214,255,.10)!important;
+  border-color:rgba(170,244,255,.9)!important;
+}
+#pilotage-panel .pilotage-app-open{background:transparent!important;box-shadow:none!important}
+#pilotage-panel .pilotage-app-select{
+  background:transparent!important;
+  box-shadow:none!important;
+  align-self:center!important;
+}
+#pilotage-panel .pilotage-app-card .mu-folder-medallion{
+  grid-column:3!important;
+  grid-row:1!important;
+  width:50px!important;height:50px!important;min-width:50px!important;
+  border-color:#70e8ff!important;color:#dffaff!important;
+  background:transparent!important;box-shadow:none!important;
+}
+#pilotage-panel .mu-folder-dialog{background:transparent!important;color:#eafaff!important;border-color:#70e8ff!important;box-shadow:none!important}
+#pilotage-panel .mu-folder-dialog input{background:transparent!important;color:inherit!important}
+@media(max-width:600px){
+ #pilotage-panel .pilotage-app-card{grid-template-columns:minmax(0,1fr) 30px 48px!important}
+ #pilotage-panel .pilotage-app-card .mu-folder-medallion{width:46px!important;height:46px!important;min-width:46px!important}
+}
+
 </style>
 <style>
 /* Bulles de raccourcis personnalisables */
@@ -1392,6 +1429,7 @@ body:after{
 }
 </style>
 
+<link rel="stylesheet" href="shared/folder-mosaic.css?v=1">
 </head>
 <body>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
@@ -2124,7 +2162,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  function buildPicker(){
   picker.hidden=false;picker.querySelector('h3')?.remove();picker.style.position='static';picker.style.width='100%';picker.style.maxWidth='none';picker.style.marginTop='0';picker.style.boxShadow='none';
   picker.querySelectorAll('button[data-open-app]').forEach(original=>{
-   const key=original.dataset.openApp,card=document.createElement('div');card.className='pilotage-app-card';
+   const key=original.dataset.openApp,card=document.createElement('div');card.className='pilotage-app-card';card.dataset.folderId='app:'+key;card.dataset.folderName=original.querySelector('strong')?.textContent?.trim()||key;card.dataset.folderDefault=original.querySelector('span')?.textContent?.trim()||'📁';
    const open=document.createElement('button');open.type='button';open.className='pilotage-app-open';open.dataset.openApp=key;[...original.childNodes].forEach(node=>open.append(node));
    const select=document.createElement('button');select.type='button';select.className='pilotage-app-select';select.dataset.selectApp=key;select.dataset.appName=open.querySelector('strong')?.textContent||key;select.textContent='×';select.setAttribute('aria-pressed','false');select.setAttribute('aria-label','Ajouter '+select.dataset.appName+' à la sélection');
    card.append(open,select);original.replaceWith(card);
@@ -2203,6 +2241,18 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
 })();
 </script>
 
+<script type="module" id="mu-app-folder-mosaic-init">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const client=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+async function mountAppFolders(){
+  const {data,error}=await client.auth.getSession();
+  if(error)throw error;
+  if(!data.session?.user?.id)return;
+  await window.MonUniversFolderMosaic.mount({client,userId:data.session.user.id,appSlug:'mon-univers',selector:'.pilotage-app-card[data-folder-id]'});
+}
+mountAppFolders().catch(error=>console.error('Personnalisation des dossiers d’applications Mon Univers',error));
+client.auth.onAuthStateChange((_event,session)=>{if(session)mountAppFolders().catch(error=>console.error('Actualisation des dossiers Mon Univers',error));});
+</script>
 </body>
 </html>
 
