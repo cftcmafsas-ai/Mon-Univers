@@ -177,3 +177,5 @@ Une fonction Edge `fifou-cloudflare` a été ajoutée et reliée à `ai-chat` pa
 **État : code préparé, pas déployé ni testé contre un compte Cloudflare réel.** Les secrets Supabase `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` doivent être configurés. Le jeton doit avoir les permissions API minimales nécessaires à la lecture des comptes, Pages, Workers et zones, ainsi que le droit de rollback Pages si cette opération est souhaitée. Le code ne stocke ni n'expose les secrets.
 
 Le manifeste central embarqué et `TOOLS_MANIFEST.json` sont maintenant en version 2.5 et contiennent 63 outils, dont les sept outils GitHub et les sept outils Cloudflare.
+
+Le workflow de validation a été étendu pour contrôler les trois fonctions `ai-chat`, `fifou-github` et `fifou-cloudflare` avec Deno sur les branches `fifou/**` et les PR vers `main`.
