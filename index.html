@@ -2033,7 +2033,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   card.classList.remove('is-docked');card.classList.add('is-selected');card.dataset.closed='false';main.append(card);addActions(card);openCardContent(card);
   activeCard=card;main.classList.add('has-active-page');main.classList.remove('is-overview');main.classList.add('has-full-page');closePanel();preserved.hidden=true;updateCount();
  }
- function showOverview(){if(activeCard){sendToDock(activeCard);activeCard=null;}main.classList.remove('has-active-page','has-full-page');main.classList.add('is-overview');closePanel();preserved.hidden=false;updateCount();}
+ function showOverview(){if(activeCard){sendToDock(activeCard);activeCard=null;}main.classList.remove('has-active-page','has-full-page');main.classList.add('is-overview');preserved.hidden=true;closePanel();updateCount();}
  function openPage(key){const existing=dock.querySelector('[data-page-card="'+key+'"]')||main.querySelector('[data-page-card="'+key+'"]');activate(existing||makePageCard(key));}
  function refreshSelectionButton(){openSelection.disabled=selectedApps.size===0;openSelection.textContent=selectedApps.size?'Ouvrir les '+selectedApps.size+' applications sélectionnées':'Sélectionnez une ou plusieurs applications';}
  function toggleAppSelection(key,button){
@@ -2077,7 +2077,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  refreshSelectionButton();scene.hidden=true;if(commandBar)commandBar.hidden=true;main.classList.add('is-overview');picker.hidden=false;
  panel.classList.remove('is-open');headerToggle.setAttribute('aria-expanded','false');showBaseView();preserved.hidden=true;updateCount();
 })();
-</script></script><script type="module" src="assets/i18n.js"></script>
+</script><script type="module" src="assets/i18n.js"></script>
 <script id="pilotage-automatic-contrast">
 (()=>{
  const imagePath="/Ecran%20Pilotage.PNG";
