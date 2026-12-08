@@ -478,7 +478,7 @@ main,.shell,.page-shell,.apps,.section-head,.top,.page-top,.hero,.app,.app-link,
 </main>
 <script type="module">
 import client from "./assets/central-client.js";
-try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v1')||'dark'}catch(e){}
+try{document.body.dataset.theme=localStorage.getItem('mon-univers-theme-v1')||localStorage.getItem('mon-administration-theme-v1')||'dark'}catch(e){}
 (()=>{
  async function applyOtherSitesVisibility(){
   const heading=document.getElementById('mu-other-sites-heading');
