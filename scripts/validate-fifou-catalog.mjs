@@ -129,6 +129,16 @@ if (!aiPanel.includes('async function showSharedConversations') ||
     !aiPanel.includes('Charger les conversations plus anciennes')) {
   errors.push("Le panneau FIFOU ne permet pas de parcourir et reprendre les anciennes conversations.");
 }
+if (!aiPanel.includes('table:"ai_messages"') ||
+    !aiPanel.includes('syncSharedConversation(false)') ||
+    !aiPanel.includes('setInterval(()=>{if(!document.hidden&&!chat.hidden&&!busy)syncSharedConversation(false);},5000)')) {
+  errors.push("La synchronisation inter-interface des conversations (temps réel et repli périodique) est absente.");
+}
+if (!aiPanel.includes('await renderSharedConversation(fresh,conversationId)') ||
+    !aiPanel.includes('function stopConversationSync()') ||
+    !aiPanel.includes('if(event==="SIGNED_OUT"){stopConversationSync()')) {
+  errors.push("La réconciliation des messages ou le nettoyage de session de la synchronisation est incomplet.");
+}
 if (!aiChat.includes('requestedSlug === "global" && currentAppSlug !== "mon-univers"')) {
   errors.push("La mémoire globale peut être modifiée hors du contexte Mon Univers.");
 }
