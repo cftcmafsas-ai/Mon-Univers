@@ -582,13 +582,14 @@ Deno.serve(async (req: Request) => {
   const appPermissions = new Map<string, JsonObject>(
     (permissionRows ?? []).map((row: JsonObject) => [String(row.app_slug), row] as [string, JsonObject])
   );
-  const requiredPermissionColumns = (toolName: string, risk: string): string[] => {
-    if (toolName.startsWith("send_")) return ["can_send"];
-    if (toolName.startsWith("publish_")) return ["can_publish"];
-    if (["create_branch", "create_pull_request", "create_ai_job", "create_record", "create_contact", "create_folder", "upload_file", "remember_workflow", "request_service_connection"].includes(toolName)) return ["can_create"];
-    if (toolName === "upsert_file") return ["can_create", "can_update"];
-    if (["delete_ai_job", "delete_record", "delete_file"].includes(toolName) || risk === "delete") return ["can_delete"];
-    if (["update_ai_job", "update_record", "update_contact", "archive_contact", "restore_contact", "merge_contacts", "move_file", "set_preference", "rollback_pages_deployment", "clean_mail_spam", "sync_mail_account"].includes(toolName)) return ["can_update"];
+  const requiredPermissionColumns = (toolName: string, routeName: string, risk: string): string[] => {
+    const action = routeName || toolName;
+    if (action.startsWith("send_")) return ["can_send"];
+    if (action.startsWith("publish_")) return ["can_publish"];
+    if (["create_branch", "create_pull_request", "create_ai_job", "create_record", "create_contact", "create_folder", "upload_file", "remember_workflow", "request_service_connection"].includes(action)) return ["can_create"];
+    if (action === "upsert_file") return ["can_create", "can_update"];
+    if (["delete_ai_job", "delete_record", "delete_file"].includes(action) || risk === "delete") return ["can_delete"];
+    if (["update_ai_job", "update_record", "update_contact", "archive_contact", "restore_contact", "merge_contacts", "move_file", "set_preference", "rollback_pages_deployment", "clean_mail_spam", "sync_mail_account"].includes(action)) return ["can_update"];
     return ["can_read"];
   };
 
@@ -600,11 +601,14 @@ Deno.serve(async (req: Request) => {
       return { ok: false, result: { ok: false, error: "Cette application n'est pas accessible dans Mon Univers." } };
     }
     const targetAccess = accessibleApps.find((app) => app.slug === targetAppSlug)?.access_level;
+    const endpoint = typeof toolDefinition.endpoint === "string" ? toolDefinition.endpoint : "";
+    const routeName = typeof toolDefinition.tool_name === "string" ? toolDefinition.tool_name.trim() : "";
+    if (!routeName) return { ok: false, result: { ok: false, error: "Nom de route absent du catalogue central." } };
     const appPermission = appPermissions.get(targetAppSlug);
     if (!appPermission || appPermission.enabled !== true) {
       return { ok: false, result: { ok: false, error: "FIFOU n'est pas activé pour cette application." } };
     }
-    const requiredColumns = requiredPermissionColumns(toolName, String(toolDefinition.risk ?? "read"));
+    const requiredColumns = requiredPermissionColumns(toolName, routeName, String(toolDefinition.risk ?? "read"));
     const deniedColumn = requiredColumns.find((column) => appPermission[column] !== true);
     if (deniedColumn) {
       return { ok: false, result: { ok: false, error: "L'autorisation " + deniedColumn + " est désactivée pour FIFOU dans cette application." } };
@@ -618,10 +622,6 @@ Deno.serve(async (req: Request) => {
     if (Array.isArray(toolDefinition.availability_scope) && !toolDefinition.availability_scope.includes("*") && !toolDefinition.availability_scope.includes(targetAppSlug)) {
       return { ok: false, result: { ok: false, error: "Cette capacité n'est pas disponible dans l'application ciblée." } };
     }
-    const endpoint = typeof toolDefinition.endpoint === "string" ? toolDefinition.endpoint : "";
-    const routeName = typeof toolDefinition.tool_name === "string" ? toolDefinition.tool_name.trim() : "";
-    if (!routeName) return { ok: false, result: { ok: false, error: "Nom de route absent du catalogue central." } };
-
     let r: { ok: boolean; result: JsonObject };
     if (endpoint === "/functions/v1/duplicate-engine") {
       if (appSlug !== "mon-univers") return { ok: false, result: { ok: false, error: "L'analyse universelle des doublons est réservée au contexte Général de Mon Univers." } };
