@@ -1,0 +1,38 @@
+name: Validate FIFOU Edge Functions
+
+on:
+  push:
+    branches:
+      - "fifou/**"
+    paths:
+      - "supabase/functions/ai-chat/**"
+      - "supabase/functions/fifou-github/**"
+      - "supabase/functions/fifou-cloudflare/**"
+      - "supabase/functions/duplicate-engine/**"
+      - "supabase/functions/_shared/**"
+      - ".github/workflows/validate-fifou-github.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/ai-chat/**"
+      - "supabase/functions/fifou-github/**"
+      - "supabase/functions/duplicate-engine/**"
+      - "supabase/functions/_shared/**"
+      - ".github/workflows/validate-fifou-github.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check FIFOU chat and GitHub adapter
+        run: deno check --no-lock supabase/functions/ai-chat/index.ts supabase/functions/fifou-github/index.ts supabase/functions/fifou-cloudflare/index.ts supabase/functions/duplicate-engine/index.ts
