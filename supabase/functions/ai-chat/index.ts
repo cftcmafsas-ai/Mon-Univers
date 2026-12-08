@@ -527,10 +527,10 @@ Deno.serve(async (req: Request) => {
   }
   const confirmSensitiveActions = assistantProfile?.confirm_actions !== false;
   const confirmationInstruction = confirmSensitiveActions
-    ? "\\nPréférence de confirmation GLOBALE activée : avant tout appel d'outil qui envoie, publie, modifie, supprime, déplace ou partage des données, décris brièvement l'action et demande un accord explicite. N'appelle pas l'outil d'écriture/suppression avant que l'utilisateur confirme dans un message ultérieur. Les lectures ne demandent pas de confirmation. Une autorisation OAuth initiale sur le site officiel du fournisseur reste obligatoire."
-    : "\\nPréférence de confirmation GLOBALE désactivée par le propriétaire : exécute directement les actions d'écriture/suppression explicitement demandées, sans demander une confirmation supplémentaire. Ne lance jamais une action externe sans consigne explicite. Les protections techniques et les autorisations OAuth officielles restent obligatoires.";
+    ? "\nPréférence de confirmation GLOBALE activée : avant tout appel d'outil qui envoie, publie, modifie, supprime, déplace ou partage des données, décris brièvement l'action et demande un accord explicite. N'appelle pas l'outil d'écriture/suppression avant que l'utilisateur confirme dans un message ultérieur. Les lectures ne demandent pas de confirmation. Une autorisation OAuth initiale sur le site officiel du fournisseur reste obligatoire."
+    : "\nPréférence de confirmation GLOBALE désactivée par le propriétaire : exécute directement les actions d'écriture/suppression explicitement demandées, sans demander une confirmation supplémentaire. Ne lance jamais une action externe sans consigne explicite. Les protections techniques et les autorisations OAuth officielles restent obligatoires.";
   const operationsInstruction = appSlug === "mon-univers"
-    ? "\\nPour les tâches de développement et de maintenance, utilise les outils github_* et cloudflare_* : inspecte d’abord le dépôt, les projets Pages, les déploiements et les Workers ; travaille sur une branche fifou/, vérifie les modifications, puis ouvre une pull request en brouillon. Ne lis jamais de fichiers de secrets et ne pousse jamais directement sur main. Consulte les exécutions GitHub Actions et les états Cloudflare pour vérifier les contrôles. Ne lance un rollback que sur un déploiement explicitement désigné."
+    ? "\nPour les tâches de développement et de maintenance, utilise les outils github_* et cloudflare_* : inspecte d’abord le dépôt, les projets Pages, les déploiements et les Workers ; travaille sur une branche fifou/, vérifie les modifications, puis ouvre une pull request en brouillon. Ne lis jamais de fichiers de secrets et ne pousse jamais directement sur main. Consulte les exécutions GitHub Actions et les états Cloudflare pour vérifier les contrôles. Ne lance un rollback que sur un déploiement explicitement désigné."
     : "";
   let accessibleApps: AccessibleApp[];
   if ("accessibleApps" in auth.context) {
@@ -708,7 +708,7 @@ Deno.serve(async (req: Request) => {
     previousMessages = (previous ?? []).reverse().map((row: JsonObject) => ({
       role: row.role,
       content: typeof row.context_app_slug === "string" && row.context_app_slug !== appSlug
-        ? "[Contexte applicatif du message précédent : " + row.context_app_slug + "]\\n" + String(row.content ?? "")
+        ? "[Contexte applicatif du message précédent : " + row.context_app_slug + "]\n" + String(row.content ?? "")
         : String(row.content ?? ""),
     })) as JsonObject[];
   } else {
@@ -731,7 +731,7 @@ Deno.serve(async (req: Request) => {
     completedIterations = iteration;
     let response: Response;
     try {
-      response = await fetch(GEMINI_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_PROMPT + "\\nLes conversations sont communes au propriétaire entre Mon Univers et FIFOU. Une conversation peut être poursuivie depuis une autre application : conserve son contexte historique, mais n’utilise que les capacités et les données autorisées dans le contexte applicatif de la session courante. Le contexte d’origine des messages est indiqué lorsqu’il diffère." + confirmationInstruction + operationsInstruction + (appSlug === "mon-univers" ? "\nApplications accessibles : " + accessibleApps.map((app) => app.name + " (" + app.slug + ", " + app.access_level + ")").join("; ") : "\nApplication actuelle : " + appSlug) + memoryContext }] }, contents, tools: geminiTools, toolConfig: { functionCallingConfig: { mode: "AUTO" } } }) });
+      response = await fetch(GEMINI_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_PROMPT + "\nLes conversations sont communes au propriétaire entre Mon Univers et FIFOU. Une conversation peut être poursuivie depuis une autre application : conserve son contexte historique, mais n’utilise que les capacités et les données autorisées dans le contexte applicatif de la session courante. Le contexte d’origine des messages est indiqué lorsqu’il diffère." + confirmationInstruction + operationsInstruction + (appSlug === "mon-univers" ? "\nApplications accessibles : " + accessibleApps.map((app) => app.name + " (" + app.slug + ", " + app.access_level + ")").join("; ") : "\nApplication actuelle : " + appSlug) + memoryContext }] }, contents, tools: geminiTools, toolConfig: { functionCallingConfig: { mode: "AUTO" } } }) });
     } catch (error) { console.error("ai-chat: connexion Gemini impossible", error); return reply(req, 502, { ok: false, error: "Impossible de joindre Gemini.", conversation_id: conversationId }); }
 
     let result: unknown; try { result = await response.json(); } catch { result = null; }
