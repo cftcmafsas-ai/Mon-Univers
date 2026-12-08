@@ -189,9 +189,9 @@ async function indexMailCommunication(admin:any,ownerId:string,connection:any,me
  const messageId=String(message.id||"");
  if(!messageId)return null;
  const fromEmail=String(message.from_email||"").trim().toLowerCase();
- const recipients=[...(Array.isArray(message.to_addresses)?message.to_addresses:[]),...(Array.isArray(message.cc_addresses)?message.cc_addresses:[])].map((item:any)=>String(item?.email||item?.address||item||"").trim().toLowerCase()).filter((value:string)=>/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value));
+ const recipients=[...(Array.isArray(message.to_addresses)?message.to_addresses:[]),...(Array.isArray(message.cc_addresses)?message.cc_addresses:[])].map((item:any)=>String(item?.email||item?.address||item||"").trim().toLowerCase()).filter((value:string)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value));
  const folderText=[message.folder_name,...(message.folder_ids||[]),...(message.provider_labels||[])].join(" ").toLowerCase();
- const outgoing=!!message.sent_at||/(^|\\b)(sent|envoy|élément envoyé)(\\b|$)/i.test(folderText)||!!(fromEmail&&fromEmail===String(connection.account_email||"").toLowerCase()&&message.sent_at);
+ const outgoing=!!message.sent_at||/(^|\b)(sent|envoy|élément envoyé)(\b|$)/i.test(folderText)||!!(fromEmail&&fromEmail===String(connection.account_email||"").toLowerCase()&&message.sent_at);
  const eventPayload={
   owner_id:ownerId,channel:"email",event_type:"email",direction:outgoing?"outgoing":"incoming",status:outgoing?"sent":"delivered",
   occurred_at:message.sent_at||message.received_at||new Date().toISOString(),
