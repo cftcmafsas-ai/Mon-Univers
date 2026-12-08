@@ -2,9 +2,9 @@
 
 use serde::Serialize;
 use sha2::{Digest, Sha256};
-use std::{collections::HashSet, path::PathBuf, sync::{Arc, Mutex}, time::Duration};
+use std::{collections::HashSet, sync::{Arc, Mutex}, time::Duration};
 use sysinfo::Disks;
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, State};
 
 #[derive(Clone, Debug, Serialize)]
 struct VolumeInfo {
