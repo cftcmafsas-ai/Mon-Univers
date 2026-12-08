@@ -55,4 +55,4 @@ body[data-scope="professional"] .tool:hover{border-color:#baff59aa;box-shadow:0 
 <script>
 (()=>{const scope=new URLSearchParams(location.search).get('espace');if(scope==='personnel'||scope==='professionnel'){document.body.dataset.scope=scope==='personnel'?'personal':'professional';const eyebrow=document.querySelector('.top .eyebrow');if(eyebrow)eyebrow.textContent=scope==='personnel'?'Mon Nuage · Espace personnel':'Ma Gestion Web · Espace professionnel';const title=document.querySelector('.hero h1');if(title)title.textContent=scope==='personnel'?'Vos outils personnels':'Vos outils professionnels';}const key='mon-univers-theme-v1';let theme='dark';try{theme=localStorage.getItem(key)||'dark'}catch(e){}const b=document.body,btn=document.getElementById('theme');function set(v){theme=v==='light'?'light':'dark';b.dataset.theme=theme;btn.textContent=theme==='light'?'☾ Mode sombre':'☀ Mode clair';try{localStorage.setItem(key,theme)}catch(e){}}set(theme);btn.addEventListener('click',()=>set(theme==='dark'?'light':'dark'));})();
 </script>
-</body></html>
+<script type="module" src="assets/i18n.js"></script></body></html>
