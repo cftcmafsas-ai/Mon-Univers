@@ -1151,7 +1151,7 @@ html.pilotage-fullscreen-open,body.pilotage-fullscreen-open{overflow:hidden!impo
  function resetOpening(){document.body.classList.remove('is-opening');document.querySelectorAll('.launch-link.launching').forEach(el=>el.classList.remove('launching'));}
  window.addEventListener('pageshow',resetOpening);window.addEventListener('pagehide',resetOpening);
  const clock=document.getElementById('cockpit-clock');
- if(clock){const now=new Date();clock.textContent='Interface locale · '+now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
+ if(clock){const now=new Date();clock.textContent='Interface locale · '+now.toLocaleDateString(window.MonUniversI18n?.locale||'fr-FR',{weekday:'long',day:'numeric',month:'long'})}
  document.querySelectorAll('.rail-links a').forEach(a=>a.addEventListener('click',()=>{
   document.querySelectorAll('.rail-links a').forEach(x=>x.classList.remove('active'));a.classList.add('active');
  }));
