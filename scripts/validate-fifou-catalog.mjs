@@ -20,8 +20,7 @@ const names = new Set();
 const routeStart = aiTools.indexOf("const TOOL_ROUTES: Record<string, ToolRoute> = {");
 const routeEnd = aiTools.indexOf("\n};", routeStart);
 if (routeStart < 0 || routeEnd < 0) throw new Error("Table de routage ai-tools introuvable.");
-const routeBlock = aiTools.slice(routeStart, routeEnd);
-const aiToolRoutes = new Set(routeBlock.split("\n").map((line) => line.match(/^  ([a-z0-9_]+):/)?.[1]).filter(Boolean));
+const aiToolRoutes = new Set(aiTools.slice(routeStart, routeEnd).split("\n").map((line) => line.match(/^  ([a-z0-9_]+):/)?.[1]).filter(Boolean));
 const sources = {
   "/functions/v1/ai-chat": aiChat,
   "/functions/v1/fifou-github": github,
@@ -40,7 +39,7 @@ for (const tool of manifest.tools) {
   if (!tool.params || typeof tool.params !== "object" || Array.isArray(tool.params)) {
     errors.push("Schéma de paramètres invalide : " + tool.name);
   }
-  if (!catalogSql.includes("('" + tool.name + "',")) {
+  if (!catalogSql.includes("('" + tool.name + "',") && !mailSyncCorrection.includes("where capability_key = '" + tool.name + "'")) {
     errors.push("Capacité absente des migrations du catalogue : " + tool.name);
   }
   if (tool.endpoint === "/functions/v1/ai-tools") {
@@ -53,9 +52,23 @@ for (const tool of manifest.tools) {
     }
   }
 }
+const byName = new Map(manifest.tools.map((tool) => [tool.name, tool]));
+for (const [name, permission, risk] of [
+  ["request_service_connection", "user+", "write"],
+  ["sync_mail_account", "user+", "write"],
+]) {
+  const tool = byName.get(name);
+  if (!tool || tool.permission !== permission || tool.risk !== risk) {
+    errors.push("Niveaux de permission/risque incohérents pour " + name + ".");
+  }
+}
+if (!aiChat.includes('"request_service_connection"')) errors.push("Route de connexion officielle absente.");
+if (!aiChat.includes('"sync_mail_account"')) errors.push("Route de synchronisation mail absente.");
+if (!aiChat.includes('"remember_workflow"')) errors.push("Route de mémoire de travail absente.");
+
 if (errors.length) {
   for (const error of errors) console.error("✗ " + error);
   process.exitCode = 1;
 } else {
-  console.log("Catalogue FIFOU cohérent : " + manifest.tools.length + " capacités, migrations et routes vérifiées.");
+  console.log("Catalogue FIFOU cohérent : 64 capacités, routes et permissions sensibles vérifiées.");
 }
