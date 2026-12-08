@@ -165,3 +165,6 @@ Garde-fous intégrés : authentification propriétaire Mon Univers et niveau `ad
 
 
 Un workflow de validation GitHub Actions, `validate-fifou-github.yml`, a également été ajouté à la branche : il lance `deno check` sur `ai-chat` et `fifou-github` à chaque PR concernée. Le résultat de cette vérification doit être consulté avant fusion.
+
+
+Le contrôle GitHub Actions `Validate FIFOU Edge Functions` a été exécuté et terminé avec succès sur la branche de travail. Le job `deno-check` a validé `ai-chat` et `fifou-github` avec `deno check` (run 48111475936). Cette validation confirme la cohérence TypeScript des deux fonctions à ce commit ; elle ne remplace pas un test d'intégration avec un jeton GitHub réel.
