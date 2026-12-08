@@ -192,10 +192,12 @@ async function indexMailCommunication(admin:any,ownerId:string,connection:any,me
  const fromEmail=String(message.from_email||"").trim().toLowerCase();
  const recipients=[...(Array.isArray(message.to_addresses)?message.to_addresses:[]),...(Array.isArray(message.cc_addresses)?message.cc_addresses:[])].map((item:any)=>String(item?.email||item?.address||item||"").trim().toLowerCase()).filter((value:string)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value));
  const folderText=[message.folder_name,...(message.folder_ids||[]),...(message.provider_labels||[])].join(" ").toLowerCase();
- const outgoing=!!message.sent_at||/(^|\b)(sent|envoy|élément envoyé)(\b|$)/i.test(folderText)||!!(fromEmail&&fromEmail===String(connection.account_email||"").toLowerCase()&&message.sent_at);
+ const accountEmail=String(connection.account_email||"").trim().toLowerCase();
+ const sentFolder=/(^|[\s/_-])(sent|sentitems|sent items|sent messages|sent mail|envoyés?|éléments envoyés|courrier envoyé)([\s/_-]|$)/i.test(folderText);
+ const outgoing=sentFolder||!!(fromEmail&&accountEmail&&fromEmail===accountEmail);
  const eventPayload={
   owner_id:ownerId,channel:"email",event_type:"email",direction:outgoing?"outgoing":"incoming",status:outgoing?"sent":"delivered",
-  occurred_at:message.sent_at||message.received_at||new Date().toISOString(),
+  occurred_at:(outgoing?message.sent_at:message.received_at)||message.received_at||message.sent_at||new Date().toISOString(),
   subject:String(message.subject||"").slice(0,500),preview:String(message.preview||"").slice(0,2000),body_text:"",
   source_app:"mon-univers",source_provider:"mail-hub",source_ref:"mail-message:"+messageId,
   metadata:{mail_message_id:messageId,connection_id:connection.id,provider:connection.provider,account_email:connection.account_email,from_email:fromEmail,to_addresses:message.to_addresses||[],cc_addresses:message.cc_addresses||[],mailbox_type:connection.mailbox_type||"personal"}
