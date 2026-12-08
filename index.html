@@ -1376,12 +1376,12 @@ body:after{
   <div class="rail-brand"><span>Interface de pilotage / 01</span><strong>MON UNIVERS</strong></div>
   <div>
    <div class="rail-group-label" data-menu-label="pilotage">Pilotage</div><nav class="rail-links" aria-label="Pilotage" data-menu-group="pilotage">
-     <a class="active" href="#cockpit" data-main-menu="overview"><span>⌘</span>Vue générale</a><a href="#applications-menu" data-main-menu="apps" id="app-picker-toggle" aria-expanded="false"><span>▦</span>Mes applications</a><a href="assistant.html" data-main-menu="assistant"><span>✦</span>Intelligence artificielle</a>
+     <a class="active" href="#cockpit" data-main-menu="overview"><span>⌘</span>Vue générale</a><a href="#applications-menu" data-main-menu="apps" id="rail-app-picker-toggle" aria-expanded="false"><span>▦</span>Mes applications</a><a href="assistant.html" data-main-menu="assistant"><span>✦</span>Intelligence artificielle</a>
     </nav>
     <div class="pilotage-dock" id="pilotage-dock">
       <div class="pilotage-dock-heading"><span>Pages conservées</span><small>Vos espaces restent ouverts ici</small></div>
       <button class="pilotage-home-card" id="pilotage-home-card" type="button"><span>⌘</span><span><strong>Vue générale</strong><small>Centre de pilotage</small></span></button>
-      <div class="pilotage-dock-items" id="pilotage-dock-items" aria-live="polite"></div>
+      <div class="pilotage-dock-items" id="rail-pilotage-dock-items" aria-live="polite"></div>
     </div>
     <div class="rail-group-label" data-menu-label="entreprise">Entreprise</div><nav class="rail-links" aria-label="Entreprise" data-menu-group="entreprise">
      <a href="entreprises.html" data-main-menu="company"><span>⌂</span>Entreprise</a><a href="employes.html" data-main-menu="team"><span>♙</span>Équipe et employés</a>
@@ -1942,10 +1942,12 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
 
 <script>
 (()=> {
- const panel=document.getElementById('pilotage-panel')||document.querySelector('.control-rail');
+ const existingPanel=document.getElementById('pilotage-panel');
+ const panel=existingPanel||document.createElement('aside');
  const main=document.querySelector('.control-main'),scene=document.getElementById('pilotage-scene'),picker=document.getElementById('app-picker'),headerToggle=document.getElementById('pilotage-toggle'),commandBar=main?.querySelector('.command-bar');
- if(!panel||!main||!scene||!picker||!headerToggle)return;
- panel.id='pilotage-panel';panel.setAttribute('aria-label','Interface de pilotage');
+ if(!main||!scene||!picker||!headerToggle)return;
+ panel.id='pilotage-panel';panel.classList.add('control-rail');panel.setAttribute('aria-label','Interface de pilotage');
+ if(!panel.isConnected)document.body.append(panel);
  panel.innerHTML=`
  <div class="pilotage-panel-head"><div><span>MON UNIVERS</span><strong id="pilotage-panel-title">Centre de pilotage</strong><small class="pilotage-panel-hint">Choisissez une rubrique ou ouvrez une application. Le bouton « Retour au pilotage » reste disponible dans chaque espace.</small></div><div class="pilotage-head-actions"><button type="button" class="pilotage-back" aria-label="Retour au centre de pilotage" hidden>←</button><button type="button" class="pilotage-panel-close" aria-label="Fermer l’interface de pilotage">×</button></div></div>
  <div id="pilotage-base-view"><div class="pilotage-mosaic" aria-label="Rubriques du centre de pilotage">
