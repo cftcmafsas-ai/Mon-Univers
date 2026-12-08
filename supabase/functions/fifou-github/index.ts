@@ -125,6 +125,7 @@ Deno.serve(async (req: Request) => {
       const path = text(body.path, 500);
       const ref = text(body.ref || "main", 150);
       if (!path || path.startsWith("/") || path.split("/").includes("..")) return fail(req, 400, "Chemin de fichier invalide.");
+      if (/(^|\\/)(\\.env(?:\\..*)?|credentials?\\.json|id_rsa|.*\\.(?:pem|key|p12|pfx))$/i.test(path)) return fail(req, 403, "Lecture des fichiers contenant des secrets interdite.");
       const result = await api(repoPath + "/contents/" + path.split("/").map(encodeURIComponent).join("/") + "?ref=" + encodeURIComponent(ref));
       if (!result.ok) return errorResponse(result);
       if (!isObject(result.data) || result.data.type !== "file" || typeof result.data.content !== "string") return fail(req, 400, "La ressource demandée n'est pas un fichier texte.");
@@ -138,7 +139,8 @@ Deno.serve(async (req: Request) => {
       const branch = text(body.branch_name, 120);
       if (!validBranch(branch)) return fail(req, 400, "La branche doit commencer par fifou/.");
       const baseRef = await api(repoPath + "/git/ref/heads/" + encodeURIComponent(base));
-      if (!baseRef.ok || !isObject(baseRef.data) || !isObject(baseRef.data.object) || typeof baseRef.data.object.sha !== "string") return errorResponse(baseRef);
+      if (!baseRef.ok) return errorResponse(baseRef);
+      if (!isObject(baseRef.data) || !isObject(baseRef.data.object) || typeof baseRef.data.object.sha !== "string") return fail(req, 502, "Référence de branche GitHub invalide.");
       const created = await api(repoPath + "/git/refs", { method: "POST", body: JSON.stringify({ ref: "refs/heads/" + branch, sha: baseRef.data.object.sha }) });
       if (!created.ok) return errorResponse(created);
       return jsonResponse(req, 201, { ok: true, branch, sha: isObject(created.data) && isObject(created.data.object) ? created.data.object.sha : null });
@@ -150,6 +152,7 @@ Deno.serve(async (req: Request) => {
       const message = text(body.message, 180);
       const content = typeof body.content === "string" ? body.content : "";
       if (!path || path.startsWith("/") || path.split("/").includes("..")) return fail(req, 400, "Chemin de fichier invalide.");
+      if (/(^|\\/)(\\.env(?:\\..*)?|credentials?\\.json|id_rsa|.*\\.(?:pem|key|p12|pfx))$/i.test(path)) return fail(req, 403, "Modification des fichiers contenant des secrets interdite.");
       if (!validBranch(branch)) return fail(req, 403, "Les modifications ne sont autorisées que sur une branche fifou/.");
       if (!message || content.length > 500000) return fail(req, 400, "Message requis ou contenu trop volumineux.");
       const encodedPath = path.split("/").map(encodeURIComponent).join("/");
