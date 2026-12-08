@@ -706,7 +706,7 @@ Deno.serve(async (req: Request) => {
     const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : "mon-univers";
     if (targetAppSlug !== "mon-univers" && !accessibleApps.some((app) => app.slug === targetAppSlug)) return reply(req, 403, { ok: false, error: "Application cible non accessible." });
     if ((toolDefinition.risk === "write" || toolDefinition.risk === "delete") && body.confirmed !== true) {
-      const { error: auditError } = await userClient.from("ai_operation_events").insert({
+      const { error: auditError } = await catalogClient.from("ai_operation_events").insert({
         owner_id: user.id, source_app_slug: appSlug, app_slug: targetAppSlug,
         capability_key: toolName, route_name: String(toolDefinition.tool_name ?? ""),
         status: "confirmation_required", duration_ms: 0,
