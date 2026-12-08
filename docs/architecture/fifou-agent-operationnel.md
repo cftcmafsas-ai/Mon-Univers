@@ -12,7 +12,7 @@ Les dépôts GitHub sont la source de référence du code. Les publications pass
 - `ai-tools` route les outils métier vers les fonctions centrales de données, stockage, préférences et carnet de contacts.
 - `fifou-control` existe comme fonction de pilotage central.
 - `ai-jobs-runner` exécute les automatisations planifiées, mais son manifeste interne est volontairement limité à des outils de lecture. Il ne constitue pas un agent de développement autonome.
-- Le catalogue Supabase `ai_capability_catalog` contient 49 capacités actives, tandis que le manifeste versionné sur `main` en déclare 64. Les 15 entrées manquantes sont les sept outils GitHub, les sept outils Cloudflare et `scan_universal_duplicates`. Le catalogue n’est donc pas encore la source de vérité complète du moteur.
+- Le catalogue Supabase `ai_capability_catalog` contient maintenant 64 capacités actives, alignées sur les 64 outils du manifeste versionné `TOOLS_MANIFEST.json` (version 2.6). Les 15 capacités GitHub, Cloudflare et scan universel des doublons ont été ajoutées et le nombre total a été vérifié après insertion.
 - Le registre Supabase `managed_apps` contient 10 entrées : Espace Créatif, GoPro, Guérisseur de l’Âme, Ma Gestion Web, Ma Musique, Mon Nuage, Mon Univers, Agenda, NAVE Messagerie et NAVE Navigation. Le propriétaire possède `admin` dans `app_access` et une ligne active dans `ai_app_permissions` pour chacune. Les lignes actuelles autorisent les opérations applicatives disponibles. GoPro et Guérisseur de l’Âme figurent dans le registre vivant alors que certains documents les décrivent comme simples sites de présentation : cette divergence d’architecture reste à arbitrer, sans supprimer leurs entrées automatiquement.
 - Le profil FIFOU du propriétaire est actif et non révoqué ; `confirm_actions=false`. Les demandes explicites du propriétaire peuvent donc exécuter directement les outils d’écriture et de suppression prévus au manifeste, sous réserve des contrôles applicatifs et fournisseurs.
 - `app_service_permissions` contient 144 autorisations actives, réparties sur huit espaces applicatifs. Elles ne remplacent pas les scopes OAuth réellement accordés par les fournisseurs.
@@ -99,7 +99,7 @@ Une recherche GitHub dans le dépôt Mon-Univers sur les termes `vercel`, `netli
 
 - Le propriétaire a `confirm_actions=false` : les actions d’écriture et de suppression explicitement demandées sont exécutées directement par FIFOU. Ce réglage est confirmé dans le profil Supabase actif. Il ne donne aucun droit OAuth ni accès technique absent.
 - Pour les profils qui activent la confirmation, `ai-chat` bloque actuellement les appels `write` et `delete` en demandant un accord dans le texte, mais n’enregistre pas la demande dans `ai_pending_actions`. Cette table existe, mais le code actuel ne l’utilise pas et les réponses retournent `pending_actions: []`. Le cycle de confirmation persistant reste donc à construire pour les profils concernés.
-- `ai-chat` utilise le manifeste embarqué et ne consulte pas encore `ai_capability_catalog` pour filtrer les outils actifs. Le catalogue ne reflète pas les 15 outils GitHub/Cloudflare/doublons ajoutés au manifeste. Il faut rendre le catalogue complet et effectif côté serveur.
+- `ai-chat` utilise encore son manifeste embarqué et ne consulte pas `ai_capability_catalog` pour filtrer les outils actifs. Même si les 64 entrées sont maintenant alignées, le catalogue n’est pas encore la source de vérité effective à l’exécution. La prochaine évolution doit charger les capacités côté serveur, appliquer `is_enabled`, `permission_level`, `risk_level` et `availability_scope`, puis empêcher l’appel d’un outil non autorisé.
 - Les contrôles de périmètre reposent sur le JWT, `app_access`, les fonctions métier et les autorisations OAuth/service. L’application cible doit rester cloisonnée ; les permissions de service doivent être vérifiées dans les fonctions d’exécution avant chaque opération externe.
 
 
@@ -115,7 +115,7 @@ L'accès complet de FIFOU ne signifie pas que les API de fournisseurs sont conne
 
 - Le dépôt versionne les fonctions Edge dans `supabase/functions/`.
 - `.github/workflows/deploy-supabase-functions.yml` déploie les fonctions Supabase depuis `main` à partir des secrets GitHub `SUPABASE_ACCESS_TOKEN` et `SUPABASE_PROJECT_ID`. Les évolutions de fonctions doivent donc passer par le dépôt et son pipeline, pas par un déploiement direct non versionné.
-- `TOOLS_MANIFEST.json` sur `main` et le manifeste embarqué dans `ai-chat` sont tous deux en version 2.6 et déclarent 64 outils. Le catalogue SQL contient encore 49 capacités : les 15 entrées manquantes sont précisément les outils GitHub, Cloudflare et le scan universel des doublons. Le décalage se situe donc entre le manifeste et le catalogue, pas entre le dépôt et la fonction active.
+- `TOOLS_MANIFEST.json` sur `main`, le manifeste embarqué dans `ai-chat` et le catalogue SQL sont maintenant alignés en version 2.6 avec 64 capacités. Le catalogue a été complété par 15 entrées puis relu : 64 entrées actives et 64 noms d’outils distincts. Le code `ai-chat` n’interroge toutefois pas encore ce catalogue à l’exécution.
 - Le pipeline déploie `ai-chat`, `ai-tools`, `fifou-control` et `ai-jobs-runner`, ce qui permet de construire les capacités de FIFOU dans le flux GitHub existant.
 
 
@@ -148,7 +148,7 @@ La préférence `ai_assistant_profiles.confirm_actions` du propriétaire a été
 
 ## Manifeste versionné synchronisé
 
-Le manifeste versionné `TOOLS_MANIFEST.json` est maintenant sur `main`, version 2.6, avec 64 outils. Il ne contient plus `list_saved_accounts`. La PR #13 a été fusionnée ; les connecteurs GitHub/Cloudflare et le moteur de doublons sont intégrés au dépôt et leurs fonctions Edge sont actives dans Supabase.
+Le manifeste versionné `TOOLS_MANIFEST.json` est maintenant sur `main`, version 2.6, avec 64 outils. Il ne contient plus `list_saved_accounts`. La PR #13 a été fusionnée ; les connecteurs GitHub/Cloudflare et le moteur de doublons sont intégrés au dépôt et leurs fonctions Edge sont actives dans Supabase. Le catalogue SQL a été synchronisé sur 64 capacités actives le 8 décembre 2026.
 
 ## Portée actuelle des permissions FIFOU
 
