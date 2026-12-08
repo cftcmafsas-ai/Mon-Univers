@@ -154,11 +154,11 @@ Deno.serve(async (req: Request) => {
         .is("deleted_at", null).limit(1);
       if (attachmentError) throw attachmentError;
       const attachment = attachments?.[0];
-      if (!attachment || !/^audio\\//i.test(String(attachment.mime_type))) {
+      if (!attachment || !/^audio\//i.test(String(attachment.mime_type))) {
         return jsonResponse(req, 404, { ok: false, error: "Pièce jointe audio introuvable." });
       }
       const mimeType = String(attachment.mime_type).toLowerCase();
-      const supportedTypes = new Set(["audio/mp4","audio/mpeg","audio/aac","audio/ogg","audio/wav","audio/webm","audio/flac","audio/mp3","audio/m4a"]);
+      const supportedTypes = new Set(["audio/mp4","audio/mpeg","audio/aac","audio/ogg","audio/wav","audio/webm","audio/flac","audio/mp3","audio/m4a","audio/x-m4a"]);
       if (!supportedTypes.has(mimeType)) return jsonResponse(req, 415, { ok: false, error: "Format audio non pris en charge pour la transcription." });
       const { data: audioBlob, error: downloadError } = await serviceClient.storage
         .from("mon-univers").download(event.recording_storage_path);
