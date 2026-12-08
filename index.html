@@ -1322,17 +1322,33 @@ body:after{
 
 
 <style id="restore-original-pilotage-home">
-/* Restauration du fonctionnement d’origine : accueil complet, pilotage sur demande. */
+/* Accueil principal sur toute la largeur ; le panneau de pilotage reste indépendant. */
+#cockpit{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  width:100%!important;
+  max-width:none!important;
+}
 #cockpit>#legacy-control-rail{display:none!important}
-#cockpit>.control-main{min-width:0!important;overflow:visible!important}
+#cockpit>.control-main{
+  grid-column:1/-1!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  overflow:visible!important;
+}
 #cockpit>.control-main>.command-hero,
 #cockpit>.control-main>.dash-grid{display:none!important}
-#cockpit>.control-main.is-overview>.command-hero{display:grid!important}
-#cockpit>.control-main.is-overview>.dash-grid{display:grid!important}
+#cockpit>.control-main.is-overview>.command-hero{display:grid!important;width:100%!important;grid-column:1/-1!important}
+#cockpit>.control-main.is-overview>.dash-grid{display:grid!important;width:100%!important;grid-column:1/-1!important}
 #cockpit>.control-main.is-overview>.pilotage-scene{display:none!important}
 #pilotage-toggle{display:inline-flex!important;order:1}
 .top-account-actions #mon-univers-logout{order:2}
-@media(max-width:700px){#pilotage-toggle{min-height:40px}}
+@media(max-width:700px){
+  #pilotage-toggle{min-height:40px}
+  #cockpit>.control-main>.command-hero{grid-template-columns:1fr!important}
+  #cockpit>.control-main>.command-hero .holo-stage{min-height:220px}
+}
 </style>
 </head>
 <body>
