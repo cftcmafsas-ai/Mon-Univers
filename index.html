@@ -2036,7 +2036,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   activeCard=card;main.classList.add('has-active-page');main.classList.remove('is-overview');main.classList.add('has-full-page');closePanel();preserved.hidden=true;updateCount();
  }
  function showOverview(){if(activeCard){sendToDock(activeCard);activeCard=null;}main.classList.remove('has-active-page','has-full-page');main.classList.add('is-overview');preserved.hidden=true;closePanel();updateCount();}
- function openPage(key){const existing=dock.querySelector('[data-page-card="'+key+'"]')||main.querySelector('[data-page-card="'+key+'"]');activate(existing||makePageCard(key));}
+ function openPage(key){const cfg=pageConfig[key];if(!cfg?.url)return false;const target=new URL(cfg.url,window.location.href);window.location.assign(target.href);return true;}
  function refreshSelectionButton(){openSelection.disabled=selectedApps.size===0;openSelection.textContent=selectedApps.size?'Ouvrir les '+selectedApps.size+' applications sélectionnées':'Sélectionnez une ou plusieurs applications';}
  function toggleAppSelection(key,button){
   if(selectedApps.has(key)){selectedApps.delete(key);button.classList.remove('is-selected');button.textContent='×';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Ajouter '+button.dataset.appName+' à la sélection');}
@@ -2070,7 +2070,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  panel.querySelector('.pilotage-panel-close').addEventListener('click',closePanel);backButton.addEventListener('click',showBaseView);
 
 
- function navigatePilotage(key){if(key==='apps'){showAppsView();return;}if(key==='preserved'){preserved.hidden=!preserved.hidden;preservedTile.setAttribute('aria-expanded',String(!preserved.hidden));return;}if(key==='overview'){showOverview();document.getElementById('cockpit')?.scrollIntoView({behavior:'smooth',block:'start'});return;}if(pageConfig[key])openPage(key);}
+ function navigatePilotage(key){if(key==='apps'){showAppsView();return;}if(key==='preserved'){preserved.hidden=!preserved.hidden;preservedTile.setAttribute('aria-expanded',String(!preserved.hidden));return;}if(key==='overview'){window.location.assign(new URL('#cockpit',window.location.href).href);return;}if(pageConfig[key]){openPage(key);return;}const railLink=document.querySelector('.control-rail a[data-main-menu="'+key+'"]');if(railLink?.href){window.location.assign(railLink.href);}}
  panel.addEventListener('click',event=>{const tile=event.target.closest('[data-pilotage-view]');if(!tile||!panel.contains(tile))return;navigatePilotage(tile.dataset.pilotageView);});
  document.querySelector('.control-rail')?.addEventListener('click',event=>{const link=event.target.closest('a[data-main-menu]');if(!link)return;event.preventDefault();navigatePilotage(link.dataset.mainMenu);});
  document.getElementById('pilotage-home-card')?.addEventListener('click',()=>{showOverview();openPanel();});
