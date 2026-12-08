@@ -2070,7 +2070,22 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   main.classList.add('has-active-page','has-full-page');main.classList.remove('is-overview');
   openCardContent(card);closePanel();preserved.hidden=true;updateCount();return true;
  }
- window.__MU_OPEN_APP__=slug=>{const keys={'mon-nuage':'cloud','ma-gestion-web':'management','espace-creatif':'creative','ma-musique':'music','go-pro':'gopro','guerisseur-de-lame':'healer'};const key=keys[slug],card=key?cardByKey.get(key):null;return card?openWindow(card):false;};
+ function openManagedApp(slug,title){
+  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug||''))return false;
+  const keys={'mon-nuage':'cloud','ma-gestion-web':'management','espace-creatif':'creative','ma-musique':'music','go-pro':'gopro','guerisseur-de-lame':'healer'};
+  const key=keys[slug];
+  if(key){const existing=cardByKey.get(key);return existing?openWindow(existing):false;}
+  const label=String(title||slug).slice(0,100);
+  appConfig[slug]={kind:'managed',slug,title:label};
+  let card=cardByKey.get(slug);
+  if(!card){
+   card=document.createElement('article');card.className='spatial-window';card.dataset.appWindow=slug;card.dataset.pageTitle=label;card.dataset.closed='false';card.tabIndex=0;
+   card.innerHTML='<div class="window-top"><span>APPLICATION GÉRÉE</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">✦</div><strong></strong><small>Application centralisée dans Mon Univers</small>';
+   card.querySelector('strong').textContent=label;cardByKey.set(slug,card);dock.append(card);
+  }
+  return openWindow(card);
+ }
+ window.__MU_OPEN_APP__=openManagedApp;
  function showOverview(){if(activeCard){sendToDock(activeCard);activeCard=null;}main.classList.remove('has-active-page','has-full-page');main.classList.add('is-overview');preserved.hidden=true;closePanel();updateCount();}
  function openPage(key){const cfg=pageConfig[key];if(!cfg||!cfg.url)return false;let card=activeCard?.dataset.pageCard===key?activeCard:dock.querySelector('[data-page-card="'+key+'"]');if(!card)card=makePageCard(key);return openWindow(card);}
  function refreshSelectionButton(){openSelection.disabled=selectedApps.size===0;openSelection.textContent=selectedApps.size?'Ouvrir les '+selectedApps.size+' applications sélectionnées':'Sélectionnez une ou plusieurs applications';}
@@ -2117,10 +2132,9 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  buildPicker();
  refreshSelectionButton();scene.hidden=true;if(commandBar)commandBar.hidden=true;main.classList.add('is-overview');picker.hidden=false;
  panel.classList.remove('is-open');headerToggle.setAttribute('aria-expanded','false');showBaseView();preserved.hidden=true;updateCount();
- const requestedApp=new URLSearchParams(location.search).get('open');
- const appKeys={'mon-nuage':'cloud','ma-gestion-web':'management','espace-creatif':'creative','ma-musique':'music','go-pro':'gopro','guerisseur-de-lame':'healer'};
- const requestedKey=appKeys[requestedApp],requestedCard=requestedKey?cardByKey.get(requestedKey):null;
- if(requestedCard)openWindow(requestedCard);
+ const requestedParams=new URLSearchParams(location.search);
+ const requestedApp=requestedParams.get('open'),requestedTitle=requestedParams.get('app_name');
+ if(requestedApp)window.__MU_OPEN_APP__(requestedApp,requestedTitle);
 })();
 </script><script type="module" src="assets/i18n.js"></script>
 <script id="pilotage-automatic-contrast">
