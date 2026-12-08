@@ -413,7 +413,24 @@ body[data-theme="light"] .profile{background:linear-gradient(110deg,#fff0fa,#eaf
 
 .page-shell{max-width:1180px;margin:0 auto;padding:28px 22px 60px}.page-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.page-top a{display:inline-flex;align-items:center;gap:9px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:11px 16px;color:var(--text);background:var(--surface)}.page-top small{display:block;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.page-top h1{margin:5px 0 0;font-size:clamp(25px,4vw,38px)}.page-intro{color:var(--muted);margin:0 0 24px}.page-shell #entreprises,.page-shell #employes,.page-shell #autorisations,.page-shell #securite{margin-top:0!important}.page-shell .grid-two{display:block}.page-shell .panel{margin-top:0!important}
 .mu-page-brand{display:flex;align-items:center;gap:12px;min-width:0}.mu-page-brand>div{min-width:0}.mu-page-logo{width:42px;height:42px;flex:none;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(65,111,190,.28))}
-</style></head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Équipe et employés</h1></div></div><a href="index.html">← Retour à Mon Univers</a></header><p class="page-intro">Consultez l’organisation prévue pour les dossiers administratifs et les accès de votre équipe.</p><section class="panel" id="employes" style="margin-top:18px">
+</style><style id="mu-pilotage-transparent-mosaic">
+html,body{min-height:100%;background:#071326!important}
+body{background-image:linear-gradient(115deg,rgba(3,10,24,.12),rgba(4,12,30,.08) 52%,rgba(5,10,25,.14)),url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-position:center!important;background-size:cover!important;background-attachment:fixed!important;color:#edf5ff!important}
+body:before,body:after{opacity:.10!important}
+main,.shell,.page-shell{background:transparent!important}
+.top,.page-top,.hero,.section-head,.panel,.auth-card,.dash-widget,.app,.employee-item,.account,.access-row,.command-bar,.settings-card,.storage-card,.permission-card,.user-card{
+ background:rgba(8,27,53,.11)!important;border:1px solid rgba(157,226,255,.38)!important;
+ box-shadow:0 9px 24px rgba(0,0,0,.08),inset 0 1px rgba(255,255,255,.14)!important;
+ -webkit-backdrop-filter:blur(4px) saturate(115%)!important;backdrop-filter:blur(4px) saturate(115%)!important;
+}
+.top,.page-top{padding:12px 16px!important;border-radius:18px!important}
+.panel,.auth-card,.dash-widget,.app,.employee-item,.account,.storage-card,.permission-card,.user-card{border-radius:18px!important}
+h1,h2,h3,strong{color:#f2faff}
+p,small,.muted,.page-intro{color:rgba(221,238,255,.82)!important}
+a,button{backdrop-filter:blur(3px)}
+input,select,textarea{background:rgba(8,30,56,.25)!important;color:#f2faff!important;border-color:rgba(157,226,255,.40)!important}
+</style>
+</head><body data-theme="dark"><main class="page-shell"><header class="page-top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><small>Mon Univers · Espace personnel</small><h1>Équipe et employés</h1></div></div><a href="index.html">← Retour à Mon Univers</a></header><p class="page-intro">Consultez l’organisation prévue pour les dossiers administratifs et les accès de votre équipe.</p><section class="panel" id="employes" style="margin-top:18px">
   <h2>Mes employés — dossiers administratifs</h2><p>Un dossier individuel par employé, avec les informations professionnelles et administratives utiles.</p>
   <div class="employee-grid">
     <div class="employee-item"><strong>Identité et coordonnées</strong><span>Nom, prénom, coordonnées et informations de contact nécessaires.</span></div>
