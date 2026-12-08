@@ -32,3 +32,7 @@ verify_jwt = true
 # Tableau de pilotage central FIFOU.
 [functions.fifou-control]
 verify_jwt = true
+
+# Adaptateur GitHub serveur de FIFOU. Le JWT est vérifié dans la fonction via authorizeRequest.
+[functions.fifou-github]
+verify_jwt = true
