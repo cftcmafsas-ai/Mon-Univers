@@ -63,7 +63,7 @@ Deno.serve(async (req: Request) => {
   if (!authorization.ok) return authorization.response;
   const { user, serviceClient, accessLevel } = authorization.context;
   const readActions = new Set(["list", "get", "contact-timeline", "recording-download-url"]);
-  const writeActions = new Set(["create", "link-contact", "unlink-contact", "update-status", "recording-upload-url", "recording-finalize"]);
+  const writeActions = new Set(["create", "link-contact", "unlink-contact", "update-status", "recording-upload-url", "recording-finalize", "recording-transcribe"]);
   const requiredScope = readActions.has(String(body.action))
     ? "communications.read"
     : writeActions.has(String(body.action))
@@ -129,6 +129,104 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+
+
+    if (body.action === "recording-transcribe") {
+      if (!canUpdate(accessLevel)) return jsonResponse(req, 403, { ok: false, error: "Modification interdite." });
+      if (!requiredString(body.event_id, 80)) return jsonResponse(req, 400, { ok: false, error: "event_id obligatoire." });
+      const apiKey = Deno.env.get("GEMINI_API_KEY");
+      if (!apiKey) return jsonResponse(req, 503, { ok: false, error: "Service de transcription non configuré." });
+      const { data: event, error: eventError } = await serviceClient.from("communication_events")
+        .select("id,recording_consent_status,recording_storage_path,transcript_text,metadata")
+        .eq("owner_id", user.id).eq("source_app", appSlug).eq("id", body.event_id).maybeSingle();
+      if (eventError) throw eventError;
+      if (!event || !event.recording_storage_path) return jsonResponse(req, 404, { ok: false, error: "Enregistrement introuvable." });
+      if (event.recording_consent_status !== "granted") {
+        return jsonResponse(req, 403, { ok: false, error: "Le consentement explicite est requis pour traiter cet enregistrement." });
+      }
+      const expectedPrefix = `${user.id}/${appSlug}/communications/${event.id}/recordings/`;
+      if (!event.recording_storage_path.startsWith(expectedPrefix)) {
+        return jsonResponse(req, 403, { ok: false, error: "Chemin d'enregistrement non autorisé." });
+      }
+      const { data: attachments, error: attachmentError } = await serviceClient.from("communication_attachments")
+        .select("mime_type,size_bytes").eq("owner_id", user.id).eq("event_id", event.id)
+        .eq("storage_bucket", "mon-univers").eq("storage_path", event.recording_storage_path)
+        .is("deleted_at", null).limit(1);
+      if (attachmentError) throw attachmentError;
+      const attachment = attachments?.[0];
+      if (!attachment || !/^audio\\//i.test(String(attachment.mime_type))) {
+        return jsonResponse(req, 404, { ok: false, error: "Pièce jointe audio introuvable." });
+      }
+      const mimeType = String(attachment.mime_type).toLowerCase();
+      const supportedTypes = new Set(["audio/mp4","audio/mpeg","audio/aac","audio/ogg","audio/wav","audio/webm","audio/flac","audio/mp3","audio/m4a"]);
+      if (!supportedTypes.has(mimeType)) return jsonResponse(req, 415, { ok: false, error: "Format audio non pris en charge pour la transcription." });
+      const { data: audioBlob, error: downloadError } = await serviceClient.storage
+        .from("mon-univers").download(event.recording_storage_path);
+      if (downloadError) throw downloadError;
+      if (!audioBlob || audioBlob.size < 1) return jsonResponse(req, 404, { ok: false, error: "Fichier audio vide ou introuvable." });
+      const maxInlineBytes = 12 * 1024 * 1024;
+      if (audioBlob.size > maxInlineBytes) {
+        return jsonResponse(req, 413, { ok: false, error: "Fichier trop volumineux pour la transcription directe (12 Mo maximum). L'enregistrement est conservé." });
+      }
+      const bytes = new Uint8Array(await audioBlob.arrayBuffer());
+      let binary = "";
+      const chunkSize = 0x8000;
+      for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length)));
+      }
+      const audioBase64 = btoa(binary);
+      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        signal: AbortSignal.timeout(90000),
+        body: JSON.stringify({
+          contents: [{
+            role: "user",
+            parts: [
+              { text: "Transcris fidèlement et intégralement les paroles audibles. Ne résume pas, ne traduis pas et n'invente rien. Identifie les interlocuteurs par Intervenant 1, Intervenant 2 uniquement lorsque les voix sont clairement distinctes. Détecte la langue principale. Réponds uniquement en JSON avec les clés language (code BCP-47 court, par exemple fr ou en) et transcript (texte intégral)." },
+              { inlineData: { mimeType, data: audioBase64 } }
+            ]
+          }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+        })
+      });
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Gemini transcription request failed", response.status, errorText.slice(0, 500));
+        return jsonResponse(req, response.status === 429 ? 429 : 502, { ok: false, error: "Le service de transcription n'a pas pu traiter l'audio. L'enregistrement reste conservé." });
+      }
+      const generated = await response.json();
+      const generatedText = generated?.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text ?? "").join("").trim();
+      if (!generatedText) return jsonResponse(req, 502, { ok: false, error: "Aucune transcription n'a été retournée. L'enregistrement reste conservé." });
+      let result: { language?: string; transcript?: string };
+      try {
+        result = JSON.parse(generatedText);
+      } catch {
+        return jsonResponse(req, 502, { ok: false, error: "Réponse de transcription illisible. L'enregistrement reste conservé." });
+      }
+      if (typeof result.transcript !== "string" || !result.transcript.trim() || result.transcript.length > 100000) {
+        return jsonResponse(req, 502, { ok: false, error: "Transcription vide ou trop longue. L'enregistrement reste conservé." });
+      }
+      const language = typeof result.language === "string" && /^[a-z]{2,3}(?:-[A-Z]{2})?$/.test(result.language) ? result.language : null;
+      const existingMetadata = isObject(event.metadata) ? event.metadata : {};
+      const metadata = {
+        ...existingMetadata,
+        audio_transcription: {
+          provider: "gemini",
+          model: "gemini-3.8-flash",
+          completed_at: new Date().toISOString(),
+          mime_type: mimeType,
+          size_bytes: audioBlob.size
+        }
+      };
+      const { data: updated, error: updateError } = await serviceClient.from("communication_events")
+        .update({ transcript_text: result.transcript.trim(), original_language: language, metadata })
+        .eq("owner_id", user.id).eq("source_app", appSlug).eq("id", event.id)
+        .eq("recording_consent_status", "granted").select("*").maybeSingle();
+      if (updateError) throw updateError;
+      if (!updated) return jsonResponse(req, 409, { ok: false, error: "Le consentement a changé pendant le traitement. La transcription n'a pas été enregistrée." });
+      return jsonResponse(req, 200, { ok: true, transcript_text: updated.transcript_text, original_language: updated.original_language, event: updated });
+    }
 
     if (body.action === "recording-download-url") {
       if (!canRead(accessLevel)) return jsonResponse(req, 403, { ok: false, error: "Lecture interdite." });
