@@ -96,6 +96,7 @@ input,select,textarea,button{background:transparent!important;backdrop-filter:no
   <label for="capability-runner-select">Capacité centrale</label>
   <select id="capability-runner-select"><option value="">Chargement du catalogue…</option></select>
   <div id="capability-runner-description" class="muted" style="margin:8px 0"></div>
+  <div id="capability-runner-app-wrap" hidden><label for="capability-runner-app">Application cible</label><select id="capability-runner-app"></select></div>
   <label for="capability-runner-params">Paramètres JSON</label>
   <textarea id="capability-runner-params" rows="8" spellcheck="false">{}</textarea>
   <pre id="capability-runner-schema" class="cap-schema">Sélectionnez une capacité pour afficher son schéma.</pre>
@@ -164,15 +165,27 @@ function populateCapabilityRunner(){
 function showCapabilityTemplate(){
  const key=$('capability-runner-select')?.value,cap=(snapshot?.capabilities||[]).find(c=>c.capability_key===key);
  $('capability-runner-description').textContent=cap?cap.description+' · '+cap.permission_level+' · '+cap.endpoint:'';
- $('capability-runner-params').value=JSON.stringify(capabilityTemplate(cap),null,2);
+ const appWrap=$('capability-runner-app-wrap'),appSelect=$('capability-runner-app'),requiresApp=!!cap&&Object.prototype.hasOwnProperty.call(cap.params||{},'app_slug');
+ appWrap.hidden=!requiresApp;
+ if(requiresApp){
+  const currentApp=appSelect.value,apps=[{slug:'mon-univers',name:'Mon Univers'},...(snapshot.applications||[]).filter(a=>a.slug!=='mon-univers')];
+  appSelect.replaceChildren();for(const app of apps)appSelect.add(new Option(app.name+' · '+app.slug,app.slug));
+  appSelect.value=apps.some(a=>a.slug===currentApp)?currentApp:'mon-univers';
+ }
+ const template=capabilityTemplate(cap);if(requiresApp)template.app_slug=appSelect.value;
+ $('capability-runner-params').value=JSON.stringify(template,null,2);
  $('capability-runner-schema').textContent=cap?'Paramètres attendus :\n'+JSON.stringify(cap.params,null,2)+'\nRisque : '+cap.risk_level+' · Route : '+cap.endpoint+' · Action : '+cap.tool_name:'Sélectionnez une capacité.';
  $('capability-runner-result').textContent='Prêt.';
 }
 $('capability-runner-select')?.addEventListener('change',showCapabilityTemplate);
+$('capability-runner-app')?.addEventListener('change',()=>{
+ try{const params=JSON.parse($('capability-runner-params').value||'{}');params.app_slug=$('capability-runner-app').value;$('capability-runner-params').value=JSON.stringify(params,null,2);}catch{}
+});
 $('capability-runner-execute')?.addEventListener('click',async()=>{
  const key=$('capability-runner-select').value,cap=(snapshot?.capabilities||[]).find(c=>c.capability_key===key);
  if(!cap||!currentSession){$('capability-runner-result').textContent='Session ou capacité indisponible.';return;}
  let params;try{params=JSON.parse($('capability-runner-params').value||'{}');if(!params||typeof params!=='object'||Array.isArray(params))throw new Error('Les paramètres doivent être un objet JSON.');}catch(e){$('capability-runner-result').textContent='Paramètres invalides : '+e.message;return;}
+ if(Object.prototype.hasOwnProperty.call(cap.params||{},'app_slug'))params.app_slug=$('capability-runner-app').value||params.app_slug;
  const confirmed=cap.risk_level==='write'||cap.risk_level==='delete';
  if(confirmed&&!window.confirm('Confirmez-vous cette opération ?\n\nCapacité : '+cap.capability_key+'\nRisque : '+cap.risk_level+'\n\nVérifiez les paramètres avant de poursuivre.'))return;
  const output=$('capability-runner-result'),button=$('capability-runner-execute');button.disabled=true;button.textContent='Exécution…';output.textContent='Exécution de '+key+'…';
