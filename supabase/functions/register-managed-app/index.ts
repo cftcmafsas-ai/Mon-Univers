@@ -29,8 +29,7 @@ Deno.serve(async (req: Request) => {
     const name = String(body?.name || "").trim();
     const baseUrl = String(body?.base_url || "").trim();
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 48 ||
-        ["go-pro", "guerisseur-de-lame"].includes(slug) ||
-        !textValue(name, 100) || !textValue(baseUrl, 300)) {
+!textValue(name, 100) || !textValue(baseUrl, 300)) {
       return jsonResponse(req, 400, { ok: false, error: "Identifiant, nom ou adresse d’application invalide." });
     }
     const parsedUrl = new URL(baseUrl);
@@ -43,12 +42,18 @@ Deno.serve(async (req: Request) => {
 
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: existingAdmin, error: rightsError } = await admin.from("app_access")
-      .select("id,managed_apps!inner(owner_id)")
+      .select("id,managed_apps!inner(owner_id,slug)")
       .eq("user_id", userData.user.id)
       .eq("access_level", "admin")
+      .eq("managed_apps.slug", "mon-univers")
       .limit(1);
     if (rightsError) throw rightsError;
     if (!existingAdmin?.length) return jsonResponse(req, 403, { ok: false, error: "Seul un administrateur central peut enregistrer une application." });
+
+    const { data: centralBucket, error: centralBucketError } = await admin.storage.getBucket("mon-univers");
+    if (centralBucketError || !centralBucket) {
+      return jsonResponse(req, 503, { ok: false, error: "Le stockage central Mon Univers n'est pas disponible." });
+    }
 
     const { data: app, error: appError } = await admin.from("managed_apps")
       .upsert({ owner_id: userData.user.id, slug, name, base_url: parsedUrl.origin + parsedUrl.pathname.replace(/\/$/, "") + "/" },
@@ -59,11 +64,15 @@ Deno.serve(async (req: Request) => {
     const { error: accessError } = await admin.from("app_access")
       .upsert({ app_id: app.id, user_id: userData.user.id, access_level: "admin" }, { onConflict: "app_id,user_id" });
     if (accessError) throw accessError;
-    const bucket = slug + "-private";
-    const { error: bucketError } = await admin.storage.createBucket(bucket, { public: false });
-    if (bucketError && !/already exists/i.test(bucketError.message || "")) throw bucketError;
-
-    return jsonResponse(req, 201, { ok: true, data: { ...app, bucket, access_level: "admin" } });
+    return jsonResponse(req, 201, {
+      ok: true,
+      data: {
+        ...app,
+        bucket: "mon-univers",
+        storage_prefix: `${userData.user.id}/${slug}/`,
+        access_level: "admin",
+      },
+    });
   } catch (error) {
     console.error("register-managed-app:", error);
     return jsonResponse(req, 500, { ok: false, error: "Enregistrement central de l’application impossible." });
