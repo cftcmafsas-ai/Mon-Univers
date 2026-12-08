@@ -17,6 +17,7 @@ on:
       - "supabase/functions/contacts-hub/**"
       - "supabase/functions/mail-hub/**"
       - "supabase/functions/mon-nuage-messaging-hub/**"
+      - "supabase/functions/transcribe-communication-audio/**"
       - "supabase/migrations/**"
       - ".github/workflows/validate-communications.yml"
   pull_request:
@@ -28,6 +29,7 @@ on:
       - "supabase/functions/contacts-hub/**"
       - "supabase/functions/mail-hub/**"
       - "supabase/functions/mon-nuage-messaging-hub/**"
+      - "supabase/functions/transcribe-communication-audio/**"
       - "supabase/functions/manage-central-users/**"
       - "supabase/migrations/**"
 
@@ -45,4 +47,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Check communication service types
-        run: deno check --no-lock supabase/functions/communication-hub/index.ts supabase/functions/manage-app-service-permissions/index.ts supabase/functions/contacts-hub/index.ts supabase/functions/manage-central-users/index.ts supabase/functions/fifou-control/index.ts supabase/functions/service-connections/index.ts supabase/functions/ai-chat/index.ts supabase/functions/mail-hub/index.ts supabase/functions/mon-nuage-messaging-hub/index.ts
+        run: deno check --no-lock supabase/functions/communication-hub/index.ts supabase/functions/manage-app-service-permissions/index.ts supabase/functions/contacts-hub/index.ts supabase/functions/manage-central-users/index.ts supabase/functions/fifou-control/index.ts supabase/functions/service-connections/index.ts supabase/functions/ai-chat/index.ts supabase/functions/mail-hub/index.ts supabase/functions/mon-nuage-messaging-hub/index.ts supabase/functions/transcribe-communication-audio/index.ts
