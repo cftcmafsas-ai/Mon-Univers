@@ -72,6 +72,24 @@ async function readManifest(serviceClient: any, appSlug: string, accessLevel: "a
   return { version: "database-catalog", tools: allowed };
 }
 
+function requiredAiPermission(toolName: string, risk: unknown): string {
+  if (risk === "read") return "can_read";
+  if (risk === "delete") return "can_delete";
+  if (toolName.startsWith("send_") || toolName === "send_mail" || toolName === "sync_mail_account") return "can_send";
+  if (toolName.startsWith("publish_")) return "can_publish";
+  if (toolName.startsWith("create_") || toolName === "upload_file" || toolName === "request_service_connection") return "can_create";
+  return "can_update";
+}
+
+async function hasAiAppPermission(serviceClient: any, ownerId: string, appSlug: string, toolName: string, risk: unknown): Promise<boolean> {
+  const { data, error } = await serviceClient.from("ai_app_permissions")
+    .select("enabled,can_read,can_create,can_update,can_delete,can_send,can_publish")
+    .eq("owner_id", ownerId).eq("app_slug", appSlug).maybeSingle();
+  if (error || !data || data.enabled !== true) return false;
+  const required = requiredAiPermission(toolName, risk);
+  return data[required] === true;
+}
+
 function summarizePendingAction(toolName: string, rawParams: unknown): string {
   const params = isObject(rawParams) ? rawParams : {};
   const safe = (key: string, max = 180): string => {
@@ -628,6 +646,7 @@ Deno.serve(async (req: Request) => {
       else if (!targetApp) toolResult = { ok: false, error: "Aucune autorisation d’accès à l’application cible." };
       else if (toolDefinition.permission === "admin" && targetApp.access_level !== "admin") toolResult = { ok: false, error: "Cette capacité est réservée à l’administrateur de l’application." };
       else if (toolDefinition.permission === "user+" && targetApp.access_level === "viewer") toolResult = { ok: false, error: "Le niveau d’accès de cette application ne permet pas cette opération." };
+      else if (!(await hasAiAppPermission(catalogClient, user.id, targetAppSlug, toolName, toolDefinition.risk))) toolResult = { ok: false, error: "La capacité demandée n’est pas autorisée dans les paramètres FIFOU de cette application." };
       else if (confirmSensitiveActions && (toolDefinition.risk === "write" || toolDefinition.risk === "delete")) {
         toolResult = { ok: false, confirmation_required: true, action: summarizePendingAction(toolName, args), message: "Confirmation explicite du propriétaire requise avant cette opération. Présente l’action et attends son accord dans un message distinct." };
       }
