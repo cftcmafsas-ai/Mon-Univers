@@ -1,5 +1,5 @@
 {
-  "version": "2.6",
+  "version": "2.8",
   "endpoint": "/functions/v1/ai-tools",
   "request_format": {
     "tool_name": "string",
@@ -805,6 +805,40 @@
       },
       "permission": "admin",
       "risk": "read"
+    },
+    {
+      "name": "list_project_work_items",
+      "description": "Consulte le suivi central des projets et tâches : éléments planifiés, en cours, bloqués et terminés, filtrés par projet et application accessible.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "list_project_work_items",
+      "params": {
+        "project_key": "string?",
+        "app_slug": "string?",
+        "status": "string?",
+        "limit": "integer?"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "manage_project_work_item",
+      "description": "Crée ou met à jour une tâche de projet et son état (planned, in_progress, blocked, completed). Les changements sont confirmés et historisés.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "manage_project_work_item",
+      "params": {
+        "action": "string",
+        "project_key": "string",
+        "task_key": "string",
+        "app_slug": "string?",
+        "title": "string?",
+        "description": "string?",
+        "status": "string?",
+        "priority": "string?",
+        "due_at": "string?",
+        "note": "string?"
+      },
+      "permission": "user+",
+      "risk": "write"
     }
   ],
   "access_levels": {
