@@ -657,7 +657,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-univers-theme-v1')||lo
     const connected=(services.connections||[]).filter(item=>item.status==='connected');
     target.replaceChildren();
     items.forEach(item=>{
-     const link=document.createElement('a');link.className='app app-link';link.href=item.base_url;
+     const link=document.createElement('a');link.className='app app-link';link.href='/?open='+encodeURIComponent(item.slug)+'&app_name='+encodeURIComponent(item.name||item.slug);link.dataset.managedApp=item.slug;
      const icon=document.createElement('div');icon.className='app-icon';icon.textContent=item.slug==='ma-musique'?'♫':'✧';
      const heading=document.createElement('h3');heading.textContent=item.name||item.slug;
      const description=document.createElement('p');description.textContent='Application de votre environnement Mon Univers.';
@@ -766,7 +766,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-univers-theme-v1')||lo
  });
 
  const requestedApp=new URLSearchParams(location.search).get('open');
- const candidates=[...document.querySelectorAll('#mu-core-apps a.app-link, #mu-other-sites a.app-link')];
+ const candidates=[...document.querySelectorAll('#mu-core-apps a.app-link, #mu-other-sites a.app-link, #mu-connected-app-list a.app-link')];
  const launchLink=candidates.find(link=>link.dataset.managedApp===requestedApp)
   || (requestedApp==='nave-messagerie'?candidates.find(link=>new URL(link.href).pathname==='/messagerie.html')
   :requestedApp==='nave-navigateur'?candidates.find(link=>new URL(link.href).pathname==='/navigateur.html'):null);
