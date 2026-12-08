@@ -13,6 +13,8 @@ const [catalogSeed, catalogCompletion, mailSyncCorrection, aiTools, aiChat, gith
   read("../supabase/functions/duplicate-engine/index.ts"),
 ]);
 
+const aiPanel = await read("../ai-panel.js");
+
 const errors = [];
 if (!Array.isArray(manifest.tools) || manifest.tools.length !== 64) {
   throw new Error("Le manifeste doit déclarer 64 capacités ; reçu : " + (manifest.tools?.length ?? 0) + ".");
@@ -115,6 +117,17 @@ if (!aiChat.includes('toolDefinition.risk === "write" || toolDefinition.risk ===
 }
 if (!aiTools.includes("workspace_ai_access_granted_at") || !aiTools.includes("revokedAt >= grantedAt")) {
   errors.push("Les appels directs ai-tools ne vérifient pas la révocation de FIFOU.");
+}
+if (!aiChat.includes('conversationQuery.limit(51)') ||
+    !aiChat.includes('before_updated_at') ||
+    !aiChat.includes('archived, ai_messages(count)')) {
+  errors.push("La liste des conversations partagées ne couvre pas l'historique complet avec pagination et archives.");
+}
+if (!aiPanel.includes('async function showSharedConversations') ||
+    !aiPanel.includes('async function loadSharedConversation') ||
+    !aiPanel.includes('".fifou-conversations-toggle"') ||
+    !aiPanel.includes('Charger les conversations plus anciennes')) {
+  errors.push("Le panneau FIFOU ne permet pas de parcourir et reprendre les anciennes conversations.");
 }
 if (!aiChat.includes('requestedSlug === "global" && currentAppSlug !== "mon-univers"')) {
   errors.push("La mémoire globale peut être modifiée hors du contexte Mon Univers.");
