@@ -256,3 +256,17 @@ Le composant reste à raccorder aux autres applications et aux autres vues qui e
 - Le code est versionné sur `main` (commit `42b81c06f47395b2c42aac42c3805d5a7b159289`). La fonction Supabase est active, vérification JWT activée, version observée : 22.
 - Le workflow GitHub `Validate central communications` a réussi, y compris le contrôle de types Deno. Le workflow `Deploy Supabase Functions` était encore en cours au moment de l'observation ; la version active a néanmoins été vérifiée directement dans Supabase.
 - Cette étape fournit le stockage et les points d'entrée d'enregistrement audio ; elle ne réalise pas encore la capture automatique du son du navigateur/téléphone, l'enregistrement automatique de tous les appels, ni la transcription automatique. Ces intégrations client et le moteur de transcription restent à construire et à tester.
+
+
+## Addendum — suivi central des projets et tâches (branche PR #15)
+
+Le registre `ai_project_work_items` complète la mémoire durable : la mémoire conserve le contexte et les décisions, tandis que le registre porte l'état vérifiable des tâches.
+
+- Chaque tâche possède une clé stable, un projet, une portée globale ou applicative, un titre, une description, un statut, une priorité et éventuellement une échéance.
+- Les statuts sont `planned`, `in_progress`, `blocked` et `completed`.
+- `ai_project_work_events` conserve les transitions de statut, l'application source, la note et l'horodatage.
+- `list_project_work_items` restitue les tâches, un résumé des statuts et l'historique des transitions.
+- `manage_project_work_item` crée ou met à jour une tâche, ou modifie son statut. Les opérations d'écriture suivent le contrôle central et les confirmations.
+- Mon Univers peut lire le périmètre global et les applications accessibles ; une application enfant est limitée au global et à son propre périmètre.
+- Les deux tables appliquent RLS et vérifient le propriétaire ainsi que l'existence d'un accès applicatif correspondant.
+- Le manifeste passe à 66 capacités (version 2.8). Migration `20261209010000_create_project_work_tracker.sql` en attente d'application ; le suivi n'est donc pas encore actif en production.
