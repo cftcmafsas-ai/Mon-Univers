@@ -12,11 +12,12 @@ Les dépôts GitHub sont la source de référence du code. Les publications pass
 - `ai-tools` route les outils métier vers les fonctions centrales de données, stockage, préférences et carnet de contacts.
 - `fifou-control` existe comme fonction de pilotage central.
 - `ai-jobs-runner` exécute les automatisations planifiées, mais son manifeste interne est volontairement limité à des outils de lecture. Il ne constitue pas un agent de développement autonome.
-- Le catalogue `ai_capability_catalog` contient 49 capacités activées. Il inclut des opérations de lecture, d’écriture et de suppression sur les données, fichiers et contacts, ainsi que plusieurs connecteurs de communication.
-- Le registre Supabase `managed_apps` contient actuellement 10 entrées : Espace Créatif, GoPro, Guérisseur de l’Âme, Ma Gestion Web, Ma Musique, Mon Nuage, Mon Univers, Agenda, NAVE Messagerie et NAVE Navigation. Le compte propriétaire a le niveau `admin` dans `app_access` sur ces dix entrées. Trois slugs (`go-pro`, `guerisseur-de-lame`, `mon-univers`) n’ont toutefois pas de ligne dédiée dans `ai_app_permissions`. En outre, `AGENTS.md` et `ARCHITECTURE-MON-UNIVERS.md` indiquent encore que GoPro et Guérisseur de l’Âme sont hors registre, ce qui contredit l’état réel de Supabase : cette divergence documentaire doit être résolue en faveur du registre vivant après validation. La préférence globale `confirm_actions` est actuellement activée.
-- Le registre `managed_apps` contient les applications centrales, dont Mon Univers, Mon Nuage, Ma Gestion Web, Ma Musique, Espace Créatif, NAVE Messagerie et NAVE Navigation.
-- Deux connexions de services sont enregistrées : Google et Google Drive. Les scopes Drive actuellement observés sont en lecture seule.
-- Le dépôt et le projet Supabase central doivent rester la référence. Le stockage privé central et les secrets serveur ne doivent pas être supprimés lors du retrait du coffre-fort fonctionnel.
+- Le catalogue Supabase `ai_capability_catalog` contient 49 capacités actives, tandis que le manifeste versionné sur `main` en déclare 64. Les 15 entrées manquantes sont les sept outils GitHub, les sept outils Cloudflare et `scan_universal_duplicates`. Le catalogue n’est donc pas encore la source de vérité complète du moteur.
+- Le registre Supabase `managed_apps` contient 10 entrées : Espace Créatif, GoPro, Guérisseur de l’Âme, Ma Gestion Web, Ma Musique, Mon Nuage, Mon Univers, Agenda, NAVE Messagerie et NAVE Navigation. Le propriétaire possède `admin` dans `app_access` et une ligne active dans `ai_app_permissions` pour chacune. Les lignes actuelles autorisent les opérations applicatives disponibles. GoPro et Guérisseur de l’Âme figurent dans le registre vivant alors que certains documents les décrivent comme simples sites de présentation : cette divergence d’architecture reste à arbitrer, sans supprimer leurs entrées automatiquement.
+- Le profil FIFOU du propriétaire est actif et non révoqué ; `confirm_actions=false`. Les demandes explicites du propriétaire peuvent donc exécuter directement les outils d’écriture et de suppression prévus au manifeste, sous réserve des contrôles applicatifs et fournisseurs.
+- `app_service_permissions` contient 144 autorisations actives, réparties sur huit espaces applicatifs. Elles ne remplacent pas les scopes OAuth réellement accordés par les fournisseurs.
+- Deux connexions de services, Google et Google Drive, sont enregistrées. Leur statut est encore indiqué comme connecté, mais les échéances de jetons observées sont dépassées : leur renouvellement doit être vérifié avant de les annoncer comme opérationnelles. Google Drive reste en scope lecture seule.
+- Le coffre-fort utilisateur a été retiré par migration. Le stockage central privé, les secrets techniques serveur et les connexions OAuth chiffrées restent nécessaires et ne doivent pas être supprimés.
 
 ## Architecture cible
 
@@ -43,28 +44,27 @@ Les dépôts GitHub sont la source de référence du code. Les publications pass
 ## Chantiers de mise en œuvre
 
 ### A. Agent développeur GitHub
-- Ajouter un connecteur serveur GitHub sécurisé, limité aux dépôts autorisés.
-- Définir les outils de lecture, édition, commit, PR et validation.
-- Ajouter des garde-fous contre les modifications de fichiers de secrets, workflows de déploiement et paramètres sensibles.
-- Préparer les changements sur branches dédiées ; exiger une validation avant fusion sur la branche de production.
+- Le connecteur serveur `fifou-github` est intégré à `main` et sa fonction Edge est active dans Supabase (version 1).
+- Les outils couvrent l’inventaire des dépôts, la lecture de fichiers non sensibles, la création de branches `fifou/`, les modifications sur branches de travail, les PR en brouillon et le suivi des workflows.
+- Les garde-fous bloquent les fichiers de secrets, limitent les dépôts autorisés et interdisent les écritures directes sur `main`.
+- Reste à tester le connecteur depuis l’interface FIFOU avec le secret serveur GitHub réellement configuré.
 
 ### B. Contrôle Cloudflare
-- Identifier les comptes, projets Pages, Workers, domaines et déploiements reliés au dépôt.
-- Ajouter une lecture de statut et de logs de déploiement.
-- Autoriser les déploiements uniquement par les pipelines GitHub/Cloudflare existants.
-- Ne pas créer de dépendance Vercel ou Netlify.
+- Le connecteur serveur `fifou-cloudflare` est intégré à `main` et sa fonction Edge est active dans Supabase (version 1).
+- Les outils couvrent les projets Pages, leurs déploiements, les Workers et les zones DNS ; le rollback ne vise qu’un déploiement explicitement désigné.
+- La présence et la validité des secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` ne sont pas vérifiables avec les accès actuels. Le test réel depuis FIFOU reste à faire.
+- Les déploiements restent pilotés par GitHub et Cloudflare. Aucun Vercel ni Netlify.
 
 ### C. Manifeste et permissions
-- Éliminer la duplication entre le manifeste embarqué dans `ai-chat`, le catalogue SQL et les outils réels.
-- Générer ou valider les déclarations d’outils depuis une source versionnée unique.
-- Vérifier les permissions par application et par risque avant chaque appel.
-- Garder les tâches planifiées en lecture seule par défaut ; ajouter des actions planifiées uniquement avec une politique dédiée, un périmètre limité et une piste d’audit.
+- Aligner les 64 outils du manifeste versionné, les 49 lignes du catalogue SQL et les outils réellement routés par `ai-chat`.
+- Ajouter au catalogue les 15 capacités manquantes, puis faire appliquer côté serveur `is_enabled`, `permission_level` et `risk_level` au lieu de laisser le manifeste embarqué décider seul.
+- Vérifier les droits de l’application cible et les portées de service avant chaque appel. Les droits `app_access`, `ai_app_permissions` et `app_service_permissions` doivent avoir des rôles distincts et documentés.
+- Garder les tâches planifiées en lecture seule par défaut ; toute extension d’écriture doit rester limitée à un périmètre autorisé et traçable.
 
 ### D. Retrait du coffre-fort
-- Identifier précisément les écrans, routes, capacités, tables, politiques, buckets et dépendances propres au coffre-fort.
-- Distinguer les données du coffre-fort des secrets techniques et du stockage central partagé.
-- Retirer les éléments fonctionnels dédiés au coffre-fort après inventaire et tests.
-- Conserver les secrets techniques nécessaires à Supabase, GitHub, Cloudflare et FIFOU.
+- Le coffre-fort utilisateur et sa capacité `list_saved_accounts` ont déjà été retirés. Les recherches actuelles du dépôt ne trouvent plus de référence `account_vault` ni `list_saved_accounts`.
+- Vérifier uniquement les éventuelles références restantes dans les autres dépôts et les interfaces publiées ; ne pas recréer le coffre.
+- Conserver les secrets techniques serveur et les jetons OAuth chiffrés du service central : ils ne font pas partie du coffre-fort utilisateur.
 
 ### E. Validation de bout en bout
 - Tester l’accès central Mon Univers.
@@ -97,10 +97,10 @@ Une recherche GitHub dans le dépôt Mon-Univers sur les termes `vercel`, `netli
 
 ## Écarts d'implémentation confirmés dans le moteur actuel
 
-- `ai-chat` applique actuellement la préférence globale `confirm_actions` en bloquant dans la boucle d'outils les capacités marquées `write` ou `delete`. La confirmation est alors demandée dans le texte de la réponse.
-- La table `ai_pending_actions` existe, mais le code `ai-chat` audité ne l'utilise pas : aucune insertion ni résolution de demande en attente n'a été trouvée. Les réponses d'historique retournent `pending_actions: []`. Le processus décrit dans le manifeste pour les automatisations planifiées n'est donc pas matérialisé par un véritable cycle de confirmation dans cette fonction.
-- Le code `ai-chat` audité ne consulte pas directement `ai_app_permissions` lors de la sélection/exécution d'un outil. Les contrôles visibles reposent notamment sur le JWT, le périmètre `app_access`, le profil FIFOU et le manifeste embarqué. Il faut donc vérifier les fonctions métier en aval et rendre les permissions granulaires effectives côté serveur avant d'élargir l'autonomie.
-- Conséquence : ne pas désactiver globalement `confirm_actions` ni ouvrir les opérations destructrices. Le chantier prioritaire est de créer un flux de validation persistant, lié à la conversation, au propriétaire, à l'application cible, à l'outil et à un résumé vérifiable des paramètres, avec expiration, annulation et exécution idempotente après accord.
+- Le propriétaire a `confirm_actions=false` : les actions d’écriture et de suppression explicitement demandées sont exécutées directement par FIFOU. Ce réglage est confirmé dans le profil Supabase actif. Il ne donne aucun droit OAuth ni accès technique absent.
+- Pour les profils qui activent la confirmation, `ai-chat` bloque actuellement les appels `write` et `delete` en demandant un accord dans le texte, mais n’enregistre pas la demande dans `ai_pending_actions`. Cette table existe, mais le code actuel ne l’utilise pas et les réponses retournent `pending_actions: []`. Le cycle de confirmation persistant reste donc à construire pour les profils concernés.
+- `ai-chat` utilise le manifeste embarqué et ne consulte pas encore `ai_capability_catalog` pour filtrer les outils actifs. Le catalogue ne reflète pas les 15 outils GitHub/Cloudflare/doublons ajoutés au manifeste. Il faut rendre le catalogue complet et effectif côté serveur.
+- Les contrôles de périmètre reposent sur le JWT, `app_access`, les fonctions métier et les autorisations OAuth/service. L’application cible doit rester cloisonnée ; les permissions de service doivent être vérifiées dans les fonctions d’exécution avant chaque opération externe.
 
 
 ## Autorité fonctionnelle attendue pour FIFOU
@@ -115,7 +115,7 @@ L'accès complet de FIFOU ne signifie pas que les API de fournisseurs sont conne
 
 - Le dépôt versionne les fonctions Edge dans `supabase/functions/`.
 - `.github/workflows/deploy-supabase-functions.yml` déploie les fonctions Supabase depuis `main` à partir des secrets GitHub `SUPABASE_ACCESS_TOKEN` et `SUPABASE_PROJECT_ID`. Les évolutions de fonctions doivent donc passer par le dépôt et son pipeline, pas par un déploiement direct non versionné.
-- `TOOLS_MANIFEST.json` sur `main` indique la version 2.4, tandis que le manifeste embarqué dans la fonction `ai-chat` active récupérée de Supabase indique 2.5. Le manifeste livré dans le code actif n'est donc pas aligné avec le fichier versionné ; avant d'étendre les outils, il faut réconcilier la source unique et la fonction déployée.
+- `TOOLS_MANIFEST.json` sur `main` et le manifeste embarqué dans `ai-chat` sont tous deux en version 2.6 et déclarent 64 outils. Le catalogue SQL contient encore 49 capacités : les 15 entrées manquantes sont précisément les outils GitHub, Cloudflare et le scan universel des doublons. Le décalage se situe donc entre le manifeste et le catalogue, pas entre le dépôt et la fonction active.
 - Le pipeline déploie `ai-chat`, `ai-tools`, `fifou-control` et `ai-jobs-runner`, ce qui permet de construire les capacités de FIFOU dans le flux GitHub existant.
 
 
@@ -148,37 +148,27 @@ La préférence `ai_assistant_profiles.confirm_actions` du propriétaire a été
 
 ## Manifeste versionné synchronisé
 
-Sur la branche de travail `fifou/agent-operationnel`, `TOOLS_MANIFEST.json` a été synchronisé sur la version 2.5 du manifeste embarqué dans `supabase/functions/ai-chat/index.ts` : 49 outils. La synchronisation retire l'ancien outil `list_saved_accounts`, qui exposait les métadonnées du coffre-fort supprimé du périmètre, et ajoute les outils WhatsApp et de gestion des pièces jointes/analyse du spam mail déjà présents dans le manifeste actif. Cette mise à jour est uniquement sur la branche de travail ; elle ne sera pas publiée tant que la PR n'est pas fusionnée dans `main`.
+Le manifeste versionné `TOOLS_MANIFEST.json` est maintenant sur `main`, version 2.6, avec 64 outils. Il ne contient plus `list_saved_accounts`. La PR #13 a été fusionnée ; les connecteurs GitHub/Cloudflare et le moteur de doublons sont intégrés au dépôt et leurs fonctions Edge sont actives dans Supabase.
 
 ## Portée actuelle des permissions FIFOU
 
 La base confirme maintenant les 10 entrées du registre avec `app_access = admin` pour le propriétaire. Les 10 lignes correspondantes de `ai_app_permissions` sont actives avec `can_read`, `can_create`, `can_update`, `can_delete`, `can_send`, `can_publish` à `true` et `require_confirmation = false`. Le profil global FIFOU est actif, non révoqué et `confirm_actions = false`. Ces droits sont des autorisations applicatives ; les opérations GitHub, Cloudflare et fournisseurs externes restent conditionnées à la présence de leurs adaptateurs, jetons et scopes réels.
 
 
-## Adaptateur GitHub de FIFOU préparé sur la branche de travail
+## Adaptateur GitHub de FIFOU — intégré et déployé
 
-Une première fonction Edge `fifou-github` a été ajoutée sur `fifou/agent-operationnel` et reliée au manifeste de `ai-chat` par sept outils : liste des dépôts, lecture d'arborescence, lecture de fichiers texte, création de branche, création/modification de fichiers, ouverture de PR en brouillon et consultation des exécutions Actions.
+La fonction Edge `fifou-github` est versionnée sur `main` et active dans Supabase (version 1). Elle est reliée au manifeste de `ai-chat` par sept outils : inventaire des dépôts autorisés, lecture d'arborescence et de fichiers non sensibles, création de branches `fifou/`, modifications sur branches de travail, PR en brouillon et suivi des workflows Actions.
 
-Garde-fous intégrés : authentification propriétaire Mon Univers et niveau `admin`, accès FIFOU non révoqué, liste blanche de dépôts de l'écosystème, exclusion explicite d'AFCC Céramique, lecture/modification des fichiers secrets bloquée, écritures uniquement sur branches `fifou/`, pull requests créées en brouillon et aucun push direct sur `main`. Le workflow GitHub de déploiement Supabase et `supabase/config.toml` incluent la nouvelle fonction.
+Garde-fous intégrés : authentification propriétaire Mon Univers et niveau `admin`, accès FIFOU non révoqué, liste blanche des dépôts de l'écosystème, exclusion explicite d'AFCC Céramique, lecture des fichiers secrets bloquée, écritures uniquement sur branches `fifou/` et aucun push direct sur `main`.
 
-**État : code préparé, pas déployé.** La fonction requiert le secret serveur Supabase `GITHUB_TOKEN` disposant des droits nécessaires sur les dépôts autorisés. Ce secret n'est pas créé par le commit et aucune valeur de jeton n'est enregistrée dans GitHub ou dans le code. Tant que ce secret n'est pas configuré et que la PR n'est pas fusionnée, les outils GitHub ne sont pas opérationnels depuis FIFOU dans le site.
-
-
-Un workflow de validation GitHub Actions, `validate-fifou-github.yml`, a également été ajouté à la branche : il lance `deno check` sur `ai-chat` et `fifou-github` à chaque PR concernée. Le résultat de cette vérification doit être consulté avant fusion.
+Le déploiement de la fonction est confirmé. En revanche, la présence et la validité du secret serveur `GITHUB_TOKEN` ne sont pas vérifiables avec les accès actuels ; le test d'appel réel depuis l'interface FIFOU reste à faire. Le workflow Deno de validation a réussi sur la branche de travail avant fusion.
 
 
-Le contrôle GitHub Actions `Validate FIFOU Edge Functions` a été exécuté et terminé avec succès sur la branche de travail. Le job `deno-check` a validé `ai-chat` et `fifou-github` avec `deno check` (run 48111475936). Cette validation confirme la cohérence TypeScript des deux fonctions à ce commit ; elle ne remplace pas un test d'intégration avec un jeton GitHub réel.
+## Adaptateur Cloudflare de FIFOU — intégré et déployé
 
+La fonction Edge `fifou-cloudflare` est versionnée sur `main` et active dans Supabase (version 1). Elle est reliée à `ai-chat` par sept outils : inventaire Pages, configuration de projet, déploiements, Workers et zones DNS, ainsi qu’un rollback ciblé sur un déploiement explicitement désigné.
 
-## Adaptateur Cloudflare de FIFOU préparé sur la branche de travail
-
-Une fonction Edge `fifou-cloudflare` a été ajoutée et reliée à `ai-chat` par sept outils : liste des projets Pages, détail d'un projet, liste et détail des déploiements, rollback d'un déploiement désigné, liste des Workers et liste des zones DNS. Les accès passent par le compte Cloudflare configuré côté serveur et sont limités par le JWT et le niveau administrateur Mon Univers.
-
-**État : code préparé, pas déployé ni testé contre un compte Cloudflare réel.** Les secrets Supabase `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` doivent être configurés. Le jeton doit avoir les permissions API minimales nécessaires à la lecture des comptes, Pages, Workers et zones, ainsi que le droit de rollback Pages si cette opération est souhaitée. Le code ne stocke ni n'expose les secrets.
-
-Le manifeste central embarqué et `TOOLS_MANIFEST.json` sont maintenant en version 2.5 et contiennent 63 outils, dont les sept outils GitHub et les sept outils Cloudflare.
-
-Le workflow de validation a été étendu pour contrôler les trois fonctions `ai-chat`, `fifou-github` et `fifou-cloudflare` avec Deno sur les branches `fifou/**` et les PR vers `main`.
+Le déploiement de la fonction est confirmé. La présence et la validité des secrets serveur `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` restent à vérifier par un test d'appel réel ; aucune valeur de secret n'est exposée ou copiée dans GitHub.
 
 
 ## Socle fondateur Mon Univers / FIFOU — adopté le 8 décembre 2026
