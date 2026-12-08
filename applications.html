@@ -650,7 +650,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-univers-theme-v1')||lo
     if(ids.length){
      const {data:registeredApps,error:appsError}=await client.from('managed_apps').select('id,slug,name,base_url').in('id',ids).order('name');
      if(appsError)throw appsError;
-     const excluded=new Set(['mon-nuage','ma-gestion-web','mon-univers-tv','nave-navigateur','nave-messagerie','espace-creatif','ma-musique','go-pro','guerisseur-de-lame','mon-univers-agenda']);
+     const excluded=new Set(['mon-univers','mon-nuage','ma-gestion-web','mon-univers-tv','nave-navigateur','nave-messagerie','espace-creatif','ma-musique','go-pro','guerisseur-de-lame','mon-univers-agenda']);
      items=(registeredApps||[]).filter(item=>item.slug&&!excluded.has(item.slug)&&item.base_url);
     }
     const services=await serviceRequest(sessionData.session,{action:'list'});
