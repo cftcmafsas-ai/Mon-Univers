@@ -153,7 +153,7 @@ if (!aiChat.includes('from("ai_project_work_items")') ||
     !aiChat.includes('async function runBuiltinProjectWorkMutation') ||
     !aiChat.includes('routeName === "manage_project_work_item"') ||
     !aiChat.includes('toolName === "list_project_work_items"') ||
-    !aiChat.includes('"manage_project_work_item"].includes(action)') ||
+    !aiChat.includes('action === "manage_project_work_item") return ["can_create", "can_update"]') ||
     !aiChat.includes('from("ai_project_work_events")')) {
   errors.push("Les routes de lecture et de mise à jour du suivi de projets ne sont pas raccordées au moteur central.");
 }
@@ -189,7 +189,7 @@ if (!aiTools.includes("workspace_ai_access_granted_at") || !aiTools.includes("re
 if (aiChat.includes('action !== "execute_capability" && (!grantedAt')) {
   errors.push("Une action confirmée peut contourner la révocation de FIFOU.");
 }
-if (!aiChat.includes('action === "set_preference") return ["can_create", "can_update"]')) {
+if (!aiChat.includes('action === "set_preference" || action === "manage_project_work_item") return ["can_create", "can_update"]')) {
   errors.push("La mise à jour des préférences doit exiger création et modification.");
 }
 
