@@ -114,6 +114,8 @@ L'application Messages conserve une seule zone de rédaction. Le SMS est le mode
 
 Les intentions SMS et appels préparés depuis le navigateur sont enregistrées comme événements en attente, sans les présenter comme des envois ou appels confirmés. Les événements sont reliés au contact lorsqu'il est sélectionné. Les conversations internes sont également référencées dans la chronologie centrale.
 
+Le service central `mail-hub` indexe également les courriels entrants et sortants dans `communication_events` à partir de leur identifiant `mail_messages`, sans recopier le corps complet du courriel. Les participants sont associés aux fiches `central_contacts` par correspondance exacte de l'adresse e-mail. La référence `mail-message:<id>` est idempotente grâce à l'index unique central. Les vues autorisées lisent l'historique partagé quel que soit le site d'origine ; `source_app` conserve la provenance, mais ne cloisonne pas la chronologie d'un contact.
+
 **Éléments qui restent à valider avant toute mise en production :**
 - Appliquer et tester la migration de permissions `mon-nuage` pour Contacts et Communications.
 - Vérifier de bout en bout la lecture, la synchronisation et l'envoi des courriels sur les fournisseurs réellement connectés.
