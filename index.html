@@ -1800,13 +1800,14 @@ loadCentralTheme(session);
 supabase.auth.onAuthStateChange((_event,currentSession)=>{updateAccountState(currentSession);loadCentralTheme(currentSession);completeNaveSsoReturn(currentSession);});
 backdrop.hidden=true;document.body.style.overflow='';if(new URLSearchParams(location.search).get('connexion')==='1'){history.replaceState(null,'',location.pathname);openAuth('login');}
 document.addEventListener('click',event=>{
- const link=event.target.closest('a.launch-link[href*="mon-nuage"],a.launch-link[href*="ma-gestion-web"],a.launch-link[href*="mon-espace-musique"],a.launch-link[href*="espace-creatif"],a.shortcut-bubble[href*="applications.html?open="]');
+ const link=event.target.closest('a.launch-link[href*="mon-nuage"],a.launch-link[href*="ma-gestion-web"],a.launch-link[href*="ma-musique"],a.launch-link[href*="mon-espace-musique"],a.launch-link[href*="espace-creatif"],a.launch-link[href*="go-pro"],a.launch-link[href*="guerisseur-de-lame"],a.shortcut-bubble[href*="?open="]');
  if(!link)return;
  event.preventDefault();
- const requested=new URL(link.href,location.href);
- const app=requested.searchParams.get('open')||(link.href.includes('mon-nuage')?'mon-nuage':link.href.includes('ma-gestion-web')?'ma-gestion-web':link.href.includes('mon-espace-musique')?'ma-musique':'espace-creatif');
- const launch=window.open('applications.html?open='+encodeURIComponent(app),'_blank');
- if(!launch){const notice=document.getElementById('bubble-editor-status');if(notice)notice.textContent='Autorisez les nouvelles fenêtres pour ouvrir cette application.';}
+ const requested=new URL(link.href,location.href),host=requested.hostname;
+ const app=requested.searchParams.get('open')||(host.includes('mon-nuage')?'mon-nuage':host.includes('ma-gestion-web')?'ma-gestion-web':host.includes('ma-musique')||host.includes('mon-espace-musique')?'ma-musique':host.includes('espace-creatif')?'espace-creatif':host.includes('go-pro')?'go-pro':host.includes('guerisseur-de-lame')?'guerisseur-de-lame':'');
+ if(!app)return;
+ const opened=window.__MU_OPEN_APP__?.(app);
+ if(!opened)location.assign('/?open='+encodeURIComponent(app));
 });
 </script>
 
@@ -1816,7 +1817,7 @@ document.addEventListener('click',event=>{
  const definitions=[
   {id:'mon-univers',label:'Mon Univers',icon:'✦',href:'#cockpit',entry:true},
   {id:'nave',label:'NAVE Navigation',icon:'◉',href:'navigateur.html?v=nave-electric-violet-20261130e'},
-  {id:'cloud',label:'Mon Nuage Photo et Messagerie',icon:'☁',href:'applications.html?open=mon-nuage'},
+  {id:'cloud',label:'Mon Nuage — Messages et Documents',icon:'☁',href:'applications.html?open=mon-nuage'},
   {id:'apps',label:'Mes applications',icon:'▦',href:'applications.html'},
   {id:'mail',label:'NAVE Messagerie',icon:'✉',href:'messagerie.html'},
   {id:'agenda',label:'Agenda',icon:'☾',href:'agenda.html'},
@@ -1824,7 +1825,9 @@ document.addEventListener('click',event=>{
   {id:'account',label:'Mon compte',icon:'◉',href:'comptes.html'},
   {id:'management',label:'Ma Gestion Web',icon:'⌘',href:'applications.html?open=ma-gestion-web'},
   {id:'music',label:'Ma Musique',icon:'♫',href:'applications.html?open=ma-musique'},
-  {id:'creative',label:'Espace Créatif',icon:'✧',href:'applications.html?open=espace-creatif'}
+  {id:'creative',label:'Espace Créatif',icon:'✧',href:'applications.html?open=espace-creatif'},
+   {id:'gopro',label:'GoPro',icon:'✦',href:'applications.html?open=go-pro'},
+   {id:'healer',label:'Guérisseur de l’Âme',icon:'❀',href:'applications.html?open=guerisseur-de-lame'}
  ];
  const tray=document.getElementById('shortcut-bubbles'),editor=document.getElementById('bubble-editor');
  const toggle=document.getElementById('bubble-editor-toggle'),status=document.getElementById('bubble-editor-status');
@@ -2080,18 +2083,18 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   function openManagedApp(slug,title){
    const keys={"mon-nuage":"cloud","ma-gestion-web":"management","espace-creatif":"creative","ma-musique":"music","go-pro":"gopro","guerisseur-de-lame":"healer"};
    const key=keys[slug]||slug,existing=cardByKey.get(key);
-   if(existing)return openWindow(existing);
+   if(existing){openWindow(existing);return true;}
    if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug||""))return false;
    const label=String(title||slug).slice(0,100);
    appConfig[key]={kind:"managed",slug,title:label};
    const card=document.createElement("article");card.className="spatial-window";card.dataset.appWindow=key;card.dataset.pageTitle=label;card.dataset.closed="false";card.tabIndex=0;
    card.innerHTML='<div class="window-top"><span>APPLICATION GÉRÉE</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">✦</div><strong></strong><small>Application centralisée dans Mon Univers</small>';
    card.querySelector("strong").textContent=label;cardByKey.set(key,card);dock.append(card);
-   return openWindow(card);
+   openWindow(card);return true;
   }
   window.__MU_OPEN_APP__=openManagedApp;
  function showOverview(){if(activeCard){sendToDock(activeCard);activeCard=null;}main.classList.remove('has-active-page','has-full-page');main.classList.add('is-overview');preserved.hidden=true;closePanel();updateCount();}
- function openPage(key){const cfg=pageConfig[key];if(!cfg||!cfg.url)return false;let card=activeCard?.dataset.pageCard===key?activeCard:dock.querySelector('[data-page-card="'+key+'"]');if(!card)card=makePageCard(key);return openWindow(card);}
+ function openPage(key){const cfg=pageConfig[key];if(!cfg||!cfg.url)return false;let card=activeCard?.dataset.pageCard===key?activeCard:dock.querySelector('[data-page-card="'+key+'"]');if(!card)card=makePageCard(key);openWindow(card);return true;}
  function refreshSelectionButton(){openSelection.disabled=selectedApps.size===0;openSelection.textContent=selectedApps.size?'Ouvrir les '+selectedApps.size+' applications sélectionnées':'Sélectionnez une ou plusieurs applications';}
  function toggleAppSelection(key,button){
   if(selectedApps.has(key)){selectedApps.delete(key);button.classList.remove('is-selected');button.textContent='×';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Ajouter '+button.dataset.appName+' à la sélection');}
