@@ -20,7 +20,7 @@ main{max-width:1180px;margin:auto}.top{display:flex;align-items:center;justify-c
 .grid .tile{min-height:145px}
 @media(max-width:600px){.assistant-details>summary{align-items:flex-start}.assistant-details>summary small{max-width:48%}}
 
-.cap-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}.cap-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:17px 0}.cap-stat{padding:14px;border:1px solid #78cfff33;border-radius:14px;background:#07172f}.cap-stat strong{display:block;font-size:25px;color:var(--cyan)}.cap-stat span{font-size:11px;color:var(--muted)}.cap-apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:15px 0}.cap-app{padding:11px;border:1px solid #78cfff33;border-radius:12px;background:#0a1a34;font-size:12px}.cap-app strong{display:block}.cap-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.cap-item{padding:13px;border:1px solid #78cfff2b;border-radius:13px;background:#08172f}.cap-item strong{display:block;font-size:13px;color:#eaf7ff}.cap-item p{margin:6px 0;color:var(--muted);font-size:12px}.cap-meta{display:flex;gap:6px;flex-wrap:wrap}.cap-tag{font-size:10px;padding:3px 7px;border-radius:999px;background:#183c5b;color:#b9edff}.cap-tag.write{background:#46365c;color:#e2d4ff}.cap-tag.delete{background:#552a43;color:#ffc9dc}.cap-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cap-toolbar input,.cap-toolbar select{padding:9px 11px;border:1px solid #78cfff44;border-radius:10px;background:#07172f;color:#eef8ff}.cap-error{color:#ffd2df}.cap-log{font-size:12px;color:var(--muted);margin-top:12px}
+.cap-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}.cap-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:17px 0}.cap-stat{padding:14px;border:1px solid #78cfff33;border-radius:14px;background:#07172f}.cap-stat strong{display:block;font-size:25px;color:var(--cyan)}.cap-stat span{font-size:11px;color:var(--muted)}.cap-apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:15px 0}.cap-app{padding:11px;border:1px solid #78cfff33;border-radius:12px;background:#0a1a34;font-size:12px}.cap-app strong{display:block}.cap-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.cap-item{padding:13px;border:1px solid #78cfff2b;border-radius:13px;background:#08172f}.cap-item strong{display:block;font-size:13px;color:#eaf7ff}.cap-item p{margin:6px 0;color:var(--muted);font-size:12px}.cap-meta{display:flex;gap:6px;flex-wrap:wrap}.cap-runner{margin-top:22px;padding:18px;border:1px solid #78cfff44;border-radius:16px;background:rgba(5,18,39,.45)}.cap-runner label{display:block;margin:12px 0 5px;font-weight:750}.cap-runner select,.cap-runner textarea{display:block;width:100%;padding:11px;border:1px solid #78cfff55;border-radius:10px;background:#07172f;color:#edf5ff;font:13px/1.5 ui-monospace,monospace}.cap-schema,.cap-result{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;padding:12px;border:1px solid #78cfff2b;border-radius:10px;background:#061329;color:#c9e8ff;font-size:12px}.cap-result{min-height:60px}.cap-tag{font-size:10px;padding:3px 7px;border-radius:999px;background:#183c5b;color:#b9edff}.cap-tag.write{background:#46365c;color:#e2d4ff}.cap-tag.delete{background:#552a43;color:#ffc9dc}.cap-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cap-toolbar input,.cap-toolbar select{padding:9px 11px;border:1px solid #78cfff44;border-radius:10px;background:#07172f;color:#eef8ff}.cap-error{color:#ffd2df}.cap-log{font-size:12px;color:var(--muted);margin-top:12px}
 @media(max-width:760px){.cap-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cap-apps{grid-template-columns:repeat(2,minmax(0,1fr))}.cap-list{grid-template-columns:1fr}}
 
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:1fr}}@media(max-width:520px){.grid,.prompts{grid-template-columns:1fr}.tile{min-height:155px}.hero{padding:20px}}
@@ -90,6 +90,18 @@ input,select,textarea,button{background:transparent!important;backdrop-filter:no
  <div class="cap-head"><div><h3>Catalogue des capacités</h3><p class="muted">Lecture, écriture, gestion des fichiers, contacts, communications, automatisations et services externes.</p></div>
  <div class="cap-toolbar"><input id="fifou-search" type="search" placeholder="Rechercher une capacité…"><select id="fifou-filter"><option value="all">Toutes les capacités</option><option value="read">Lecture</option><option value="write">Écriture</option><option value="delete">Suppression</option></select></div></div>
  <div id="fifou-capabilities" class="cap-list"></div>
+ <section class="cap-runner" aria-labelledby="cap-runner-title">
+  <h3 id="cap-runner-title">Utiliser une capacité directement dans Mon Univers</h3>
+  <p class="muted">Cette console utilise le même catalogue et le même moteur d'exécution que FIFOU. Choisissez une capacité, renseignez ses paramètres puis lancez-la sans passer par une conversation.</p>
+  <label for="capability-runner-select">Capacité centrale</label>
+  <select id="capability-runner-select"><option value="">Chargement du catalogue…</option></select>
+  <div id="capability-runner-description" class="muted" style="margin:8px 0"></div>
+  <label for="capability-runner-params">Paramètres JSON</label>
+  <textarea id="capability-runner-params" rows="8" spellcheck="false">{}</textarea>
+  <pre id="capability-runner-schema" class="cap-schema">Sélectionnez une capacité pour afficher son schéma.</pre>
+  <button class="action" id="capability-runner-execute" type="button">Exécuter la capacité</button>
+  <pre id="capability-runner-result" class="cap-result" aria-live="polite">Le résultat apparaîtra ici.</pre>
+ </section>
  <div id="fifou-activity" class="cap-log"></div>
  <p class="notice" style="margin-top:17px">Le catalogue affiche les fonctions déclarées dans Mon Univers. Une capacité est réellement exécutable lorsque son connecteur et l’accès à l’application concernée sont opérationnels.</p>
 </div></details>
@@ -100,7 +112,7 @@ input,select,textarea,button{background:transparent!important;backdrop-filter:no
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const $=id=>document.getElementById(id);let snapshot=null;
+const $=id=>document.getElementById(id);let snapshot=null,currentSession=null;
 function openHashDetails(){const target=location.hash?document.getElementById(decodeURIComponent(location.hash.slice(1))):null;if(target instanceof HTMLDetailsElement)target.open=true;}
 window.addEventListener("hashchange",openHashDetails);openHashDetails();
 
@@ -126,9 +138,53 @@ function render(){
  for(const [label,kind] of tags){const tag=document.createElement('span');tag.className='cap-tag '+kind;tag.textContent=label;meta.append(tag);}
  card.append(name,desc,meta);root.append(card);}
  if(!root.children.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Aucune capacité ne correspond à la recherche.';root.append(empty);}
+ populateCapabilityRunner();
  const a=snapshot.assistant;const activity=$('fifou-activity');activity.replaceChildren();const summary=document.createElement('span');summary.textContent='FIFOU : '+(a.name||'FIFOU')+' · Accès propriétaire : '+(a.workspace_access_granted?'autorisé':'à autoriser')+' · Connexion centrale : active'+' · Appels réussis : '+t.successful_calls+' · Appels en erreur : '+t.failed_calls;activity.append(summary);
 }
-async function load(){const {data,error}=await supabase.auth.getSession();if(error)throw error;if(!data.session){$('fifou-status').textContent='Connectez-vous à Mon Univers pour afficher le pilotage central.';$('fifou-status').classList.add('cap-error');return;}
+
+function capabilityTemplate(capability){
+ const params=capability?.params&&typeof capability.params==='object'?capability.params:{},template={};
+ for(const [key,descriptor] of Object.entries(params)){
+  if(String(descriptor).trim().endsWith('?'))continue;
+  const type=String(descriptor).replace(/\?$/,'').trim().toLowerCase();
+  template[key]=type==='string'?'':type==='number'||type==='integer'?0:type==='boolean'?false:type==='object'?{}:type==='array'?[]:null;
+ }
+ if(Object.prototype.hasOwnProperty.call(params,'app_slug')&&!template.app_slug)template.app_slug='mon-univers';
+ return template;
+}
+function populateCapabilityRunner(){
+ const select=$('capability-runner-select');if(!select||!snapshot)return;
+ const capabilities=(snapshot.capabilities||[]).filter(c=>c.is_enabled);
+ const current=select.value;select.replaceChildren(new Option('Choisir une capacité…',''));
+ for(const c of capabilities)select.add(new Option(c.capability_key+' · '+(niceRisk[c.risk_level]||c.risk_level),c.capability_key));
+ if(current&&capabilities.some(c=>c.capability_key===current))select.value=current;
+ if(!select.value&&capabilities.length)select.value=capabilities[0].capability_key;
+ showCapabilityTemplate();
+}
+function showCapabilityTemplate(){
+ const key=$('capability-runner-select')?.value,cap=(snapshot?.capabilities||[]).find(c=>c.capability_key===key);
+ $('capability-runner-description').textContent=cap?cap.description+' · '+cap.permission_level+' · '+cap.endpoint:'';
+ $('capability-runner-params').value=JSON.stringify(capabilityTemplate(cap),null,2);
+ $('capability-runner-schema').textContent=cap?'Paramètres attendus :\n'+JSON.stringify(cap.params,null,2)+'\nRisque : '+cap.risk_level+' · Route : '+cap.endpoint+' · Action : '+cap.tool_name:'Sélectionnez une capacité.';
+ $('capability-runner-result').textContent='Prêt.';
+}
+$('capability-runner-select')?.addEventListener('change',showCapabilityTemplate);
+$('capability-runner-execute')?.addEventListener('click',async()=>{
+ const key=$('capability-runner-select').value,cap=(snapshot?.capabilities||[]).find(c=>c.capability_key===key);
+ if(!cap||!currentSession){$('capability-runner-result').textContent='Session ou capacité indisponible.';return;}
+ let params;try{params=JSON.parse($('capability-runner-params').value||'{}');if(!params||typeof params!=='object'||Array.isArray(params))throw new Error('Les paramètres doivent être un objet JSON.');}catch(e){$('capability-runner-result').textContent='Paramètres invalides : '+e.message;return;}
+ const confirmed=cap.risk_level==='write'||cap.risk_level==='delete';
+ if(confirmed&&!window.confirm('Confirmez-vous cette opération ?\n\nCapacité : '+cap.capability_key+'\nRisque : '+cap.risk_level+'\n\nVérifiez les paramètres avant de poursuivre.'))return;
+ const output=$('capability-runner-result'),button=$('capability-runner-execute');button.disabled=true;button.textContent='Exécution…';output.textContent='Exécution de '+key+'…';
+ try{
+  const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/ai-chat',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+currentSession.access_token},body:JSON.stringify({action:'execute_capability',app_slug:'mon-univers',tool_name:key,params,confirmed})});
+  const result=await response.json().catch(()=>({ok:false,error:'Réponse serveur illisible.'}));
+  output.textContent=JSON.stringify(result,null,2);
+ }catch(e){output.textContent='Erreur de communication : '+e.message;}
+ finally{button.disabled=false;button.textContent='Exécuter la capacité';}
+});
+
+async function load(){const {data,error}=await supabase.auth.getSession();if(error)throw error;currentSession=data.session||null;if(!data.session){$('fifou-status').textContent='Connectez-vous à Mon Univers pour afficher le pilotage central.';$('fifou-status').classList.add('cap-error');return;}
  const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/fifou-control',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},body:JSON.stringify({action:'overview'})});
  const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||'Pilotage FIFOU indisponible.');
  snapshot=result;render();
