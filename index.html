@@ -2008,7 +2008,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   const frame=document.createElement('iframe');frame.className='app-frame';frame.title=card.dataset.pageTitle||card.querySelector('strong')?.textContent||'Espace Mon Univers';frame.allow='clipboard-read; clipboard-write; fullscreen';frame.loading='eager';frame.referrerPolicy='strict-origin-when-cross-origin';card.append(frame);
   let settled=false;
   const timer=setTimeout(()=>{if(settled||!frame.isConnected)return;settled=true;frame.remove();loading.remove();showCardError(card,new Error('Le chargement prend trop de temps. Vous pouvez ouvrir cet espace séparément.'),destinationUrl||undefined);},25000);
-  frame.addEventListener('load',()=>{settled=true;clearTimeout(timer);loading.remove();});
+  frame.addEventListener('load',()=>{settled=true;clearTimeout(timer);loading.remove();try{const doc=frame.contentDocument;if(doc&&!doc.documentElement.dataset.muPilotageReturnBound){doc.documentElement.dataset.muPilotageReturnBound='true';doc.addEventListener('click',event=>{const anchor=event.target.closest('a[href]');if(!anchor)return;let target;try{target=new URL(anchor.href,doc.location.href);}catch{return;}if(target.origin===location.origin&&(target.pathname.endsWith('/index.html')||target.pathname==='/'||target.hash==='#cockpit')){event.preventDefault();event.stopPropagation();showOverview();openPanel();}},true);}}catch(error){/* Les applications externes restent isolées dans leur iframe. */}});
   frame.addEventListener('error',()=>{settled=true;clearTimeout(timer);frame.remove();loading.remove();showCardError(card,new Error('Le navigateur n’a pas pu charger cette page.'),destinationUrl||undefined);});
   if(card.dataset.pageUrl){destinationUrl=new URL(card.dataset.pageUrl,location.href).toString();card.dataset.resolvedUrl=destinationUrl;frame.src=destinationUrl;return;}
   const config=appConfig[card.dataset.appWindow];
@@ -2068,7 +2068,10 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  panel.querySelector('.pilotage-panel-close').addEventListener('click',closePanel);backButton.addEventListener('click',showBaseView);
 
 
- panel.addEventListener('click',event=>{const tile=event.target.closest('[data-pilotage-view]');if(!tile||!panel.contains(tile))return;const key=tile.dataset.pilotageView;if(key==='apps'){showAppsView();return;}if(key==='preserved'){preserved.hidden=!preserved.hidden;preservedTile.setAttribute('aria-expanded',String(!preserved.hidden));return;}if(key==='overview'){showOverview();document.getElementById('cockpit')?.scrollIntoView({behavior:'smooth',block:'start'});return;}const target=pageConfig[key]?.url;if(target)window.location.assign(target);});
+ function navigatePilotage(key){if(key==='apps'){showAppsView();return;}if(key==='preserved'){preserved.hidden=!preserved.hidden;preservedTile.setAttribute('aria-expanded',String(!preserved.hidden));return;}if(key==='overview'){showOverview();document.getElementById('cockpit')?.scrollIntoView({behavior:'smooth',block:'start'});return;}if(pageConfig[key])openPage(key);}
+ panel.addEventListener('click',event=>{const tile=event.target.closest('[data-pilotage-view]');if(!tile||!panel.contains(tile))return;navigatePilotage(tile.dataset.pilotageView);});
+ document.querySelector('.control-rail')?.addEventListener('click',event=>{const link=event.target.closest('a[data-main-menu]');if(!link)return;event.preventDefault();navigatePilotage(link.dataset.mainMenu);});
+ document.getElementById('pilotage-home-card')?.addEventListener('click',()=>{showOverview();openPanel();});
  openSelection.addEventListener('click',openSelectedApps);
  dock.addEventListener('click',event=>{if(event.target.closest('button'))return;const card=event.target.closest('[data-app-window],[data-page-card]');if(card)activate(card);});
  dock.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){const card=event.target.closest('[data-app-window],[data-page-card]');if(card){event.preventDefault();activate(card);}}});
