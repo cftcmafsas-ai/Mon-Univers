@@ -184,3 +184,14 @@ La suite nécessite un compagnon natif signé pour macOS et Windows. Il devra :
 - synchroniser sans écraser un objet existant et utiliser le moteur universel de doublons avant toute proposition de résolution.
 
 Aucun agent natif n'est encore installé ou activé sur l'ordinateur ; cette partie n'est pas annoncée comme opérationnelle.
+
+
+### Première base native du compagnon FIFOU
+
+Le dossier `desktop/fifou-companion` contient maintenant un premier squelette Tauri 2 / Rust multiplateforme :
+- détection périodique des volumes amovibles via les informations du système ;
+- événement de détection et demande de consentement dans l'interface locale ;
+- autorisation/révocation locale ;
+- aucune lecture de contenu ni aucun transfert réseau à ce stade.
+
+L'interface et le code sont une base de développement, pas encore un installateur ni un agent connecté. L'appairage central, le trousseau macOS/Windows, l'enregistrement Supabase, le calcul des empreintes et la synchronisation sont les prochaines étapes. La compilation et les tests sur les deux systèmes restent à effectuer.
