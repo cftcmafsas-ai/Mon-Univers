@@ -1803,7 +1803,7 @@ document.addEventListener('click',event=>{
  event.preventDefault();
  const requested=new URL(link.href,location.href);
  const app=requested.searchParams.get('open')||(link.href.includes('mon-nuage')?'mon-nuage':link.href.includes('ma-gestion-web')?'ma-gestion-web':link.href.includes('mon-espace-musique')?'ma-musique':'espace-creatif');
- location.assign('/?open='+encodeURIComponent(app));
+ if(typeof window.__MU_OPEN_APP__==='function'&&window.__MU_OPEN_APP__(app))return;location.assign('/?open='+encodeURIComponent(app));
 });
 </script>
 
@@ -2070,6 +2070,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   main.classList.add('has-active-page','has-full-page');main.classList.remove('is-overview');
   openCardContent(card);closePanel();preserved.hidden=true;updateCount();return true;
  }
+ window.__MU_OPEN_APP__=slug=>{const keys={'mon-nuage':'cloud','ma-gestion-web':'management','espace-creatif':'creative','ma-musique':'music','go-pro':'gopro','guerisseur-de-lame':'healer'};const key=keys[slug],card=key?cardByKey.get(key):null;return card?openWindow(card):false;};
  function showOverview(){if(activeCard){sendToDock(activeCard);activeCard=null;}main.classList.remove('has-active-page','has-full-page');main.classList.add('is-overview');preserved.hidden=true;closePanel();updateCount();}
  function openPage(key){const cfg=pageConfig[key];if(!cfg||!cfg.url)return false;let card=activeCard?.dataset.pageCard===key?activeCard:dock.querySelector('[data-page-card="'+key+'"]');if(!card)card=makePageCard(key);return openWindow(card);}
  function refreshSelectionButton(){openSelection.disabled=selectedApps.size===0;openSelection.textContent=selectedApps.size?'Ouvrir les '+selectedApps.size+' applications sélectionnées':'Sélectionnez une ou plusieurs applications';}
