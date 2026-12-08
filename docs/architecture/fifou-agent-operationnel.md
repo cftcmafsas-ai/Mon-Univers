@@ -19,6 +19,14 @@ Les dépôts GitHub sont la source de référence du code. Les publications pass
 - Deux connexions de services, Google et Google Drive, sont enregistrées. Leur statut est encore indiqué comme connecté, mais les échéances de jetons observées sont dépassées : leur renouvellement doit être vérifié avant de les annoncer comme opérationnelles. Google Drive reste en scope lecture seule.
 - Le coffre-fort utilisateur a été retiré par migration. Le stockage central privé, les secrets techniques serveur et les connexions OAuth chiffrées restent nécessaires et ne doivent pas être supprimés.
 
+## Audit de sécurité Supabase — 8 décembre 2026
+
+- Le projet Mon Univers est hébergé dans une organisation au forfait **Free**. La protection des mots de passe compromis via HaveIBeenPwned est réservée au forfait Pro ou supérieur : le contrôle Auth est donc une limite du forfait actuel, pas un réglage que le SQL peut activer. Aucun changement de forfait n'a été demandé ni effectué.
+- Trois RPC de Ma Gestion Web sont signalées par le linter car elles sont des fonctions `SECURITY DEFINER` exécutables par `authenticated`. Leur maintien est fonctionnellement nécessaire : `get_ma_gestion_web_my_access` ne retourne que le niveau de l'utilisateur courant ; `list_ma_gestion_web_access` et `set_ma_gestion_web_access` vérifient que l'appelant est propriétaire de l'application. Les trois fonctions fixent `search_path = ''`; les droits `PUBLIC` et `anon` sont révoqués. Ne pas supprimer l'accès `authenticated` sans remplacer les RPC côté application.
+- Les quatre tables internes `ai_capability_catalog`, `ai_tool_logs`, `service_connection_oauth_states` et `service_connections` ont RLS activé sans politique. L'audit des privilèges confirme que seuls `postgres` et `service_role` ont des droits directs : elles restent volontairement inaccessibles aux rôles API `anon` et `authenticated`.
+- Le linter signale `pg_net` installé dans le schéma `public`. L'extension est utilisée par `public.dispatch_ai_jobs()` pour déclencher `ai-jobs-runner` via `net.http_post`. Ne pas déplacer ou désinstaller l'extension sans migration contrôlée et vérification du cron.
+- Les connexions Google et Google Drive conservent leurs identifiants chiffrés et leur statut `connected`. La date d'expiration des jetons d'accès est dépassée dans les métadonnées ; `service-connections` contient un mécanisme de renouvellement automatique à partir du jeton de rafraîchissement. Le test `check-google` n'a pas encore été exécuté depuis une session authentifiée : leur fonctionnement réel reste à confirmer.
+
 ## Architecture cible
 
 1. **Conversation et planification** — `ai-chat` gère les demandes interactives ; `ai-jobs-runner` gère les tâches récurrentes.
@@ -45,9 +53,9 @@ Les dépôts GitHub sont la source de référence du code. Les publications pass
 
 ### A. Agent développeur GitHub
 - Le connecteur serveur `fifou-github` est intégré à `main` et sa fonction Edge est active dans Supabase (version 1).
-- Les outils couvrent l’inventaire des dépôts, la lecture de fichiers non sensibles, la création de branches `fifou/`, les modifications sur branches de travail, les PR en brouillon et le suivi des workflows.
+- Les outils couvrent l’inventaire des dépôts autorisés, la lecture d'arborescences et de fichiers non sensibles, la création de branches `fifou/`, les modifications sur branches de travail, les PR en brouillon et le suivi des workflows.
 - Les garde-fous bloquent les fichiers de secrets, limitent les dépôts autorisés et interdisent les écritures directes sur `main`.
-- Reste à tester le connecteur depuis l’interface FIFOU avec le secret serveur GitHub réellement configuré.
+- Le déploiement est confirmé ; le test d'appel depuis l'interface FIFOU avec un jeton GitHub réel reste à effectuer.
 
 ### B. Contrôle Cloudflare
 - Le connecteur serveur `fifou-cloudflare` est intégré à `main` et sa fonction Edge est active dans Supabase (version 1).
@@ -56,10 +64,10 @@ Les dépôts GitHub sont la source de référence du code. Les publications pass
 - Les déploiements restent pilotés par GitHub et Cloudflare. Aucun Vercel ni Netlify.
 
 ### C. Manifeste et permissions
-- Aligner les 64 outils du manifeste versionné, les 49 lignes du catalogue SQL et les outils réellement routés par `ai-chat`.
-- Ajouter au catalogue les 15 capacités manquantes, puis faire appliquer côté serveur `is_enabled`, `permission_level` et `risk_level` au lieu de laisser le manifeste embarqué décider seul.
-- Vérifier les droits de l’application cible et les portées de service avant chaque appel. Les droits `app_access`, `ai_app_permissions` et `app_service_permissions` doivent avoir des rôles distincts et documentés.
-- Garder les tâches planifiées en lecture seule par défaut ; toute extension d’écriture doit rester limitée à un périmètre autorisé et traçable.
+- Le manifeste versionné et le catalogue SQL contiennent chacun 64 capacités actives en version 2.6.
+- La PR brouillon #14 charge les capacités actives depuis `ai_capability_catalog`, filtre les applications et les rôles, puis vérifie `ai_app_permissions` avant chaque appel. Son contrôle Deno a réussi ; le test authentifié de bout en bout reste à effectuer avant fusion.
+- Les droits `app_access`, `ai_app_permissions` et `app_service_permissions` ont des rôles distincts : accès à l'application, autorisation des capacités FIFOU, puis autorisations des services externes.
+- Les tâches planifiées restent en lecture seule par défaut ; toute extension d’écriture doit rester limitée à un périmètre autorisé et traçable.
 
 ### D. Retrait du coffre-fort
 - Le coffre-fort utilisateur et sa capacité `list_saved_accounts` ont déjà été retirés. Les recherches actuelles du dépôt ne trouvent plus de référence `account_vault` ni `list_saved_accounts`.
@@ -99,7 +107,7 @@ Une recherche GitHub dans le dépôt Mon-Univers sur les termes `vercel`, `netli
 
 - Le propriétaire a `confirm_actions=false` : les actions d’écriture et de suppression explicitement demandées sont exécutées directement par FIFOU. Ce réglage est confirmé dans le profil Supabase actif. Il ne donne aucun droit OAuth ni accès technique absent.
 - Pour les profils qui activent la confirmation, `ai-chat` bloque actuellement les appels `write` et `delete` en demandant un accord dans le texte, mais n’enregistre pas la demande dans `ai_pending_actions`. Cette table existe, mais le code actuel ne l’utilise pas et les réponses retournent `pending_actions: []`. Le cycle de confirmation persistant reste donc à construire pour les profils concernés.
-- `ai-chat` utilise encore son manifeste embarqué et ne consulte pas `ai_capability_catalog` pour filtrer les outils actifs. Même si les 64 entrées sont maintenant alignées, le catalogue n’est pas encore la source de vérité effective à l’exécution. La prochaine évolution doit charger les capacités côté serveur, appliquer `is_enabled`, `permission_level`, `risk_level` et `availability_scope`, puis empêcher l’appel d’un outil non autorisé.
+- Sur `main`, `ai-chat` utilise encore son manifeste embarqué. La PR brouillon #14 prépare le chargement effectif du catalogue et les contrôles de permissions côté serveur ; tant qu'elle n'est pas fusionnée et testée, le catalogue n'est pas encore la source de vérité effective en production.
 - Les contrôles de périmètre reposent sur le JWT, `app_access`, les fonctions métier et les autorisations OAuth/service. L’application cible doit rester cloisonnée ; les permissions de service doivent être vérifiées dans les fonctions d’exécution avant chaque opération externe.
 
 
