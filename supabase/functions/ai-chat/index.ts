@@ -628,7 +628,7 @@ Deno.serve(async (req: Request) => {
     if (action === "upsert_file") return ["can_create", "can_update"];
     if (["delete_ai_job", "delete_record", "delete_file"].includes(action) || risk === "delete") return ["can_delete"];
     if (["update_ai_job", "update_record", "update_contact", "archive_contact", "restore_contact", "merge_contacts", "move_file", "set_preference", "rollback_pages_deployment", "clean_mail_spam", "sync_mail_account", "remember_workflow"].includes(action)) return ["can_update"];
-    return ["can_read"];
+    return risk === "write" ? ["can_update"] : ["can_read"];
   };
 
   let activeConversationId: string | null = null;
