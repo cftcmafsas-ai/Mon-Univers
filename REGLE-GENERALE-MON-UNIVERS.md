@@ -31,3 +31,19 @@ Cette règle s'applique à toutes les applications existantes et futures, à tou
 ## Référence centrale
 
 Le dépôt **Mon-Univers** et le projet Supabase central `lsvfgknxxbhpsgptfxwt` sont la référence d'architecture. Cette copie est présente dans chaque dépôt pour que la règle soit visible dès son ouverture.
+
+
+## Cerveau commun Mon Univers — FIFOU : parité fonctionnelle obligatoire
+
+Mon Univers et FIFOU constituent **un seul système intelligent**, et non deux produits indépendants reliés par des passerelles facultatives.
+
+- **Source de vérité commune :** les capacités, outils, intégrations, paramètres, préférences, connaissances opérationnelles et états fonctionnels sont définis dans les services centraux de Mon Univers. Il ne doit pas exister un catalogue parallèle propre à FIFOU ni une fonctionnalité réservée à une seule interface sans justification explicite.
+- **Disponibilité dans les deux sens :** toute capacité ajoutée à Mon Univers doit être exposée à FIFOU dès qu'elle est techniquement utilisable par une IA ; toute capacité ajoutée à FIFOU doit être accessible depuis Mon Univers sous une forme d'interface, de commande ou de réglage adaptée. Une capacité peut avoir des modes d'interaction différents, mais pas des versions métier divergentes.
+- **Parité réelle :** les deux interfaces utilisent les mêmes services, contrats d'API, règles métier, données centrales, préférences et contrôles d'accès. Une correction ou évolution du service partagé bénéficie aux deux sans réimplémentation indépendante.
+- **Contexte partagé :** les changements validés dans l'un des deux environnements deviennent visibles à l'autre via les services centraux. Les historiques, préférences et états restent associés à l'utilisateur et soumis aux règles de confidentialité et de cloisonnement.
+- **Droits identiques, jamais élargis :** FIFOU ne reçoit pas de privilèges implicites supplémentaires. Il agit avec l'identité, les autorisations et les confirmations requises pour l'utilisateur et le service concernés. Les opérations sensibles restent soumises aux contrôles définis par Mon Univers.
+- **Expérience complémentaire :** Mon Univers permet à la personne d'utiliser directement les fonctions, de saisir, configurer et choisir ; FIFOU permet de les comprendre, les piloter et les automatiser par langage naturel ou voix. L'utilisateur n'est jamais obligé de passer par FIFOU pour utiliser une fonction disponible dans Mon Univers.
+- **Registre de capacités unique :** chaque capacité possède un identifiant stable, une description, ses entrées/sorties, ses prérequis, ses autorisations, son état de disponibilité et ses tests. Les interfaces Mon Univers et FIFOU découvrent ce même registre ; les capacités indisponibles ou non autorisées sont signalées sans simulation.
+- **Critère de livraison :** aucune nouvelle capacité n'est considérée terminée tant que son usage direct dans Mon Univers et son accès par FIFOU n'ont pas été vérifiés, ou que la raison technique documentée d'une différence d'interface n'est pas établie. Les tests de parité doivent couvrir les deux points d'entrée et vérifier qu'ils appellent le même service central.
+
+Cette règle s'applique à toutes les fonctions existantes et futures, y compris la saisie intelligente, la correction et la prédiction de mots, la messagerie, les fichiers, les paramètres, les applications connectées et les automatisations.
