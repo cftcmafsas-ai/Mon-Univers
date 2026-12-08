@@ -37,3 +37,10 @@ verify_jwt = true
 # L’enregistrement central vérifie le jeton et l’origine dans la fonction.
 [functions.register-managed-app]
 verify_jwt = false
+
+# Les fonctions TV valident le JWT et les droits app_access dans authorizeRequest.
+[functions.movie-search]
+verify_jwt = false
+
+[functions.video-search]
+verify_jwt = false
