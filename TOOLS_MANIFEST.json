@@ -1,5 +1,5 @@
 {
-  "version": "2.4",
+  "version": "2.5",
   "endpoint": "/functions/v1/ai-tools",
   "request_format": {
     "tool_name": "string",
@@ -203,15 +203,6 @@
       "risk": "read"
     },
     {
-      "name": "list_saved_accounts",
-      "description": "Liste les services et comptes enregistrés dans le coffre-fort central. Retourne uniquement les métadonnées (service, libellé, identifiant masqué et site web), jamais les mots de passe ni les secrets.",
-      "endpoint": "/functions/v1/ai-chat",
-      "tool_name": "list_saved_accounts",
-      "params": {},
-      "permission": "viewer+",
-      "risk": "read"
-    },
-    {
       "name": "list_accessible_apps",
       "description": "Liste les applications auxquelles le compte connecté a accès et le niveau de droit associé.",
       "endpoint": "/functions/v1/ai-chat",
@@ -311,7 +302,7 @@
     },
     {
       "name": "request_service_connection",
-      "description": "Démarre automatiquement la connexion officielle d’un service externe demandé à FIFOU. Réutilise les accès existants et ne demande au propriétaire que l’étape que le fournisseur impose sur son propre site.",
+      "description": "Démarre automatiquement la connexion officielle d'un service externe demandé à FIFOU. Réutilise les accès existants et ne sollicite le propriétaire que pour l'étape imposée par le fournisseur.",
       "endpoint": "/functions/v1/ai-chat",
       "tool_name": "request_service_connection",
       "params": {
@@ -554,6 +545,92 @@
       },
       "permission": "user+",
       "risk": "write"
+    },
+    {
+      "name": "list_whatsapp_business_accounts",
+      "description": "Liste les entreprises, comptes WhatsApp Business et numéros de téléphone autorisés sur une connexion WhatsApp déjà établie.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "list_whatsapp_business_accounts",
+      "params": {
+        "connection_id": "string"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "send_whatsapp_message",
+      "description": "Envoie un message texte à un numéro via un compte WhatsApp Business connecté et un numéro d'expéditeur autorisé.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "send_whatsapp_message",
+      "params": {
+        "connection_id": "string",
+        "phone_number_id": "string",
+        "to": "string",
+        "message": "string"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "send_whatsapp_document",
+      "description": "Envoie un document par URL HTTPS via un compte WhatsApp Business connecté et un numéro d'expéditeur autorisé.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "send_whatsapp_document",
+      "params": {
+        "connection_id": "string",
+        "phone_number_id": "string",
+        "to": "string",
+        "media_url": "string",
+        "caption": "string?",
+        "file_name": "string?"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "analyze_mail_spam",
+      "description": "Analyse les dossiers de courrier indésirable des comptes Gmail et Microsoft connectés et présente les messages candidats sans rien déplacer.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "analyze_mail_spam",
+      "params": {
+        "connection_id": "string?"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "clean_mail_spam",
+      "description": "Déplace vers la corbeille les messages identifiés comme indésirables après présentation de l'analyse et accord explicite du propriétaire. Ne supprime pas définitivement les messages.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "clean_mail_spam",
+      "params": {
+        "connection_id": "string?"
+      },
+      "permission": "user+",
+      "risk": "write"
+    },
+    {
+      "name": "list_mail_attachments",
+      "description": "Liste les pièces jointes enregistrées dans la messagerie centrale, éventuellement pour un message précis.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "list_mail_attachments",
+      "params": {
+        "message_id": "string?",
+        "limit": "number?"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "get_mail_attachment_link",
+      "description": "Génère un lien temporaire de téléchargement pour une pièce jointe appartenant au compte connecté.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "get_mail_attachment_link",
+      "params": {
+        "attachment_id": "string"
+      },
+      "permission": "viewer+",
+      "risk": "read"
     }
   ],
   "access_levels": {
