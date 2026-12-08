@@ -545,6 +545,16 @@ Deno.serve(async (req: Request) => {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const bearer = req.headers.get("Authorization") ?? "";
 
+  if (action === "operation_history") {
+    const allowedSlugs = ["mon-univers", ...accessibleApps.map((app) => app.slug)];
+    const limit = Math.min(100, Math.max(1, Number.isInteger(body.limit) ? Number(body.limit) : 50));
+    const { data: events, error } = await userClient.from("ai_operation_events")
+      .select("id, conversation_id, source_app_slug, app_slug, capability_key, route_name, status, duration_ms, created_at")
+      .eq("owner_id", user.id).in("app_slug", allowedSlugs)
+      .order("created_at", { ascending: false }).limit(limit);
+    if (error) return reply(req, 500, { ok: false, error: "Impossible de charger l'historique des opérations." });
+    return reply(req, 200, { ok: true, events: events ?? [] });
+  }
   if (action === "history") {
     const conversationId = typeof body.conversation_id === "string" ? body.conversation_id : "";
     if (conversationId) {
@@ -696,6 +706,12 @@ Deno.serve(async (req: Request) => {
     const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : "mon-univers";
     if (targetAppSlug !== "mon-univers" && !accessibleApps.some((app) => app.slug === targetAppSlug)) return reply(req, 403, { ok: false, error: "Application cible non accessible." });
     if ((toolDefinition.risk === "write" || toolDefinition.risk === "delete") && body.confirmed !== true) {
+      const { error: auditError } = await userClient.from("ai_operation_events").insert({
+        owner_id: user.id, source_app_slug: appSlug, app_slug: targetAppSlug,
+        capability_key: toolName, route_name: String(toolDefinition.tool_name ?? ""),
+        status: "confirmation_required", duration_ms: 0,
+      });
+      if (auditError) console.error("ai-chat: journal de confirmation indisponible", auditError);
       return reply(req, 409, { ok: false, confirmation_required: true, capability: toolName, action: summarizePendingAction(toolName, args), error: "Confirmation explicite requise avant cette opération." });
     }
     const execution = await executeCapability(toolName, args, toolDefinition);
@@ -770,6 +786,13 @@ Deno.serve(async (req: Request) => {
       if (!isObject(toolDefinition)) toolResult = { ok: false, error: "Outil absent du catalogue autorisé." };
       else if ((confirmSensitiveActions || appPermissions.get(typeof args.app_slug === "string" ? args.app_slug : appSlug)?.require_confirmation === true) && (toolDefinition.risk === "write" || toolDefinition.risk === "delete")) {
         toolResult = { ok: false, confirmation_required: true, action: summarizePendingAction(toolName, args), message: "Confirmation explicite requise par les paramètres de sécurité avant cette opération. Présente l’action et attends son accord dans un message distinct." };
+        const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
+        const { error: auditError } = await catalogClient.from("ai_operation_events").insert({
+          owner_id: user.id, conversation_id: activeConversationId, source_app_slug: appSlug,
+          app_slug: targetAppSlug, capability_key: toolName,
+          route_name: String(toolDefinition.tool_name ?? ""), status: "confirmation_required", duration_ms: 0,
+        });
+        if (auditError) console.error("ai-chat: journal de confirmation indisponible", auditError);
       } else {
         const execution = await executeCapability(toolName, args, toolDefinition);
         toolResult = execution.result;
