@@ -37,6 +37,22 @@ Deno.serve(async (req: Request) => {
   catch { return fail(req, 400, "Corps JSON invalide."); }
 
   const action = text(body.action, 80);
+  const requiredPermissionColumns: Record<string, string[]> = {
+    list_pages_projects: ["can_read"], get_pages_project: ["can_read"],
+    list_pages_deployments: ["can_read"], get_pages_deployment: ["can_read"],
+    list_workers: ["can_read"], list_zones: ["can_read"],
+    rollback_pages_deployment: ["can_update"],
+  };
+  const requiredColumns = requiredPermissionColumns[action];
+  if (!requiredColumns) return fail(req, 400, "Action Cloudflare inconnue.");
+  const { data: fifouPermission, error: fifouPermissionError } = await serviceClient
+    .from("ai_app_permissions")
+    .select("enabled,can_read,can_update")
+    .eq("owner_id", user.id).eq("app_slug", "mon-univers").maybeSingle();
+  if (fifouPermissionError || fifouPermission?.enabled !== true ||
+      requiredColumns.some((column) => (fifouPermission as Record<string, unknown>)[column] !== true)) {
+    return fail(req, 403, "Permission FIFOU insuffisante pour cette opération Cloudflare.");
+  }
   const project = text(body.project, 120);
   const deploymentId = text(body.deployment_id, 160);
   const api = async (path: string, init: RequestInit = {}): Promise<{ ok: boolean; status: number; data: unknown }> => {
