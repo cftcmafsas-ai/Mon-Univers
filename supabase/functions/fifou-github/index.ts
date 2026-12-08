@@ -125,7 +125,7 @@ Deno.serve(async (req: Request) => {
       const path = text(body.path, 500);
       const ref = text(body.ref || "main", 150);
       if (!path || path.startsWith("/") || path.split("/").includes("..")) return fail(req, 400, "Chemin de fichier invalide.");
-      if (/(^|\\/)(\\.env(?:\\..*)?|credentials?\\.json|id_rsa|.*\\.(?:pem|key|p12|pfx))$/i.test(path)) return fail(req, 403, "Lecture des fichiers contenant des secrets interdite.");
+      if (/(^|\/)(\.env(?:\..*)?|credentials?\.json|id_rsa|.*\.(?:pem|key|p12|pfx))$/i.test(path)) return fail(req, 403, "Lecture des fichiers contenant des secrets interdite.");
       const result = await api(repoPath + "/contents/" + path.split("/").map(encodeURIComponent).join("/") + "?ref=" + encodeURIComponent(ref));
       if (!result.ok) return errorResponse(result);
       if (!isObject(result.data) || result.data.type !== "file" || typeof result.data.content !== "string") return fail(req, 400, "La ressource demandée n'est pas un fichier texte.");
@@ -152,7 +152,7 @@ Deno.serve(async (req: Request) => {
       const message = text(body.message, 180);
       const content = typeof body.content === "string" ? body.content : "";
       if (!path || path.startsWith("/") || path.split("/").includes("..")) return fail(req, 400, "Chemin de fichier invalide.");
-      if (/(^|\\/)(\\.env(?:\\..*)?|credentials?\\.json|id_rsa|.*\\.(?:pem|key|p12|pfx))$/i.test(path)) return fail(req, 403, "Modification des fichiers contenant des secrets interdite.");
+      if (/(^|\/)(\.env(?:\..*)?|credentials?\.json|id_rsa|.*\.(?:pem|key|p12|pfx))$/i.test(path)) return fail(req, 403, "Modification des fichiers contenant des secrets interdite.");
       if (!validBranch(branch)) return fail(req, 403, "Les modifications ne sont autorisées que sur une branche fifou/.");
       if (!message || content.length > 500000) return fail(req, 400, "Message requis ou contenu trop volumineux.");
       const encodedPath = path.split("/").map(encodeURIComponent).join("/");
