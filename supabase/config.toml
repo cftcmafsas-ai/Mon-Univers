@@ -32,3 +32,14 @@ verify_jwt = true
 # Tableau de pilotage central FIFOU.
 [functions.fifou-control]
 verify_jwt = true
+
+
+# Les fonctions de recherche TV contrôlent elles-mêmes le JWT et l'origine afin de gérer OPTIONS CORS.
+[functions.register-managed-app]
+verify_jwt = false
+
+[functions.movie-search]
+verify_jwt = false
+
+[functions.video-search]
+verify_jwt = false
