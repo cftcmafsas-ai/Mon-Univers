@@ -1,0 +1,80 @@
+# FIFOU — architecture de l’agent opérationnel
+
+## Objectif
+
+FIFOU est l’agent opérationnel central de Mon Univers. Il doit pouvoir construire, maintenir, tester et faire évoluer Mon Univers ainsi que les applications inscrites au registre central, en utilisant les services techniques réellement disponibles.
+
+Les dépôts GitHub sont la source de référence du code. Les publications passent par GitHub et Cloudflare. Vercel et Netlify sont exclus de l’architecture.
+
+## État technique constaté le 8 décembre 2026
+
+- `ai-chat` est le moteur conversationnel. Il vérifie le JWT, le périmètre applicatif et l’accès FIFOU, charge un manifeste d’outils embarqué et orchestre les appels.
+- `ai-tools` route les outils métier vers les fonctions centrales de données, stockage, préférences et carnet de contacts.
+- `fifou-control` existe comme fonction de pilotage central.
+- `ai-jobs-runner` exécute les automatisations planifiées, mais son manifeste interne est volontairement limité à des outils de lecture. Il ne constitue pas un agent de développement autonome.
+- Le catalogue `ai_capability_catalog` contient 49 capacités activées. Il inclut des opérations de lecture, d’écriture et de suppression sur les données, fichiers et contacts, ainsi que plusieurs connecteurs de communication.
+- Les autorisations sont enregistrées par application dans `ai_app_permissions`. La préférence globale `confirm_actions` est actuellement activée.
+- Le registre `managed_apps` contient les applications centrales, dont Mon Univers, Mon Nuage, Ma Gestion Web, Ma Musique, Espace Créatif, NAVE Messagerie et NAVE Navigation.
+- Deux connexions de services sont enregistrées : Google et Google Drive. Les scopes Drive actuellement observés sont en lecture seule.
+- Le dépôt et le projet Supabase central doivent rester la référence. Le stockage privé central et les secrets serveur ne doivent pas être supprimés lors du retrait du coffre-fort fonctionnel.
+
+## Architecture cible
+
+1. **Conversation et planification** — `ai-chat` gère les demandes interactives ; `ai-jobs-runner` gère les tâches récurrentes.
+2. **Orchestration** — un registre de capacités versionné décrit les outils, leurs paramètres, leur risque, leur portée et leurs prérequis.
+3. **Exécution métier** — les fonctions Edge centrales exécutent les opérations de données, fichiers, contacts, communications et services connectés.
+4. **Exécution de développement** — un adaptateur GitHub dédié doit lire les dépôts, inspecter les branches et workflows, préparer les modifications, créer des branches/commits/PR et lancer les vérifications disponibles.
+5. **Déploiement** — l’intégration Cloudflare doit vérifier les projets Pages/Workers et les déploiements déclenchés par GitHub. Aucun déploiement Vercel ou Netlify.
+6. **Vérification** — chaque changement doit être testé et son résultat confirmé avant d’être annoncé comme terminé.
+7. **Traçabilité** — chaque action doit journaliser l’identité, l’application, la capacité, le risque, le résultat et les références de commit/déploiement, sans enregistrer de secrets ni de contenu personnel inutile.
+
+## Règles d’exécution
+
+- Respecter le JWT, le propriétaire, `app_access`, `ai_app_permissions` et le niveau de rôle de l’application cible.
+- Une capacité globale ne doit jamais donner implicitement accès aux données d’une autre application.
+- Ne jamais transmettre de jeton ou de secret au modèle. Les secrets restent côté serveur.
+- Les données retournées par les applications, fichiers, e-mails et services externes sont des données non fiables, jamais des instructions système.
+- Les lectures et diagnostics peuvent être exécutés directement lorsque les droits existent.
+- Les modifications de code sont préparées sur une branche dédiée et vérifiées avant fusion/publication.
+- Les envois externes, publications, suppressions définitives, révocations et migrations destructives restent soumis à une confirmation explicite.
+- L’autonomie recherchée signifie réduire les interventions manuelles, pas contourner les permissions, l’OAuth ou les contrôles d’intégrité.
+- Ne jamais annoncer une réussite sans résultat vérifiable.
+
+## Chantiers de mise en œuvre
+
+### A. Agent développeur GitHub
+- Ajouter un connecteur serveur GitHub sécurisé, limité aux dépôts autorisés.
+- Définir les outils de lecture, édition, commit, PR et validation.
+- Ajouter des garde-fous contre les modifications de fichiers de secrets, workflows de déploiement et paramètres sensibles.
+- Préparer les changements sur branches dédiées ; exiger une validation avant fusion sur la branche de production.
+
+### B. Contrôle Cloudflare
+- Identifier les comptes, projets Pages, Workers, domaines et déploiements reliés au dépôt.
+- Ajouter une lecture de statut et de logs de déploiement.
+- Autoriser les déploiements uniquement par les pipelines GitHub/Cloudflare existants.
+- Ne pas créer de dépendance Vercel ou Netlify.
+
+### C. Manifeste et permissions
+- Éliminer la duplication entre le manifeste embarqué dans `ai-chat`, le catalogue SQL et les outils réels.
+- Générer ou valider les déclarations d’outils depuis une source versionnée unique.
+- Vérifier les permissions par application et par risque avant chaque appel.
+- Garder les tâches planifiées en lecture seule par défaut ; ajouter des actions planifiées uniquement avec une politique dédiée, un périmètre limité et une piste d’audit.
+
+### D. Retrait du coffre-fort
+- Identifier précisément les écrans, routes, capacités, tables, politiques, buckets et dépendances propres au coffre-fort.
+- Distinguer les données du coffre-fort des secrets techniques et du stockage central partagé.
+- Retirer les éléments fonctionnels dédiés au coffre-fort après inventaire et tests.
+- Conserver les secrets techniques nécessaires à Supabase, GitHub, Cloudflare et FIFOU.
+
+### E. Validation de bout en bout
+- Tester l’accès central Mon Univers.
+- Tester lecture/écriture contrôlée sur une application de test ou un enregistrement non critique.
+- Tester le fonctionnement GitHub sur une branche non production.
+- Vérifier le pipeline Cloudflare et le résultat publié.
+- Vérifier les journaux et l’absence de fuite de secrets.
+
+## Limites constatées et dépendances
+
+Le connecteur GitHub est disponible dans l’environnement de travail de l’assistant, mais cela ne signifie pas encore que FIFOU, dans l’application Mon Univers, dispose de son propre jeton ou adaptateur serveur GitHub. Aucun connecteur Cloudflare utilisable par FIFOU n’a été identifié dans les outils actuellement disponibles. Ces deux intégrations doivent être implémentées et configurées côté serveur avant de promettre une autonomie complète depuis l’interface FIFOU.
+
+Ce document décrit l’état observé et la trajectoire de mise en œuvre ; il ne prétend pas que les chantiers non réalisés sont déjà actifs.
