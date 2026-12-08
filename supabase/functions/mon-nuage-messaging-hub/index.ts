@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 type Obj = Record<string, unknown>;
 const APP = "mon-nuage";
-const ORIGINS = new Set(["https://mon-univers.rodolphetorrestirado.com","https://mon-nuage.rodolphetorrestirado.com"]);
+const ORIGINS = new Set(["https://mon-univers.rodolphetorrestirado.com","https://www.mon-univers.rodolphetorrestirado.com","https://mon-nuage.rodolphetorrestirado.com"]);
 function isObject(v: unknown): v is Obj { return v !== null && typeof v === "object" && !Array.isArray(v); }
 function response(req: Request,status: number,body: Obj) {
  const origin=req.headers.get("Origin") ?? "";
