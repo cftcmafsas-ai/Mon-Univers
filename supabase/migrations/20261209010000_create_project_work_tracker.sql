@@ -7,6 +7,7 @@ create table if not exists public.ai_project_work_items (
   task_key text not null,
   title text not null,
   description text not null default '',
+  last_update_note text not null default '',
   status text not null default 'planned'
     check (status in ('planned','in_progress','blocked','completed')),
   priority text not null default 'normal'
@@ -20,6 +21,7 @@ create table if not exists public.ai_project_work_items (
   constraint ai_project_work_task_key_check check (length(task_key) between 1 and 80),
   constraint ai_project_work_title_check check (length(title) between 1 and 160),
   constraint ai_project_work_description_check check (length(description) <= 4000),
+  constraint ai_project_work_note_check check (length(last_update_note) <= 1000),
   constraint ai_project_work_unique unique (owner_id, project_key, app_slug, task_key),
   constraint ai_project_work_scope_check check (app_slug = 'global' or app_slug ~ '^[a-z0-9][a-z0-9_-]*$')
 );
@@ -77,7 +79,7 @@ begin
     values
       (new.owner_id, new.id, new.project_key, new.app_slug,
        case when tg_op = 'INSERT' then null else old.status end,
-       new.status, '', new.source_app_slug);
+       new.status, new.last_update_note, new.source_app_slug);
   end if;
   return new;
 end;
