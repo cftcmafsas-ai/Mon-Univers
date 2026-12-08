@@ -100,14 +100,12 @@ function summarizePendingAction(toolName: string, rawParams: unknown): string {
   if (toolName === "delete_file") return "Fichier à supprimer : " + (safe("file_path") || "chemin non précisé");
   if (toolName === "delete_record") return "Enregistrement à supprimer : " + (safe("module_key") || "module") + " / " + (safe("record_key") || "clé");
   if (toolName === "create_record" || toolName === "update_record") {
-    const payload = isObject(params.payload) ? JSON.stringify(params.payload) : "";
-    return ["Module : " + (safe("module_key") || "non précisé"), "Clé : " + (safe("record_key") || "générée"), payload ? "Données : " + payload.slice(0, 360) : ""].filter(Boolean).join(" · ");
+    return ["Module : " + (safe("module_key") || "non précisé"), "Clé : " + (safe("record_key") || "générée"), "Contenu des données masqué avant confirmation"].join(" · ");
   }
   if (toolName === "set_preference") {
-    const value = params.value === undefined ? "" : JSON.stringify(params.value);
-    return ["Préférence : " + (safe("preference_key") || "non précisée"), value ? "Valeur : " + value.slice(0, 360) : ""].filter(Boolean).join(" · ");
+    return ["Préférence : " + (safe("preference_key") || "non précisée"), "Nouvelle valeur masquée avant confirmation"].join(" · ");
   }
-  return Object.entries(params).filter(([key, value]) => !/base64|password|token|secret|key/i.test(key) && ["string", "number", "boolean"].includes(typeof value))
+  return Object.entries(params).filter(([key, value]) => !/base64|password|token|secret|key|body|content|text|message|payload|value|description|credential|authorization|prompt|instruction|caption|comment|html|markdown/i.test(key) && ["string", "number", "boolean"].includes(typeof value))
     .slice(0, 6).map(([key, value]) => key + " : " + String(value).slice(0, 120)).join(" · ");
 }
 
