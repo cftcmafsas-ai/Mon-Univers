@@ -309,8 +309,8 @@
         "provider": "string",
         "app_slug": "string?"
       },
-      "permission": "viewer+",
-      "risk": "read"
+      "permission": "user+",
+      "risk": "write"
     },
     {
       "name": "list_service_connections",
@@ -439,8 +439,8 @@
       "params": {
         "connection_id": "string"
       },
-      "permission": "viewer+",
-      "risk": "read"
+      "permission": "user+",
+      "risk": "write"
     },
     {
       "name": "list_contacts",
