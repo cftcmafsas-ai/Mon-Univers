@@ -153,9 +153,35 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const globalContactTools = new Set(["list_contacts","create_contact","update_contact","archive_contact","restore_contact","find_duplicate_contacts","merge_contacts"]);
+  const internalOwnerId = req.headers.get("x-fifou-internal-owner") ?? "";
+  const internalSecret = req.headers.get("x-job-secret") ?? "";
+  const internalReadTools = new Set(["list_records","get_record","list_files","find_duplicate_files","download_file","get_preference","list_preferences"]);
   let ownerId: string;
-  if (globalContactTools.has(toolName)) {
+  let internalCall = false;
+  if (internalOwnerId) {
+    if (!internalReadTools.has(toolName)) {
+      return response(req, 403, { ok: false, tool_name: toolName, error: "Les automatisations sont limitées aux outils de consultation.", timestamp: new Date().toISOString() });
+    }
+    const serverClient = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: secretValid, error: secretError } = await serverClient.rpc("verify_ai_jobs_runner_secret", { p_secret: internalSecret });
+    if (secretError || secretValid !== true) return response(req, 401, { ok: false, tool_name: toolName, error: "Authentification interne refusée.", timestamp: new Date().toISOString() });
+    const { data: userData, error: userError } = await serverClient.auth.admin.getUserById(internalOwnerId);
+    if (userError || !userData.user) return response(req, 401, { ok: false, tool_name: toolName, error: "Propriétaire introuvable.", timestamp: new Date().toISOString() });
+    const { data: profile, error: profileError } = await serverClient.from("ai_assistant_profiles").select("workspace_ai_access_granted_at,workspace_ai_access_revoked_at").eq("owner_id", internalOwnerId).maybeSingle();
+    const grantedAt = profile?.workspace_ai_access_granted_at ? new Date(profile.workspace_ai_access_granted_at).getTime() : 0;
+    const revokedAt = profile?.workspace_ai_access_revoked_at ? new Date(profile.workspace_ai_access_revoked_at).getTime() : 0;
+    if (profileError || !grantedAt || revokedAt >= grantedAt) return response(req, 403, { ok: false, tool_name: toolName, error: "Accès FIFOU non autorisé ou révoqué.", timestamp: new Date().toISOString() });
+    const appSlug = params.app_slug;
+    if (!requiredString(appSlug)) return response(req, 400, { ok: false, tool_name: toolName, error: "params.app_slug est obligatoire.", timestamp: new Date().toISOString() });
+    const { data: access, error: accessError } = await serverClient.from("app_access").select("access_level, managed_apps!inner(slug)").eq("user_id", internalOwnerId).eq("managed_apps.slug", appSlug).maybeSingle();
+    if (accessError || !access || !["admin","user","viewer"].includes(access.access_level)) return response(req, 403, { ok: false, tool_name: toolName, error: "Aucun accès à cette application.", timestamp: new Date().toISOString() });
+    const { data: appPermission, error: permissionError } = await serverClient.from("ai_app_permissions").select("can_read,enabled").eq("owner_id", internalOwnerId).eq("app_slug", appSlug).maybeSingle();
+    if (permissionError || !appPermission?.enabled || appPermission.can_read !== true) return response(req, 403, { ok: false, tool_name: toolName, error: "La consultation de cette application n'est pas autorisée pour FIFOU.", timestamp: new Date().toISOString() });
+    ownerId = internalOwnerId;
+    internalCall = true;
+  } else {
+    const globalContactTools = new Set(["list_contacts","create_contact","update_contact","archive_contact","restore_contact","find_duplicate_contacts","merge_contacts"]);
+    if (globalContactTools.has(toolName)) {
     const bearer = authorizationHeader.match(/^Bearer\s+(.+)$/i);
     if (!bearer) return response(req, 401, { ok: false, tool_name: toolName, error: "Authentification requise.", timestamp: new Date().toISOString() });
     const userClient = createClient(supabaseUrl, anonKey, {
@@ -183,6 +209,7 @@ Deno.serve(async (req: Request) => {
       });
     }
     ownerId = authorization.context.user.id;
+    }
   }
 
   const serviceClient = createClient(supabaseUrl, serviceRoleKey, {
@@ -235,7 +262,7 @@ Deno.serve(async (req: Request) => {
       {
         method: "POST",
         headers: {
-          Authorization: authorizationHeader,
+          ...(internalCall ? { "x-fifou-internal-owner": ownerId, "x-job-secret": internalSecret } : { Authorization: authorizationHeader }),
           apikey: anonKey,
           "Content-Type": "application/json",
         },
