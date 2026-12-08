@@ -624,7 +624,7 @@ Deno.serve(async (req: Request) => {
     const action = routeName || toolName;
     if (action.startsWith("send_")) return ["can_send"];
     if (action.startsWith("publish_")) return ["can_publish"];
-    if (["create_branch", "create_pull_request", "create_ai_job", "create_record", "create_contact", "create_folder", "upload_file", "request_service_connection"].includes(action)) return ["can_create"];
+    if (["create_branch", "create_pull_request", "create_ai_job", "create_record", "create_contact", "create_folder", "upload_file", "request_service_connection", "request_service_connection"].includes(action)) return ["can_create"];
     if (action === "upsert_file") return ["can_create", "can_update"];
     if (["delete_ai_job", "delete_record", "delete_file"].includes(action) || risk === "delete") return ["can_delete"];
     if (["update_ai_job", "update_record", "update_contact", "archive_contact", "restore_contact", "merge_contacts", "move_file", "set_preference", "rollback_pages_deployment", "clean_mail_spam", "sync_mail_account", "remember_workflow"].includes(action)) return ["can_update"];
