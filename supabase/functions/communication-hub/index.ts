@@ -185,6 +185,19 @@ Deno.serve(async (req: Request) => {
         if (!boundedObject(body.metadata, 65536)) return jsonResponse(req, 400, { ok: false, error: "Métadonnées invalides ou trop volumineuses." });
         row.metadata = body.metadata;
       }
+      if (body.ended_at !== undefined) {
+        if (body.ended_at === null) row.ended_at = null;
+        else if (typeof body.ended_at !== "string" || Number.isNaN(Date.parse(body.ended_at))) return jsonResponse(req, 400, { ok: false, error: "ended_at invalide." });
+        else row.ended_at = body.ended_at;
+      }
+      if (body.recording_storage_path !== undefined) {
+        const recordingPath = optionalString(body.recording_storage_path, 1024);
+        if (recordingPath === undefined) return jsonResponse(req, 400, { ok: false, error: "Chemin d'enregistrement invalide." });
+        if (recordingPath !== null && (!recordingPath.startsWith(user.id + "/") || recordingPath.split("/").includes(".."))) {
+          return jsonResponse(req, 400, { ok: false, error: "L'enregistrement doit appartenir à l'espace privé de cet utilisateur." });
+        }
+        row.recording_storage_path = recordingPath;
+      }
       if (body.occurred_at !== undefined) {
         if (typeof body.occurred_at !== "string" || Number.isNaN(Date.parse(body.occurred_at))) return jsonResponse(req, 400, { ok: false, error: "occurred_at invalide." });
         row.occurred_at = body.occurred_at;
