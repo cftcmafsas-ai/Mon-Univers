@@ -16,7 +16,24 @@ main{max-width:1320px;margin:auto;padding:28px 22px 60px}.top{display:flex;justi
 .jobs,.devices{display:grid;gap:9px;margin-top:14px}.job,.device{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 12px;border:1px solid #85baff22;border-radius:12px;background:#07152b}.job small,.device small{display:block;color:var(--muted);font-size:11px}.empty{color:var(--muted);font-size:13px;padding:12px 0}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.btn{border:1px solid #77dfff66;border-radius:11px;padding:10px 14px;background:linear-gradient(110deg,#126d8c,#6251a8);color:#fff;font-weight:750;cursor:pointer}.btn.secondary{background:#10213e;border-color:var(--line);color:#c6d9f1}
 @media(max-width:850px){.kpis{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){main{padding:18px 13px 40px}.hero{padding:22px 19px}.apps{grid-template-columns:1fr}.app-stats{gap:12px;flex-wrap:wrap}}
-</style></head>
+</style><style id="mu-pilotage-transparent-mosaic">
+html,body{min-height:100%;background:#071326!important}
+body{background-image:linear-gradient(115deg,rgba(3,10,24,.12),rgba(4,12,30,.08) 52%,rgba(5,10,25,.14)),url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-position:center!important;background-size:cover!important;background-attachment:fixed!important;color:#edf5ff!important}
+body:before,body:after{opacity:.10!important}
+main,.shell,.page-shell{background:transparent!important}
+.top,.page-top,.hero,.section-head,.panel,.auth-card,.dash-widget,.app,.employee-item,.account,.access-row,.command-bar,.settings-card,.storage-card,.permission-card,.user-card{
+ background:rgba(8,27,53,.11)!important;border:1px solid rgba(157,226,255,.38)!important;
+ box-shadow:0 9px 24px rgba(0,0,0,.08),inset 0 1px rgba(255,255,255,.14)!important;
+ -webkit-backdrop-filter:blur(4px) saturate(115%)!important;backdrop-filter:blur(4px) saturate(115%)!important;
+}
+.top,.page-top{padding:12px 16px!important;border-radius:18px!important}
+.panel,.auth-card,.dash-widget,.app,.employee-item,.account,.storage-card,.permission-card,.user-card{border-radius:18px!important}
+h1,h2,h3,strong{color:#f2faff}
+p,small,.muted,.page-intro{color:rgba(221,238,255,.82)!important}
+a,button{backdrop-filter:blur(3px)}
+input,select,textarea{background:rgba(8,30,56,.25)!important;color:#f2faff!important;border-color:rgba(157,226,255,.40)!important}
+</style>
+</head>
 <body><main>
 <header class="top"><div class="brand"><img src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo Rodolphe Torres Tirado"><div><small>Mon Univers · Administration centrale</small><h1>Stockage de l'écosystème</h1></div></div><a class="back" href="index.html">← Retour à Mon Univers</a></header>
 <section class="hero"><div class="eyebrow">Centre de stockage unifié</div><h2>Tous les espaces, un seul pilotage</h2><p>Mon Univers centralise l'inventaire des fichiers, les appareils de synchronisation et l'historique des opérations de stockage des applications enregistrées.</p></section>
