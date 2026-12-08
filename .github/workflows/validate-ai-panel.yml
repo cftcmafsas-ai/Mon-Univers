@@ -1,0 +1,28 @@
+name: Validate FIFOU shared assistant panel
+
+on:
+  push:
+    branches: ["fifou/**"]
+    paths:
+      - "ai-panel.js"
+      - ".github/workflows/validate-ai-panel.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "ai-panel.js"
+      - ".github/workflows/validate-ai-panel.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check shared FIFOU panel syntax
+        run: node --check ai-panel.js
