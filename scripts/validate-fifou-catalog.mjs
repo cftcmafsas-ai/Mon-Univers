@@ -27,7 +27,7 @@ if (routeStart < 0 || routeEnd < 0 || permissionStart < 0 || permissionEnd < 0) 
 }
 const aiToolRoutes = new Set(aiTools.slice(routeStart, routeEnd).split("\n").map((line) => line.match(/^  ([a-z0-9_]+):/)?.[1]).filter(Boolean));
 const permissionBlock = aiTools.slice(permissionStart, permissionEnd);
-const permissionNames = new Set([...permissionBlock.matchAll(/([a-z0-9_]+): \\["can_/g)].map((match) => match[1]));
+const permissionNames = new Set([...permissionBlock.matchAll(/([a-z0-9_]+):/g)].map((match) => match[1]));
 const sources = {
   "/functions/v1/ai-chat": aiChat,
   "/functions/v1/fifou-github": github,
