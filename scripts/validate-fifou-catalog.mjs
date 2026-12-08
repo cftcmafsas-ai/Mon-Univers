@@ -100,7 +100,7 @@ if (!aiChat.includes('source_app_slug: appSlug, target_app_slug: targetAppSlug, 
 if (!aiChat.includes('select("id, conversation_id, tool_name, source_app_slug, target_app_slug, summary, status, created_at, resolved_at")') || !aiChat.includes('scopedSlugs.includes(String(row.source_app_slug)) || scopedSlugs.includes(String(row.target_app_slug))')) {
   errors.push("L'historique ne retourne pas les informations de confirmation des actions.");
 }
-if (!aiChat.includes("toolDefinition.risk === \\\"write\\\" || toolDefinition.risk === \\\"delete\\\"") ||
+if (!aiChat.includes('toolDefinition.risk === "write" || toolDefinition.risk === "delete"') ||
     !aiChat.includes('pending_action_id: pending.id')) {
   errors.push("Les opérations sensibles ne sont pas enregistrées avant confirmation.");
 }
