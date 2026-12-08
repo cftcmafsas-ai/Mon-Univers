@@ -453,7 +453,7 @@ main,.shell,.page-shell,.apps,.section-head,.top,.page-top,.hero,.app,.app-link,
     <a class="app app-link" href="https://espace-creatif.rodolphetorrestirado.com/"><div class="app-icon">✧</div><h3>Espace Créatif</h3><p>Votre atelier de création et vos projets.</p><div class="status"><i class="dot"></i>Ouvrir l’application</div></a>
     <a class="app app-link" href="https://ma-musique.rodolphetorrestirado.com/"><div class="app-icon">♫</div><h3>Ma Musique</h3><p>Votre espace musical et vos bibliothèques.</p><div class="status"><i class="dot"></i>Ouvrir l’application</div></a>
     <a class="app app-link" href="https://go-pro.rodolphetorrestirado.com/"><div class="app-icon">✦</div><h3>GoPro</h3><p>Votre espace professionnel et vos outils.</p><div class="status"><i class="dot"></i>Ouvrir l’application</div></a>
-    <a class="app app-link" href="https://guerisseur-de-lame.rodolphetorrestirado.com/"><div class="app-icon">❀</div><h3>Guérisseur de l’Âme</h3><p>Votre espace spirituel et d’accompagnement.</p><div class="status"><i class="dot"></i>Ouvrir l’application</div></a>
+    <a class="app app-link" href="https://www.guerisseur-dame.rodolphetorrestirado.com/"><div class="app-icon">❀</div><h3>Guérisseur de l’Âme</h3><p>Votre espace spirituel et d’accompagnement.</p><div class="status"><i class="dot"></i>Ouvrir l’application</div></a>
    </div>
    <div class="section-head" id="mu-other-apps-heading" style="margin-top:24px"><div><h2>Applications complémentaires</h2><p>Les autres applications enregistrées et autorisées apparaissent automatiquement dans votre environnement.</p></div></div>
    <div class="apps" id="mu-connected-app-list"><p class="connection-empty">Chargement des applications complémentaires…</p></div>
@@ -747,7 +747,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
    'espace-creatif.rodolphetorrestirado.com':'espace-creatif',
    'ma-musique.rodolphetorrestirado.com':'ma-musique',
    'go-pro.rodolphetorrestirado.com':'go-pro',
-   'guerisseur-de-lame.rodolphetorrestirado.com':'guerisseur-de-lame'
+   'www.guerisseur-dame.rodolphetorrestirado.com':'guerisseur-de-lame'
   };
   const app=appByHost[destination.hostname];
   if(!app)return;
@@ -787,7 +787,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   'espace-creatif':url=>url.hostname==='espace-creatif.rodolphetorrestirado.com',
   'ma-musique':url=>url.hostname==='ma-musique.rodolphetorrestirado.com',
   'go-pro':url=>url.hostname==='go-pro.rodolphetorrestirado.com',
-  'guerisseur-de-lame':url=>url.hostname==='guerisseur-de-lame.rodolphetorrestirado.com',
+  'guerisseur-de-lame':url=>url.hostname==='www.guerisseur-dame.rodolphetorrestirado.com',
   'nave-navigateur':url=>url.origin===location.origin&&url.pathname==='/navigateur.html'
  };
  if(appDestinations[requestedApp]){
