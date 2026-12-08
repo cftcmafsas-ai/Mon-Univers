@@ -186,7 +186,7 @@ Le workflow de validation a été étendu pour contrôler les trois fonctions `a
 Cette spécification est la référence fonctionnelle commune de Mon Univers, de FIFOU et de toutes les applications inscrites ou à venir dans le registre central. Elle doit être conservée dans la documentation versionnée et dans les données centrales Supabase.
 
 ### Interface et dossiers
-- L'interface commune utilise des panneaux translucides de type verre dépoli et une mosaïque responsive inspirée des interfaces macOS récentes.
+- L'interface commune est totalement transparente : on voit à travers les surfaces, comme sur les sites actuellement. Aucun panneau opaque, aucun verre dépoli ni fond ajouté qui masque l'arrière-plan. La mosaïque responsive s'inspire des interfaces macOS récentes tout en conservant cette transparence intégrale.
 - Tous les dossiers sont présentés sous forme de tuiles. Le nom du dossier reste visible à l'intérieur de sa tuile.
 - Chaque tuile comporte à droite un médaillon circulaire personnalisable, acceptant librement les éléments visuels choisis par l'utilisateur : photo, logo, image, émoticône, symbole, illustration, objet ou autre média pris en charge.
 - La personnalisation doit pouvoir se faire par import, glisser-déposer ou sélection de fichier. Les réglages durables et les médias sont centralisés dans Mon Univers, pas uniquement dans le stockage local du navigateur.
