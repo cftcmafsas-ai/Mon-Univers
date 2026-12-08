@@ -1320,103 +1320,20 @@ body:after{
 @media(max-width:700px){#pilotage-panel .pilotage-panel-hint{max-width:calc(100vw - 100px);font-size:11px}}
 </style>
 
-<style id="restore-original-centered-welcome">
-/* Accueil Mon Univers : bienvenue centrée sur toute la page, pilotage horizontal en haut. */
-#cockpit.control-shell{
- display:grid!important;
- grid-template-columns:minmax(0,1fr)!important;
- gap:14px!important;
- width:100%!important;
- min-height:0!important;
- margin:8px 0 24px!important;
- align-items:start!important;
-}
-#cockpit>.control-rail{
- position:relative!important;
- inset:auto!important;
- display:flex!important;
- flex-direction:row!important;
- flex-wrap:wrap!important;
- align-items:center!important;
- gap:12px 22px!important;
- width:100%!important;
- max-width:none!important;
- min-width:0!important;
- height:auto!important;
- max-height:none!important;
- min-height:0!important;
- overflow:visible!important;
- padding:12px 18px!important;
- transform:none!important;
- opacity:1!important;
- visibility:visible!important;
- pointer-events:auto!important;
-}
-#cockpit>.control-rail>.rail-brand{flex:0 0 auto!important;margin:0!important}
-#cockpit>.control-rail>div{display:flex!important;flex:1 1 620px!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 18px!important;min-width:0!important}
-#cockpit>.control-rail .rail-group-label{display:none!important}
-#cockpit>.control-rail .rail-links{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;overflow:visible!important}
-#cockpit>.control-rail .rail-links a{white-space:nowrap!important}
-#cockpit>.control-rail .pilotage-dock{display:none!important}
-#cockpit>.control-main{
- position:relative!important;
- display:flex!important;
- flex-direction:column!important;
- width:100%!important;
- min-width:0!important;
- min-height:0!important;
- height:auto!important;
- overflow:visible!important;
-}
-#cockpit>.control-main>.command-bar,
-#cockpit>.control-main>.pilotage-scene,
-#cockpit>.control-main>#bubble-editor,
-#cockpit>.control-main>.shortcut-bubbles,
-#cockpit>.control-main>.customize-note,
-#cockpit>.control-main>.dash-grid{display:none!important}
-#cockpit>.control-main>.command-hero{
- display:grid!important;
- grid-template-columns:minmax(0,1fr)!important;
- place-items:center!important;
- width:100%!important;
- max-width:none!important;
- min-height:calc(100svh - 190px)!important;
- height:auto!important;
- margin:0!important;
- padding:clamp(28px,5vh,64px) 24px!important;
- text-align:center!important;
-}
-#cockpit>.control-main>.command-hero .hero-copy{
- width:min(100%,1000px)!important;
- margin:0 auto!important;
- text-align:center!important;
-}
-#cockpit>.control-main>.command-hero .hero-copy h1{
- margin-left:auto!important;
- margin-right:auto!important;
- text-align:center!important;
-}
-#cockpit>.control-main>.command-hero .hero-copy p{
- max-width:760px!important;
- margin-left:auto!important;
- margin-right:auto!important;
- text-align:center!important;
-}
-#cockpit>.control-main>.command-hero .hero-kpis{justify-content:center!important}
-#cockpit>.control-main>.command-hero .holo-stage{
- width:100%!important;
- margin:10px auto 0!important;
-}
-@media(max-width:700px){
- #cockpit.control-shell{gap:10px!important;margin-top:6px!important}
- #cockpit>.control-rail{padding:10px!important;gap:8px!important}
- #cockpit>.control-rail>.rail-brand{width:100%!important}
- #cockpit>.control-rail>div{flex:1 1 100%!important;gap:6px!important}
- #cockpit>.control-rail .rail-links{flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100%!important;padding-bottom:4px!important}
- #cockpit>.control-main>.command-hero{min-height:calc(100svh - 190px)!important;padding:24px 14px!important}
-}
-</style>
 
+<style id="restore-original-pilotage-home">
+/* Restauration du fonctionnement d’origine : accueil complet, pilotage sur demande. */
+#cockpit>#legacy-control-rail{display:none!important}
+#cockpit>.control-main{min-width:0!important;overflow:visible!important}
+#cockpit>.control-main>.command-hero,
+#cockpit>.control-main>.dash-grid{display:none!important}
+#cockpit>.control-main.is-overview>.command-hero{display:grid!important}
+#cockpit>.control-main.is-overview>.dash-grid{display:grid!important}
+#cockpit>.control-main.is-overview>.pilotage-scene{display:none!important}
+#pilotage-toggle{display:inline-flex!important;order:1}
+.top-account-actions #mon-univers-logout{order:2}
+@media(max-width:700px){#pilotage-toggle{min-height:40px}}
+</style>
 </head>
 <body>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
@@ -1428,7 +1345,7 @@ body:after{
     <div><strong>Mon Univers</strong><small>Rodolphe Torres Tirado</small></div>
   </div>
   <div class="top-account-actions">
-    
+    <button class="top-account-btn pilotage-header-toggle" id="pilotage-toggle" type="button" aria-expanded="false" aria-controls="pilotage-panel">▦ Interface de pilotage</button>
     <button class="top-account-btn" id="open-signup" type="button">＋ Créer un compte</button>
     <button class="top-account-btn" id="mon-univers-logout" type="button" hidden>↪ Déconnexion</button>
   </div>
@@ -1470,7 +1387,7 @@ body:after{
 
 
 <section class="control-shell" id="cockpit">
- <aside class="control-rail">
+ <aside class="control-rail" id="legacy-control-rail" aria-hidden="true">
   <div class="rail-brand"><span>Interface de pilotage / 01</span><strong>MON UNIVERS</strong></div>
   <div>
    <div class="rail-group-label" data-menu-label="pilotage">Pilotage</div><nav class="rail-links" aria-label="Pilotage" data-menu-group="pilotage">
@@ -2039,6 +1956,149 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
 <script src="/ai-panel.js?v=20261206-14" defer></script>
 
 <script type="module" src="assets/i18n.js"></script>
+<script>
+(()=> {
+ const existingPanel=document.getElementById('pilotage-panel');
+ const panel=existingPanel||document.createElement('aside');
+ const main=document.querySelector('.control-main'),scene=document.getElementById('pilotage-scene'),picker=document.getElementById('app-picker'),headerToggle=document.getElementById('pilotage-toggle'),commandBar=main?.querySelector('.command-bar');
+ if(!main||!scene||!picker||!headerToggle)return;
+ panel.id='pilotage-panel';panel.classList.add('control-rail');panel.setAttribute('aria-label','Interface de pilotage');
+ if(!panel.isConnected)document.body.append(panel);
+ panel.innerHTML=`
+ <div class="pilotage-panel-head"><div><span>MON UNIVERS</span><strong id="pilotage-panel-title">Centre de pilotage</strong><small class="pilotage-panel-hint">Choisissez une rubrique ou ouvrez une application. Le bouton « Retour au pilotage » reste disponible dans chaque espace.</small></div><div class="pilotage-head-actions"><button type="button" class="pilotage-back" aria-label="Retour au centre de pilotage" hidden>←</button><button type="button" class="pilotage-panel-close" aria-label="Fermer l’interface de pilotage">×</button></div></div>
+ <div id="pilotage-base-view"><div class="pilotage-mosaic" aria-label="Rubriques du centre de pilotage">
+ <button type="button" class="pilotage-tile" data-pilotage-view="overview"><span>⌘</span><strong>Vue générale</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="apps" id="app-picker-toggle" aria-expanded="false"><span>▦</span><strong>Mes applications</strong><i>›</i></button>
+ <button class="pilotage-tile" data-pilotage-view="assistant"><span>✦</span><strong>Intelligence artificielle</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="preserved" aria-expanded="false"><span>▣</span><strong>Pages conservées</strong><b class="pilotage-count" id="pilotage-count">0</b></button>
+ <button class="pilotage-tile" data-pilotage-view="company"><span>⌂</span><strong>Entreprise</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="agenda"><span>☾</span><strong>Mon Agenda</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="contacts"><span>♧</span><strong>Contacts</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="team"><span>♙</span><strong>Équipe et employés</strong></button>
+ <button class="pilotage-tile pilotage-tile-wide" data-pilotage-view="settings"><span>⚙</span><strong>Paramètres</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="users"><span>♙</span><strong>Utilisateurs et accès</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="storage"><span>☁</span><strong>Stockage central</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="permissions"><span>✦</span><strong>Autorisations des services</strong></button>
+ </div><section class="pilotage-expandable" id="pilotage-preserved" hidden><div class="pilotage-section-title">Pages conservées</div><div class="pilotage-dock-items" id="pilotage-dock-items" aria-live="polite"></div></section></div>
+ <section class="pilotage-apps-view" id="pilotage-apps-view" hidden><div class="pilotage-app-groups">
+ <section class="pilotage-app-group"><div class="pilotage-section-title">Applications principales</div><div id="pilotage-core-apps"></div><button type="button" class="pilotage-open-selection" id="pilotage-open-selection" disabled>Sélectionnez une ou plusieurs applications</button></section>
+ <section class="pilotage-app-group"><div class="pilotage-section-title">Mes autres sites</div><div class="pilotage-app-grid" id="pilotage-other-sites"></div></section>
+ <section class="pilotage-app-group"><div class="pilotage-section-title">Mes autres applications</div><a class="pilotage-more-apps" href="applications.html#mu-other-apps-heading"><span>▦</span><span><strong>Applications complémentaires</strong><small>Retrouver les applications supplémentaires enregistrées dans Mon Univers</small></span><i>›</i></a></section>
+ </div></section>`;
+ const baseView=panel.querySelector('#pilotage-base-view'),appsView=panel.querySelector('#pilotage-apps-view'),panelTitle=panel.querySelector('#pilotage-panel-title'),backButton=panel.querySelector('.pilotage-back');
+ const dock=panel.querySelector('#pilotage-dock-items'),preserved=panel.querySelector('#pilotage-preserved'),preservedTile=panel.querySelector('[data-pilotage-view="preserved"]'),count=panel.querySelector('#pilotage-count');
+ const coreApps=panel.querySelector('#pilotage-core-apps'),otherSites=panel.querySelector('#pilotage-other-sites'),openSelection=panel.querySelector('#pilotage-open-selection');
+ const appConfig={cloud:{slug:'mon-nuage',kind:'managed'},management:{slug:'ma-gestion-web',kind:'managed'},browser:{url:'navigateur.html',kind:'internal'},mail:{url:'messagerie.html',kind:'internal'},creative:{slug:'espace-creatif',kind:'managed'},music:{slug:'ma-musique',kind:'managed'}};
+ const pageConfig={assistant:{title:'Intelligence artificielle',url:'assistant.html?v=20261208-2'},company:{title:'Entreprise',url:'entreprises.html'},agenda:{title:'Mon Agenda',url:'agenda.html'},contacts:{title:'Contacts',url:'contacts.html?v=20261208-1'},team:{title:'Équipe et employés',url:'employes.html'},settings:{title:'Paramètres',url:'settings.html'},users:{title:'Utilisateurs et accès',url:'utilisateurs.html'},storage:{title:'Stockage central',url:'stockage-central.html'},permissions:{title:'Autorisations des services',url:'autorisations.html'}};
+ const cards=[...scene.querySelectorAll('[data-app-window]')],cardByKey=new Map(cards.map(card=>[card.dataset.appWindow,card])),selectedApps=new Set();
+ let activeCard=null;
+ function showBaseView(){baseView.hidden=false;appsView.hidden=true;backButton.hidden=true;panelTitle.textContent='Centre de pilotage';panel.querySelector('#app-picker-toggle')?.setAttribute('aria-expanded','false');}
+ function showAppsView(){baseView.hidden=true;appsView.hidden=false;preserved.hidden=true;backButton.hidden=false;panelTitle.textContent='Mes applications';panel.querySelector('#app-picker-toggle')?.setAttribute('aria-expanded','true');}
+ function closePanel(){panel.classList.remove('is-open');headerToggle.setAttribute('aria-expanded','false');showBaseView();}
+ function openPanel(){showBaseView();panel.classList.add('is-open');headerToggle.setAttribute('aria-expanded','true');}
+ function togglePanel(){panel.classList.contains('is-open')?closePanel():openPanel();}
+ const getCentralAccessToken=()=>new Promise((resolve,reject)=>{
+  if(typeof BroadcastChannel==='undefined'){reject(new Error('Le navigateur ne permet pas le transfert sécurisé de session.'));return;}
+  const channel=new BroadcastChannel('mu-central-session-bridge-v1'),nonce=(crypto.randomUUID?.()||String(Date.now())+Math.random());
+  const timeout=setTimeout(()=>{channel.close();reject(new Error('Aucune session Mon Univers active. Connectez-vous puis réessayez.'));},4500);
+  channel.addEventListener('message',event=>{const data=event.data||{};if(data.type!=='MU_CENTRAL_SESSION_RESPONSE'||data.nonce!==nonce||!data.access_token)return;clearTimeout(timeout);channel.close();resolve(data.access_token);});
+  channel.postMessage({type:'MU_CENTRAL_SESSION_REQUEST',nonce});
+ });
+ async function resolveManagedTarget(slug){
+  const accessToken=await getCentralAccessToken(),response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+accessToken},body:JSON.stringify({app:slug}),cache:'no-store'});
+  const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'La connexion sécurisée à cet espace a échoué.');
+  if(!result.target||!result.token_hash||result.type!=='magiclink')throw new Error('Le transfert sécurisé fourni par Mon Univers est incomplet.');
+  const target=new URL(result.target),handoff=new URLSearchParams({token_hash:result.token_hash,type:result.type});;target.hash=handoff.toString();return target.toString();
+ }
+ function showCardError(card,error,url){
+  let notice=card.querySelector('.app-frame-error');
+  if(!notice){notice=document.createElement('div');notice.className='app-frame-error';card.append(notice);}
+  notice.replaceChildren();
+  const message=document.createElement('span');message.textContent=error.message||'Cette page ne répond pas dans le cadre intégré.';
+  notice.append(message);
+  if(url){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Ouvrir cette page séparément';notice.append(link);}
+ }
+ function openCardContent(card){
+  if(card.querySelector('.app-frame'))return;
+  card.querySelector('.app-frame-error')?.remove();
+  let destinationUrl='';
+  const loading=document.createElement('div');loading.className='app-frame-loading';loading.textContent='Ouverture de '+(card.dataset.pageTitle||card.querySelector('strong')?.textContent||'votre espace')+'…';card.append(loading);
+  const frame=document.createElement('iframe');frame.className='app-frame';frame.title=card.dataset.pageTitle||card.querySelector('strong')?.textContent||'Espace Mon Univers';frame.allow='clipboard-read; clipboard-write; fullscreen';frame.loading='eager';frame.referrerPolicy='strict-origin-when-cross-origin';card.append(frame);
+  let settled=false;
+  const timer=setTimeout(()=>{if(settled||!frame.isConnected)return;settled=true;frame.remove();loading.remove();showCardError(card,new Error('Le chargement prend trop de temps. Vous pouvez ouvrir cet espace séparément.'),destinationUrl||undefined);},25000);
+  frame.addEventListener('load',()=>{settled=true;clearTimeout(timer);loading.remove();try{const doc=frame.contentDocument;if(doc&&!doc.documentElement.dataset.muPilotageReturnBound){doc.documentElement.dataset.muPilotageReturnBound='true';doc.addEventListener('click',event=>{const anchor=event.target.closest('a[href]');if(!anchor)return;let target;try{target=new URL(anchor.href,doc.location.href);}catch{return;}if(target.origin===location.origin&&(target.pathname.endsWith('/index.html')||target.pathname==='/'||target.hash==='#cockpit')){event.preventDefault();event.stopPropagation();showOverview();openPanel();}},true);}}catch(error){/* Les applications externes restent isolées dans leur iframe. */}});
+  frame.addEventListener('error',()=>{settled=true;clearTimeout(timer);frame.remove();loading.remove();showCardError(card,new Error('Le navigateur n’a pas pu charger cette page.'),destinationUrl||undefined);});
+  if(card.dataset.pageUrl){destinationUrl=new URL(card.dataset.pageUrl,location.href).toString();card.dataset.resolvedUrl=destinationUrl;frame.src=destinationUrl;return;}
+  const config=appConfig[card.dataset.appWindow];
+  if(!config){clearTimeout(timer);loading.remove();frame.remove();showCardError(card,new Error('Cette application n’a pas encore de destination configurée.'));return;}
+  if(config.kind==='internal'){destinationUrl=new URL(config.url,location.href).toString();card.dataset.resolvedUrl=destinationUrl;frame.src=destinationUrl;return;}
+  resolveManagedTarget(config.slug).then(url=>{destinationUrl=url;card.dataset.resolvedUrl=url;if(frame.isConnected&&card.isConnected)frame.src=url;}).catch(error=>{clearTimeout(timer);if(frame.isConnected){frame.remove();loading.remove();showCardError(card,error);}});
+ }
+ function addActions(card){
+  if(card.querySelector('.window-actions'))return;const actions=document.createElement('div');actions.className='window-actions';
+  const reduce=document.createElement('button');reduce.type='button';reduce.className='window-action window-action-primary';reduce.textContent='← Retour au pilotage';reduce.addEventListener('click',event=>{event.stopPropagation();if(activeCard===card){showOverview();openPanel();}});
+  const browse=document.createElement('button');browse.type='button';browse.className='window-action';browse.textContent='Changer de rubrique';browse.addEventListener('click',event=>{event.stopPropagation();openPanel();});
+  const separate=document.createElement('button');separate.type='button';separate.className='window-action';separate.textContent='↗ Ouvrir séparément';separate.addEventListener('click',async event=>{event.stopPropagation();const popup=window.open('about:blank','_blank');if(!popup)return;popup.opener=null;try{let target=card.dataset.resolvedUrl||'';if(!target&&card.dataset.pageUrl)target=new URL(card.dataset.pageUrl,location.href).toString();if(!target){const cfg=appConfig[card.dataset.appWindow];if(cfg?.kind==='internal')target=new URL(cfg.url,location.href).toString();else if(cfg?.kind==='managed')target=await resolveManagedTarget(cfg.slug);}if(!target)throw new Error('Aucune adresse disponible pour cette application.');popup.location.replace(target);}catch(error){popup.close();showCardError(card,error);}});
+  const close=document.createElement('button');close.type='button';close.className='window-action window-action-close';close.textContent='Fermer';close.addEventListener('click',event=>{event.stopPropagation();if(activeCard===card)activeCard=null;card.querySelector('.app-frame')?.remove();card.querySelector('.app-frame-error')?.remove();card.classList.remove('is-selected','is-docked');card.dataset.closed='true';card.remove();updateCount();showOverview();openPanel();});
+  actions.append(reduce,browse,separate,close);card.querySelector('.window-top').append(actions);
+ }
+ function updateCount(){const n=dock.querySelectorAll('[data-app-window],[data-page-card]').length;count.textContent=String(n);preservedTile.setAttribute('aria-label','Pages conservées : '+n);}
+ function sendToDock(card){if(!card)return;card.classList.remove('is-selected');card.classList.add('is-docked');card.dataset.closed='false';dock.append(card);updateCount();}
+ function makePageCard(key){const cfg=pageConfig[key],card=document.createElement('article');card.className='spatial-window';card.dataset.pageCard=key;card.dataset.pageTitle=cfg.title;card.dataset.pageUrl=cfg.url;card.dataset.closed='false';card.tabIndex=0;card.innerHTML='<div class="window-top"><span>MON UNIVERS</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="window-icon">✦</div><strong></strong><small>Page centrale Mon Univers</small>';card.querySelector('strong').textContent=cfg.title;return card;}
+ function activate(card){
+  if(!card)return;if(card===activeCard){closePanel();return;}if(activeCard)sendToDock(activeCard);
+  if(!card.isConnected||card.dataset.closed==='true')dock.append(card);
+  card.classList.remove('is-docked');card.classList.add('is-selected');card.dataset.closed='false';main.append(card);addActions(card);openCardContent(card);
+  activeCard=card;main.classList.add('has-active-page');main.classList.remove('is-overview');main.classList.add('has-full-page');closePanel();preserved.hidden=true;updateCount();
+ }
+ function showOverview(){if(activeCard){sendToDock(activeCard);activeCard=null;}main.classList.remove('has-active-page','has-full-page');main.classList.add('is-overview');preserved.hidden=true;closePanel();updateCount();}
+ function openPage(key){const cfg=pageConfig[key];if(!cfg?.url)return false;const target=new URL(cfg.url,window.location.href);window.location.assign(target.href);return true;}
+ function refreshSelectionButton(){openSelection.disabled=selectedApps.size===0;openSelection.textContent=selectedApps.size?'Ouvrir les '+selectedApps.size+' applications sélectionnées':'Sélectionnez une ou plusieurs applications';}
+ function toggleAppSelection(key,button){
+  if(selectedApps.has(key)){selectedApps.delete(key);button.classList.remove('is-selected');button.textContent='×';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Ajouter '+button.dataset.appName+' à la sélection');}
+  else{selectedApps.add(key);button.classList.add('is-selected');button.textContent='✓';button.setAttribute('aria-pressed','true');button.setAttribute('aria-label','Retirer '+button.dataset.appName+' de la sélection');}
+  refreshSelectionButton();
+ }
+ function buildPicker(){
+  picker.hidden=false;picker.querySelector('h3')?.remove();picker.style.position='static';picker.style.width='100%';picker.style.maxWidth='none';picker.style.marginTop='0';picker.style.boxShadow='none';
+  picker.querySelectorAll('button[data-open-app]').forEach(original=>{
+   const key=original.dataset.openApp,card=document.createElement('div');card.className='pilotage-app-card';
+   const open=document.createElement('button');open.type='button';open.className='pilotage-app-open';open.dataset.openApp=key;[...original.childNodes].forEach(node=>open.append(node));
+   const select=document.createElement('button');select.type='button';select.className='pilotage-app-select';select.dataset.selectApp=key;select.dataset.appName=open.querySelector('strong')?.textContent||key;select.textContent='×';select.setAttribute('aria-pressed','false');select.setAttribute('aria-label','Ajouter '+select.dataset.appName+' à la sélection');
+   card.append(open,select);original.replaceWith(card);
+  });
+  picker.querySelectorAll('.pilotage-app-open[data-open-app]').forEach(button=>button.addEventListener('click',()=>{const card=cardByKey.get(button.dataset.openApp);if(card)activate(card);}));
+  picker.querySelectorAll('[data-select-app]').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();toggleAppSelection(button.dataset.selectApp,button);}));
+  coreApps.append(picker);
+ }
+ function addOtherSite(name,description,url,icon){
+  const link=document.createElement('a');link.className='pilotage-site-card';link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+  const mark=document.createElement('span');mark.className='pilotage-site-icon';mark.textContent=icon;
+  const copy=document.createElement('span');copy.className='pilotage-site-copy';const title=document.createElement('strong');title.textContent=name;const detail=document.createElement('small');detail.textContent=description;const arrow=document.createElement('i');arrow.textContent='↗';copy.append(title,detail);link.append(mark,copy,arrow);otherSites.append(link);
+ }
+ function openSelectedApps(){
+  const chosen=[...selectedApps].map(key=>cardByKey.get(key)).filter(Boolean);if(!chosen.length)return;
+  if(activeCard&&!chosen.includes(activeCard))sendToDock(activeCard);
+  chosen.forEach(card=>{if(card!==activeCard&&(!card.isConnected||card.dataset.closed==='true')){card.dataset.closed='false';dock.append(card);}});
+  updateCount();activate(chosen[0]);
+ }
+ headerToggle.addEventListener('click',event=>{event.preventDefault();togglePanel();});
+ panel.querySelector('.pilotage-panel-close').addEventListener('click',closePanel);backButton.addEventListener('click',showBaseView);
+
+
+ function navigatePilotage(key){if(key==='apps'){showAppsView();return;}if(key==='preserved'){preserved.hidden=!preserved.hidden;preservedTile.setAttribute('aria-expanded',String(!preserved.hidden));return;}if(key==='overview'){window.location.assign(new URL('#cockpit',window.location.href).href);return;}if(pageConfig[key]){openPage(key);return;}const railLink=document.querySelector('.control-rail a[data-main-menu="'+key+'"]');if(railLink?.href){window.location.assign(railLink.href);}}
+ panel.addEventListener('click',event=>{const tile=event.target.closest('[data-pilotage-view]');if(!tile||!panel.contains(tile))return;navigatePilotage(tile.dataset.pilotageView);});
+ document.querySelector('.control-rail')?.addEventListener('click',event=>{const link=event.target.closest('a[data-main-menu]');if(!link)return;event.preventDefault();navigatePilotage(link.dataset.mainMenu);});
+ document.getElementById('pilotage-home-card')?.addEventListener('click',()=>{showOverview();openPanel();});
+ openSelection.addEventListener('click',openSelectedApps);
+ dock.addEventListener('click',event=>{if(event.target.closest('button'))return;const card=event.target.closest('[data-app-window],[data-page-card]');if(card)activate(card);});
+ dock.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){const card=event.target.closest('[data-app-window],[data-page-card]');if(card){event.preventDefault();activate(card);}}});
+ cards.forEach(card=>{card.addEventListener('click',event=>{if(event.target.closest('button,a'))return;activate(card);});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();activate(card);}});card.dataset.closed='false';});
+ buildPicker();addOtherSite('GoPro','Votre espace professionnel et vos outils.','https://go-pro.rodolphetorrestirado.com/','✦');addOtherSite('Guérisseur de l’Âme','Votre espace spirituel et d’accompagnement.','https://guerisseur-de-lame.rodolphetorrestirado.com/','❀');
+ refreshSelectionButton();scene.hidden=true;if(commandBar)commandBar.hidden=true;main.classList.add('is-overview');picker.hidden=false;
+ panel.classList.remove('is-open');headerToggle.setAttribute('aria-expanded','false');showBaseView();preserved.hidden=true;updateCount();
+})();
+</script><script type="module" src="assets/i18n.js"></script>
 <script id="pilotage-automatic-contrast">
 (()=>{
  const imagePath="/Ecran%20Pilotage.PNG";
