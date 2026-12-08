@@ -148,6 +148,10 @@ if (!sharedMemoryMigration.includes("create table if not exists public.ai_assist
     !sharedMemoryMigration.includes("on conflict (owner_id, app_slug, memory_key)")) {
   errors.push("La mémoire partagée durable, sa protection RLS ou la migration des anciennes méthodes est incomplète.");
 }
+if (!aiChat.includes("Lorsqu’un propriétaire confirme une consigne durable") ||
+    !aiChat.includes("une mémoire ne vaut jamais autorisation")) {
+  errors.push("Le prompt central ne déclenche pas la mémorisation prudente des décisions et consignes confirmées.");
+}
 if (!aiChat.includes('from("ai_assistant_memory")') ||
     !aiChat.includes('["instruction", "decision", "project", "preference", "workflow"]') ||
     !aiChat.includes('source_app_slug: currentAppSlug') ||
