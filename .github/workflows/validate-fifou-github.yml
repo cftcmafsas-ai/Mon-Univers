@@ -10,6 +10,7 @@ on:
       - "supabase/functions/fifou-cloudflare/**"
       - "supabase/functions/duplicate-engine/**"
       - "supabase/functions/_shared/**"
+      - "ai-panel.js"
       - ".github/workflows/validate-fifou-github.yml"
   pull_request:
     branches:
@@ -19,6 +20,7 @@ on:
       - "supabase/functions/fifou-github/**"
       - "supabase/functions/duplicate-engine/**"
       - "supabase/functions/_shared/**"
+      - "ai-panel.js"
       - ".github/workflows/validate-fifou-github.yml"
 
 permissions:
@@ -36,3 +38,5 @@ jobs:
           deno-version: v2.x
       - name: Type-check FIFOU chat and GitHub adapter
         run: deno check --no-lock supabase/functions/ai-chat/index.ts supabase/functions/fifou-github/index.ts supabase/functions/fifou-cloudflare/index.ts supabase/functions/duplicate-engine/index.ts
+      - name: Check shared FIFOU panel syntax
+        run: node --check ai-panel.js
