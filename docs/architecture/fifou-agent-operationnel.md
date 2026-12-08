@@ -168,3 +168,12 @@ Un workflow de validation GitHub Actions, `validate-fifou-github.yml`, a égalem
 
 
 Le contrôle GitHub Actions `Validate FIFOU Edge Functions` a été exécuté et terminé avec succès sur la branche de travail. Le job `deno-check` a validé `ai-chat` et `fifou-github` avec `deno check` (run 48111475936). Cette validation confirme la cohérence TypeScript des deux fonctions à ce commit ; elle ne remplace pas un test d'intégration avec un jeton GitHub réel.
+
+
+## Adaptateur Cloudflare de FIFOU préparé sur la branche de travail
+
+Une fonction Edge `fifou-cloudflare` a été ajoutée et reliée à `ai-chat` par sept outils : liste des projets Pages, détail d'un projet, liste et détail des déploiements, rollback d'un déploiement désigné, liste des Workers et liste des zones DNS. Les accès passent par le compte Cloudflare configuré côté serveur et sont limités par le JWT et le niveau administrateur Mon Univers.
+
+**État : code préparé, pas déployé ni testé contre un compte Cloudflare réel.** Les secrets Supabase `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` doivent être configurés. Le jeton doit avoir les permissions API minimales nécessaires à la lecture des comptes, Pages, Workers et zones, ainsi que le droit de rollback Pages si cette opération est souhaitée. Le code ne stocke ni n'expose les secrets.
+
+Le manifeste central embarqué et `TOOLS_MANIFEST.json` sont maintenant en version 2.5 et contiennent 63 outils, dont les sept outils GitHub et les sept outils Cloudflare.
