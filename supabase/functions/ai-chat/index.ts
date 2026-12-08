@@ -261,7 +261,7 @@ async function runBuiltinReadTool(
       return { ok: false, result: { ok: false, error: "Filtre de statut invalide." } };
     }
     let query = userClient.from("ai_project_work_items")
-      .select("id, project_key, app_slug, task_key, title, description, status, priority, due_at, completed_at, source_app_slug, created_at, updated_at")
+      .select("id, project_key, app_slug, task_key, title, description, last_update_note, status, priority, due_at, completed_at, source_app_slug, created_at, updated_at")
       .eq("owner_id", userId).order("updated_at", { ascending: false })
       .limit(Math.min(100, Math.max(1, Number(args.limit) || 50)));
     if (typeof args.project_key === "string" && args.project_key.trim()) query = query.eq("project_key", args.project_key.trim());
@@ -331,11 +331,11 @@ async function runBuiltinProjectWorkMutation(
     if (!existing) return { ok: false, result: { ok: false, error: "Tâche introuvable ; crée-la d'abord avec l'action upsert." } };
     if (!statuses.includes(status)) return { ok: false, result: { ok: false, error: "Statut attendu : planned, in_progress, blocked ou completed." } };
     const { data, error } = await userClient.from("ai_project_work_items")
-      .update({ status, source_app_slug: currentAppSlug })
+      .update({ status, source_app_slug: currentAppSlug, last_update_note: typeof args.note === "string" ? args.note.trim().slice(0, 1000) : "" })
       .eq("id", existing.id).eq("owner_id", user.id)
       .select("id, project_key, app_slug, task_key, title, status, priority, due_at, completed_at, updated_at").single();
     if (error || !data) return { ok: false, result: { ok: false, error: "Impossible de mettre à jour le statut de cette tâche." } };
-    return { ok: true, result: { ok: true, item: data, previous_status: existing.status, note: typeof args.note === "string" ? args.note.slice(0, 1000) : "" } };
+    return { ok: true, result: { ok: true, item: data, previous_status: existing.status } };
   }
   const title = typeof args.title === "string" ? args.title.trim() : "";
   const description = typeof args.description === "string" ? args.description.trim() : "";
@@ -353,6 +353,7 @@ async function runBuiltinProjectWorkMutation(
   const values: JsonObject = {
     owner_id: user.id, project_key: projectKey, app_slug: targetSlug, task_key: taskKey,
     title, description, status, priority, source_app_slug: currentAppSlug,
+    last_update_note: typeof args.note === "string" ? args.note.trim().slice(0, 1000) : "",
     ...(dueAt !== undefined ? { due_at: dueAt } : {}),
     ...(status === "completed" ? { completed_at: new Date().toISOString() } : { completed_at: null })
   };
