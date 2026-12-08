@@ -153,3 +153,12 @@ Sur la branche de travail `fifou/agent-operationnel`, `TOOLS_MANIFEST.json` a é
 ## Portée actuelle des permissions FIFOU
 
 La base confirme maintenant les 10 entrées du registre avec `app_access = admin` pour le propriétaire. Les 10 lignes correspondantes de `ai_app_permissions` sont actives avec `can_read`, `can_create`, `can_update`, `can_delete`, `can_send`, `can_publish` à `true` et `require_confirmation = false`. Le profil global FIFOU est actif, non révoqué et `confirm_actions = false`. Ces droits sont des autorisations applicatives ; les opérations GitHub, Cloudflare et fournisseurs externes restent conditionnées à la présence de leurs adaptateurs, jetons et scopes réels.
+
+
+## Adaptateur GitHub de FIFOU préparé sur la branche de travail
+
+Une première fonction Edge `fifou-github` a été ajoutée sur `fifou/agent-operationnel` et reliée au manifeste de `ai-chat` par sept outils : liste des dépôts, lecture d'arborescence, lecture de fichiers texte, création de branche, création/modification de fichiers, ouverture de PR en brouillon et consultation des exécutions Actions.
+
+Garde-fous intégrés : authentification propriétaire Mon Univers et niveau `admin`, accès FIFOU non révoqué, liste blanche de dépôts de l'écosystème, exclusion explicite d'AFCC Céramique, lecture/modification des fichiers secrets bloquée, écritures uniquement sur branches `fifou/`, pull requests créées en brouillon et aucun push direct sur `main`. Le workflow GitHub de déploiement Supabase et `supabase/config.toml` incluent la nouvelle fonction.
+
+**État : code préparé, pas déployé.** La fonction requiert le secret serveur Supabase `GITHUB_TOKEN` disposant des droits nécessaires sur les dépôts autorisés. Ce secret n'est pas créé par le commit et aucune valeur de jeton n'est enregistrée dans GitHub ou dans le code. Tant que ce secret n'est pas configuré et que la PR n'est pas fusionnée, les outils GitHub ne sont pas opérationnels depuis FIFOU dans le site.
