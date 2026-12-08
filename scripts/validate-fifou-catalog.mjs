@@ -1,0 +1,58 @@
+import { readFile } from "node:fs/promises";
+
+const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+const manifest = JSON.parse(await read("../TOOLS_MANIFEST.json"));
+const [catalogSeed, catalogCompletion, aiTools, aiChat, github, cloudflare, duplicates] = await Promise.all([
+  read("../supabase/migrations/20261206153149_fifou_universal_capability_catalog.sql"),
+  read("../supabase/migrations/20261208234500_complete_fifou_capability_catalog.sql"),
+  read("../supabase/functions/ai-tools/index.ts"),
+  read("../supabase/functions/ai-chat/index.ts"),
+  read("../supabase/functions/fifou-github/index.ts"),
+  read("../supabase/functions/fifou-cloudflare/index.ts"),
+  read("../supabase/functions/duplicate-engine/index.ts"),
+]);
+
+if (!Array.isArray(manifest.tools) || manifest.tools.length !== 64) {
+  throw new Error(`Le manifeste doit déclarer 64 capacités ; reçu : ${manifest.tools?.length ?? 0}.`);
+}
+const names = new Set();
+const routeMap = aiTools.match(/const TOOL_ROUTES: Record<string, ToolRoute> = \\{([\\s\\S]*?)\\n\\};/);
+if (!routeMap) throw new Error("Table de routage ai-tools introuvable.");
+const aiToolRoutes = new Set([...routeMap[1].matchAll(/^\\s{2}([a-z0-9_]+):/gm)].map((match) => match[1]));
+const sources = {
+  "/functions/v1/ai-chat": aiChat,
+  "/functions/v1/fifou-github": github,
+  "/functions/v1/fifou-cloudflare": cloudflare,
+  "/functions/v1/duplicate-engine": duplicates,
+};
+const catalogSql = catalogSeed + "\\n" + catalogCompletion;
+const errors = [];
+
+for (const tool of manifest.tools) {
+  if (!tool || typeof tool.name !== "string" || names.has(tool.name)) {
+    errors.push(`Nom de capacité absent ou dupliqué : ${tool?.name ?? "(vide)"}`);
+    continue;
+  }
+  names.add(tool.name);
+  if (!tool.params || typeof tool.params !== "object" || Array.isArray(tool.params)) {
+    errors.push(`Schéma de paramètres invalide : ${tool.name}`);
+  }
+  if (!catalogSql.includes(`('${tool.name}',`)) {
+    errors.push(`Capacité absente des migrations du catalogue : ${tool.name}`);
+  }
+  if (tool.endpoint === "/functions/v1/ai-tools") {
+    if (!aiToolRoutes.has(tool.tool_name)) errors.push(`Route ai-tools absente : ${tool.name} → ${tool.tool_name}`);
+  } else {
+    const source = sources[tool.endpoint];
+    if (!source) errors.push(`Endpoint sans adaptateur connu : ${tool.name} → ${tool.endpoint}`);
+    else if (!source.includes(`"${tool.tool_name}"`)) {
+      errors.push(`Route non déclarée dans l'adaptateur : ${tool.name} → ${tool.tool_name}`);
+    }
+  }
+}
+if (errors.length) {
+  for (const error of errors) console.error("✗ " + error);
+  process.exitCode = 1;
+} else {
+  console.log(`Catalogue FIFOU cohérent : ${manifest.tools.length} capacités, migrations et routes vérifiées.`);
+}
