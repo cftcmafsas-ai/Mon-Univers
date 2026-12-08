@@ -124,11 +124,11 @@ Le registre `managed_apps` et les autorisations `app_access` sont la source de v
 GoPro et Guérisseur de l'Âme sont des sites de présentation et d'information : ils ne doivent pas être inscrits dans `managed_apps`, ne reçoivent pas de bucket privé central et ne sont pas traités comme des applications fonctionnelles.
 
 
-## Coffre-fort central des comptes externes
+## Coffre-fort des comptes — retiré
 
-La page `comptes.html` héberge le coffre-fort des comptes tiers (réseaux sociaux, messageries et autres services). Le mot de passe principal du coffre est distinct du mot de passe Mon Univers, n'est jamais transmis au serveur et n'est jamais fourni au modèle d'IA. La clé de chiffrement est dérivée côté navigateur avec PBKDF2-SHA-256 puis utilisée avec AES-256-GCM. Seuls le texte chiffré, le vecteur d'initialisation et les métadonnées minimales sont enregistrés dans `account_vault_items`; le contrôle de déverrouillage est conservé dans `account_vault_config`. Les deux tables appliquent une RLS stricte par `owner_id`.
+Le coffre-fort fonctionnel des comptes externes a été supprimé à la demande du propriétaire et ne doit pas être recréé. Les anciennes tables `account_vault_items` et `account_vault_config`, ainsi que la capacité `list_saved_accounts`, ont été retirées. Les identifiants et mots de passe externes ne doivent pas être collectés dans Mon Univers ni transmis à FIFOU.
 
-Le coffre-fort peut stocker et modifier les identifiants de services. Cela ne confère pas automatiquement à l'IA un accès aux plateformes : l'utilisation automatisée doit passer par les API officielles et une autorisation OAuth ou équivalente, limitée aux permissions accordées par l'utilisateur. Les mots de passe de sites ne sont jamais injectés dans les prompts IA. La perte du mot de passe principal entraîne la perte d'accès aux données chiffrées ; aucune récupération serveur n'est possible. L'outil IA `list_saved_accounts` ne lit que les métadonnées non secrètes du coffre. Les connexions réelles aux plateformes restent soumises aux API officielles et à un consentement distinct.
+Les connexions aux fournisseurs passent exclusivement par les flux officiels OAuth/API du service central `service-connections`. Les jetons nécessaires sont chiffrés et conservés côté serveur dans `service_connections`. Les secrets techniques de Supabase, GitHub, Cloudflare et FIFOU restent des secrets serveur distincts ; leur conservation est indispensable au fonctionnement et ne constitue pas un coffre-fort utilisateur.
 
 
 ## Assistant central et interaction vocale
@@ -170,7 +170,7 @@ Le moteur central `duplicate-engine` est une Edge Function de Mon Univers. Elle 
 - Le rapport est enregistré dans `app_records`, `app_slug='mon-univers'`, `module_key='duplicate_analysis'`. Les résultats restent cloisonnés par propriétaire.
 - Cette première version est strictement en lecture seule sur les fichiers : elle ne déplace, ne renomme et ne supprime aucun objet Storage. La mise en quarantaine/restauration est une étape distincte qui devra conserver le chemin d'origine et exiger un accord explicite avant tout déplacement.
 
-La fonction est versionnée sur la branche FIFOU `fifou/agent-operationnel`, déclarée dans `supabase/config.toml`, incluse dans le workflow de déploiement Supabase et vérifiée par Deno. Elle n'est pas encore déployée : le déploiement automatique est configuré sur la branche `main`.
+La fonction est versionnée dans `main`, déclarée dans `supabase/config.toml`, incluse dans le workflow de déploiement Supabase et déployée dans le projet central Supabase (fonction active, version 1 vérifiée le 8 décembre 2026). La validation Deno du code et les contrôles du workflow doivent rester obligatoires à chaque évolution.
 
 ## Détection des disques et compagnon local
 
