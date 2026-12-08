@@ -123,7 +123,7 @@ Deno.serve(async(req:Request)=>{
     const textValue=typeof body.body_text==="string"?body.body_text.trim():"";
     if(!validText(body.conversation_id,36)||textValue.length>20000||(!textValue&&!audioPath)||transcript.length>20000)return response(req,400,{ok:false,error:"Message vide ou trop long."});
     if(audioPath&&(!audioPath.startsWith(user.id+"/mon-nuage/")||audioPath.split("/").includes("..")))return response(req,400,{ok:false,error:"Le fichier vocal doit appartenir à votre espace Mon Nuage."});
-    if(audioPath&&(!/^audio\\/[a-z0-9.+-]+$/i.test(audioMime)||!Number.isInteger(audioDuration)||audioDuration<1||audioDuration>3600))return response(req,400,{ok:false,error:"Fichier vocal ou durée invalide."});
+    if(audioPath&&(!/^audio\/[a-z0-9.+-]+$/i.test(audioMime)||!Number.isInteger(audioDuration)||audioDuration<1||audioDuration>3600))return response(req,400,{ok:false,error:"Fichier vocal ou durée invalide."});
     if(action==="save-draft"&&audioPath)return response(req,400,{ok:false,error:"Un message vocal ne peut pas être enregistré comme brouillon."});
     const messageText=textValue||transcript||"Message vocal";
     const messageMetadata={origin:APP,...(audioPath?{audio_storage_path:audioPath,audio_mime_type:audioMime,audio_duration_seconds:audioDuration,audio_transcript:transcript,audio_owner_consent:"granted"}:{})};
