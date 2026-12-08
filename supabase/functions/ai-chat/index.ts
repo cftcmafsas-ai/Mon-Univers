@@ -588,7 +588,7 @@ Deno.serve(async (req: Request) => {
     if (["create_branch", "create_pull_request", "create_ai_job", "create_record", "create_contact", "create_folder", "upload_file", "remember_workflow", "request_service_connection"].includes(toolName)) return ["can_create"];
     if (toolName === "upsert_file") return ["can_create", "can_update"];
     if (["delete_ai_job", "delete_record", "delete_file"].includes(toolName) || risk === "delete") return ["can_delete"];
-    if (["update_ai_job", "update_record", "update_contact", "archive_contact", "restore_contact", "merge_contacts", "move_file", "set_preference", "rollback_pages_deployment", "clean_mail_spam"].includes(toolName)) return ["can_update"];
+    if (["update_ai_job", "update_record", "update_contact", "archive_contact", "restore_contact", "merge_contacts", "move_file", "set_preference", "rollback_pages_deployment", "clean_mail_spam", "sync_mail_account"].includes(toolName)) return ["can_update"];
     return ["can_read"];
   };
 
