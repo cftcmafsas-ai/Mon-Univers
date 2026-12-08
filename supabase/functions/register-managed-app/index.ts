@@ -1,5 +1,23 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { corsHeaders, isAllowedOrigin, jsonResponse } from "../_shared/cors.ts";
+const OFFICIAL_ORIGIN = /^https:\/\/(?:www\.)?[a-z0-9-]+\.rodolphetorrestirado\.com$/i;
+function isAllowedOrigin(req: Request): boolean {
+  const origin = req.headers.get("Origin");
+  return !origin || OFFICIAL_ORIGIN.test(origin);
+}
+function corsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get("Origin") ?? "";
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+    "Content-Type": "application/json; charset=utf-8",
+  };
+  if (origin && OFFICIAL_ORIGIN.test(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
+}
+function jsonResponse(req: Request, status: number, body: Record<string, unknown>): Response {
+  return new Response(JSON.stringify(body), { status, headers: corsHeaders(req) });
+}
 
 function textValue(value: unknown, max: number): value is string {
   return typeof value === "string" && value.trim().length > 0 && value.trim().length <= max;
