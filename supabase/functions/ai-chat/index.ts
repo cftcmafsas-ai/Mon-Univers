@@ -173,19 +173,22 @@ async function resolveSingleAccessibleApp(userId: string, slug: string): Promise
 async function loadWorkingMemory(
   userClient: any, userId: string, appSlug: string, accessibleApps: AccessibleApp[]
 ): Promise<JsonObject[]> {
-  const { data, error } = await userClient.from("mon_univers_settings")
-    .select("preferences").eq("user_id", userId).maybeSingle();
+  const { data, error } = await userClient.from("ai_assistant_memory")
+    .select("app_slug, memory_type, memory_key, title, content, source_app_slug, updated_at")
+    .eq("owner_id", userId).order("updated_at", { ascending: false }).limit(200);
   if (error) {
-    console.error("ai-chat: mémoire de travail inaccessible", error);
+    console.error("ai-chat: mémoire partagée inaccessible", error);
     return [];
   }
-  const preferences = isObject(data?.preferences) ? data.preferences : {};
-  const memory = Array.isArray(preferences.ai_working_memory) ? preferences.ai_working_memory.filter(isObject) : [];
   const allowed = new Set(accessibleApps.map((app) => app.slug));
-  return memory.filter((item: JsonObject) => {
+  return (data ?? []).filter((item: JsonObject) => {
     const scope = typeof item.app_slug === "string" ? item.app_slug : "global";
     return scope === "global" || (allowed.has(scope) && (appSlug === "mon-univers" || appSlug === scope));
-  }).slice(-40);
+  }).slice(0, 60).reverse().map((item: JsonObject) => ({
+    app_slug: item.app_slug, memory_type: item.memory_type, memory_key: item.memory_key,
+    title: item.title, content: item.content, source_app_slug: item.source_app_slug,
+    updated_at: item.updated_at
+  }));
 }
 
 async function rememberWorkflow(
@@ -202,25 +205,22 @@ async function rememberWorkflow(
   }
   const key = typeof args.workflow_key === "string" ? args.workflow_key.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").slice(0, 80) : "";
   const title = typeof args.title === "string" ? args.title.trim().slice(0, 120) : "";
-  const instructions = typeof args.instructions === "string" ? args.instructions.trim().slice(0, 3000) : "";
-  if (!key || !title || !instructions) {
-    return { ok: false, result: { ok: false, error: "La clé, le titre et la méthode à mémoriser sont obligatoires." } };
+  const content = typeof args.instructions === "string" ? args.instructions.trim().slice(0, 3000) : "";
+  const memoryType = typeof args.memory_type === "string" ? args.memory_type.trim().toLowerCase() : "workflow";
+  const allowedTypes = ["instruction", "decision", "project", "preference", "workflow"];
+  if (!key || !title || !content || !allowedTypes.includes(memoryType)) {
+    return { ok: false, result: { ok: false, error: "La clé, le titre, le contenu et un type de mémoire valide sont obligatoires (instruction, decision, project, preference ou workflow)." } };
   }
-  const { data, error } = await userClient.from("mon_univers_settings")
-    .select("preferences").eq("user_id", userId).maybeSingle();
-  if (error) return { ok: false, result: { ok: false, error: "Impossible de lire la mémoire de travail." } };
-  const preferences = isObject(data?.preferences) ? { ...data.preferences } : {};
-  const existing = Array.isArray(preferences.ai_working_memory) ? preferences.ai_working_memory.filter(isObject) : [];
-  const next = existing.filter((item: JsonObject) => !(item.app_slug === requestedSlug && item.workflow_key === key));
-  next.push({ app_slug: requestedSlug, workflow_key: key, title, instructions, updated_at: new Date().toISOString() });
-  preferences.ai_working_memory = next.slice(-40);
-  const { error: saveError } = await userClient.from("mon_univers_settings")
-    .upsert({ user_id: userId, preferences, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-  if (saveError) {
-    console.error("ai-chat: sauvegarde mémoire impossible", saveError);
-    return { ok: false, result: { ok: false, error: "Impossible d'enregistrer cette méthode dans la mémoire centrale." } };
+  const { error } = await userClient.from("ai_assistant_memory").upsert({
+    owner_id: userId, app_slug: requestedSlug, memory_type: memoryType,
+    memory_key: key, title, content, source_app_slug: currentAppSlug,
+    updated_at: new Date().toISOString()
+  }, { onConflict: "owner_id,app_slug,memory_key" });
+  if (error) {
+    console.error("ai-chat: sauvegarde mémoire partagée impossible", error);
+    return { ok: false, result: { ok: false, error: "Impossible d'enregistrer cette information dans la mémoire centrale." } };
   }
-  return { ok: true, result: { ok: true, app_slug: requestedSlug, workflow_key: key, message: "Méthode enregistrée dans la mémoire durable de Mon Univers." } };
+  return { ok: true, result: { ok: true, app_slug: requestedSlug, memory_type: memoryType, memory_key: key, message: "Information enregistrée dans la mémoire partagée de Mon Univers et FIFOU." } };
 }
 
 async function runBuiltinReadTool(
