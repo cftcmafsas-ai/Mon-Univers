@@ -249,7 +249,7 @@ async function runBuiltinReadTool(
   }
   if (toolName === "list_project_work_items") {
     const requested = typeof args.app_slug === "string" && args.app_slug.trim()
-      ? args.app_slug.trim() : (currentAppSlug === "mon-univers" ? "" : currentAppSlug);
+      ? args.app_slug.trim() : "";
     if (requested && requested !== "global" && !accessibleApps.some((app) => app.slug === requested)) {
       return { ok: false, result: { ok: false, error: "Cette application ne fait pas partie de vos accès." } };
     }
@@ -719,7 +719,7 @@ Deno.serve(async (req: Request) => {
     if (["create_branch", "create_pull_request", "create_ai_job", "create_record", "create_contact", "create_folder", "upload_file", "request_service_connection"].includes(action)) return ["can_create"];
     if (action === "upsert_file" || action === "set_preference") return ["can_create", "can_update"];
     if (["delete_ai_job", "delete_record", "delete_file"].includes(action) || risk === "delete") return ["can_delete"];
-    if (["update_ai_job", "update_record", "update_contact", "archive_contact", "restore_contact", "merge_contacts", "move_file", "rollback_pages_deployment", "clean_mail_spam", "sync_mail_account", "remember_workflow"].includes(action)) return ["can_update"];
+    if (["update_ai_job", "update_record", "update_contact", "archive_contact", "restore_contact", "merge_contacts", "move_file", "rollback_pages_deployment", "clean_mail_spam", "sync_mail_account", "remember_workflow", "manage_project_work_item"].includes(action)) return ["can_update"];
     return risk === "write" ? ["can_update"] : ["can_read"];
   };
 
@@ -779,8 +779,10 @@ Deno.serve(async (req: Request) => {
       } else if (endpoint === "/functions/v1/ai-chat") {
         if (routeName === "remember_workflow") {
           r = await rememberWorkflow(args, userClient, user.id, appSlug, accessibleApps);
-        } else if (["list_accessible_apps","get_apps_overview","list_ai_jobs","list_ai_job_runs","list_project_work_items"].includes(routeName)) {
+        } else if (["list_accessible_apps","get_apps_overview","list_ai_jobs","list_ai_job_runs"].includes(routeName)) {
           if (appSlug !== "mon-univers") return denied("La vue globale est disponible dans le contexte Général de Mon Univers.");
+          r = await runBuiltinReadTool(routeName, args, userClient, user.id, accessibleApps, appSlug);
+        } else if (routeName === "list_project_work_items") {
           r = await runBuiltinReadTool(routeName, args, userClient, user.id, accessibleApps, appSlug);
         } else if (routeName === "request_service_connection") {
           r = await startServiceConnection(supabaseUrl!, anonKey!, bearer, typeof args.provider === "string" ? args.provider.toLowerCase().trim() : "", targetAppSlug);
