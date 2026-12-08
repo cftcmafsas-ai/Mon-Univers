@@ -9,11 +9,12 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ORIGINS = new Set([
   "https://mon-univers.rodolphetorrestirado.com",
   "https://www.mon-univers.rodolphetorrestirado.com",
-  "https://mon-nuage.rodolphetirado.com",
   "https://mon-nuage.rodolphetorrestirado.com",
   "https://ma-gestion-web.rodolphetorrestirado.com",
   "https://ma-musique.rodolphetorrestirado.com",
   "https://espace-creatif.rodolphetorrestirado.com",
+  "https://go-pro.rodolphetorrestirado.com",
+  "https://guerisseur-de-lame.rodolphetorrestirado.com",
   "https://nave-messagerie.rodolphetorrestirado.com",
   "https://nave-navigateur.rodolphetorrestirado.com",
 ]);
