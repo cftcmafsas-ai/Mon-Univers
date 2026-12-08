@@ -566,7 +566,7 @@ Deno.serve(async (req: Request) => {
     let pendingActions: JsonObject[] = [];
     if (conversationIds.length) {
       const { data, error } = await userClient.from("ai_pending_actions")
-        .select("id, conversation_id, tool_name, status, created_at, resolved_at")
+        .select("id, conversation_id, tool_name, source_app_slug, target_app_slug, summary, status, created_at, resolved_at")
         .eq("owner_id", user.id).in("conversation_id", conversationIds)
         .order("created_at", { ascending: false }).limit(50);
       if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les actions en attente." });
@@ -727,6 +727,53 @@ Deno.serve(async (req: Request) => {
       return await record(false, { ok: false, error: "Une erreur interne a interrompu l'exécution de cette capacité." }, "error");
     }
   };
+  if (action === "resolve_pending_action") {
+    const pendingId = typeof body.pending_action_id === "string" ? body.pending_action_id.trim() : "";
+    const decision = body.decision === "confirm" ? "confirm" : body.decision === "cancel" ? "cancel" : "";
+    if (!pendingId || !decision) return reply(req, 400, { ok: false, error: "Identifiant et décision de confirmation obligatoires." });
+    const { data: pending, error: pendingError } = await userClient.from("ai_pending_actions")
+      .select("id, conversation_id, tool_name, params, source_app_slug, target_app_slug, summary, status")
+      .eq("id", pendingId).eq("owner_id", user.id).maybeSingle();
+    if (pendingError) return reply(req, 500, { ok: false, error: "Impossible de vérifier cette action en attente." });
+    if (!pending || pending.status !== "pending") return reply(req, 404, { ok: false, error: "Cette action n'est plus en attente ou n'est pas accessible." });
+    if (appSlug !== "mon-univers" && appSlug !== pending.source_app_slug) {
+      return reply(req, 403, { ok: false, error: "Cette confirmation doit être effectuée depuis Mon Univers ou l'application d'origine." });
+    }
+    const { data: conversation, error: conversationError } = await userClient.from("ai_conversations")
+      .select("id").eq("id", pending.conversation_id).eq("owner_id", user.id).maybeSingle();
+    if (conversationError || !conversation) return reply(req, 404, { ok: false, error: "La conversation d'origine n'est plus accessible." });
+    const { data: resolved, error: resolveError } = await userClient.from("ai_pending_actions")
+      .update({ status: decision === "confirm" ? "confirmed" : "cancelled", resolved_at: new Date().toISOString() })
+      .eq("id", pendingId).eq("owner_id", user.id).eq("status", "pending")
+      .select("id").maybeSingle();
+    if (resolveError) return reply(req, 500, { ok: false, error: "Impossible d'enregistrer votre décision." });
+    if (!resolved) return reply(req, 409, { ok: false, error: "Cette action a déjà été traitée." });
+    const params: JsonObject = isObject(pending.params) ? { ...pending.params } : {};
+    const targetAppSlug = String(pending.target_app_slug || "mon-univers");
+    params.app_slug = targetAppSlug;
+    activeConversationId = String(pending.conversation_id);
+    if (decision === "cancel") {
+      await catalogClient.from("ai_operation_events").insert({
+        owner_id: user.id, conversation_id: activeConversationId, source_app_slug: String(pending.source_app_slug),
+        app_slug: targetAppSlug, capability_key: String(pending.tool_name), route_name: "confirmation",
+        status: "skipped", duration_ms: 0,
+      });
+      return reply(req, 200, { ok: true, status: "cancelled", message: "Action annulée." });
+    }
+    if (targetAppSlug !== "mon-univers" && !accessibleApps.some((app) => app.slug === targetAppSlug)) {
+      return reply(req, 403, { ok: false, error: "L'application cible n'est plus accessible." });
+    }
+    const toolDefinition = (manifest.tools as unknown[]).find((item) => isObject(item) && item.name === pending.tool_name);
+    if (!isObject(toolDefinition) || (toolDefinition.risk !== "write" && toolDefinition.risk !== "delete")) {
+      return reply(req, 409, { ok: false, error: "La capacité n'est plus disponible ou ne correspond plus à une opération sensible." });
+    }
+    const execution = await executeCapability(String(pending.tool_name), params, toolDefinition);
+    return reply(req, execution.ok ? 200 : 400, {
+      ok: execution.ok, status: execution.ok ? "succeeded" : "failed",
+      capability: String(pending.tool_name), result: execution.result,
+      message: execution.ok ? "Action confirmée et exécutée." : "L'action confirmée n'a pas pu être exécutée.",
+    });
+  }
   if (action === "execute_capability") {
     if (appSlug !== "mon-univers") return reply(req, 403, { ok: false, error: "L'exécution directe des capacités est réservée au pilotage central Mon Univers." });
     const requestedConversationId = typeof body.conversation_id === "string" ? body.conversation_id.trim() : "";
@@ -744,14 +791,21 @@ Deno.serve(async (req: Request) => {
     if (!isObject(toolDefinition)) return reply(req, 404, { ok: false, error: "Capacité absente ou désactivée dans le catalogue central." });
     const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : "mon-univers";
     if (targetAppSlug !== "mon-univers" && !accessibleApps.some((app) => app.slug === targetAppSlug)) return reply(req, 403, { ok: false, error: "Application cible non accessible." });
-    if ((toolDefinition.risk === "write" || toolDefinition.risk === "delete") && body.confirmed !== true) {
+    if (toolDefinition.risk === "write" || toolDefinition.risk === "delete") {
+      if (!activeConversationId) return reply(req, 400, { ok: false, error: "Une conversation est nécessaire pour préparer cette action." });
+      const summary = summarizePendingAction(toolName, args);
+      const { data: pending, error: pendingError } = await userClient.from("ai_pending_actions").insert({
+        owner_id: user.id, conversation_id: activeConversationId, tool_name: toolName, params: args,
+        source_app_slug: appSlug, target_app_slug: targetAppSlug, summary,
+      }).select("id, conversation_id, tool_name, source_app_slug, target_app_slug, summary, status, created_at").single();
+      if (pendingError || !pending) return reply(req, 500, { ok: false, error: "Impossible d'enregistrer l'action à confirmer." });
       const { error: auditError } = await catalogClient.from("ai_operation_events").insert({
         owner_id: user.id, conversation_id: activeConversationId, source_app_slug: appSlug, app_slug: targetAppSlug,
         capability_key: toolName, route_name: String(toolDefinition.tool_name ?? ""),
         status: "confirmation_required", duration_ms: 0,
       });
       if (auditError) console.error("ai-chat: journal de confirmation indisponible", auditError);
-      return reply(req, 409, { ok: false, confirmation_required: true, capability: toolName, action: summarizePendingAction(toolName, args), error: "Confirmation explicite requise avant cette opération." });
+      return reply(req, 200, { ok: true, confirmation_required: true, pending_actions: [pending], capability: toolName, action: summary });
     }
     const execution = await executeCapability(toolName, args, toolDefinition);
     return reply(req, execution.ok ? 200 : 400, { ok: execution.ok, capability: toolName, result: execution.result, tools_used: execution.ok ? [toolName] : [] });
@@ -795,6 +849,7 @@ Deno.serve(async (req: Request) => {
   const contents: JsonObject[] = previousMessages.map((row) => ({ role: row.role === "assistant" ? "model" : "user", parts: [{ text: String(row.content ?? "") }] }));
   contents.push({ role: "user", parts: [{ text: message }] });
   let finalText = ""; let totalTokens: number | null = null; let completedIterations = 0;
+  const pendingActions: JsonObject[] = [];
 
   for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
     completedIterations = iteration;
@@ -826,14 +881,25 @@ Deno.serve(async (req: Request) => {
         const execution = await executeCapability(toolName, args, null);
         toolResult = execution.result;
       } else if ((confirmSensitiveActions || appPermissions.get(typeof args.app_slug === "string" ? args.app_slug : appSlug)?.require_confirmation === true) && (toolDefinition.risk === "write" || toolDefinition.risk === "delete")) {
-        toolResult = { ok: false, confirmation_required: true, action: summarizePendingAction(toolName, args), message: "Confirmation explicite requise par les paramètres de sécurité avant cette opération. Présente l’action et attends son accord dans un message distinct." };
         const targetAppSlug = typeof args.app_slug === "string" ? args.app_slug : appSlug;
-        const { error: auditError } = await catalogClient.from("ai_operation_events").insert({
-          owner_id: user.id, conversation_id: activeConversationId, source_app_slug: appSlug,
-          app_slug: targetAppSlug, capability_key: toolName,
-          route_name: String(toolDefinition.tool_name ?? ""), status: "confirmation_required", duration_ms: 0,
-        });
-        if (auditError) console.error("ai-chat: journal de confirmation indisponible", auditError);
+        const summary = summarizePendingAction(toolName, args);
+        const { data: pending, error: pendingError } = await userClient.from("ai_pending_actions").insert({
+          owner_id: user.id, conversation_id: activeConversationId, tool_name: toolName, params: args,
+          source_app_slug: appSlug, target_app_slug: targetAppSlug, summary,
+        }).select("id, conversation_id, tool_name, source_app_slug, target_app_slug, summary, status, created_at").single();
+        if (pendingError || !pending) {
+          console.error("ai-chat: création de l'action en attente impossible", pendingError);
+          toolResult = { ok: false, error: "Impossible d'enregistrer l'action à confirmer. Aucune opération n'a été exécutée." };
+        } else {
+          pendingActions.push(pending as JsonObject);
+          toolResult = { ok: false, confirmation_required: true, pending_action_id: pending.id, action: summary, message: "Action enregistrée en attente de confirmation explicite. Ne tente pas de l'exécuter avant confirmation." };
+          const { error: auditError } = await catalogClient.from("ai_operation_events").insert({
+            owner_id: user.id, conversation_id: activeConversationId, source_app_slug: appSlug,
+            app_slug: targetAppSlug, capability_key: toolName,
+            route_name: String(toolDefinition.tool_name ?? ""), status: "confirmation_required", duration_ms: 0,
+          });
+          if (auditError) console.error("ai-chat: journal de confirmation indisponible", auditError);
+        }
       } else {
         const execution = await executeCapability(toolName, args, toolDefinition);
         toolResult = execution.result;
@@ -843,10 +909,10 @@ Deno.serve(async (req: Request) => {
     contents.push({ role: "user", parts: functionResponses });
   }
 
-  if (!finalText) return reply(req, 200, { ok: false, error: "Limite de " + MAX_ITERATIONS + " itérations atteinte avant une réponse finale.", conversation_id: conversationId, tools_used: toolsUsed, pending_actions: [], iterations: completedIterations });
+  if (!finalText) return reply(req, 200, { ok: false, error: "Limite de " + MAX_ITERATIONS + " itérations atteinte avant une réponse finale.", conversation_id: conversationId, tools_used: toolsUsed, pending_actions: pendingActions, iterations: completedIterations });
 
   const { error: saveAssistantError } = await userClient.from("ai_messages").insert({ conversation_id: conversationId, owner_id: user.id, role: "assistant", content: finalText, context_app_slug: appSlug, tools_used: toolsUsed, iterations: completedIterations, tokens_used: totalTokens });
   if (saveAssistantError) { console.error("ai-chat: sauvegarde réponse assistant impossible", saveAssistantError); return reply(req, 500, { ok: false, error: "La réponse a été générée mais son enregistrement a échoué.", conversation_id: conversationId }); }
   await userClient.from("ai_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId).eq("owner_id", user.id);
-  return reply(req, 200, { ok: true, conversation_id: conversationId, message: finalText, tools_used: toolsUsed, pending_actions: [], iterations: completedIterations });
+  return reply(req, 200, { ok: true, conversation_id: conversationId, message: finalText, tools_used: toolsUsed, pending_actions: pendingActions, iterations: completedIterations });
 });
