@@ -117,3 +117,25 @@ L'accès complet de FIFOU ne signifie pas que les API de fournisseurs sont conne
 - `.github/workflows/deploy-supabase-functions.yml` déploie les fonctions Supabase depuis `main` à partir des secrets GitHub `SUPABASE_ACCESS_TOKEN` et `SUPABASE_PROJECT_ID`. Les évolutions de fonctions doivent donc passer par le dépôt et son pipeline, pas par un déploiement direct non versionné.
 - `TOOLS_MANIFEST.json` sur `main` indique la version 2.4, tandis que le manifeste embarqué dans la fonction `ai-chat` active récupérée de Supabase indique 2.5. Le manifeste livré dans le code actif n'est donc pas aligné avec le fichier versionné ; avant d'étendre les outils, il faut réconcilier la source unique et la fonction déployée.
 - Le pipeline déploie `ai-chat`, `ai-tools`, `fifou-control` et `ai-jobs-runner`, ce qui permet de construire les capacités de FIFOU dans le flux GitHub existant.
+
+
+## Inventaire GitHub visible pour l'écosystème
+
+L'organisation GitHub consultée expose actuellement 12 dépôts. Les dépôts identifiés correspondant aux sites et applications de l'écosystème sont :
+
+| Application / site | Dépôt GitHub | Branche par défaut |
+|---|---|---|
+| Mon Univers | `cftcmafsas-ai/Mon-Univers` | `main` |
+| Mon Nuage | `cftcmafsas-ai/Mon-Nuage` | `main` |
+| Ma Gestion Web | `cftcmafsas-ai/Ma-Gestion-Web` | `main` |
+| Ma Musique | `cftcmafsas-ai/Ma-Musique` | `main` |
+| Espace Créatif | `cftcmafsas-ai/Espace-Creatif` | `main` |
+| GoPro | `cftcmafsas-ai/Go-Pro` | `main` |
+| Guérisseur de l’Âme | `cftcmafsas-ai/Guerisseur-dAme` | `main` |
+| Mon Nuage Photo / Messagerie (dépôt distinct à qualifier) | `cftcmafsas-ai/Mon-Nuage-Photo-Messagerie` | `main` |
+| Mon Univers TV (dépôt privé à qualifier) | `cftcmafsas-ai/Mon-Univers-TV` | `main` |
+| Capture d’écran (dépôt à qualifier) | `cftcmafsas-ai/Capture-d-ecran` | `main` |
+
+`Amenagement-Interrieur` est également visible, mais aucun lien fonctionnel avec le registre Mon Univers n'a été établi pendant cet inventaire. `afcc-ceramiques` est explicitement hors périmètre et ne doit jamais être modifié dans ce chantier.
+
+La présence d'un dépôt ne prouve pas qu'il s'agit de la source active d'un site. Avant toute intervention, FIFOU doit faire correspondre le domaine officiel, le dépôt, le projet Cloudflare, le workflow, le commit publié et le registre Supabase, puis conserver ce lien dans son inventaire central.
