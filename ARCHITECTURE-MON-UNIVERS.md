@@ -94,7 +94,7 @@ Cette directive prévaut sur toute ancienne consigne ambiguë.
 - Ne jamais supprimer des objets Storage par SQL direct : utiliser exclusivement l'API Storage.
 - GitHub + Cloudflare uniquement. Aucun déploiement Vercel ou Netlify.
 
-**État de préparation :** le projet Supabase central est actif et les un espace de stockage privé central et sept préfixes applicatifs sont créés. Leur inventaire récent indiquait zéro objet dans ces quatre buckets et zéro ligne dans app_records ; la centralisation complète des données et des envois n'est donc pas encore validée. Les vérifications matérielles attendront les disques et le boîtier.
+**État de préparation vérifié le 8 décembre 2026 :** le projet Supabase central est actif. Deux buckets existent encore (`mon-univers` et `mon-univers-private`) ; ils sont vides et leur consolidation vers le seul bucket `mon-univers` reste à terminer après vérification de toutes les références. `app_records`, l'index central des fichiers et les objets Storage sont vides. Les sept outils ne sont pas encore tous inscrits au registre : GoPro, Guérisseur de l'Âme et Mon Univers TV restent à raccorder.
 
 
 ## Préférences centralisées complémentaires
@@ -125,7 +125,7 @@ NAVE Navigateur et NAVE Messagerie sont des applications fonctionnelles intégr�
 
 L'Agenda reste un module intégré directement à Mon Univers, sans domaine indépendant. Ses éléments sont conservés dans `mon_univers_settings.preferences.agenda.events`.
 
-Le registre `managed_apps` et les autorisations `app_access` sont la source de vérité pour toutes les applications fonctionnelles. Les services `app-records`, `app-preferences`, `app-storage` et `create-app-session` doivent se baser sur ce registre, jamais sur une liste figée des applications. La fonction `register-managed-app` prépare automatiquement l'entrée du registre, le droit administrateur du créateur et le bucket privé `<slug>-private`. Elle limite les destinations aux sous-domaines HTTPS officiels.
+Le registre `managed_apps` et les autorisations `app_access` sont la source de vérité pour les sept outils fonctionnels. Les services `app-records`, `app-preferences`, `app-storage` et `create-app-session` doivent se baser sur ce registre, jamais sur une liste figée des applications. La fonction `register-managed-app` prépare l'entrée du registre et le droit d'accès administrateur du propriétaire. Elle ne crée aucun bucket par application : tous les fichiers utilisent le bucket privé central `mon-univers` et des chemins cloisonnés par utilisateur et slug applicatif. Elle limite les destinations aux sous-domaines HTTPS officiels.
 
 GoPro et Guérisseur de l'Âme font partie des sept outils fonctionnels : ils doivent être inscrits dans `managed_apps` et `app_access`, et utilisent le même bucket privé central `mon-univers` avec leurs préfixes applicatifs respectifs.
 
