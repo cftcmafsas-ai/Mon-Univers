@@ -131,6 +131,7 @@ create table if not exists public.ai_project_work_events (
   item_id uuid not null references public.ai_project_work_items(id) on delete cascade,
   project_key text not null,
   app_slug text not null,
+  task_key text not null,
   previous_status text,
   new_status text not null
     check (new_status in ('planned','in_progress','blocked','completed')),
@@ -167,9 +168,9 @@ as $$
 begin
   if tg_op = 'INSERT' or new.status is distinct from old.status then
     insert into public.ai_project_work_events
-      (owner_id, item_id, project_key, app_slug, previous_status, new_status, note, source_app_slug)
+      (owner_id, item_id, project_key, app_slug, task_key, previous_status, new_status, note, source_app_slug)
     values
-      (new.owner_id, new.id, new.project_key, new.app_slug,
+      (new.owner_id, new.id, new.project_key, new.app_slug, new.task_key,
        case when tg_op = 'INSERT' then null else old.status end,
        new.status, new.last_update_note, new.source_app_slug);
   end if;
