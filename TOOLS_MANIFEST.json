@@ -224,11 +224,12 @@
     },
     {
       "name": "remember_workflow",
-      "description": "Enregistre durablement une méthode de travail ou une préférence confirmée par le propriétaire, séparément pour chaque application. Cette mémoire ne crée aucune autorisation.",
+      "description": "Enregistre une consigne durable, une décision confirmée, un projet en cours, une préférence ou une méthode de travail dans la mémoire commune Mon Univers et FIFOU. Utilise une portée globale depuis Mon Univers ou la portée de l’application courante. Cette mémoire ne crée aucune autorisation.",
       "endpoint": "/functions/v1/ai-chat",
       "tool_name": "remember_workflow",
       "params": {
         "app_slug": "string?",
+        "memory_type": "string?",
         "workflow_key": "string",
         "title": "string",
         "instructions": "string"
