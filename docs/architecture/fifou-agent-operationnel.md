@@ -95,6 +95,12 @@ Le niveau `admin` dans `app_access` confirme le périmètre d'accès du proprié
 Une recherche GitHub dans le dépôt Mon-Univers sur les termes `vercel`, `netlify` et `cloudflare` n'a retourné aucun résultat. Ce résultat limité ne prouve pas l'absence de références dans tous les fichiers, dépôts ou paramètres de fournisseurs. Un audit exhaustif de l'organisation et des workflows reste requis.
 
 
+## Catalogue central effectif — PR #14 en validation
+
+La PR #14 remplace le manifeste embarqué comme source de capacités à l'exécution par la lecture du catalogue Supabase `ai_capability_catalog`. Le moteur filtre les outils selon `is_enabled`, `availability_scope` et le niveau `permission_level` du rôle applicatif. Avant chaque appel, il vérifie aussi la ligne `ai_app_permissions` de l'application cible et la permission correspondant à l'action (lecture, création, modification, suppression, envoi ou publication).
+
+Le chargement du catalogue est côté serveur via la clé service-role ; aucun secret n'est envoyé au navigateur ou au modèle. En cas d'indisponibilité du catalogue ou d'absence de permission, l'appel est refusé. Le contrôle Deno de la PR #14 a réussi (run 48135976134). Le test fonctionnel authentifié depuis le site reste à réaliser avant fusion.
+
 ## Écarts d'implémentation confirmés dans le moteur actuel
 
 - Le propriétaire a `confirm_actions=false` : les actions d’écriture et de suppression explicitement demandées sont exécutées directement par FIFOU. Ce réglage est confirmé dans le profil Supabase actif. Il ne donne aucun droit OAuth ni accès technique absent.
