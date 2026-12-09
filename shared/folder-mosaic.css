@@ -34,7 +34,7 @@
  grid-column:auto!important;grid-row:auto!important;padding:10px!important;
  border:1px solid rgba(135,224,255,.55)!important;border-radius:17px!important;
  background:transparent!important;background-color:transparent!important;background-image:none!important;
- box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important;overflow:hidden!important
+ box-shadow:none!important;transform:none!important;overflow:hidden!important
 }
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>span:not(.mu-folder-medallion){display:none!important}
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>strong{
@@ -75,9 +75,7 @@
   background-color:transparent!important;
   background-image:none!important;
   box-shadow:none!important;
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-  transition:border-color .22s ease,box-shadow .22s ease,filter .22s ease!important;
+  transition:border-color .22s ease,box-shadow .22s ease!important;
 }
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible,
@@ -88,7 +86,6 @@
   background-image:none!important;
   border-color:rgba(190,246,255,.98)!important;
   box-shadow:0 0 0 1px rgba(139,232,255,.55),0 0 13px rgba(78,211,255,.52),0 0 28px rgba(78,166,255,.32),inset 0 0 13px rgba(107,220,255,.12)!important;
-  filter:drop-shadow(0 0 5px rgba(87,211,255,.3))!important;
   transform:translateY(-2px)!important;
 }
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile.is-folder-open{
