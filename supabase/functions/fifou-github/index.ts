@@ -149,6 +149,8 @@ Deno.serve(async (req: Request) => {
       return jsonResponse(req, 200, { ok: true, path, sha: result.data.sha, content: decoded });
     }
 
+    if (action === "create_branch" || action === "create_pull_request") return fail(req, 403, "La création de branches et de pull requests est désactivée : FIFOU travaille directement sur main.");
+
     if (action === "create_branch") {
       const base = text(body.base_branch || "main", 150);
       const branch = text(body.branch_name, 120);
@@ -163,12 +165,12 @@ Deno.serve(async (req: Request) => {
 
     if (action === "upsert_file") {
       const path = text(body.path, 500);
-      const branch = text(body.branch, 120);
+      const branch = text(body.branch || "main", 120);
       const message = text(body.message, 180);
       const content = typeof body.content === "string" ? body.content : "";
       if (!path || path.startsWith("/") || path.split("/").includes("..")) return fail(req, 400, "Chemin de fichier invalide.");
       if (/(^|\/)(\.env(?:\..*)?|credentials?\.json|id_rsa|.*\.(?:pem|key|p12|pfx))$/i.test(path)) return fail(req, 403, "Modification des fichiers contenant des secrets interdite.");
-      if (!validBranch(branch)) return fail(req, 403, "Les modifications ne sont autorisées que sur une branche fifou/.");
+      if (branch !== "main") return fail(req, 403, "Les modifications sont autorisées uniquement sur main.");
       if (!message || content.length > 500000) return fail(req, 400, "Message requis ou contenu trop volumineux.");
       const encodedPath = path.split("/").map(encodeURIComponent).join("/");
       const existing = await api(repoPath + "/contents/" + encodedPath + "?ref=" + encodeURIComponent(branch));
