@@ -367,7 +367,7 @@ async function runBuiltinProjectWorkMutation(
     const { data, error } = await userClient.from("ai_project_work_items")
       .update({ status, source_app_slug: currentAppSlug, conversation_id: conversationId, last_update_note: typeof args.note === "string" ? args.note.trim().slice(0, 1000) : "" })
       .eq("id", existing.id).eq("owner_id", user.id)
-      .select("id, project_key, app_slug, task_key, title, status, priority, due_at, completed_at, updated_at").single();
+      .select("id, project_key, app_slug, task_key, title, status, priority, due_at, completed_at, conversation_id, updated_at").single();
     if (error || !data) return { ok: false, result: { ok: false, error: "Impossible de mettre à jour le statut de cette tâche." } };
     return { ok: true, result: { ok: true, item: data, previous_status: existing.status } };
   }
@@ -393,9 +393,9 @@ async function runBuiltinProjectWorkMutation(
   };
   const { data, error } = existing
     ? await userClient.from("ai_project_work_items").update(values).eq("id", existing.id).eq("owner_id", user.id)
-        .select("id, project_key, app_slug, task_key, title, description, status, priority, due_at, completed_at, updated_at").single()
+        .select("id, project_key, app_slug, task_key, title, description, status, priority, due_at, completed_at, conversation_id, updated_at").single()
     : await userClient.from("ai_project_work_items").insert(values)
-        .select("id, project_key, app_slug, task_key, title, description, status, priority, due_at, completed_at, created_at, updated_at").single();
+        .select("id, project_key, app_slug, task_key, title, description, status, priority, due_at, completed_at, conversation_id, created_at, updated_at").single();
   if (error || !data) return { ok: false, result: { ok: false, error: "Impossible d'enregistrer cette tâche dans le suivi central." } };
   return { ok: true, result: { ok: true, item: data, operation: existing ? "updated" : "created" } };
 }
