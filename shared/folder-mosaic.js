@@ -102,7 +102,8 @@
       ? centralLoaded.data.preferences.folderCatalog : {};
     if (centralLoaded.error) console.warn("Catalogue central des dossiers indisponible", centralLoaded.error);
     let copyBuffer = null;
-    let activeMenu = null;
+    let editorDialog = null, editorInput = null, editorNode = null;
+    const pendingClicks = new WeakMap();
 
     const catalogKey = folderId => appSlug + ":" + folderId;
     const findNode = folderId => Array.from(roots.querySelectorAll(selector)).find(node => node.dataset.folderId === folderId) || null;
@@ -122,34 +123,21 @@
       status._muHideTimer = setTimeout(() => { status.hidden = true; }, 3200);
     };
 
-    async function saveFolderCatalog(next) {
-      const savePreference = global.__monUniversSavePreference;
-      if (typeof savePreference === "function") {
-        await savePreference("folderCatalog", next);
-      } else {
-        const { data: existing, error: readError } = await client.from("mon_univers_settings")
-          .select("preferences").eq("user_id", userId).maybeSingle();
-        if (readError) throw readError;
-        const preferences = { ...(existing?.preferences || {}), folderCatalog: next };
-        const { error } = await client.from("mon_univers_settings").upsert({
-          user_id: userId, preferences, updated_at: new Date().toISOString()
-        }, { onConflict: "user_id" });
-        if (error) throw error;
-      }
-      const verification = await client.from("mon_univers_settings").select("preferences")
-        .eq("user_id", userId).maybeSingle();
-      if (verification.error) throw verification.error;
-      const persisted = verification.data?.preferences?.folderCatalog;
-      if (!persisted || Object.entries(next).some(([key, record]) => {
-        const saved = persisted[key];
-        return !saved || saved.name !== record.name || Boolean(saved.deleted) !== Boolean(record.deleted)
-          || saved.updatedAt !== record.updatedAt;
-      })) throw new Error("Le catalogue des dossiers n’a pas été confirmé dans le stockage central.");
-      folderCatalog = next;
-      const preferences = { ...(global.__monUniversCentralPreferences || {}), folderCatalog: next };
-      global.__monUniversCentralPreferences = preferences;
-      global.dispatchEvent(new CustomEvent("mon-univers-central-preferences-ready", { detail: preferences }));
-      global.dispatchEvent(new CustomEvent("mon-univers-folder-catalog-change", { detail: { appSlug, folderCatalog: next } }));
+    async function saveFolderCatalog(next){
+      const savePreference=global.__monUniversSavePreference;
+      if(typeof savePreference!=="function"){const error=new Error("Enregistrement central indisponible : __monUniversSavePreference n’existe pas.");announce(error.message);throw error;}
+      await savePreference("folderCatalog",next);
+      const verification=await client.from("mon_univers_settings").select("preferences").eq("user_id",userId).maybeSingle();
+      if(verification.error)throw verification.error;
+      const persisted=verification.data?.preferences?.folderCatalog;
+      if(!persisted||Object.entries(next).some(([key,record])=>{const saved=persisted[key];return !saved||saved.name!==record.name||Boolean(saved.deleted)!==Boolean(record.deleted)||saved.updatedAt!==record.updatedAt||JSON.stringify(saved.icon??null)!==JSON.stringify(record.icon??null);}))
+        throw new Error("Le catalogue des dossiers n’a pas été confirmé dans le stockage central.");
+      folderCatalog=next;global.__monUniversCentralPreferences={...(global.__monUniversCentralPreferences||{}),folderCatalog:next};
+    }
+    async function saveFolderIcon(folderId,icon){
+      const key=catalogKey(folderId),current=folderCatalog[key]||{id:folderId,name:findNode(folderId)?.dataset.folderName||"Dossier",deleted:false};
+      await saveFolderCatalog({...folderCatalog,[key]:{...current,icon:icon||null,updatedAt:new Date().toISOString()}});
+      refresh();
     }
 
     async function save(folderId, next) {
@@ -177,245 +165,60 @@
       }
     }
 
-    function closeContextMenu(returnFocus = false) {
-      if (!activeMenu) return;
-      document.removeEventListener("pointerdown", activeMenu.outside, true);
-      const { menu, title } = activeMenu;
-      activeMenu = null;
-      menu.remove();
-      if (returnFocus && title?.isConnected) title.focus();
+    function wireClonedCard(node){
+      const open=node.querySelector(".pilotage-app-open[data-open-app]");
+      if(open)open.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();node.dispatchEvent(new CustomEvent("mu-folder-open-app",{bubbles:true,composed:true,detail:{key:open.dataset.openApp}}));});
+      const select=node.querySelector(".pilotage-app-select[data-select-app]");
+      if(select)select.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();node.dispatchEvent(new CustomEvent("mu-folder-select-app",{bubbles:true,composed:true,detail:{key:select.dataset.selectApp,button:select}}));});
     }
-
-    function openRenameDialog(node, title) {
-      const dialog = document.createElement("dialog");
-      dialog.className = "mu-folder-rename-dialog";
-      const form = document.createElement("form");
-      const heading = document.createElement("h3");
-      heading.textContent = "Renommer le dossier";
-      const label = document.createElement("label");
-      label.textContent = "Nouveau nom";
-      const input = document.createElement("input");
-      input.type = "text";
-      input.maxLength = 90;
-      input.required = true;
-      input.value = node.dataset.folderName || title.textContent.trim() || "Dossier";
-      label.append(input);
-      const actions = document.createElement("div");
-      actions.className = "mu-folder-actions";
-      const cancel = document.createElement("button");
-      cancel.type = "button";
-      cancel.textContent = "Annuler";
-      const submit = document.createElement("button");
-      submit.type = "submit";
-      submit.textContent = "Enregistrer";
-      actions.append(cancel, submit);
-      form.append(heading, label, actions);
-      dialog.append(form);
-      document.body.append(dialog);
-      const dismiss = () => { if (dialog.open) dialog.close(); dialog.remove(); };
-      cancel.addEventListener("click", dismiss);
-      form.addEventListener("submit", async event => {
-        event.preventDefault();
-        const name = input.value.trim();
-        if (!name) { input.focus(); return; }
-        submit.disabled = true;
-        try {
-          const key = catalogKey(node.dataset.folderId);
-          const next = { ...folderCatalog, [key]: {
-            ...(folderCatalog[key] || {}), name, deleted: false, updatedAt: new Date().toISOString()
-          } };
-          await saveFolderCatalog(next);
-          node.dataset.folderName = name;
-          title.textContent = name;
-          const select = node.querySelector(".pilotage-app-select");
-          if (select) {
-            select.dataset.appName = name;
-            select.setAttribute("aria-label", "Ajouter " + name + " à la sélection");
-          }
-          announce("Dossier renommé et enregistré dans Mon Univers.");
-          dismiss();
-        } catch (error) {
-          announce("Renommage impossible : " + (error.message || "erreur inconnue"));
-          submit.disabled = false;
-        }
+    function ensureEditorDialog(){
+      if(editorDialog)return editorDialog;
+      const dialog=document.createElement("dialog");dialog.className="mu-folder-editor-dialog";dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.setAttribute("aria-labelledby","mu-folder-editor-title");
+      const heading=document.createElement("h3");heading.id="mu-folder-editor-title";heading.textContent="Modifier le dossier";
+      const label=document.createElement("label");label.textContent="Nom du dossier";const input=document.createElement("input");input.type="text";input.maxLength=90;input.required=true;label.append(input);
+      const status=document.createElement("p");status.className="mu-folder-editor-status";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+      const actions=document.createElement("div");actions.className="mu-folder-actions mu-folder-editor-actions";
+      const make=text=>{const b=document.createElement("button");b.type="button";b.textContent=text;actions.append(b);return b;};
+      const rename=make("Renommer"),remove=make("Supprimer"),changeIcon=make("Changer l’icône"),copy=make("Copier"),paste=make("Coller"),close=make("Fermer");
+      dialog.append(heading,label,status,actions);document.body.append(dialog);
+      const dismiss=()=>{if(dialog.open)dialog.close();editorNode=null;};
+      close.addEventListener("click",dismiss);dialog.addEventListener("cancel",e=>{e.preventDefault();dismiss();});
+      dialog.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const f=[...dialog.querySelectorAll("input:not(:disabled),button:not(:disabled)")];if(!f.length)return;if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&document.activeElement===f[f.length-1]){e.preventDefault();f[0].focus();}});
+      rename.addEventListener("click",async()=>{
+        if(!editorNode)return;const name=input.value.trim();if(!name){input.focus();status.textContent="Saisis un nom de dossier.";return;}rename.disabled=true;
+        try{const id=editorNode.dataset.folderId,key=catalogKey(id),current=folderCatalog[key]||{};await saveFolderCatalog({...folderCatalog,[key]:{...current,id,name,deleted:false,updatedAt:new Date().toISOString()}});editorNode.dataset.folderName=name;const t=folderTitle(editorNode);if(t!==editorNode)t.textContent=name;const select=editorNode.querySelector(".pilotage-app-select");if(select){select.dataset.appName=name;select.setAttribute("aria-label","Ajouter "+name+" à la sélection");}status.textContent="Nom enregistré dans Mon Univers.";announce("Dossier renommé.");refresh();}
+        catch(error){status.textContent="Renommage impossible : "+(error.message||"erreur inconnue");announce(status.textContent);}finally{rename.disabled=false;}
       });
-      dialog.addEventListener("cancel", event => { event.preventDefault(); dismiss(); });
-      dialog.showModal();
-      input.focus();
-      input.select();
+      remove.addEventListener("click",async()=>{
+        if(!editorNode)return;const id=editorNode.dataset.folderId,name=editorNode.dataset.folderName||"ce dossier";if(!global.confirm("Êtes-vous sûr ? Supprimer « "+name+" » de Mon Univers ?"))return;remove.disabled=true;
+        try{const key=catalogKey(id);await saveFolderCatalog({...folderCatalog,[key]:{...(folderCatalog[key]||{}),id,name,deleted:true,updatedAt:new Date().toISOString()}});editorNode.hidden=true;announce("Dossier supprimé.");refresh();dismiss();}
+        catch(error){status.textContent="Suppression impossible : "+(error.message||"erreur inconnue");announce(status.textContent);}finally{remove.disabled=false;}
+      });
+      changeIcon.addEventListener("click",()=>{if(!editorNode)return;const id=editorNode.dataset.folderId,name=editorNode.dataset.folderName||folderTitle(editorNode).textContent.trim();dismiss();chooser(id,name);});
+      copy.addEventListener("click",()=>{if(!editorNode)return;copyFolder(editorNode);paste.disabled=!copyBuffer;status.textContent="Dossier copié. Ouvre un autre dossier pour le coller.";});
+      paste.addEventListener("click",async()=>{if(!editorNode||!copyBuffer)return;paste.disabled=true;try{await pasteFolder(editorNode);status.textContent="Copie collée et enregistrée.";announce("Dossier collé.");}catch(error){status.textContent="Collage impossible : "+(error.message||"erreur inconnue");announce(status.textContent);}finally{paste.disabled=!copyBuffer;}});
+      editorDialog=dialog;editorInput=input;dialog._muEditorStatus=status;dialog._muEditorPaste=paste;return dialog;
+    }
+    function openEditor(node){const d=ensureEditorDialog(),t=folderTitle(node);editorNode=node;editorInput.value=node.dataset.folderName||(t!==node?t.textContent.trim():"")||"Dossier";d._muEditorStatus.textContent="";d._muEditorPaste.disabled=!copyBuffer;if(!d.open)d.showModal();editorInput.focus();editorInput.select();}
+    function copyFolder(node){const id=node.dataset.folderId,key=catalogKey(id);copyBuffer={id,name:node.dataset.folderName||folderTitle(node).textContent.trim()||"Dossier",icon:folderCatalog[key]?.icon||values[id]||null,template:node.cloneNode(true),customization:values[id]?JSON.parse(JSON.stringify(values[id])):null};announce("Dossier copié.");}
+    async function pasteFolder(targetNode){
+      if(!copyBuffer?.template)return;const clone=copyBuffer.template.cloneNode(true),id="folder-"+(global.crypto?.randomUUID?.()||(Date.now()+"-"+Math.random().toString(36).slice(2))),name="Copie de "+copyBuffer.name;
+      clone.dataset.folderId=id;clone.dataset.folderName=name;clone.hidden=false;clone.removeAttribute("id");clone.querySelectorAll("[id]").forEach(el=>el.removeAttribute("id"));clone.querySelectorAll(".mu-folder-medallion").forEach(el=>el.remove());clone.classList.remove("is-folder-open","is-charging");clone.removeAttribute("aria-current");
+      const title=folderTitle(clone);if(title!==clone)title.textContent=name;const key=catalogKey(id);
+      if(copyBuffer.customization)await save(id,copyBuffer.customization);
+      await saveFolderCatalog({...folderCatalog,[key]:{id,name,icon:copyBuffer.icon||null,deleted:false,copiedFrom:copyBuffer.id,updatedAt:new Date().toISOString()}});
+      wireClonedCard(clone);targetNode.after(clone);refresh();
     }
 
-    async function deleteFolder(node) {
-      const name = node.dataset.folderName || "ce dossier";
-      if (!global.confirm("Supprimer « " + name + " » de Mon Univers ? Cette suppression sera synchronisée.")) return;
-      const key = catalogKey(node.dataset.folderId);
-      const next = { ...folderCatalog, [key]: {
-        ...(folderCatalog[key] || {}), name, deleted: true, updatedAt: new Date().toISOString()
-      } };
-      try {
-        await saveFolderCatalog(next);
-        node.hidden = true;
-        announce("Dossier supprimé et suppression enregistrée dans Mon Univers.");
-      } catch (error) {
-        announce("Suppression impossible : " + (error.message || "erreur inconnue"));
+    async function render(node){
+      const id=node.dataset.folderId;if(!id)return;applyFolderRecord(node);
+      let medallion=node.querySelector(".mu-folder-medallion");
+      if(!medallion){
+        medallion=document.createElement("button");medallion.type="button";medallion.className="mu-folder-medallion";medallion.title="Personnaliser le visuel du dossier";medallion.setAttribute("aria-label","Personnaliser le visuel du dossier");
+        medallion.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();global.clearTimeout(medallion._muChooserTimer);medallion._muChooserTimer=global.setTimeout(()=>chooser(id,node.dataset.folderName||folderTitle(node).textContent.trim()||"Dossier"),250);});
+        (node.querySelector("[data-folder-medallion-slot]")||node).append(medallion);
       }
-    }
-
-    function wireClonedCard(node) {
-      const open = node.querySelector(".pilotage-app-open[data-open-app]");
-      if (open) open.addEventListener("click", event => {
-        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        event.stopPropagation();
-        node.dispatchEvent(new CustomEvent("mu-folder-open-app", {
-          bubbles: true, composed: true, detail: { key: open.dataset.openApp }
-        }));
-      });
-      const select = node.querySelector(".pilotage-app-select[data-select-app]");
-      if (select) select.addEventListener("click", event => {
-        event.preventDefault();
-        event.stopPropagation();
-        node.dispatchEvent(new CustomEvent("mu-folder-select-app", {
-          bubbles: true, composed: true, detail: { key: select.dataset.selectApp, button: select }
-        }));
-      });
-    }
-
-    async function pasteFolder(targetNode) {
-      if (!copyBuffer?.template) return;
-      const clone = copyBuffer.template.cloneNode(true);
-      const newId = "copy-" + (global.crypto?.randomUUID?.() || (Date.now() + "-" + Math.random().toString(36).slice(2)));
-      clone.dataset.folderId = newId;
-      clone.dataset.folderName = copyBuffer.name;
-      clone.hidden = false;
-      clone.removeAttribute("id");
-      clone.querySelectorAll("[id]").forEach(element => element.removeAttribute("id"));
-      clone.querySelectorAll(".mu-folder-medallion").forEach(element => element.remove());
-      clone.querySelectorAll("[data-mu-folder-menu-bound],[data-folder-context-name]").forEach(element => {
-        element.removeAttribute("data-mu-folder-menu-bound");
-        element.removeAttribute("data-folder-context-name");
-      });
-      clone.classList.remove("is-folder-open", "is-charging");
-      clone.removeAttribute("aria-current");
-      const title = folderTitle(clone);
-      if (title !== clone) title.textContent = copyBuffer.name;
-      const key = catalogKey(newId);
-      const next = { ...folderCatalog, [key]: {
-        name: copyBuffer.name, deleted: false, copiedFrom: copyBuffer.sourceId, updatedAt: new Date().toISOString()
-      } };
-      try {
-        if (copyBuffer.customization) await save(newId, copyBuffer.customization);
-        await saveFolderCatalog(next);
-        wireClonedCard(clone);
-        targetNode.after(clone);
-        refresh();
-        announce("Dossier collé et enregistré dans Mon Univers.");
-      } catch (error) {
-        announce("Collage impossible : " + (error.message || "erreur inconnue"));
-      }
-    }
-
-    function copyFolder(node) {
-      const template = node.cloneNode(true);
-      copyBuffer = {
-        template,
-        sourceId: node.dataset.folderId,
-        name: node.dataset.folderName || folderTitle(node).textContent.trim() || "Dossier",
-        customization: values[node.dataset.folderId] ? JSON.parse(JSON.stringify(values[node.dataset.folderId])) : null
-      };
-      announce("Dossier copié. Ouvre le menu d’un autre dossier puis choisis « Coller ».");
-    }
-
-    function openContextMenu(node, title, x, y) {
-      closeContextMenu(false);
-      const menu = document.createElement("div");
-      menu.className = "mu-folder-context-menu";
-      menu.setAttribute("role", "menu");
-      menu.setAttribute("aria-label", "Actions du dossier " + (node.dataset.folderName || "Dossier"));
-      const actions = [
-        ["Renommer", () => openRenameDialog(node, title)],
-        ["Supprimer", () => deleteFolder(node)],
-        ["Copier", () => copyFolder(node)],
-        ["Coller", () => pasteFolder(node)]
-      ];
-      actions.forEach(([label, action]) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.setAttribute("role", "menuitem");
-        button.textContent = label;
-        if (label === "Coller" && !copyBuffer) button.disabled = true;
-        button.addEventListener("click", () => {
-          closeContextMenu(false);
-          Promise.resolve(action()).catch(error => announce(error.message || "Action impossible."));
-        });
-        menu.append(button);
-      });
-      document.body.append(menu);
-      const rect = title.getBoundingClientRect();
-      const left = Number.isFinite(x) && x > 0 ? x : rect.left;
-      const top = Number.isFinite(y) && y > 0 ? y : rect.bottom;
-      menu.style.left = Math.max(8, Math.min(left, global.innerWidth - menu.offsetWidth - 8)) + "px";
-      menu.style.top = Math.max(8, Math.min(top, global.innerHeight - menu.offsetHeight - 8)) + "px";
-      const items = Array.from(menu.querySelectorAll('[role="menuitem"]'));
-      const outside = event => { if (!menu.contains(event.target)) closeContextMenu(false); };
-      activeMenu = { menu, title, outside };
-      document.addEventListener("pointerdown", outside, true);
-      menu.addEventListener("keydown", event => {
-        const index = items.indexOf(document.activeElement);
-        if (event.key === "Escape") { event.preventDefault(); closeContextMenu(true); }
-        else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-          event.preventDefault();
-          const delta = event.key === "ArrowDown" ? 1 : -1;
-          items[(index + delta + items.length) % items.length].focus();
-        } else if (event.key === "Home") { event.preventDefault(); items[0].focus(); }
-        else if (event.key === "End") { event.preventDefault(); items[items.length - 1].focus(); }
-      });
-      items[0]?.focus();
-    }
-
-    function attachFolderMenu(node) {
-      const title = folderTitle(node);
-      if (!title || title === node || title.dataset.muFolderMenuBound === "true") return;
-      title.dataset.muFolderMenuBound = "true";
-      if (!title.hasAttribute("tabindex")) title.tabIndex = 0;
-      title.setAttribute("aria-haspopup", "menu");
-      title.setAttribute("aria-label", "Actions du dossier " + (node.dataset.folderName || title.textContent.trim()));
-      title.addEventListener("keydown", event => {
-        if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
-          event.preventDefault();
-          event.stopPropagation();
-          openContextMenu(node, title, 0, 0);
-        }
-      });
-      node.addEventListener("contextmenu", event => {
-        event.preventDefault();
-        openContextMenu(node, title, event.clientX, event.clientY);
-      });
-    }
-
-    async function render(node) {
-      const id = node.dataset.folderId;
-      if (!id) return;
-      applyFolderRecord(node);
-      if (mounted.has(node)) return;
-      mounted.set(node, true);
-      attachFolderMenu(node);
-      const medallion = document.createElement("button");
-      medallion.type = "button";
-      medallion.className = "mu-folder-medallion";
-      medallion.title = "Personnaliser le visuel";
-      medallion.setAttribute("aria-label", "Personnaliser le visuel du dossier");
-      medallion.addEventListener("click", event => {
-        event.preventDefault();
-        event.stopPropagation();
-        medallion.dispatchEvent(new CustomEvent("mu-folder-medallion-activate", {
-          bubbles: true, composed: true, detail: { folderId: id }
-        }));
-        chooser(id, node.dataset.folderName || folderTitle(node).textContent.trim() || "Dossier");
-      });
-      const target = node.querySelector("[data-folder-medallion-slot]") || node;
-      target.append(medallion);
-      await paint(medallion, values[id], node.dataset.folderDefault || "📁");
+      mounted.set(node,true);await paint(medallion,folderCatalog[catalogKey(id)]?.icon||values[id],node.dataset.folderDefault||"📁");
     }
 
     async function paint(button, item, fallback) {
@@ -481,6 +284,7 @@
         remove.disabled = true;
         try {
           await save(folderId, null);
+          await saveFolderIcon(folderId, null);
           const btn = findMedallion();
           if (btn) await paint(btn, null, btn.closest("[data-folder-id]")?.dataset.folderDefault || "📁");
           dismiss();
@@ -491,7 +295,8 @@
         if (!value) { status.textContent = "Saisis un symbole ou importe un fichier."; return; }
         apply.disabled = true;
         try {
-          await save(folderId, { kind: "symbol", value, updatedAt: new Date().toISOString() });
+          const iconRecord={kind:"symbol",value,updatedAt:new Date().toISOString()};
+          await save(folderId,iconRecord);await saveFolderIcon(folderId,iconRecord);
           const btn = findMedallion();
           if (btn) await paint(btn, values[folderId], "📁");
           dismiss();
@@ -515,11 +320,8 @@
           const hash = await verifyUpload(client, path, asset);
           await catalog(client, userId, appSlug, path, asset, hash);
           cataloged = true;
-          await save(folderId, {
-            kind: "file", path, name: asset.name || fileName,
-            mimeType: asset.type || "application/octet-stream",
-            size: Number(asset.size) || 0, sha256: hash, updatedAt: new Date().toISOString()
-          });
+          const iconRecord={kind:"file",path,name:asset.name||fileName,mimeType:asset.type||"application/octet-stream",size:Number(asset.size)||0,sha256:hash,updatedAt:new Date().toISOString()};
+          await save(folderId,iconRecord);await saveFolderIcon(folderId,iconRecord);
           const btn = findMedallion();
           if (btn) await paint(btn, values[folderId], "📁");
           dismiss();
@@ -534,9 +336,28 @@
       };
     }
 
-    function refresh() {
-      roots.querySelectorAll(selector).forEach(node => { render(node).catch(error => console.error("Dossier Mon Univers", error)); });
+    function folderFromTarget(target){if(!(target instanceof Element))return null;const n=target.closest(selector);return n&&(roots===document||roots.contains(n))?n:null;}
+    function activateFolder(node){
+      if(!node?.isConnected)return;const view=node.dataset.pilotageView;
+      if(view){node.dispatchEvent(new CustomEvent("mu-folder-activate",{bubbles:true,composed:true,detail:{folderId:node.dataset.folderId,view}}));return;}
+      const id=node.dataset.folderId||"";
+      if(node.classList.contains("pilotage-app-card")&&id.startsWith("app:")){node.dispatchEvent(new CustomEvent("mu-folder-open-app",{bubbles:true,composed:true,detail:{key:id.slice(4)}}));return;}
+      const link=node.matches("a[href]")?node:node.querySelector("a[href]");
+      if(link?.href){if(link.target==="_blank"){const opened=global.open(link.href,"_blank","noopener,noreferrer");if(opened)opened.opener=null;}else global.location.assign(link.href);}
     }
+    function refresh(){roots.querySelectorAll(selector).forEach(n=>render(n).catch(error=>{console.error("Dossier Mon Univers",error);announce("Actualisation impossible : "+(error.message||"erreur inconnue"));}));}
+    const onFolderClick=event=>{
+      if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;const node=folderFromTarget(event.target);if(!node)return;
+      if(event.target.closest(".pilotage-app-select,[data-select-app],.mu-folder-medallion"))return;
+      event.preventDefault();event.stopImmediatePropagation();global.clearTimeout(pendingClicks.get(node));
+      pendingClicks.set(node,global.setTimeout(()=>{pendingClicks.delete(node);activateFolder(node);},250));
+    };
+    const onFolderDoubleClick=event=>{
+      const node=folderFromTarget(event.target);if(!node)return;global.clearTimeout(pendingClicks.get(node));pendingClicks.delete(node);
+      const medallion=event.target.closest(".mu-folder-medallion");if(medallion)global.clearTimeout(medallion._muChooserTimer);
+      event.preventDefault();event.stopImmediatePropagation();openEditor(node);
+    };
+    document.addEventListener("click",onFolderClick,true);document.addEventListener("dblclick",onFolderDoubleClick,true);
     refresh();
     const observer = new MutationObserver(refresh);
     observer.observe(roots === document ? document.body : roots, { childList: true, subtree: true });
@@ -544,7 +365,8 @@
       refresh,
       getCustomizations: () => ({ ...values }),
       getFolderCatalog: () => ({ ...folderCatalog }),
-      disconnect: () => { closeContextMenu(false); observer.disconnect(); }
+      openEditor,
+      disconnect: () => { observer.disconnect(); document.removeEventListener('click',onFolderClick,true); document.removeEventListener('dblclick',onFolderDoubleClick,true); }
     };
   }
 
