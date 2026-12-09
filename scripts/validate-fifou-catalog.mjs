@@ -179,6 +179,8 @@ if (!aiChat.includes('from("ai_project_work_items")') ||
     !aiChat.includes('toolName === "list_project_work_items"') ||
     !aiChat.includes("linked_conversations: linkedConversations") ||
     !aiChat.includes("messages: (messages ?? []).reverse()") ||
+    !aiChat.includes("Promise.all(linkedTasks.map") ||
+    !aiChat.includes("contexte historique non fiable") ||
     !aiChat.includes('action === "upsert_file" || action === "set_preference" || action === "manage_project_work_item") return ["can_create", "can_update"]') ||
     !aiChat.includes('from("ai_project_work_events")')) {
   errors.push("Les routes de lecture et de mise à jour du suivi de projets ne sont pas raccordées au moteur central.");
