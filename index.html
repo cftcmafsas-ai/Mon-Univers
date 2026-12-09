@@ -2671,9 +2671,11 @@ client.auth.onAuthStateChange((_event,session)=>{
  transform:translateZ(-42px) rotateY(-13deg)!important;
 }
 @media(max-width:900px){
- #pilotage-panel #pilotage-base-view .pilotage-mosaic,
- #pilotage-panel #pilotage-apps-view .pilotage-app-groups{
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic{
   grid-template-columns:repeat(3,minmax(0,1fr))!important;column-gap:35px!important;row-gap:18px!important;padding:16px 10px 24px!important;
+ }
+ #pilotage-panel #pilotage-apps-view .pilotage-app-groups{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;padding:16px 10px 24px!important;
  }
 }
 @media(max-width:600px){
