@@ -15,6 +15,7 @@ create table if not exists public.ai_project_work_items (
   due_at timestamptz,
   completed_at timestamptz,
   source_app_slug text not null default 'mon-univers',
+  conversation_id uuid references public.ai_conversations(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint ai_project_work_project_key_check check (length(project_key) between 1 and 80),
@@ -137,6 +138,7 @@ create table if not exists public.ai_project_work_events (
     check (new_status in ('planned','in_progress','blocked','completed')),
   note text not null default '',
   source_app_slug text not null,
+  conversation_id uuid references public.ai_conversations(id) on delete set null,
   created_at timestamptz not null default now()
 );
 create index if not exists ai_project_work_events_owner_created_idx
@@ -168,11 +170,11 @@ as $$
 begin
   if tg_op = 'INSERT' or new.status is distinct from old.status then
     insert into public.ai_project_work_events
-      (owner_id, item_id, project_key, app_slug, task_key, previous_status, new_status, note, source_app_slug)
+      (owner_id, item_id, project_key, app_slug, task_key, previous_status, new_status, note, source_app_slug, conversation_id)
     values
       (new.owner_id, new.id, new.project_key, new.app_slug, new.task_key,
        case when tg_op = 'INSERT' then null else old.status end,
-       new.status, new.last_update_note, new.source_app_slug);
+       new.status, new.last_update_note, new.source_app_slug, new.conversation_id);
   end if;
   return new;
 end;
