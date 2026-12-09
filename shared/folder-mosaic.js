@@ -136,6 +136,15 @@
         }, { onConflict: "user_id" });
         if (error) throw error;
       }
+      const verification = await client.from("mon_univers_settings").select("preferences")
+        .eq("user_id", userId).maybeSingle();
+      if (verification.error) throw verification.error;
+      const persisted = verification.data?.preferences?.folderCatalog;
+      if (!persisted || Object.entries(next).some(([key, record]) => {
+        const saved = persisted[key];
+        return !saved || saved.name !== record.name || Boolean(saved.deleted) !== Boolean(record.deleted)
+          || saved.updatedAt !== record.updatedAt;
+      })) throw new Error("Le catalogue des dossiers n’a pas été confirmé dans le stockage central.");
       folderCatalog = next;
       const preferences = { ...(global.__monUniversCentralPreferences || {}), folderCatalog: next };
       global.__monUniversCentralPreferences = preferences;
