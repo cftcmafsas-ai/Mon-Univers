@@ -668,44 +668,16 @@
       "risk": "read"
     },
     {
-      "name": "github_create_branch",
-      "description": "Crée une branche de travail FIFOU à partir d'une branche de référence.",
-      "endpoint": "/functions/v1/fifou-github",
-      "tool_name": "create_branch",
-      "params": {
-        "repository": "string",
-        "base_branch": "string?",
-        "branch_name": "string"
-      },
-      "permission": "admin",
-      "risk": "write"
-    },
-    {
       "name": "github_upsert_file",
-      "description": "Crée ou modifie un fichier sur une branche fifou/ dédiée d'un dépôt autorisé.",
+      "description": "Crée ou modifie directement un fichier sur la branche main d'un dépôt autorisé ; relis le fichier et son SHA avant toute mise à jour.",
       "endpoint": "/functions/v1/fifou-github",
       "tool_name": "upsert_file",
       "params": {
         "repository": "string",
         "path": "string",
-        "branch": "string",
+        "branch": "string?",
         "message": "string",
         "content": "string"
-      },
-      "permission": "admin",
-      "risk": "write"
-    },
-    {
-      "name": "github_create_pull_request",
-      "description": "Ouvre une pull request en brouillon vers la branche principale d'un dépôt autorisé.",
-      "endpoint": "/functions/v1/fifou-github",
-      "tool_name": "create_pull_request",
-      "params": {
-        "repository": "string",
-        "head_branch": "string",
-        "base_branch": "string?",
-        "title": "string",
-        "body": "string?"
       },
       "permission": "admin",
       "risk": "write"
