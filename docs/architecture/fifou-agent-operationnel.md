@@ -271,3 +271,14 @@ Le registre `ai_project_work_items` complète la mémoire durable : la mémoire 
 - Mon Univers peut lire le périmètre global et les applications accessibles ; une application enfant est limitée au global et à son propre périmètre.
 - Les deux tables appliquent RLS et vérifient le propriétaire ainsi que l'existence d'un accès applicatif correspondant.
 - Le manifeste passe à 66 capacités (version 2.8). Migration `20261209010000_create_project_work_tracker.sql` en attente d'application ; le suivi n'est donc pas encore actif en production.
+
+
+## Addendum — continuité entre tâches et conversations (PR #15)
+
+- Les tâches et les événements de transition conservent `conversation_id`, qui rattache la progression à la discussion Mon Univers/FIFOU ayant produit la dernière mise à jour.
+- `list_project_work_items` renvoie les tâches et événements dans le périmètre autorisé. Pour les tâches planifiées, en cours ou bloquées, il charge également les six derniers messages des conversations liées, pour un maximum de cinq chantiers par lecture.
+- Le contexte conversationnel est fourni à FIFOU comme historique de travail ; le statut, la note récente et la date du registre restent la référence pour l'état opérationnel actuel.
+- La vue « Chantiers » propose « Reprendre la conversation liée » depuis une tâche et « Ouvrir la conversation » depuis un événement.
+- Les conversations restent filtrées par `owner_id` ; le rattachement ne confère aucun droit supplémentaire sur une application ni sur ses données.
+- La pagination des conversations partagées utilise le couple `updated_at` et `id` comme curseur, afin d'éviter de perdre des éléments lorsque plusieurs conversations ont le même horodatage.
+- Ces changements sont dans la branche `fifou/catalog-route-binding` / PR #15. Les migrations restent non appliquées et aucun déploiement de production n'a été effectué.
