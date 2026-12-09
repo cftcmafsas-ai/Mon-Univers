@@ -1784,16 +1784,20 @@ const logoutButton=$('mon-univers-logout');
 logoutButton?.addEventListener('click',async()=>{
  logoutButton.disabled=true;logoutButton.textContent='Déconnexion…';
  try{
-  // Fermer d'abord les sessions locales des applications ouvertes dans le bureau intégré.
-  document.querySelectorAll('iframe.app-frame').forEach(frame=>{
+  // Propager la déconnexion à toutes les applications du domaine officiel ouvertes dans un cadre intégré.
+  const signoutTargets=[];
+  document.querySelectorAll('iframe').forEach(frame=>{
    try{
     const origin=new URL(frame.src,location.href).origin;
     const host=new URL(origin).hostname;
     if(host==='rodolphetorrestirado.com'||host.endsWith('.rodolphetorrestirado.com')){
      frame.contentWindow?.postMessage({type:'MU_CENTRAL_SIGNOUT'},origin);
+     signoutTargets.push(frame);
     }
    }catch{}
   });
+  // Laisser les pages intégrées traiter le message avant de quitter la session centrale.
+  if(signoutTargets.length)await new Promise(resolve=>setTimeout(resolve,150));
   const {error}=await supabase.auth.signOut();
   if(error)throw error;
   window.location.replace('/?connexion=1');
