@@ -2113,6 +2113,29 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   channel.addEventListener('message',event=>{const data=event.data||{};if(data.type!=='MU_CENTRAL_SESSION_RESPONSE'||data.nonce!==nonce||!data.access_token)return;clearTimeout(timeout);channel.close();resolve(data.access_token);});
   channel.postMessage({type:'MU_CENTRAL_SESSION_REQUEST',nonce});
  });
+ window.addEventListener('message',async event=>{
+  const request=event.data||{};
+  if(request.type!=='MU_CENTRAL_APP_SESSION_REQUEST'||typeof request.nonce!=='string'||typeof request.app!=='string')return;
+  const origin=event.origin;
+  let childOrigin;
+  try{childOrigin=new URL(origin);}catch{return;}
+  if(childOrigin.protocol!=='https:'||!(childOrigin.hostname==='rodolphetorrestirado.com'||childOrigin.hostname.endsWith('.rodolphetorrestirado.com')))return;
+  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(request.app))return;
+  try{
+   const accessToken=await getCentralAccessToken();
+   const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{
+    method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+accessToken},
+    body:JSON.stringify({app:request.app}),cache:'no-store'
+   });
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.target||!result.token_hash||result.type!=='magiclink')throw new Error(result.error||'Session applicative indisponible.');
+   const target=new URL(result.target);
+   if(target.origin!==origin)throw new Error('Origine de destination différente de l’application appelante.');
+   event.source?.postMessage({type:'MU_CENTRAL_APP_SESSION_RESPONSE',nonce:request.nonce,app:request.app,token_hash:result.token_hash,otp_type:result.type},origin);
+  }catch(error){
+   event.source?.postMessage({type:'MU_CENTRAL_APP_SESSION_ERROR',nonce:request.nonce,error:error?.message||'Connexion centrale impossible.'},origin);
+  }
+ });
  async function resolveManagedTarget(slug){
   const accessToken=await getCentralAccessToken(),response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+accessToken},body:JSON.stringify({app:slug}),cache:'no-store'});
   const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'La connexion sécurisée à cet espace a échoué.');
