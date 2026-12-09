@@ -2686,6 +2686,19 @@ client.auth.onAuthStateChange((_event,session)=>{
  #pilotage-panel #pilotage-apps-view .pilotage-site-card,
  #pilotage-panel #pilotage-apps-view .pilotage-more-apps{height:104px!important;min-height:104px!important;max-height:104px!important;transform:none!important}
 }
+
+ /* Correction ciblée : troisième colonne uniquement.
+    Même inclinaison que les deux premières, avec perspective portée par la tuile
+    pour rendre la profondeur réellement visible. */
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n){
+  transform:perspective(700px) translateZ(-42px) rotateY(-13deg)!important;
+ }
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n):hover,
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n):focus-visible,
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n):active,
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n).is-folder-open{
+  transform:perspective(700px) translateZ(-42px) rotateY(-13deg)!important;
+ }
 </style>
 
 </body>
