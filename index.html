@@ -2851,6 +2851,16 @@ client.auth.onAuthStateChange((_event,session)=>{
     transform:translateZ(-42px) rotateY(-13deg)!important;
   }
 }
+/* Sur mobile, la règle de réduction conserve également la mosaïque sans 3D. */
+@media(max-width:600px) and (prefers-reduced-motion:reduce){
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n),
+  #pilotage-panel #pilotage-apps-view .pilotage-app-card,
+  #pilotage-panel #pilotage-apps-view .pilotage-site-card,
+  #pilotage-panel #pilotage-apps-view .pilotage-more-apps{
+    transform:none!important;
+  }
+}
 </style>
 <script id="pilotage-electric-link-navigation-v1">
 document.addEventListener('click',event=>{
