@@ -740,14 +740,16 @@ Deno.serve(async (req: Request) => {
     }
     const before = typeof body.before_updated_at === "string" ? body.before_updated_at : "";
     const beforeId = typeof body.before_id === "string" ? body.before_id : "";
+    const beforeTimestamp = Number.isFinite(Date.parse(before)) ? new Date(Date.parse(before)).toISOString() : "";
+    const validBeforeId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(beforeId);
     let conversationQuery = userClient.from("ai_conversations")
       .select("id, app_slug, title, updated_at, archived, ai_messages(count)")
       .eq("owner_id", user.id)
       .order("updated_at", { ascending: false }).order("id", { ascending: false });
-    if (before && Number.isFinite(Date.parse(before)) && /^[0-9a-f-]{36}$/i.test(beforeId)) {
-      conversationQuery = conversationQuery.or("updated_at.lt." + before + ",and(updated_at.eq." + before + ",id.lt." + beforeId + ")");
-    } else if (before && Number.isFinite(Date.parse(before))) {
-      conversationQuery = conversationQuery.lt("updated_at", before);
+    if (beforeTimestamp && validBeforeId) {
+      conversationQuery = conversationQuery.or("updated_at.lt." + beforeTimestamp + ",and(updated_at.eq." + beforeTimestamp + ",id.lt." + beforeId + ")");
+    } else if (beforeTimestamp) {
+      conversationQuery = conversationQuery.lt("updated_at", beforeTimestamp);
     }
     const { data: rows, error } = await conversationQuery.limit(51);
     if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les conversations." });
