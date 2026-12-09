@@ -1208,11 +1208,6 @@ body>.shell,
 }
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n),
-/* Seul l’espace entre les colonnes 2 et 3 est triplé :
-   64px actuels + 128px ajoutés = 192px visuels. */
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n){
- margin-left:128px!important;
-}
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile-wide{
  box-sizing:border-box!important;grid-column:auto!important;grid-row:auto!important;
  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
@@ -2584,6 +2579,10 @@ client.auth.onAuthStateChange((_event,session)=>{
  perspective-origin:0% 48%!important;
  transform-style:preserve-3d!important;
 }
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n){
+ /* Espace 2→3 : 64px de base + 128px = 192px (×3). */
+ margin-left:128px!important;
+}
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n),
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile-wide{
@@ -2676,7 +2675,7 @@ client.auth.onAuthStateChange((_event,session)=>{
  transform:translateZ(-42px) rotateY(-13deg)!important;
 }
 @media(max-width:900px){
- /* En tablette : intervalle de 35px triplé à 105px. */
+ /* En tablette : 35px de base + 70px = 105px (×3). */
  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n){margin-left:70px!important;}
  #pilotage-panel #pilotage-base-view .pilotage-mosaic{
   grid-template-columns:repeat(3,minmax(0,1fr))!important;column-gap:35px!important;row-gap:18px!important;padding:16px 10px 24px!important;
