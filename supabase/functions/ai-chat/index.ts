@@ -281,21 +281,20 @@ async function runBuiltinReadTool(
     else if (currentAppSlug !== "mon-univers") eventQuery = eventQuery.in("app_slug", ["global", currentAppSlug]);
     const { data: events, error: eventsError } = await eventQuery;
     if (eventsError) return { ok: false, result: { ok: false, error: "Impossible de charger l'historique des changements de statut." } };
-    const linkedConversations: JsonObject[] = [];
     const linkedTasks = items.filter((item: JsonObject) =>
       ["planned", "in_progress", "blocked"].includes(String(item.status)) &&
       typeof item.conversation_id === "string" && item.conversation_id
     ).slice(0, 5);
-    for (const item of linkedTasks) {
+    const linkedConversations = (await Promise.all(linkedTasks.map(async (item: JsonObject) => {
       const { data: messages, error: messagesError } = await userClient.from("ai_messages")
         .select("role, content, context_app_slug, created_at")
         .eq("owner_id", userId).eq("conversation_id", item.conversation_id)
         .in("role", ["user", "assistant"]).order("created_at", { ascending: false }).limit(6);
       if (messagesError) {
         console.error("ai-chat: contexte de conversation liée indisponible", messagesError);
-        continue;
+        return null;
       }
-      linkedConversations.push({
+      return {
         project_key: item.project_key, task_key: item.task_key, title: item.title,
         conversation_id: item.conversation_id,
         messages: (messages ?? []).reverse().map((message: JsonObject) => ({
@@ -304,8 +303,8 @@ async function runBuiltinReadTool(
           content: String(message.content ?? "").slice(0, 2500),
           created_at: message.created_at
         }))
-      });
-    }
+      } as JsonObject;
+    }))).filter((entry): entry is JsonObject => entry !== null);
     return { ok: true, result: { ok: true, items, summary, events: events ?? [], linked_conversations: linkedConversations,
       scope: currentAppSlug === "mon-univers" ? "global et applications accessibles" : "global et " + currentAppSlug } };
   }
