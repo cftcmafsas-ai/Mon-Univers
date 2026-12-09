@@ -2597,7 +2597,7 @@ client.auth.onAuthStateChange((_event,session)=>{
  border-radius:13px!important;
  background:transparent!important;background-color:transparent!important;background-image:none!important;
  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
- transform:translateZ(-42px) rotateY(-13deg)!important;
+ transform:translateZ(-42px) rotateY(-20deg) scaleX(1.0642)!important;
  transform-style:preserve-3d!important;transform-origin:left center!important;
  overflow:visible!important;
 }
@@ -2605,7 +2605,7 @@ client.auth.onAuthStateChange((_event,session)=>{
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n+1),
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n+2),
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n){
- transform:translateZ(-42px) rotateY(-13deg)!important;
+ transform:translateZ(-42px) rotateY(-20deg) scaleX(1.0642)!important;
 }
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible,
@@ -2617,7 +2617,7 @@ client.auth.onAuthStateChange((_event,session)=>{
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n+1).is-folder-open,
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n+2).is-folder-open,
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n).is-folder-open{
- transform:translateZ(-42px) rotateY(-13deg)!important;
+ transform:translateZ(-42px) rotateY(-20deg) scaleX(1.0642)!important;
 }
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>strong{
  grid-column:1/-1!important;grid-row:2!important;
@@ -2687,19 +2687,18 @@ client.auth.onAuthStateChange((_event,session)=>{
  #pilotage-panel #pilotage-apps-view .pilotage-more-apps{height:104px!important;min-height:104px!important;max-height:104px!important;transform:none!important}
 }
 
- /* Correction ciblée : troisième colonne uniquement.
-    Même inclinaison que les deux premières, avec perspective portée par la tuile
-    pour rendre la profondeur réellement visible. */
+ /* Troisième colonne : angle de 25° et compensation de largeur projetée
+   pour conserver un intervalle visuel régulier avec les colonnes 1 et 2. */
  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n){
-  transform:perspective(700px) translateZ(-42px) rotateY(-13deg)!important;
+  transform:translateZ(-42px) rotateY(-25deg) scaleX(1.1034)!important;
  }
  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n):hover,
  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n):focus-visible,
  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n):active,
  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n).is-folder-open{
-  transform:perspective(700px) translateZ(-42px) rotateY(-13deg)!important;
+  transform:translateZ(-42px) rotateY(-25deg) scaleX(1.1034)!important;
  }
-</style>
+ </style>
 
 </body>
 </html>
