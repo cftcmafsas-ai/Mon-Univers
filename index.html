@@ -2676,9 +2676,7 @@ client.auth.onAuthStateChange((_event,session)=>{
  transform:translateZ(-42px) rotateY(-13deg)!important;
 }
 @media(max-width:900px){
- #pilotage-panel #pilotage-base-view .pilotage-mosaic{
-  /* 35px actuels × 3 : 70px supplémentaires avant la colonne 3. */
- }
+ /* En tablette : intervalle de 35px triplé à 105px. */
  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n){margin-left:70px!important;}
  #pilotage-panel #pilotage-base-view .pilotage-mosaic{
   grid-template-columns:repeat(3,minmax(0,1fr))!important;column-gap:35px!important;row-gap:18px!important;padding:16px 10px 24px!important;
