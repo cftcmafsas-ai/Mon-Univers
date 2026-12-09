@@ -282,6 +282,10 @@
       clone.removeAttribute("id");
       clone.querySelectorAll("[id]").forEach(element => element.removeAttribute("id"));
       clone.querySelectorAll(".mu-folder-medallion").forEach(element => element.remove());
+      clone.querySelectorAll("[data-mu-folder-menu-bound],[data-folder-context-name]").forEach(element => {
+        element.removeAttribute("data-mu-folder-menu-bound");
+        element.removeAttribute("data-folder-context-name");
+      });
       clone.classList.remove("is-folder-open", "is-charging");
       clone.removeAttribute("aria-current");
       const title = folderTitle(clone);
