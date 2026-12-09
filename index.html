@@ -2692,6 +2692,14 @@ client.auth.onAuthStateChange((_event,session)=>{
  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n){
   transform:translateZ(-42px) rotateY(-25deg) scaleX(1.1034)!important;
  }
+ 
+ /* Sur petit écran, conserver le comportement mobile sans inclinaison. */
+ @media(max-width:600px){
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n){
+   transform:none!important;
+  }
+ }
  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n):hover,
  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n):focus-visible,
  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n):active,
