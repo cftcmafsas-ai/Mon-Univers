@@ -2901,7 +2901,7 @@ document.addEventListener('click',event=>{
       ],
       {duration:380,easing:'ease-out',fill:'forwards'}
     );
-    animation.finished.then(()=>navigate(),()=>navigate());
+    animation.finished.then(()=>navigate(),()=>navigate()).catch(()=>navigate());
   }catch(error){
     navigate();
   }
