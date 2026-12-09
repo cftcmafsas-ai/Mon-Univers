@@ -1,4 +1,4 @@
-import {requireMonNuageUser,centralAuth} from './central-auth.js?v=6';
+import {requireMonNuageUser,centralAuth} from './central-auth.js?v=8';
 import {attachDocumentTools} from './document-local.js?v=documents24';
 import {storageLink,bindMedia,openStoredDownload} from './central-storage.js?v=6';
 import {readAllRows} from './read-all.js?v=refresh22';
