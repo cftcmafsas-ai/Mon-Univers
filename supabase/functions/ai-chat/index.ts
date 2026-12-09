@@ -283,7 +283,7 @@ async function runBuiltinReadTool(
     if (eventsError) return { ok: false, result: { ok: false, error: "Impossible de charger l'historique des changements de statut." } };
     const linkedConversations: JsonObject[] = [];
     const linkedTasks = items.filter((item: JsonObject) =>
-      ["in_progress", "blocked"].includes(String(item.status)) &&
+      ["planned", "in_progress", "blocked"].includes(String(item.status)) &&
       typeof item.conversation_id === "string" && item.conversation_id
     ).slice(0, 5);
     for (const item of linkedTasks) {
