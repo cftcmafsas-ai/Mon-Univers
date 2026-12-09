@@ -142,7 +142,7 @@ async function showProjectWorkHistory(){
   }
  }catch(error){panel.replaceChildren();const failed=document.createElement("div");failed.className="fifou-history-item";failed.textContent=error?.message||"Impossible de charger le suivi des chantiers.";panel.append(failed);}
 }
-async function showSharedConversations(before=""){
+async function showSharedConversations(before=null){
  const panel=root.querySelector(".fifou-history");panel.hidden=false;
  if(!before){panel.replaceChildren();conversationListCursor=null;}
  const loading=document.createElement("div");loading.className="fifou-history-item";loading.textContent=before?"Chargement des conversations plus anciennes…":"Chargement des conversations…";panel.append(loading);
@@ -157,7 +157,7 @@ async function showSharedConversations(before=""){
    const meta=document.createElement("small");meta.textContent=[String(entry.app_slug||"Mon Univers"),new Date(entry.updated_at).toLocaleString("fr-FR"),String(entry.message_count||0)+" messages",entry.archived?"Archivée":""].filter(Boolean).join(" · ");
    button.append(title,meta);button.addEventListener("click",()=>loadSharedConversation(entry.id));panel.append(button);
   }
-  if(entries.length)conversationListCursor=entries[entries.length-1].updated_at;
+  if(entries.length)conversationListCursor={updated_at:entries[entries.length-1].updated_at,id:entries[entries.length-1].id};
   if(data.has_more&&conversationListCursor){
    const more=document.createElement("button");more.type="button";more.className="fifou-history-toggle";more.style.cssText="margin:9px 0;padding:8px 10px";more.textContent="Charger les conversations plus anciennes";
    more.addEventListener("click",()=>{more.disabled=true;more.remove();showSharedConversations(conversationListCursor);});panel.append(more);
