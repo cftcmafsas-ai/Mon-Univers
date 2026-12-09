@@ -17,6 +17,7 @@ const [catalogSeed, catalogCompletion, mailSyncCorrection, aiTools, aiChat, gith
 const aiPanel = await read("../ai-panel.js");
 const sharedMemoryMigration = await read("../supabase/migrations/20261209003000_create_shared_assistant_memory.sql");
 const memoryCapabilityMigration = await read("../supabase/migrations/20261209003500_expand_shared_memory_capability.sql");
+const sharedRealtimeMigration = await read("../supabase/migrations/20261209011000_enable_shared_ai_message_realtime.sql");
 
 const errors = [];
 if (!Array.isArray(manifest.tools) || manifest.tools.length !== 66) {
@@ -184,6 +185,10 @@ if (!aiChat.includes('from("ai_project_work_items")') ||
     !aiChat.includes('action === "upsert_file" || action === "set_preference" || action === "manage_project_work_item") return ["can_create", "can_update"]') ||
     !aiChat.includes('from("ai_project_work_events")')) {
   errors.push("Les routes de lecture et de mise à jour du suivi de projets ne sont pas raccordées au moteur central.");
+}
+if (!sharedRealtimeMigration.includes("alter publication supabase_realtime add table public.ai_messages") ||
+    !sharedRealtimeMigration.includes("pg_publication_tables")) {
+  errors.push("Les messages partagés ne sont pas publiés dans Supabase Realtime ; seule la synchronisation de secours fonctionnerait.");
 }
 if (!sharedMemoryMigration.includes("create table if not exists public.ai_assistant_memory") ||
     !sharedMemoryMigration.includes("enable row level security") ||
