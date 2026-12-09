@@ -76,6 +76,14 @@ Deno.serve(async (req: Request) => {
       return Response.json({ error: "Destination d’application non autorisée" }, { status: 403, headers: cors });
     }
 
+    if (body?.issue_token === false) {
+      return Response.json({
+        target: destination.toString(),
+        app,
+        type: "none",
+      }, { headers: { ...cors, "Cache-Control": "no-store" } });
+    }
+
     const { data: link, error: linkError } = await admin.auth.admin.generateLink({
       type: "magiclink",
       email: userData.user.email,
