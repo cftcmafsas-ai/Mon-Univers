@@ -1,5 +1,5 @@
 {
-  "version": "2.6",
+  "version": "2.8",
   "endpoint": "/functions/v1/ai-tools",
   "request_format": {
     "tool_name": "string",
@@ -224,11 +224,12 @@
     },
     {
       "name": "remember_workflow",
-      "description": "Enregistre durablement une méthode de travail ou une préférence confirmée par le propriétaire, séparément pour chaque application. Cette mémoire ne crée aucune autorisation.",
+      "description": "Enregistre une consigne durable, une décision confirmée, un projet en cours, une préférence ou une méthode de travail dans la mémoire commune Mon Univers et FIFOU. Utilise une portée globale depuis Mon Univers ou la portée de l’application courante. Cette mémoire ne crée aucune autorisation.",
       "endpoint": "/functions/v1/ai-chat",
       "tool_name": "remember_workflow",
       "params": {
         "app_slug": "string?",
+        "memory_type": "string?",
         "workflow_key": "string",
         "title": "string",
         "instructions": "string"
@@ -309,8 +310,8 @@
         "provider": "string",
         "app_slug": "string?"
       },
-      "permission": "viewer+",
-      "risk": "read"
+      "permission": "user+",
+      "risk": "write"
     },
     {
       "name": "list_service_connections",
@@ -439,8 +440,8 @@
       "params": {
         "connection_id": "string"
       },
-      "permission": "viewer+",
-      "risk": "read"
+      "permission": "user+",
+      "risk": "write"
     },
     {
       "name": "list_contacts",
@@ -804,6 +805,40 @@
       },
       "permission": "admin",
       "risk": "read"
+    },
+    {
+      "name": "list_project_work_items",
+      "description": "Consulte le suivi central des projets et tâches : éléments planifiés, en cours, bloqués et terminés, filtrés par projet et application accessible.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "list_project_work_items",
+      "params": {
+        "project_key": "string?",
+        "app_slug": "string?",
+        "status": "string?",
+        "limit": "integer?"
+      },
+      "permission": "viewer+",
+      "risk": "read"
+    },
+    {
+      "name": "manage_project_work_item",
+      "description": "Met à jour automatiquement le registre interne des tâches et jalons du propriétaire (planned, in_progress, blocked, completed). Écriture limitée aux métadonnées du suivi, soumise aux permissions user+/can_create/can_update, aux périmètres applicatifs, à RLS et à la journalisation ; ne déclenche aucune action externe.",
+      "endpoint": "/functions/v1/ai-chat",
+      "tool_name": "manage_project_work_item",
+      "params": {
+        "action": "string",
+        "project_key": "string",
+        "task_key": "string",
+        "app_slug": "string?",
+        "title": "string?",
+        "description": "string?",
+        "status": "string?",
+        "priority": "string?",
+        "due_at": "string?",
+        "note": "string?"
+      },
+      "permission": "user+",
+      "risk": "write"
     }
   ],
   "access_levels": {

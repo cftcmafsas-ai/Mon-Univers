@@ -181,22 +181,14 @@ Deno.serve(async (req: Request) => {
     internalCall = true;
   } else {
     const globalContactTools = new Set(["list_contacts","create_contact","update_contact","archive_contact","restore_contact","find_duplicate_contacts","merge_contacts"]);
-    if (globalContactTools.has(toolName)) {
-    const bearer = authorizationHeader.match(/^Bearer\s+(.+)$/i);
-    if (!bearer) return response(req, 401, { ok: false, tool_name: toolName, error: "Authentification requise.", timestamp: new Date().toISOString() });
-    const userClient = createClient(supabaseUrl, anonKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      global: { headers: { Authorization: authorizationHeader } },
-    });
-    const { data: userData, error: userError } = await userClient.auth.getUser(bearer[1]);
-    if (userError || !userData.user) return response(req, 401, { ok: false, tool_name: toolName, error: "Session invalide ou expirée.", timestamp: new Date().toISOString() });
-    ownerId = userData.user.id;
-  } else {
-    const appSlug = params.app_slug;
+    const appSlug = globalContactTools.has(toolName) ? "mon-univers" : params.app_slug;
     if (!requiredString(appSlug)) {
       return response(req, 400, {
         ok: false, tool_name: toolName, error: "params.app_slug est obligatoire.", timestamp: new Date().toISOString(),
       });
+    }
+    if (globalContactTools.has(toolName) && params.app_slug !== undefined && params.app_slug !== "mon-univers") {
+      return response(req, 403, { ok: false, tool_name: toolName, error: "Le carnet central est réservé au contexte Mon Univers.", timestamp: new Date().toISOString() });
     }
     const authorization = await authorizeRequest(req, appSlug);
     if (!authorization.ok) {
@@ -209,13 +201,48 @@ Deno.serve(async (req: Request) => {
       });
     }
     ownerId = authorization.context.user.id;
-    }
   }
 
   const serviceClient = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
+  if (!internalCall) {
+    const { data: assistantProfile, error: assistantProfileError } = await serviceClient
+      .from("ai_assistant_profiles")
+      .select("workspace_ai_access_granted_at,workspace_ai_access_revoked_at")
+      .eq("owner_id", ownerId).maybeSingle();
+    const grantedAt = assistantProfile?.workspace_ai_access_granted_at ? new Date(assistantProfile.workspace_ai_access_granted_at).getTime() : 0;
+    const revokedAt = assistantProfile?.workspace_ai_access_revoked_at ? new Date(assistantProfile.workspace_ai_access_revoked_at).getTime() : 0;
+    if (assistantProfileError || !grantedAt || revokedAt >= grantedAt) {
+      return response(req, 403, { ok: false, tool_name: toolName, error: "Accès FIFOU non autorisé ou révoqué.", timestamp: new Date().toISOString() });
+    }
+    const globalContactTools = new Set(["list_contacts","create_contact","update_contact","archive_contact","restore_contact","find_duplicate_contacts","merge_contacts"]);
+    const appSlug = globalContactTools.has(toolName) ? "mon-univers" : String(params.app_slug ?? "");
+    const permissionColumns: Record<string, string[]> = {
+      list_records: ["can_read"], get_record: ["can_read"],
+      list_files: ["can_read"], find_duplicate_files: ["can_read"], download_file: ["can_read"],
+      get_preference: ["can_read"], list_preferences: ["can_read"],
+      list_contacts: ["can_read"], find_duplicate_contacts: ["can_read"],
+      create_record: ["can_create"], create_folder: ["can_create"], upload_file: ["can_create"],
+      create_contact: ["can_create"],
+      update_record: ["can_update"], move_file: ["can_update"], update_contact: ["can_update"],
+      archive_contact: ["can_update"], restore_contact: ["can_update"], merge_contacts: ["can_update"],
+      set_preference: ["can_create", "can_update"],
+      delete_record: ["can_delete"], delete_file: ["can_delete"],
+    };
+    const requiredColumns = permissionColumns[toolName];
+    if (!requiredString(appSlug) || !requiredColumns) {
+      return response(req, 403, { ok: false, tool_name: toolName, error: "Capacité sans règle de permission explicite.", timestamp: new Date().toISOString() });
+    }
+    const { data: permission, error: permissionError } = await serviceClient
+      .from("ai_app_permissions")
+      .select("enabled,can_read,can_create,can_update,can_delete")
+      .eq("owner_id", ownerId).eq("app_slug", appSlug).maybeSingle();
+    if (permissionError || permission?.enabled !== true || requiredColumns.some((column) => (permission as Record<string, unknown>)[column] !== true)) {
+      return response(req, 403, { ok: false, tool_name: toolName, error: "Permission FIFOU insuffisante pour cette opération dans cette application.", timestamp: new Date().toISOString() });
+    }
+  }
 
   const supportedTools = new Set(["list_records","get_record","create_record","update_record","delete_record","list_files","create_folder","move_file","find_duplicate_files","upload_file","download_file","delete_file","get_preference","set_preference","list_preferences","list_contacts","create_contact","update_contact","archive_contact","restore_contact","find_duplicate_contacts","merge_contacts"]);
   if (!supportedTools.has(toolName)) return response(req, 403, { ok: false, tool_name: toolName, error: "Outil absent de la liste des fonctions disponibles.", timestamp: new Date().toISOString() });

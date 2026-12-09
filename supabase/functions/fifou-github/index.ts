@@ -77,6 +77,21 @@ Deno.serve(async (req: Request) => {
   }
 
   const action = text(body.action, 80);
+  const requiredPermissionColumns: Record<string, string[]> = {
+    list_repositories: ["can_read"], get_tree: ["can_read"], get_file: ["can_read"], list_workflow_runs: ["can_read"],
+    create_branch: ["can_create"], create_pull_request: ["can_create"],
+    upsert_file: ["can_create", "can_update"],
+  };
+  const requiredColumns = requiredPermissionColumns[action];
+  if (!requiredColumns) return fail(req, 400, "Action GitHub inconnue.");
+  const { data: fifouPermission, error: fifouPermissionError } = await serviceClient
+    .from("ai_app_permissions")
+    .select("enabled,can_read,can_create,can_update")
+    .eq("owner_id", user.id).eq("app_slug", "mon-univers").maybeSingle();
+  if (fifouPermissionError || fifouPermission?.enabled !== true ||
+      requiredColumns.some((column) => (fifouPermission as Record<string, unknown>)[column] !== true)) {
+    return fail(req, 403, "Permission FIFOU insuffisante pour cette opération GitHub.");
+  }
   const repository = text(body.repository, 120);
   if (repository && (!ALLOWED_REPOSITORIES.has(repository) || repository.includes("/") || repository.includes(".."))) {
     return fail(req, 403, "Dépôt hors périmètre autorisé.");

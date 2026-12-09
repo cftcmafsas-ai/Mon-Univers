@@ -6,19 +6,30 @@ on:
       - "fifou/**"
     paths:
       - "supabase/functions/ai-chat/**"
+      - "supabase/functions/ai-tools/**"
       - "supabase/functions/fifou-github/**"
       - "supabase/functions/fifou-cloudflare/**"
       - "supabase/functions/duplicate-engine/**"
       - "supabase/functions/_shared/**"
+      - "ai-panel.js"
+      - "TOOLS_MANIFEST.json"
+      - "supabase/migrations/*fifou*"
+      - "scripts/validate-fifou-catalog.mjs"
       - ".github/workflows/validate-fifou-github.yml"
   pull_request:
     branches:
       - main
     paths:
       - "supabase/functions/ai-chat/**"
+      - "supabase/functions/ai-tools/**"
       - "supabase/functions/fifou-github/**"
+      - "supabase/functions/fifou-cloudflare/**"
       - "supabase/functions/duplicate-engine/**"
       - "supabase/functions/_shared/**"
+      - "ai-panel.js"
+      - "TOOLS_MANIFEST.json"
+      - "supabase/migrations/*fifou*"
+      - "scripts/validate-fifou-catalog.mjs"
       - ".github/workflows/validate-fifou-github.yml"
 
 permissions:
@@ -34,5 +45,9 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Type-check FIFOU chat and GitHub adapter
-        run: deno check --no-lock supabase/functions/ai-chat/index.ts supabase/functions/fifou-github/index.ts supabase/functions/fifou-cloudflare/index.ts supabase/functions/duplicate-engine/index.ts
+      - name: Type-check all FIFOU execution routes
+        run: deno check --no-lock supabase/functions/ai-chat/index.ts supabase/functions/ai-tools/index.ts supabase/functions/fifou-github/index.ts supabase/functions/fifou-cloudflare/index.ts supabase/functions/duplicate-engine/index.ts
+      - name: Validate central catalogue against manifests and routes
+        run: node scripts/validate-fifou-catalog.mjs
+      - name: Check shared FIFOU panel syntax
+        run: node --check ai-panel.js

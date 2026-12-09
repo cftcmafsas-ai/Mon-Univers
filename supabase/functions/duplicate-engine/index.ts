@@ -65,6 +65,22 @@ Deno.serve(async (req: Request) => {
   if (accessLevel !== "admin" || !canRead(accessLevel)) {
     return jsonResponse(req, 403, { ok: false, error: "L'analyse universelle est réservée à l'administration de Mon Univers." });
   }
+  const { data: profile, error: profileError } = await serviceClient
+    .from("ai_assistant_profiles")
+    .select("workspace_ai_access_granted_at,workspace_ai_access_revoked_at")
+    .eq("owner_id", user.id).maybeSingle();
+  const grantedAt = profile?.workspace_ai_access_granted_at ? new Date(profile.workspace_ai_access_granted_at).getTime() : 0;
+  const revokedAt = profile?.workspace_ai_access_revoked_at ? new Date(profile.workspace_ai_access_revoked_at).getTime() : 0;
+  if (profileError || !grantedAt || revokedAt >= grantedAt) {
+    return jsonResponse(req, 403, { ok: false, error: "Accès FIFOU non autorisé ou révoqué." });
+  }
+  const { data: permission, error: permissionError } = await serviceClient
+    .from("ai_app_permissions")
+    .select("enabled,can_read")
+    .eq("owner_id", user.id).eq("app_slug", "mon-univers").maybeSingle();
+  if (permissionError || permission?.enabled !== true || permission.can_read !== true) {
+    return jsonResponse(req, 403, { ok: false, error: "La lecture FIFOU de Mon Univers n'est pas autorisée." });
+  }
 
   let body: Record<string, unknown>;
   try {
