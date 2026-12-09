@@ -162,7 +162,10 @@ if (!aiChat.includes('action === "project_work_history"') ||
     !aiPanel.includes('showProjectWorkHistory') ||
     !aiPanel.includes('project_work_history') ||
     !aiPanel.includes('fifou-projects-toggle') ||
-    !projectWorkMigration.includes("task_key text not null")) {
+    !projectWorkMigration.includes("task_key text not null") ||
+    !projectWorkMigration.includes("conversation_id uuid references public.ai_conversations") ||
+    !aiChat.includes("conversation_id: conversationId") ||
+    !aiPanel.includes("Reprendre la conversation liée")) {
   errors.push("La vue des chantiers, son endpoint ou l'historique des tâches ne sont pas complètement raccordés.");
 }
 if (!aiChat.includes('requestedTargetSlug === "global"') || !aiChat.includes('["list_project_work_items", "manage_project_work_item"].includes(routeName)')) {
