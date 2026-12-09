@@ -890,7 +890,7 @@ html.pilotage-fullscreen-open,body.pilotage-fullscreen-open{overflow:hidden!impo
 #pilotage-panel .pilotage-app-open{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:12px!important;min-width:0!important;min-height:98px!important;padding:8px!important;border:0!important;background:transparent!important;color:#f0fbff!important;text-align:left!important;cursor:pointer!important}
 #pilotage-panel .pilotage-app-open>span{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;flex:none!important;border:1px solid rgba(142,233,255,.55)!important;border-radius:14px!important;background:linear-gradient(145deg,rgba(49,169,208,.3),rgba(119,91,217,.32))!important;color:#e8fbff!important;font-size:22px!important}
 #pilotage-panel .pilotage-app-open strong{color:#f2fbff!important;font-size:14px!important;line-height:1.3!important;overflow-wrap:anywhere!important}
-#pilotage-panel .pilotage-app-select{display:grid!important;place-items:center!important;align-self:start!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;margin-top:3px!important;padding:0!important;border:1px solid rgba(137,231,255,.48)!important;border-radius:12px!important;background:rgba(18,65,96,.58)!important;color:#d9f9ff!important;font-size:18px!important;font-weight:800!important;cursor:pointer!important}
+#pilotage-panel .pilotage-app-select{display:grid!important;place-items:center!important;align-self:start!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;border:1px solid rgba(137,231,255,.48)!important;border-radius:12px!important;background:rgba(18,65,96,.58)!important;color:#d9f9ff!important;font-size:18px!important;font-weight:800!important;cursor:pointer!important}
 #pilotage-panel .pilotage-app-select.is-selected{background:linear-gradient(145deg,#168eac,#6558ba)!important;border-color:#c3f8ff!important;color:#fff!important;box-shadow:0 0 18px rgba(68,221,255,.35)!important}
 #pilotage-panel .pilotage-open-selection{width:100%!important;min-height:50px!important;margin-top:16px!important;padding:12px 16px!important;border:1px solid rgba(151,235,255,.52)!important;border-radius:15px!important;background:linear-gradient(100deg,rgba(19,123,155,.78),rgba(91,73,159,.78))!important;color:#f5fdff!important;font-size:13px!important;font-weight:750!important;cursor:pointer!important;backdrop-filter:blur(12px)!important}
 #pilotage-panel .pilotage-open-selection:disabled{opacity:.52!important;cursor:not-allowed!important}
@@ -2819,7 +2819,11 @@ client.auth.onAuthStateChange((_event,session)=>{
   #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n),
   #pilotage-panel #pilotage-apps-view .pilotage-app-card,
   #pilotage-panel #pilotage-apps-view .pilotage-site-card,
-  #pilotage-panel #pilotage-apps-view .pilotage-more-apps{
+  #pilotage-panel #pilotage-apps-view .pilotage-more-apps,
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging),
+  #pilotage-panel #pilotage-apps-view .pilotage-app-card:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging),
+  #pilotage-panel #pilotage-apps-view .pilotage-site-card:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging),
+  #pilotage-panel #pilotage-apps-view .pilotage-more-apps:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging){
     transform:none!important;
   }
 }
@@ -2834,16 +2838,16 @@ client.auth.onAuthStateChange((_event,session)=>{
     transition:none!important;
     animation:none!important;
   }
-  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n+1),
-  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n+2){
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n+1):is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging),
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n+2):is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging){
     transform:translateZ(-42px) rotateY(-20deg) scaleX(1.0642)!important;
   }
-  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n){
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n):is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging){
     transform:translateZ(-42px) rotateY(-30deg) scaleX(1.1547)!important;
   }
-  #pilotage-panel #pilotage-apps-view .pilotage-app-card,
-  #pilotage-panel #pilotage-apps-view .pilotage-site-card,
-  #pilotage-panel #pilotage-apps-view .pilotage-more-apps{
+  #pilotage-panel #pilotage-apps-view .pilotage-app-card:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging),
+  #pilotage-panel #pilotage-apps-view .pilotage-site-card:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging),
+  #pilotage-panel #pilotage-apps-view .pilotage-more-apps:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging){
     transform:translateZ(-42px) rotateY(-13deg)!important;
   }
 }
