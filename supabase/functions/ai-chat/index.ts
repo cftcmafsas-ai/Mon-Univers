@@ -274,7 +274,7 @@ async function runBuiltinReadTool(
     const summary = { total: items.length, planned: 0, in_progress: 0, blocked: 0, completed: 0 };
     for (const item of items) if (item.status in summary) summary[item.status as keyof typeof summary]++;
     let eventQuery = userClient.from("ai_project_work_events")
-      .select("id, item_id, project_key, app_slug, previous_status, new_status, note, source_app_slug, created_at")
+      .select("id, item_id, project_key, app_slug, previous_status, new_status, note, source_app_slug, conversation_id, created_at")
       .eq("owner_id", userId).order("created_at", { ascending: false }).limit(100);
     if (typeof args.project_key === "string" && args.project_key.trim()) eventQuery = eventQuery.eq("project_key", args.project_key.trim());
     if (requested) eventQuery = eventQuery.eq("app_slug", requested);
@@ -312,7 +312,7 @@ async function runBuiltinReadTool(
 
 async function runBuiltinProjectWorkMutation(
   args: JsonObject, userClient: any, user: { id: string },
-  accessibleApps: AccessibleApp[], currentAppSlug: string
+  accessibleApps: AccessibleApp[], currentAppSlug: string, conversationId: string | null
 ): Promise<{ ok: boolean; result: JsonObject }> {
   const action = typeof args.action === "string" ? args.action.trim().toLowerCase() : "";
   const projectKey = typeof args.project_key === "string" ? args.project_key.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").slice(0, 80) : "";
@@ -339,7 +339,7 @@ async function runBuiltinProjectWorkMutation(
     if (!existing) return { ok: false, result: { ok: false, error: "Tâche introuvable ; crée-la d'abord avec l'action upsert." } };
     if (!statuses.includes(status)) return { ok: false, result: { ok: false, error: "Statut attendu : planned, in_progress, blocked ou completed." } };
     const { data, error } = await userClient.from("ai_project_work_items")
-      .update({ status, source_app_slug: currentAppSlug, last_update_note: typeof args.note === "string" ? args.note.trim().slice(0, 1000) : "" })
+      .update({ status, source_app_slug: currentAppSlug, conversation_id: conversationId, last_update_note: typeof args.note === "string" ? args.note.trim().slice(0, 1000) : "" })
       .eq("id", existing.id).eq("owner_id", user.id)
       .select("id, project_key, app_slug, task_key, title, status, priority, due_at, completed_at, updated_at").single();
     if (error || !data) return { ok: false, result: { ok: false, error: "Impossible de mettre à jour le statut de cette tâche." } };
@@ -360,7 +360,7 @@ async function runBuiltinProjectWorkMutation(
   }
   const values: JsonObject = {
     owner_id: user.id, project_key: projectKey, app_slug: targetSlug, task_key: taskKey,
-    title, description, status, priority, source_app_slug: currentAppSlug,
+    title, description, status, priority, source_app_slug: currentAppSlug, conversation_id: conversationId,
     last_update_note: typeof args.note === "string" ? args.note.trim().slice(0, 1000) : "",
     ...(dueAt !== undefined ? { due_at: dueAt } : {}),
     ...(status === "completed" ? { completed_at: new Date().toISOString() } : { completed_at: null })
@@ -687,7 +687,7 @@ Deno.serve(async (req: Request) => {
       return reply(req, 400, { ok: false, error: "Filtre de statut invalide." });
     }
     let itemQuery = userClient.from("ai_project_work_items")
-      .select("id, project_key, app_slug, task_key, title, description, status, priority, due_at, completed_at, last_update_note, source_app_slug, updated_at")
+      .select("id, project_key, app_slug, task_key, title, description, status, priority, due_at, completed_at, last_update_note, source_app_slug, conversation_id, updated_at")
       .eq("owner_id", user.id).in("app_slug", scopedSlugs)
       .order("updated_at", { ascending: false }).limit(100);
     if (projectKey) itemQuery = itemQuery.eq("project_key", projectKey);
@@ -841,7 +841,7 @@ Deno.serve(async (req: Request) => {
           const params = routeName === "sync_mail_account" ? { connection_id: args.connection_id } : routeName === "list_mail_messages" ? { limit: args.limit } : routeName === "list_mail_attachments" ? { message_id: args.message_id, limit: args.limit } : routeName === "get_mail_attachment_link" ? { attachment_id: args.attachment_id } : {};
           r = await callMailHub(supabaseUrl!, anonKey!, bearer, actionName, params);
         } else if (routeName === "manage_project_work_item") {
-          r = await runBuiltinProjectWorkMutation(args, userClient, user, accessibleApps, appSlug);
+          r = await runBuiltinProjectWorkMutation(args, userClient, user, accessibleApps, appSlug, activeConversationId || null);
         } else if (["create_ai_job","update_ai_job","delete_ai_job"].includes(routeName)) {
           args.app_slug = targetAppSlug;
           r = await runBuiltinJobMutation(routeName, args, userClient, user, accessibleApps);
