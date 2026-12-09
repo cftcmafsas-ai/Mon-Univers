@@ -62,7 +62,7 @@ jobs:
         run: supabase functions deploy create-app-session --no-verify-jwt --project-ref "$SUPABASE_PROJECT_ID" --yes
 
       - name: Deploy register-managed-app
-        run: supabase functions deploy register-managed-app --project-ref "$SUPABASE_PROJECT_ID" --yes
+        run: supabase functions deploy register-managed-app --no-verify-jwt --project-ref "$SUPABASE_PROJECT_ID" --yes
 
       - name: Deploy manage-espace-creatif-access
         run: supabase functions deploy manage-espace-creatif-access --project-ref "$SUPABASE_PROJECT_ID" --yes
