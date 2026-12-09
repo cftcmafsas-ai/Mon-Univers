@@ -266,7 +266,8 @@ Le registre `ai_project_work_items` complète la mémoire durable : la mémoire 
 - Les statuts sont `planned`, `in_progress`, `blocked` et `completed`.
 - `ai_project_work_events` conserve les transitions de statut, l'application source, la note et l'horodatage.
 - `list_project_work_items` restitue les tâches, un résumé des statuts et l'historique des transitions.
-- `manage_project_work_item` crée ou met à jour une tâche, ou modifie son statut. Les opérations d'écriture suivent le contrôle central et les confirmations.
+- `manage_project_work_item` crée ou met à jour une tâche, ou modifie son statut. FIFOU tient automatiquement le registre à jour au démarrage d'un chantier, lors d'une étape importante, d'un blocage et après vérification d'un résultat ; il réutilise des clés stables et évite les tâches par micro-action.
+- Exception de confirmation strictement limitée à ces métadonnées internes et réversibles : les mises à jour du registre peuvent être exécutées sans confirmation interactive répétitive. Elles restent soumises aux permissions `can_create`/`can_update`, au niveau `user+`, aux portées applicatives, à RLS et à `ai_operation_events`. Aucune autre capacité d'écriture n'est concernée ; les actions externes et irréversibles conservent leurs confirmations.
 - Mon Univers peut lire le périmètre global et les applications accessibles ; une application enfant est limitée au global et à son propre périmètre.
 - Les deux tables appliquent RLS et vérifient le propriétaire ainsi que l'existence d'un accès applicatif correspondant.
 - Le manifeste passe à 66 capacités (version 2.8). Migration `20261209010000_create_project_work_tracker.sql` en attente d'application ; le suivi n'est donc pas encore actif en production.
