@@ -2515,7 +2515,49 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   if(key==='overview'){showOverview();openPanel();return;}
   if(pageConfig[key]){openPage(key);return;}
  }
- panel.addEventListener('click',event=>{const tile=event.target.closest('[data-pilotage-view]');if(!tile||!panel.contains(tile))return;panel.querySelectorAll('#pilotage-base-view .pilotage-tile.is-folder-open').forEach(item=>{item.classList.remove('is-folder-open');item.removeAttribute('aria-current');});tile.classList.add('is-folder-open');tile.setAttribute('aria-current','page');const key=tile.dataset.pilotageView;if(pageConfig[key]){event.preventDefault();event.stopPropagation();openPage(key);return;}navigatePilotage(key);},true);
+ function activatePilotageTile(tile){
+  panel.querySelectorAll('#pilotage-base-view .pilotage-tile.is-folder-open').forEach(item=>{
+   item.classList.remove('is-folder-open');item.removeAttribute('aria-current');
+  });
+  tile.classList.add('is-folder-open');
+  tile.setAttribute('aria-current','page');
+  const key=tile.dataset.pilotageView;
+  if(pageConfig[key]){openPage(key);return;}
+  navigatePilotage(key);
+ }
+ panel.addEventListener('click',event=>{
+  const tile=event.target.closest('[data-pilotage-view]');
+  if(!tile||!panel.contains(tile))return;
+  if(tile.dataset.pilotageActivationPending==='true')return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||typeof tile.animate!=='function'){
+   activatePilotageTile(tile);
+   return;
+  }
+  event.preventDefault();
+  event.stopPropagation();
+  tile.dataset.pilotageActivationPending='true';
+  tile.classList.remove('is-charging');
+  void tile.offsetWidth;
+  tile.classList.add('is-charging');
+  let activated=false;
+  const finish=()=>{
+   if(activated)return;
+   activated=true;
+   tile.classList.remove('is-charging');
+   delete tile.dataset.pilotageActivationPending;
+   activatePilotageTile(tile);
+  };
+  let fallbackTimer=window.setTimeout(finish,420);
+  const complete=()=>{window.clearTimeout(fallbackTimer);finish();};
+  try{
+   const flash=tile.animate([
+    {boxShadow:'inset 0 0 0 1px rgba(220,252,255,.35),inset 0 0 5px rgba(72,220,255,.25)',outlineColor:'rgba(153,239,255,.25)'},
+    {boxShadow:'inset 0 0 0 2px #d8fcff,inset 0 0 18px 7px #55e5ff,inset 0 0 36px 13px #168cff',outlineColor:'#d8fcff'},
+    {boxShadow:'inset 0 0 0 1px #baf7ff,inset 0 0 13px 5px #55e5ff,inset 0 0 28px 10px #168cff',outlineColor:'rgba(153,239,255,.95)'}
+   ],{duration:420,easing:'ease-out',fill:'forwards'});
+   flash.finished.then(complete,complete).catch(complete);
+  }catch(error){complete();}
+ },true);
  document.querySelector('.control-rail')?.addEventListener('click',event=>{const link=event.target.closest('a[data-main-menu]');if(!link)return;event.preventDefault();navigatePilotage(link.dataset.mainMenu);});
  document.getElementById('pilotage-home-card')?.addEventListener('click',()=>{showOverview();openPanel();});
  openSelection.addEventListener('click',openSelectedApps);
