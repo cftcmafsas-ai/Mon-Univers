@@ -1573,6 +1573,44 @@ body:after{
  #pilotage-panel #pilotage-apps-view .pilotage-app-card{transition:none!important}
 }
 </style>
+
+<style id="pilotage-diagonal-uniformity-v5">
+/* Une seule règle géométrique pour chaque dossier, y compris les derniers éléments de chaque rangée. */
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n),
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile-wide,
+#pilotage-panel #pilotage-apps-view .pilotage-app-groups>.pilotage-app-card,
+#pilotage-panel #pilotage-apps-view .pilotage-app-groups>.pilotage-site-card,
+#pilotage-panel #pilotage-apps-view .pilotage-app-groups>.pilotage-more-apps,
+#pilotage-panel #pilotage-apps-view .pilotage-app-groups>.pilotage-app-card:nth-child(n),
+#pilotage-panel #pilotage-apps-view .pilotage-app-groups>.pilotage-site-card:nth-child(n),
+#pilotage-panel #pilotage-apps-view .pilotage-app-groups>.pilotage-more-apps:nth-child(n){
+ transform:translateZ(-18px) rotateY(-12deg)!important;
+ transform-origin:left center!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:active,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile.is-folder-open,
+#pilotage-panel #pilotage-apps-view .pilotage-app-groups>.pilotage-app-card:hover,
+#pilotage-panel #pilotage-apps-view .pilotage-app-groups>.pilotage-site-card:hover,
+#pilotage-panel #pilotage-apps-view .pilotage-app-groups>.pilotage-more-apps:hover,
+#pilotage-panel #pilotage-apps-view .pilotage-app-groups>.pilotage-app-card:focus-visible,
+#pilotage-panel #pilotage-apps-view .pilotage-app-groups>.pilotage-site-card:focus-visible,
+#pilotage-panel #pilotage-apps-view .pilotage-app-groups>.pilotage-more-apps:focus-visible{
+ transform:translateZ(-4px) rotateY(-12deg)!important;
+}
+@media(max-width:600px){
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n),
+ #pilotage-panel #pilotage-apps-view .pilotage-app-groups>.pilotage-app-card,
+ #pilotage-panel #pilotage-apps-view .pilotage-app-groups>.pilotage-site-card,
+ #pilotage-panel #pilotage-apps-view .pilotage-app-groups>.pilotage-more-apps{
+  transform:translateZ(-12px) rotateY(-10deg)!important;
+ }
+}
+</style>
+
 </head>
 <body>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
