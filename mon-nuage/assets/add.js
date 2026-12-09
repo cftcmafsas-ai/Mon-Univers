@@ -4,7 +4,7 @@ const displayError = error => {
  if (/[àâçéèêëîïôùûüÿœæ]/i.test(message) || /\b(impossible|indisponible|introuvable|invalide|interrompu|interrompue|annulé|annulée|non confirmé|non confirmée|enregistré|enregistrée|connexion|autorisation|sélection|fichier|dossier|accès|erreur|délai|expiré|expirée|différente)\b/i.test(message)) return message;
  return 'Une erreur technique est survenue. Vérifie ta connexion et tes autorisations, puis réessaie.';
 };
-import {centralAuth,requireMonNuageUser} from './central-auth.js?v=7';
+import {centralAuth,requireMonNuageUser} from './central-auth.js?v=8';
 import {providerControl,storageAccessState,catalogFileId,uploadStoredVerified,catalogMonNuageFile} from './central-storage.js?v=9';
 const supabase=centralAuth;
 const ud={user:await requireMonNuageUser()};
