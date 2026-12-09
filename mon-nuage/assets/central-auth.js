@@ -5,6 +5,13 @@ const centralAuth = window.supabase.createClient(
   { auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
 );
 
+window.addEventListener("message", event => {
+  if (event.source !== window.parent || !["https://mon-univers.rodolphetorrestirado.com", "https://www.mon-univers.rodolphetorrestirado.com"].includes(event.origin)) return;
+  if (event.data?.type === "MU_CENTRAL_SIGNOUT") {
+    centralAuth.auth.signOut({ scope: "local" }).catch(error => console.warn("Mon Nuage : déconnexion locale impossible", error));
+  }
+});
+
 const ssoReady = (async () => {
   const params = new URLSearchParams(window.location.hash.slice(1));
   const tokenHash = params.get('token_hash');
