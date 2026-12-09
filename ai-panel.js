@@ -147,7 +147,7 @@ async function showSharedConversations(before=null){
  if(!before){panel.replaceChildren();conversationListCursor=null;}
  const loading=document.createElement("div");loading.className="fifou-history-item";loading.textContent=before?"Chargement des conversations plus anciennes…":"Chargement des conversations…";panel.append(loading);
  try{
-  const data=await request({action:"history",app_slug:appContext.slug,before_updated_at:before||undefined});
+  const data=await request({action:"history",app_slug:appContext.slug,before_updated_at:before?.updated_at||"",before_id:before?.id||""});
   loading.remove();
   const entries=Array.isArray(data.conversations)?data.conversations:[];
   if(!before&&!entries.length){const empty=document.createElement("div");empty.className="fifou-history-item";empty.textContent="Aucune conversation enregistrée.";panel.append(empty);return;}
