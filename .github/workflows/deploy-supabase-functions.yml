@@ -44,7 +44,7 @@ jobs:
           fi
 
       - name: Deploy create-app-session
-        run: supabase functions deploy create-app-session --project-ref "$SUPABASE_PROJECT_ID" --yes
+        run: supabase functions deploy create-app-session --no-verify-jwt --project-ref "$SUPABASE_PROJECT_ID" --yes
 
       - name: Deploy register-managed-app
         run: supabase functions deploy register-managed-app --project-ref "$SUPABASE_PROJECT_ID" --yes
