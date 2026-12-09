@@ -22,6 +22,7 @@ jobs:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      GITHUB_EVENT_BEFORE: ${{ github.event.before }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -48,15 +49,6 @@ jobs:
       - name: Apply database migrations before deploying functions
         if: steps.migrations.outputs.changed == 'true'
         run: supabase db push --project-ref "$SUPABASE_PROJECT_ID" --password "$SUPABASE_DB_PASSWORD" --yes --include-all
-
-      - name: Remove retired ai-trust function
-        shell: bash
-        run: |
-          if supabase functions list --project-ref "$SUPABASE_PROJECT_ID" | grep -q 'ai-trust'; then
-            supabase functions delete ai-trust --project-ref "$SUPABASE_PROJECT_ID" --yes
-          else
-            echo "ai-trust is already absent"
-          fi
 
       - name: Deploy create-app-session
         run: supabase functions deploy create-app-session --no-verify-jwt --project-ref "$SUPABASE_PROJECT_ID" --yes
