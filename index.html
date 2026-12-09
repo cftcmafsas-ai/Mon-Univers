@@ -2338,16 +2338,16 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  <div id="pilotage-base-view"><div class="pilotage-mosaic" aria-label="Rubriques du centre de pilotage">
  <button type="button" class="pilotage-tile" data-pilotage-view="overview" data-folder-id="section:overview" data-folder-name="Vue générale" data-folder-default="⌘"><span>⌘</span><strong>Vue générale</strong></button>
  <button type="button" class="pilotage-tile" data-pilotage-view="apps" id="app-picker-toggle" aria-expanded="false" data-folder-id="section:apps" data-folder-name="Mes applications" data-folder-default="▦"><span>▦</span><strong>Mes applications</strong><i>›</i></button>
- <button class="pilotage-tile" data-pilotage-view="assistant" data-folder-id="section:assistant" data-folder-name="Intelligence artificielle" data-folder-default="✦"><span>✦</span><strong>Intelligence artificielle</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="assistant" data-folder-id="section:assistant" data-folder-name="Intelligence artificielle" data-folder-default="✦"><span>✦</span><strong>Intelligence artificielle</strong></button>
  <button type="button" class="pilotage-tile" data-pilotage-view="preserved" aria-expanded="false" data-folder-id="section:preserved" data-folder-name="Pages conservées" data-folder-default="▣"><span>▣</span><strong>Pages conservées</strong><b class="pilotage-count" id="pilotage-count">0</b></button>
- <button class="pilotage-tile" data-pilotage-view="company" data-folder-id="section:company" data-folder-name="Entreprise" data-folder-default="⌂"><span>⌂</span><strong>Entreprise</strong></button>
- <button class="pilotage-tile" data-pilotage-view="agenda" data-folder-id="section:agenda" data-folder-name="Mon Agenda" data-folder-default="☾"><span>☾</span><strong>Mon Agenda</strong></button>
- <button class="pilotage-tile" data-pilotage-view="contacts" data-folder-id="section:contacts" data-folder-name="Contacts" data-folder-default="♧"><span>♧</span><strong>Contacts</strong></button>
- <button class="pilotage-tile" data-pilotage-view="team" data-folder-id="section:team" data-folder-name="Équipe et employés" data-folder-default="♙"><span>♙</span><strong>Équipe et employés</strong></button>
- <button class="pilotage-tile pilotage-tile-wide" data-pilotage-view="settings" data-folder-id="section:settings" data-folder-name="Paramètres" data-folder-default="⚙"><span>⚙</span><strong>Paramètres</strong></button>
- <button class="pilotage-tile" data-pilotage-view="users" data-folder-id="section:users" data-folder-name="Utilisateurs et accès" data-folder-default="♙"><span>♙</span><strong>Utilisateurs et accès</strong></button>
- <button class="pilotage-tile" data-pilotage-view="storage" data-folder-id="section:storage" data-folder-name="Stockage central" data-folder-default="☁"><span>☁</span><strong>Stockage central</strong></button>
- <button class="pilotage-tile" data-pilotage-view="permissions" data-folder-id="section:permissions" data-folder-name="Autorisations des services" data-folder-default="✦"><span>✦</span><strong>Autorisations des services</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="company" data-folder-id="section:company" data-folder-name="Entreprise" data-folder-default="⌂"><span>⌂</span><strong>Entreprise</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="agenda" data-folder-id="section:agenda" data-folder-name="Mon Agenda" data-folder-default="☾"><span>☾</span><strong>Mon Agenda</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="contacts" data-folder-id="section:contacts" data-folder-name="Contacts" data-folder-default="♧"><span>♧</span><strong>Contacts</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="team" data-folder-id="section:team" data-folder-name="Équipe et employés" data-folder-default="♙"><span>♙</span><strong>Équipe et employés</strong></button>
+ <button type="button" class="pilotage-tile pilotage-tile-wide" data-pilotage-view="settings" data-folder-id="section:settings" data-folder-name="Paramètres" data-folder-default="⚙"><span>⚙</span><strong>Paramètres</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="users" data-folder-id="section:users" data-folder-name="Utilisateurs et accès" data-folder-default="♙"><span>♙</span><strong>Utilisateurs et accès</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="storage" data-folder-id="section:storage" data-folder-name="Stockage central" data-folder-default="☁"><span>☁</span><strong>Stockage central</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="permissions" data-folder-id="section:permissions" data-folder-name="Autorisations des services" data-folder-default="✦"><span>✦</span><strong>Autorisations des services</strong></button>
  </div><section class="pilotage-expandable" id="pilotage-preserved" hidden><div class="pilotage-section-title">Pages conservées</div><div class="pilotage-dock-items" id="pilotage-dock-items" aria-live="polite"></div></section></div>
  <section class="pilotage-apps-view" id="pilotage-apps-view" hidden><div class="pilotage-app-groups">
  <section class="pilotage-app-group"><div class="pilotage-section-title">Applications principales</div><div id="pilotage-core-apps"></div><button type="button" class="pilotage-open-selection" id="pilotage-open-selection" disabled>Sélectionnez une ou plusieurs applications</button></section>
@@ -2510,10 +2510,12 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
 
 
  function navigatePilotage(key){
-  if(key==='apps'){showAppsView();return;}
-  if(key==='preserved'){preserved.hidden=!preserved.hidden;preservedTile.setAttribute('aria-expanded',String(!preserved.hidden));return;}
-  if(key==='overview'){showOverview();openPanel();return;}
-  if(pageConfig[key]){openPage(key);return;}
+  switch(key){
+   case 'overview':showOverview();openPanel();return true;
+   case 'apps':showAppsView();return true;
+   case 'preserved':preserved.hidden=!preserved.hidden;preservedTile.setAttribute('aria-expanded',String(!preserved.hidden));return true;
+   default:return pageConfig[key]?openPage(key):false;
+  }
  }
  function activatePilotageTile(tile){
   panel.querySelectorAll('#pilotage-base-view .pilotage-tile.is-folder-open').forEach(item=>{
@@ -2521,13 +2523,15 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   });
   tile.classList.add('is-folder-open');
   tile.setAttribute('aria-current','page');
-  const key=tile.dataset.pilotageView;
-  if(pageConfig[key]){openPage(key);return;}
-  navigatePilotage(key);
+  navigatePilotage(tile.dataset.pilotageView);
  }
  panel.addEventListener('click',event=>{
-  const tile=event.target.closest('[data-pilotage-view]');
+  const target=event.target instanceof Element?event.target:null;
+  if(!target)return;
+  const tile=target.closest('[data-pilotage-view]');
   if(!tile||!panel.contains(tile))return;
+  /* Le médaillon conserve son action dédiée de personnalisation ; les autres zones ouvrent la tuile. */
+  if(target.closest('.mu-folder-medallion'))return;
   if(tile.dataset.pilotageActivationPending==='true')return;
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||typeof tile.animate!=='function'){
    activatePilotageTile(tile);
@@ -2905,6 +2909,31 @@ client.auth.onAuthStateChange((_event,session)=>{
     transform:none!important;
   }
 }
+/* Correctifs structurels des cartes applicatives — sans changement de la grille externe. */
+#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view .pilotage-app-card.pilotage-app-card{
+ position:relative!important;display:grid!important;
+ grid-template-columns:minmax(0,1fr) 32px 48px!important;
+ grid-template-rows:minmax(0,1fr)!important;align-items:start!important;overflow:visible!important;
+}
+#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view .pilotage-app-card .pilotage-app-open{
+ grid-column:1!important;grid-row:1!important;min-width:0!important;width:100%!important;
+}
+#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view .pilotage-app-card .pilotage-app-select{
+ position:static!important;grid-column:2!important;grid-row:1!important;
+ align-self:start!important;justify-self:center!important;
+ width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;
+ margin:0!important;transform:none!important;z-index:3!important;
+}
+#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view .pilotage-app-card .mu-folder-medallion{
+ position:static!important;grid-column:3!important;grid-row:1!important;
+ justify-self:end!important;align-self:start!important;width:42px!important;height:42px!important;min-width:42px!important;
+}
+#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view .pilotage-app-card:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging){
+ border-color:#c8f8ff!important;
+ box-shadow:0 0 0 1px rgba(139,232,255,.62),0 0 15px rgba(78,211,255,.55),0 0 30px rgba(78,166,255,.34),inset 0 0 15px rgba(107,220,255,.16)!important;
+ outline:2px solid rgba(153,239,255,.92)!important;outline-offset:-3px!important;
+}
+#pilotage-panel#pilotage-panel #pilotage-base-view#pilotage-base-view .pilotage-mosaic > * > :is(span,strong,b,i,.mu-folder-medallion){pointer-events:auto!important;}
 </style>
 <script id="pilotage-electric-link-navigation-v3">
 document.addEventListener('click',event=>{
