@@ -912,7 +912,7 @@ Deno.serve(async (req: Request) => {
     activeConversationId = String(pending.conversation_id);
     operationSourceAppSlug = String(pending.source_app_slug || appSlug);
     if (decision === "cancel") {
-      const { data: cancelled, error: cancelError } = await userClient.from("ai_pending_actions")
+      const { data: cancelled, error: cancelError } = await catalogClient.from("ai_pending_actions")
         .update({ status: "cancelled", resolved_at: new Date().toISOString() })
         .eq("id", pendingId).eq("owner_id", user.id).eq("status", "pending").select("id").maybeSingle();
       if (cancelError) return reply(req, 500, { ok: false, error: "Impossible d'enregistrer votre annulation." });
@@ -938,7 +938,7 @@ Deno.serve(async (req: Request) => {
     if (!isObject(toolDefinition) || (toolDefinition.risk !== "write" && toolDefinition.risk !== "delete")) {
       return reply(req, 409, { ok: false, error: "La capacité n'est plus disponible ou ne correspond plus à une opération sensible." });
     }
-    const { data: resolved, error: resolveError } = await userClient.from("ai_pending_actions")
+    const { data: resolved, error: resolveError } = await catalogClient.from("ai_pending_actions")
       .update({ status: "confirmed", resolved_at: new Date().toISOString() })
       .eq("id", pendingId).eq("owner_id", user.id).eq("status", "pending")
       .select("id").maybeSingle();
