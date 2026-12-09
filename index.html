@@ -2555,8 +2555,6 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   if(!target)return;
   const tile=target.closest('[data-pilotage-view]');
   if(!tile||!panel.contains(tile))return;
-  /* Le nom ouvre son menu dédié sans déclencher l’ouverture simple de la tuile. */
-  if(target.closest('[data-folder-context-name]'))return;
   /* Le médaillon émet un événement composé après avoir ouvert son personnalisateur. */
   if(target.closest('.mu-folder-medallion'))return;
   if(tile.dataset.pilotageActivationPending==='true')return;
