@@ -151,6 +151,12 @@ if (!projectWorkMigration.includes("create table if not exists public.ai_project
     !projectWorkMigration.includes("track_ai_project_work_status")) {
   errors.push("Le registre de tâches, son historique de statuts ou ses protections RLS sont incomplets.");
 }
+if (!aiChat.includes('toolName !== "manage_project_work_item" && (confirmSensitiveActions') ||
+    !aiChat.includes("Assure ensuite automatiquement le suivi opérationnel") ||
+    !aiChat.includes("Cette exception ne s’étend à aucune autre capacité d’écriture") ||
+    !manifest.tools.find((tool) => tool.name === "manage_project_work_item")?.description.includes("ne déclenche aucune action externe")) {
+  errors.push("Le suivi automatique n'est pas explicitement limité aux métadonnées internes ou n'est pas protégé par ses permissions.");
+}
 if (!aiChat.includes('action === "project_work_history"') ||
     !aiChat.includes('from("ai_project_work_events")') ||
     !aiPanel.includes('showProjectWorkHistory') ||
