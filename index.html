@@ -1493,7 +1493,7 @@ body:after{
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile.is-folder-open{
  background:transparent!important;background-color:transparent!important;background-image:none!important;
  border-color:#c5f5ff!important;box-shadow:0 0 0 1px rgba(139,232,255,.55),0 0 12px rgba(78,211,255,.52),0 0 26px rgba(78,166,255,.34),inset 0 0 10px rgba(107,220,255,.1)!important;
- filter:drop-shadow(0 0 5px rgba(87,211,255,.32))!important;
+ 
 }
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n+1):hover,
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n+1).is-folder-open{transform:translateZ(-24px) rotateY(-8deg)!important}
@@ -1604,7 +1604,7 @@ body:after{
  border-radius:13px!important;background:transparent!important;background-color:transparent!important;background-image:none!important;
  box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
  transform-style:preserve-3d!important;transform-origin:left center!important;
- transition:transform .28s ease,border-color .25s ease,box-shadow .25s ease,filter .25s ease!important;
+ transition:transform .28s ease,border-color .25s ease,box-shadow .25s ease, .25s ease!important;
 }
 #pilotage-panel #pilotage-core-apps .pilotage-app-card:nth-child(3n+1),
 #pilotage-panel #pilotage-other-sites .pilotage-site-card:nth-child(3n+1),
@@ -1628,7 +1628,7 @@ body:after{
  background:transparent!important;background-color:transparent!important;background-image:none!important;
  border-color:#c5f5ff!important;
  box-shadow:0 0 0 1px rgba(139,232,255,.55),0 0 12px rgba(78,211,255,.52),0 0 26px rgba(78,166,255,.34),inset 0 0 10px rgba(107,220,255,.1)!important;
- filter:drop-shadow(0 0 5px rgba(87,211,255,.32))!important;
+ 
 }
 #pilotage-panel #pilotage-core-apps .pilotage-app-card:nth-child(3n+1):is(:hover,:focus-visible,:active,.is-folder-open),
 #pilotage-panel #pilotage-other-sites .pilotage-site-card:nth-child(3n+1):is(:hover,:focus-visible,:active,.is-folder-open){transform:translateZ(-24px) rotateY(-8deg)!important}
@@ -2535,16 +2535,30 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   tile.setAttribute('aria-current','page');
   navigatePilotage(tile.dataset.pilotageView);
  }
+ document.addEventListener('mu-folder-medallion-activate',event=>{
+  const folderId=event.detail?.folderId;
+  if(!folderId)return;
+  const node=Array.from(panel.querySelectorAll('[data-folder-id]')).find(item=>item.dataset.folderId===folderId);
+  const tile=node?.closest('[data-pilotage-view]');
+  if(tile)activatePilotageTile(tile);
+ },true);
+ document.addEventListener('mu-folder-open-app',event=>{
+  const card=cardByKey.get(event.detail?.key);
+  if(card)openWindow(card);
+ },true);
+ document.addEventListener('mu-folder-select-app',event=>{
+  const key=event.detail?.key,button=event.detail?.button;
+  if(key&&button)toggleAppSelection(key,button);
+ },true);
  panel.addEventListener('click',event=>{
   const target=event.target instanceof Element?event.target:null;
   if(!target)return;
   const tile=target.closest('[data-pilotage-view]');
   if(!tile||!panel.contains(tile))return;
-  /* Le médaillon ouvre aussi sa tuile ; son gestionnaire cible conserve ensuite la personnalisation. */
-  if(target.closest('.mu-folder-medallion')){
-   activatePilotageTile(tile);
-   return;
-  }
+  /* Le nom ouvre son menu dédié sans déclencher l’ouverture simple de la tuile. */
+  if(target.closest('[data-folder-context-name]'))return;
+  /* Le médaillon émet un événement composé après avoir ouvert son personnalisateur. */
+  if(target.closest('.mu-folder-medallion'))return;
   if(tile.dataset.pilotageActivationPending==='true')return;
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||typeof tile.animate!=='function'){
    activatePilotageTile(tile);
@@ -2581,7 +2595,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  dock.addEventListener('click',event=>{if(event.target.closest('button'))return;const card=event.target.closest('[data-app-window],[data-page-card]');if(card)openWindow(card);});
  dock.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){const card=event.target.closest('[data-app-window],[data-page-card]');if(card){event.preventDefault();openWindow(card);}}});
  cards.forEach(card=>{card.addEventListener('click',event=>{if(event.target.closest('button,a'))return;openWindow(card);});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openWindow(card);}});card.dataset.closed='false';});
- addOtherSite('GoPro','Votre espace professionnel et vos outils.','https://go-pro.rodolphetorrestirado.com/','✦');addOtherSite('Guérisseur de l’Âme','Votre espace spirituel et d’accompagnement.','https://guerisseur-de-lame.rodolphetorrestirado.com/','❀');buildPicker();
+ buildPicker();addOtherSite('GoPro','Votre espace professionnel et vos outils.','https://go-pro.rodolphetorrestirado.com/','✦');addOtherSite('Guérisseur de l’Âme','Votre espace spirituel et d’accompagnement.','https://guerisseur-de-lame.rodolphetorrestirado.com/','❀');
  refreshSelectionButton();scene.hidden=true;if(commandBar)commandBar.hidden=true;main.classList.add('is-overview');picker.hidden=false;
  panel.classList.remove('is-open');headerToggle.setAttribute('aria-expanded','false');showBaseView();preserved.hidden=true;updateCount();
 })();
@@ -2945,6 +2959,17 @@ client.auth.onAuthStateChange((_event,session)=>{
  outline:2px solid rgba(153,239,255,.92)!important;outline-offset:-3px!important;
 }
 #pilotage-panel#pilotage-panel #pilotage-base-view#pilotage-base-view .pilotage-mosaic > * > :is(span,strong,b,i,.mu-folder-medallion){pointer-events:auto!important;}
+
+/* Halo renforcé : la carte et son vrai bouton interne portent chacun une boîte peignable. */
+#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view .pilotage-app-card.pilotage-app-card:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging){
+ border-color:#d7fbff!important;
+ box-shadow:0 0 0 1px rgba(220,252,255,.98),0 0 16px 5px rgba(72,220,255,.78),0 0 34px 11px rgba(27,157,255,.58),inset 0 0 18px 5px rgba(72,220,255,.34)!important;
+ outline:2px solid rgba(153,239,255,.98)!important;outline-offset:-3px!important;
+}
+#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view .pilotage-app-card.pilotage-app-card:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging) > .pilotage-app-open{
+ border-radius:9px!important;
+ box-shadow:inset 0 0 0 1px rgba(220,252,255,.92),inset 0 0 14px 4px rgba(72,220,255,.55),inset 0 0 28px 8px rgba(27,157,255,.34)!important;
+}
 </style>
 <script id="pilotage-electric-link-navigation-v3">
 document.addEventListener('click',event=>{
