@@ -4,6 +4,10 @@ project_id = "lsvfgknxxbhpsgptfxwt"
 [functions.create-app-session]
 verify_jwt = false
 
+# register-managed-app vérifie le JWT avec auth.getUser(token) et limite l'administration au propriétaire Mon Univers.
+[functions.register-managed-app]
+verify_jwt = false
+
 # ai-chat vérifie lui-même le jeton Supabase dans authorizeRequest / authorizeGlobalRequest.
 # La passerelle doit laisser passer OPTIONS afin que le navigateur puisse effectuer le précontrôle CORS.
 [functions.ai-chat]
