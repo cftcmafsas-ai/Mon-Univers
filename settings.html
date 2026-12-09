@@ -173,7 +173,14 @@ input,select,textarea,button{background:transparent!important;backdrop-filter:no
   <p class="settings-coming">Les anciens favoris et historiques lisibles sur cet appareil sont transférés à la prochaine ouverture authentifiée de NAVE. Le service de navigation distant et ses réglages avancés restent à vérifier.</p>
  </section>
  <section class="app-settings-card" id="settings-cloud">
-  <h2>Paramètres de Mon Nuage</h2>
+  <h2>Paramètres de Mon Nuage</h2><div id="cloud-appearance-settings" style="margin-top:18px;padding-top:18px;border-top:1px solid #6aaaff30">
+    <h3>Apparence et réglages de l’interface</h3>
+    <p>Choisissez ici l’ambiance visuelle de Mon Nuage. Ce réglage est enregistré dans les préférences centrales de Mon Univers et appliqué automatiquement à l’interface Photos et Messagerie.</p>
+    <label class="employee-item"><strong>Ambiance visuelle</strong><select id="nuage-central-theme"><option value="sky">Bleu pastel — clair et lumineux</option><option value="lagoon">Lagune — bleu et turquoise</option><option value="lilac">Lavande — pastel et doux</option><option value="pearl">Perle — neutre et lumineux</option><option value="rose">Rosé — chaleureux et léger</option><option value="mint">Sauge — naturel et frais</option></select></label>
+    <div class="actions"><button class="cockpit-btn" id="save-nuage-central-settings" type="button">Enregistrer les paramètres</button><p class="save-status" id="nuage-central-status" role="status" aria-live="polite">Connexion à Mon Univers requise.</p></div>
+    <a class="cockpit-btn secondary launch-link" href="applications.html">Ouvrir Mon Nuage</a>
+   </div>
+   
   <p>Stockage, synchronisation, analyses, doublons et préférences de fichiers seront regroupés dans cette rubrique.</p>
   <div style="margin-top:18px;padding-top:18px;border-top:1px solid #6aaaff30">
   <h3>Analyses et doublons</h3>
@@ -346,12 +353,14 @@ let centralAppPreferences = Object.create(null);
 async function loadApplicationPreferences(user) {
   const statusMG = document.getElementById('mg-central-status');
   const statusMusic = document.getElementById('music-central-status');
+  const statusNuage = document.getElementById('nuage-central-status');
   const { data, error } = await supabase.from('app_preferences')
     .select('app_slug,preference_key,value').eq('owner_id', user.id)
-    .in('app_slug', ['ma-gestion-web','ma-musique']);
+    .in('app_slug', ['ma-gestion-web','ma-musique','mon-nuage']);
   if (error) {
     if (statusMG) statusMG.textContent = 'Chargement impossible : ' + error.message;
     if (statusMusic) statusMusic.textContent = 'Chargement impossible : ' + error.message;
+    if (statusNuage) statusNuage.textContent = 'Chargement impossible : ' + error.message;
     return;
   }
   centralAppPreferences = Object.create(null);
@@ -361,6 +370,9 @@ async function loadApplicationPreferences(user) {
   }
   const mgTheme = centralAppPreferences['ma-gestion-web']?.['mg-pastel-theme-v1'];
   document.getElementById('mg-central-theme').value = ['mg-electric','mg-emerald','mg-mint','mg-lime','mg-forest'].includes(mgTheme) ? mgTheme : 'mg-electric';
+  const nuageTheme = centralAppPreferences['mon-nuage']?.['appearance-theme'];
+  document.getElementById('nuage-central-theme').value = ['sky','lagoon','lilac','pearl','rose','mint'].includes(nuageTheme) ? nuageTheme : 'sky';
+  if (statusNuage) statusNuage.textContent = 'Préférences centrales chargées.';
   const music = centralAppPreferences['ma-musique'] || {};
   document.getElementById('music-central-language').value = ['fr','en','es','pt','de','it','nl','ar','zh','ja','ko','ru','hi','tr','pl','uk','vi','id','sw','fa'].includes(music.language) ? music.language : 'fr';
   const appearance = music.appearance && typeof music.appearance === 'object' ? music.appearance : {};
@@ -396,6 +408,8 @@ async function saveAppPreference(appSlug, key, value, statusId, buttonId) {
     return false;
   } finally { button.disabled = false; }
 }
+document.getElementById('save-nuage-central-settings')?.addEventListener('click', () =>
+  saveAppPreference('mon-nuage','appearance-theme',document.getElementById('nuage-central-theme').value,'nuage-central-status','save-nuage-central-settings'));
 document.getElementById('save-mg-central-settings')?.addEventListener('click', () =>
   saveAppPreference('ma-gestion-web','mg-pastel-theme-v1',document.getElementById('mg-central-theme').value,'mg-central-status','save-mg-central-settings'));
 document.getElementById('save-music-central-settings')?.addEventListener('click', () => {
