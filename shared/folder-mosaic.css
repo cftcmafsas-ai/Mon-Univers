@@ -22,3 +22,48 @@
 .mu-folder-actions button{padding:9px 13px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;cursor:pointer}
 @media(max-width:520px){.mu-folder-medallion{width:48px;height:48px;min-width:48px}}
 @media(prefers-reduced-motion:reduce){.mu-folder-medallion{transition:none!important}}
+
+
+/* Centre de pilotage — dossiers uniformes, fond totalement transparent. */
+#pilotage-panel #pilotage-base-view .pilotage-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:128px!important;gap:12px!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n){
+ position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) 42px!important;
+ grid-template-rows:minmax(0,1fr) 38px!important;align-items:stretch!important;align-content:stretch!important;gap:8px!important;
+ width:100%!important;height:128px!important;min-height:128px!important;max-height:128px!important;
+ grid-column:auto!important;grid-row:auto!important;padding:10px!important;
+ border:1px solid rgba(135,224,255,.55)!important;border-radius:17px!important;
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important;overflow:hidden!important
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>span:not(.mu-folder-medallion){display:none!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>strong{
+ grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ width:100%!important;min-width:0!important;min-height:38px!important;margin:0!important;padding:6px 10px!important;
+ border:1px solid rgba(135,224,255,.55)!important;border-radius:11px!important;background:transparent!important;
+ color:#eafaff!important;font-size:11px!important;line-height:1.2!important;text-align:left!important;overflow-wrap:anywhere!important
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile .mu-folder-medallion{
+ position:absolute!important;top:10px!important;right:10px!important;z-index:3!important;display:grid!important;place-items:center!important;
+ width:38px!important;height:38px!important;min-width:38px!important;padding:0!important;
+ border:1px solid rgba(135,224,255,.72)!important;border-radius:10px!important;background:transparent!important;color:#dffaff!important;
+ box-shadow:none!important;overflow:hidden!important
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile .mu-folder-medallion img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:8px!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile .mu-folder-medallion span{font-size:20px!important;line-height:1!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile i,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile b{display:none!important}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible{
+ background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:rgba(185,246,255,.95)!important;transform:none!important
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible{outline:2px solid #a2f4ff!important;outline-offset:3px!important}
+@media(max-width:600px){
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:116px!important;gap:9px!important}
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n){
+  height:116px!important;min-height:116px!important;max-height:116px!important;grid-template-rows:minmax(0,1fr) 36px!important;padding:8px!important
+ }
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>strong{min-height:36px!important;font-size:10px!important}
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile .mu-folder-medallion{top:8px!important;right:8px!important;width:34px!important;height:34px!important;min-width:34px!important}
+}
