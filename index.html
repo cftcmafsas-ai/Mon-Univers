@@ -1758,6 +1758,12 @@ try{await loadSettings();await loadQueue();}catch(e){status.textContent=e.messag
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const centralSessionBridge=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('mu-central-session-bridge-v1'):null;
+const centralSignoutChannel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('mu-central-signout-v1'):null;
+centralSignoutChannel?.addEventListener('message',async event=>{
+ if(event.data?.type!=='MU_CENTRAL_SIGNOUT')return;
+ try{await supabase.auth.signOut({scope:'local'});}catch(error){console.warn('Déconnexion de cet onglet Mon Univers impossible :',error);}
+ location.replace('/?connexion=1');
+});
 centralSessionBridge?.addEventListener('message',async event=>{
  const request=event.data||{};
  if(request.type!=='MU_CENTRAL_SESSION_REQUEST'||typeof request.nonce!=='string')return;
@@ -1784,6 +1790,8 @@ const logoutButton=$('mon-univers-logout');
 logoutButton?.addEventListener('click',async()=>{
  logoutButton.disabled=true;logoutButton.textContent='Déconnexion…';
  try{
+  // Informer les autres onglets Mon Univers ouverts sur cette origine.
+  centralSignoutChannel?.postMessage({type:'MU_CENTRAL_SIGNOUT'});
   // Propager la déconnexion à toutes les applications du domaine officiel ouvertes dans un cadre intégré.
   const signoutTargets=[];
   document.querySelectorAll('iframe').forEach(frame=>{
@@ -1798,7 +1806,8 @@ logoutButton?.addEventListener('click',async()=>{
   });
   // Laisser les pages intégrées traiter le message avant de quitter la session centrale.
   if(signoutTargets.length)await new Promise(resolve=>setTimeout(resolve,150));
-  const {error}=await supabase.auth.signOut();
+  // Révoquer globalement les sessions et jetons de renouvellement de ce compte sur les applications.
+  const {error}=await supabase.auth.signOut({scope:'global'});
   if(error)throw error;
   window.location.replace('/?connexion=1');
  }catch(error){
