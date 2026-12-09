@@ -377,17 +377,11 @@
       const title = folderTitle(node);
       if (!title || title === node || title.dataset.muFolderMenuBound === "true") return;
       title.dataset.muFolderMenuBound = "true";
-      title.dataset.folderContextName = "true";
       if (!title.hasAttribute("tabindex")) title.tabIndex = 0;
       title.setAttribute("aria-haspopup", "menu");
       title.setAttribute("aria-label", "Actions du dossier " + (node.dataset.folderName || title.textContent.trim()));
-      title.addEventListener("click", event => {
-        event.preventDefault();
-        event.stopPropagation();
-        openContextMenu(node, title, event.clientX, event.clientY);
-      });
       title.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " " || event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+        if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
           event.preventDefault();
           event.stopPropagation();
           openContextMenu(node, title, 0, 0);
