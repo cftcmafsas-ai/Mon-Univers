@@ -101,7 +101,7 @@
       && !Array.isArray(centralLoaded.data.preferences.folderCatalog)
       ? centralLoaded.data.preferences.folderCatalog : {};
     if (centralLoaded.error) console.warn("Catalogue central des dossiers indisponible", centralLoaded.error);
-    let copyBuffer = null;
+    let copiedFolder = null;
     let editorDialog = null, editorInput = null, editorNode = null;
     const pendingClicks = new WeakMap();
 
@@ -195,18 +195,18 @@
         catch(error){status.textContent="Suppression impossible : "+(error.message||"erreur inconnue");announce(status.textContent);}finally{remove.disabled=false;}
       });
       changeIcon.addEventListener("click",()=>{if(!editorNode)return;const id=editorNode.dataset.folderId,name=editorNode.dataset.folderName||folderTitle(editorNode).textContent.trim();dismiss();chooser(id,name);});
-      copy.addEventListener("click",()=>{if(!editorNode)return;copyFolder(editorNode);paste.disabled=!copyBuffer;status.textContent="Dossier copié. Ouvre un autre dossier pour le coller.";});
-      paste.addEventListener("click",async()=>{if(!editorNode||!copyBuffer)return;paste.disabled=true;try{await pasteFolder(editorNode);status.textContent="Copie collée et enregistrée.";announce("Dossier collé.");}catch(error){status.textContent="Collage impossible : "+(error.message||"erreur inconnue");announce(status.textContent);}finally{paste.disabled=!copyBuffer;}});
+      copy.addEventListener("click",()=>{if(!editorNode)return;copyFolder(editorNode);paste.disabled=!copiedFolder;status.textContent="Dossier copié. Ouvre un autre dossier pour le coller.";});
+      paste.addEventListener("click",async()=>{if(!editorNode||!copiedFolder)return;paste.disabled=true;try{await pasteFolder(editorNode);status.textContent="Copie collée et enregistrée.";announce("Dossier collé.");}catch(error){status.textContent="Collage impossible : "+(error.message||"erreur inconnue");announce(status.textContent);}finally{paste.disabled=!copiedFolder;}});
       editorDialog=dialog;editorInput=input;dialog._muEditorStatus=status;dialog._muEditorPaste=paste;return dialog;
     }
-    function openEditor(node){const d=ensureEditorDialog(),t=folderTitle(node);editorNode=node;editorInput.value=node.dataset.folderName||(t!==node?t.textContent.trim():"")||"Dossier";d._muEditorStatus.textContent="";d._muEditorPaste.disabled=!copyBuffer;if(!d.open)d.showModal();editorInput.focus();editorInput.select();}
-    function copyFolder(node){const id=node.dataset.folderId,key=catalogKey(id);copyBuffer={id,name:node.dataset.folderName||folderTitle(node).textContent.trim()||"Dossier",icon:folderCatalog[key]?.icon||values[id]||{kind:"symbol",value:node.dataset.folderDefault||"📁"},template:node.cloneNode(true),customization:values[id]?JSON.parse(JSON.stringify(values[id])):null};announce("Dossier copié.");refresh();}
+    function openEditor(node){const d=ensureEditorDialog(),t=folderTitle(node);editorNode=node;editorInput.value=node.dataset.folderName||(t!==node?t.textContent.trim():"")||"Dossier";d._muEditorStatus.textContent="";d._muEditorPaste.disabled=!copiedFolder;if(!d.open)d.showModal();editorInput.focus();editorInput.select();}
+    function copyFolder(node){const id=node.dataset.folderId,key=catalogKey(id);copiedFolder={id,name:node.dataset.folderName||folderTitle(node).textContent.trim()||"Dossier",icon:folderCatalog[key]?.icon||values[id]||{kind:"symbol",value:node.dataset.folderDefault||"📁"},template:node.cloneNode(true),customization:values[id]?JSON.parse(JSON.stringify(values[id])):null};announce("Dossier copié.");refresh();}
     async function pasteFolder(targetNode){
-      if(!copyBuffer?.template)return;const clone=copyBuffer.template.cloneNode(true),id="folder-"+(global.crypto?.randomUUID?.()||(Date.now()+"-"+Math.random().toString(36).slice(2))),name="Copie de "+copyBuffer.name;
+      if(!copiedFolder?.template)return;const clone=copiedFolder.template.cloneNode(true),id="folder-"+(global.crypto?.randomUUID?.()||(Date.now()+"-"+Math.random().toString(36).slice(2))),name="Copie de "+copiedFolder.name;
       clone.dataset.folderId=id;clone.dataset.folderName=name;clone.hidden=false;clone.removeAttribute("id");clone.querySelectorAll("[id]").forEach(el=>el.removeAttribute("id"));clone.querySelectorAll(".mu-folder-medallion").forEach(el=>el.remove());clone.classList.remove("is-folder-open","is-charging");clone.removeAttribute("aria-current");
       const title=folderTitle(clone);if(title!==clone)title.textContent=name;const key=catalogKey(id);
-      if(copyBuffer.customization)await save(id,copyBuffer.customization);
-      await saveFolderCatalog({...folderCatalog,[key]:{id,name,icon:copyBuffer.icon||null,deleted:false,copiedFrom:copyBuffer.id,updatedAt:new Date().toISOString()}});
+      if(copiedFolder.customization)await save(id,copiedFolder.customization);
+      await saveFolderCatalog({...folderCatalog,[key]:{id,name,icon:copiedFolder.icon||null,deleted:false,copiedFrom:copiedFolder.id,updatedAt:new Date().toISOString()}});
       wireClonedCard(clone);targetNode.after(clone);refresh();
     }
 
@@ -341,7 +341,8 @@
       if(!node?.isConnected)return;const view=node.dataset.pilotageView;
       if(view){node.dispatchEvent(new CustomEvent("mu-folder-activate",{bubbles:true,composed:true,detail:{folderId:node.dataset.folderId,view}}));return;}
       const id=node.dataset.folderId||"";
-      if(node.classList.contains("pilotage-app-card")&&id.startsWith("app:")){node.dispatchEvent(new CustomEvent("mu-folder-open-app",{bubbles:true,composed:true,detail:{key:id.slice(4)}}));return;}
+      const appOpen=node.querySelector(".pilotage-app-open[data-open-app]");
+      if(node.classList.contains("pilotage-app-card")&&appOpen){node.dispatchEvent(new CustomEvent("mu-folder-open-app",{bubbles:true,composed:true,detail:{key:appOpen.dataset.openApp}}));return;}
       const link=node.matches("a[href]")?node:node.querySelector("a[href]");
       if(link?.href){if(link.target==="_blank"){const opened=global.open(link.href,"_blank","noopener,noreferrer");if(opened)opened.opener=null;}else global.location.assign(link.href);}
     }
