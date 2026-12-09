@@ -2545,6 +2545,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   const node=Array.from(panel.querySelectorAll('[data-folder-id]')).find(item=>item.dataset.folderId===folderId);
   const fallback=node?.closest('[data-pilotage-view]');if(fallback)activatePilotageTile(fallback);
  },true);
+ document.addEventListener('mu-folder-open-app',event=>{
   const card=cardByKey.get(event.detail?.key);
   if(card)openWindow(card);
  },true);
