@@ -2597,15 +2597,15 @@ client.auth.onAuthStateChange((_event,session)=>{
  border-radius:13px!important;
  background:transparent!important;background-color:transparent!important;background-image:none!important;
  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
- transform:rotateY(-13deg)!important;
- transform-style:flat!important;transform-origin:left center!important;
+ transform:perspective(1800px) translateZ(-42px) rotateY(-13deg)!important;
+ transform-style:preserve-3d!important;transform-origin:left center!important;
  overflow:visible!important;
 }
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n),
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n+1),
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n+2),
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n){
- transform:rotateY(-13deg)!important;
+ transform:perspective(1800px) translateZ(-42px) rotateY(-13deg)!important;
 }
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible,
@@ -2617,7 +2617,7 @@ client.auth.onAuthStateChange((_event,session)=>{
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n+1).is-folder-open,
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n+2).is-folder-open,
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(3n).is-folder-open{
- transform:rotateY(-13deg)!important;
+ transform:perspective(1800px) translateZ(-42px) rotateY(-13deg)!important;
 }
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>strong{
  grid-column:1/-1!important;grid-row:2!important;
@@ -2661,13 +2661,13 @@ client.auth.onAuthStateChange((_event,session)=>{
  border-radius:13px!important;
  background:transparent!important;background-color:transparent!important;background-image:none!important;
  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
- transform:rotateY(-13deg)!important;
- transform-style:flat!important;transform-origin:left center!important;
+ transform:perspective(1800px) translateZ(-42px) rotateY(-13deg)!important;
+ transform-style:preserve-3d!important;transform-origin:left center!important;
 }
 #pilotage-panel #pilotage-apps-view .pilotage-app-card:nth-of-type(n),
 #pilotage-panel #pilotage-apps-view .pilotage-site-card:nth-of-type(n),
 #pilotage-panel #pilotage-apps-view .pilotage-more-apps{
- transform:rotateY(-13deg)!important;
+ transform:perspective(1800px) translateZ(-42px) rotateY(-13deg)!important;
 }
 @media(max-width:900px){
  #pilotage-panel #pilotage-base-view .pilotage-mosaic,
@@ -2684,7 +2684,7 @@ client.auth.onAuthStateChange((_event,session)=>{
  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n),
  #pilotage-panel #pilotage-apps-view .pilotage-app-card,
  #pilotage-panel #pilotage-apps-view .pilotage-site-card,
- #pilotage-panel #pilotage-apps-view .pilotage-more-apps{height:104px!important;min-height:104px!important;max-height:104px!important;transform:rotateY(-13deg)!important}
+ #pilotage-panel #pilotage-apps-view .pilotage-more-apps{height:104px!important;min-height:104px!important;max-height:104px!important;transform:perspective(1800px) translateZ(-42px) rotateY(-13deg)!important}
 }
 </style>
 
