@@ -4,7 +4,7 @@ const displayError = error => {
  if (/[àâçéèêëîïôùûüÿœæ]/i.test(message) || /\b(impossible|indisponible|introuvable|invalide|interrompu|interrompue|annulé|annulée|non confirmé|non confirmée|enregistré|enregistrée|connexion|autorisation|sélection|fichier|dossier|accès|erreur|délai|expiré|expirée|différente)\b/i.test(message)) return message;
  return 'Une erreur technique est survenue. Vérifie ta connexion et tes autorisations, puis réessaie.';
 };
-import {requireMonNuageUser,centralAuth} from './central-auth.js?v=6';
+import {requireMonNuageUser,centralAuth} from './central-auth.js?v=8';
 import {attachDocumentTools} from './document-local.js?v=documents23';
 import {storageLink,bindMedia,fileUrl,copyStored,removeStored,ensureStorageAccess,openStoredDownload} from './central-storage.js?v=9';
 function escapeHtml(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll(String.fromCharCode(34),'&quot;').replaceAll(String.fromCharCode(39),'&#39;');}
