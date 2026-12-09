@@ -740,10 +740,16 @@ Deno.serve(async (req: Request) => {
       return reply(req, 200, { ok: true, conversation_id: conversationId, app_slug: conversation.app_slug, messages: rows ?? [], pending_actions: [] });
     }
     const before = typeof body.before_updated_at === "string" ? body.before_updated_at : "";
+    const beforeId = typeof body.before_id === "string" ? body.before_id : "";
     let conversationQuery = userClient.from("ai_conversations")
       .select("id, app_slug, title, updated_at, archived, ai_messages(count)")
-      .eq("owner_id", user.id).order("updated_at", { ascending: false });
-    if (before) conversationQuery = conversationQuery.lt("updated_at", before);
+      .eq("owner_id", user.id)
+      .order("updated_at", { ascending: false }).order("id", { ascending: false });
+    if (before && Number.isFinite(Date.parse(before)) && /^[0-9a-f-]{36}$/i.test(beforeId)) {
+      conversationQuery = conversationQuery.or("updated_at.lt." + before + ",and(updated_at.eq." + before + ",id.lt." + beforeId + ")");
+    } else if (before && Number.isFinite(Date.parse(before))) {
+      conversationQuery = conversationQuery.lt("updated_at", before);
+    }
     const { data: rows, error } = await conversationQuery.limit(51);
     if (error) return reply(req, 500, { ok: false, error: "Impossible de charger les conversations." });
     const hasMore = (rows ?? []).length > 50;
