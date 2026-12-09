@@ -129,6 +129,7 @@ async function showProjectWorkHistory(){
    if(entry.description){const desc=document.createElement("div");desc.style.cssText="margin-top:6px;color:#c5d9ef;font-size:12px;white-space:pre-wrap";desc.textContent=String(entry.description);card.append(desc);}
    if(entry.last_update_note){const note=document.createElement("small");note.style.cssText="display:block;margin-top:6px;color:#a8e8f7";note.textContent="Dernière note : "+String(entry.last_update_note);card.append(note);}
    if(entry.due_at){const due=document.createElement("small");due.style.cssText="display:block;margin-top:4px;color:#b8cce4";due.textContent="Échéance : "+new Date(entry.due_at).toLocaleDateString("fr-FR");card.append(due);}
+   if(entry.conversation_id){const resume=document.createElement("button");resume.type="button";resume.className="fifou-history-toggle";resume.style.cssText="margin-top:8px;padding:6px 9px";resume.textContent="Reprendre la conversation liée";resume.addEventListener("click",()=>loadSharedConversation(String(entry.conversation_id)));card.append(resume);}
    panel.append(card);
   }
   const historyTitle=document.createElement("div");historyTitle.className="fifou-history-item";historyTitle.style.cssText="margin-top:10px;font-weight:800;color:#9cefff";historyTitle.textContent="DERNIÈRES ÉVOLUTIONS";panel.append(historyTitle);
@@ -137,7 +138,7 @@ async function showProjectWorkHistory(){
    const row=document.createElement("div");row.className="fifou-history-item";
    const label=document.createElement("span");label.textContent=String(event.project_key||"Projet")+" · "+String(event.task_key||"Tâche")+" · "+(statuses[event.previous_status]||"Nouvelle")+" → "+(statuses[event.new_status]||"Statut inconnu");
    const meta=document.createElement("small");meta.textContent=[event.source_app_slug||"Source inconnue",event.created_at?new Date(event.created_at).toLocaleString("fr-FR"):"Date inconnue",event.note||""].filter(Boolean).join(" · ");
-   row.append(label,meta);panel.append(row);
+   row.append(label,meta);if(event.conversation_id){const resume=document.createElement("button");resume.type="button";resume.className="fifou-history-toggle";resume.style.cssText="margin-top:6px;padding:5px 8px";resume.textContent="Ouvrir la conversation";resume.addEventListener("click",()=>loadSharedConversation(String(event.conversation_id)));row.append(resume);}panel.append(row);
   }
  }catch(error){panel.replaceChildren();const failed=document.createElement("div");failed.className="fifou-history-item";failed.textContent=error?.message||"Impossible de charger le suivi des chantiers.";panel.append(failed);}
 }
