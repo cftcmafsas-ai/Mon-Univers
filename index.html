@@ -2117,6 +2117,8 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   const request=event.data||{};
   if(request.type!=='MU_CENTRAL_APP_SESSION_REQUEST'||typeof request.nonce!=='string'||typeof request.app!=='string')return;
   const origin=event.origin;
+  const isEmbeddedApplication=[...document.querySelectorAll('iframe.app-frame')].some(frame=>frame.contentWindow===event.source);
+  if(!isEmbeddedApplication)return;
   let childOrigin;
   try{childOrigin=new URL(origin);}catch{return;}
   if(childOrigin.protocol!=='https:'||!(childOrigin.hostname==='rodolphetorrestirado.com'||childOrigin.hostname.endsWith('.rodolphetorrestirado.com')))return;
