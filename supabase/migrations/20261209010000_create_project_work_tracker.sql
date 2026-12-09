@@ -207,7 +207,7 @@ insert into public.ai_capability_catalog
 values
   ('list_project_work_items', 'Consulte le suivi central des projets et tâches : éléments planifiés, en cours, bloqués et terminés, filtrés par projet et application accessible.', '/functions/v1/ai-chat', 'list_project_work_items',
    '{"project_key":"string?","app_slug":"string?","status":"string?","limit":"integer?"}'::jsonb, 'viewer+', 'read', '2.8', array['*']::text[], true, 65),
-  ('manage_project_work_item', 'Crée ou met à jour une tâche de projet et son état (planned, in_progress, blocked, completed). Les changements sont confirmés et historisés.', '/functions/v1/ai-chat', 'manage_project_work_item',
+  ('manage_project_work_item', 'Met à jour automatiquement le registre interne des tâches et jalons du propriétaire (planned, in_progress, blocked, completed). Écriture limitée aux métadonnées du suivi, soumise aux permissions user+/can_create/can_update, aux périmètres applicatifs, à RLS et à la journalisation ; ne déclenche aucune action externe.', '/functions/v1/ai-chat', 'manage_project_work_item',
    '{"action":"string","project_key":"string","task_key":"string","app_slug":"string?","title":"string?","description":"string?","status":"string?","priority":"string?","due_at":"string?","note":"string?"}'::jsonb, 'user+', 'write', '2.8', array['*']::text[], true, 66)
 on conflict (capability_key) do update set
   description = excluded.description,
