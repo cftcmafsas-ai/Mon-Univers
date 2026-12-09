@@ -30,52 +30,51 @@ body[data-scope="professional"] .hero{border-color:#62a87988;background:radial-g
 body[data-scope="professional"] .tool:before{background:linear-gradient(90deg,transparent,#baff59,#00f58a,transparent)}
 body[data-scope="professional"] .tool:hover{border-color:#baff59aa;box-shadow:0 18px 42px #0006,0 0 25px #baff5922}
 </style><style id="outils-page-harmonisation">
-/* Même fond d'écran que Ma Gestion Web, sur toute la page. */
-html,body{
-  min-height:100%;
-  background-image:url("https://raw.githubusercontent.com/cftcmafsas-ai/Ma-Gestion-Web/main/Ecran%20Ma%20Gestion%20Web.PNG")!important;
-  background-repeat:no-repeat!important;
-  background-position:center center!important;
-  background-size:cover!important;
-  background-attachment:fixed!important;
+/* Fond commun Ma Gestion Web : fixé sur toute la fenêtre, sans fond de thème concurrent. */
+html{min-height:100%;background:#080e22!important}
+body,body[data-theme],body[data-scope]{
+  min-height:100vh!important;
+  background:url("https://raw.githubusercontent.com/cftcmafsas-ai/Ma-Gestion-Web/main/Ecran%20Ma%20Gestion%20Web.PNG") center center / cover no-repeat fixed!important;
   background-color:transparent!important;
 }
-/* Surfaces totalement transparentes : le fond reste visible partout. */
 body:before{display:none!important;content:none!important}
-.shell,.top,.hero,.tool,.tool.featured,.symbol,.back,.theme,.footer,
-.section-title,.grid,.mu-page-brand,.mu-page-brand>div{
+/* Neutraliser aussi les variantes plus spécifiques du thème et les tuiles vedettes. */
+body .shell,body .top,body .hero,body[data-scope] .hero,
+body .tool,body .tool.featured,body .symbol,body .back,body .theme,
+body .footer,body .section-title,body .grid,body .mu-page-brand,
+body .mu-page-brand>div{
   background:transparent!important;
   background-color:transparent!important;
   background-image:none!important;
   backdrop-filter:none!important;
   -webkit-backdrop-filter:none!important;
 }
-.hero,.tool,.tool.featured,.symbol,.back,.theme{
+body .hero,body .tool,body .tool.featured,body .symbol,body .back,body .theme{
   box-shadow:none!important;
 }
-.hero:before,.tool:before{display:none!important;content:none!important}
-/* Tous les textes, liens, titres et libellés restent blancs, même en mode clair. */
-html,body,body *,body[data-theme="light"],body[data-theme="light"] *{
+body .hero:before,body .tool:before{display:none!important;content:none!important}
+/* Blanc forcé pour tous les textes et éléments textuels, mode clair compris. */
+body,body *,body[data-theme="light"],body[data-theme="light"] *,
+body[data-theme="light"] .hero h1,body[data-theme="light"] .hero p,
+body[data-theme="light"] .eyebrow,body[data-theme="light"] .section-title h2,
+body[data-theme="light"] .section-title p,body[data-theme="light"] .tool h3,
+body[data-theme="light"] .tool p,body[data-theme="light"] .tool small,
+body[data-theme="light"] .footer,body[data-theme="light"] .back,
+body[data-theme="light"] .theme{
   color:#fff!important;
   -webkit-text-fill-color:#fff!important;
-  text-shadow:none;
 }
-.tool p,.hero p,.section-title p,.footer,.eyebrow,.tool small,
-body[data-theme="light"] .tool p,body[data-theme="light"] .tool small{
-  color:#fff!important;
-  -webkit-text-fill-color:#fff!important;
-}
-.tool:hover{
+body .tool:hover{
   background:transparent!important;
   border-color:#fff!important;
   box-shadow:0 0 12px rgba(255,255,255,.55),0 0 28px rgba(255,255,255,.24)!important;
 }
-.back:hover,.theme:hover{
+body .back:hover,body .theme:hover{
   background:transparent!important;
   border-color:#fff!important;
   box-shadow:0 0 12px rgba(255,255,255,.5)!important;
 }
-.mu-page-logo{filter:drop-shadow(0 4px 10px rgba(255,255,255,.25))!important}
+body .mu-page-logo{filter:drop-shadow(0 4px 10px rgba(255,255,255,.25))!important}
 </style></head>
 <body data-theme="dark">
 <main class="shell">
