@@ -21,6 +21,34 @@ window.addEventListener("message", event => {
   }
 });
 
+async function requestMonUniversSession() {
+  if (window.parent === window) return null;
+  let parentOrigin = '';
+  try { parentOrigin = new URL(document.referrer).origin; } catch {}
+  if (!['https://mon-univers.rodolphetorrestirado.com', 'https://www.mon-univers.rodolphetirado.com'].includes(parentOrigin)) return null;
+  const nonce = crypto.randomUUID();
+  return await new Promise(resolve => {
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      window.removeEventListener('message', listener);
+      resolve(value);
+    };
+    const listener = event => {
+      if (event.source !== window.parent || event.origin !== parentOrigin) return;
+      const data = event.data || {};
+      if (data.nonce !== nonce) return;
+      if (data.type === 'MU_CENTRAL_APP_SESSION_RESPONSE' && data.token_hash && data.otp_type === 'magiclink') finish(data.token_hash);
+      else if (data.type === 'MU_CENTRAL_APP_SESSION_ERROR') finish(null);
+    };
+    window.addEventListener('message', listener);
+    const timer = setTimeout(() => finish(null), 7000);
+    window.parent.postMessage({ type: 'MU_CENTRAL_APP_SESSION_REQUEST', nonce, app: 'mon-nuage' }, parentOrigin);
+  });
+}
+
 const ssoReady = (async () => {
   const params = new URLSearchParams(window.location.hash.slice(1));
   const tokenHash = params.get('token_hash');
@@ -30,6 +58,14 @@ const ssoReady = (async () => {
     const { error } = await centralAuth.auth.verifyOtp({ token_hash: tokenHash, type: 'magiclink' });
     if (error) throw new Error('La connexion Mon Univers n’a pas pu être transférée : ' + error.message);
     return;
+  }
+  if (window.parent !== window) {
+    const handoff = await requestMonUniversSession();
+    if (handoff) {
+      const { error } = await centralAuth.auth.verifyOtp({ token_hash: handoff, type: 'magiclink' });
+      if (error) throw new Error('La connexion centrale Mon Nuage a échoué : ' + error.message);
+      return;
+    }
   }
   if (params.get('mu_sso') === '1') {
     const access_token = params.get('mu_access_token');
