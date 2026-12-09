@@ -25,13 +25,28 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v3
         with:
           version: v2.stable
 
+      - name: Detect database migration changes
+        id: migrations
+        shell: bash
+        run: |
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "${GITHUB_EVENT_BEFORE}" "${GITHUB_SHA}" -- supabase/migrations | grep -q .; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Apply database migrations before deploying functions
+        if: steps.migrations.outputs.changed == 'true'
         run: supabase db push --project-ref "$SUPABASE_PROJECT_ID" --password "$SUPABASE_DB_PASSWORD" --yes --include-all
 
       - name: Remove retired ai-trust function
