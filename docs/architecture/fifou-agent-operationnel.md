@@ -282,3 +282,7 @@ Le registre `ai_project_work_items` complète la mémoire durable : la mémoire 
 - Les conversations restent filtrées par `owner_id` ; le rattachement ne confère aucun droit supplémentaire sur une application ni sur ses données.
 - La pagination des conversations partagées utilise le couple `updated_at` et `id` comme curseur, afin d'éviter de perdre des éléments lorsque plusieurs conversations ont le même horodatage.
 - Ces changements sont dans la branche `fifou/catalog-route-binding` / PR #15. Les migrations restent non appliquées et aucun déploiement de production n'a été effectué.
+
+## Base commune des mosaïques de dossiers
+
+La référence de travail commune aux mosaïques de dossiers de FIFOU et Mon Univers est `BASE-DE-REFERENCE-MOSAIQUES-DOSSIERS.md` dans `docs/architecture/`. Elle fixe les angles 20° / 20° / 30°, la profondeur 3D et les espacements approuvés. Toute mosaïque de dossiers présentée par FIFOU doit réutiliser cette base, sans réglage parallèle. Les essais antérieurs d'espacement de la grille de capacités FIFOU ne font pas partie de cette base et sont rétablis à leur valeur précédente.
