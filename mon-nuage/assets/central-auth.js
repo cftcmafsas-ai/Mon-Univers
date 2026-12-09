@@ -5,10 +5,19 @@ const centralAuth = window.supabase.createClient(
   { auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
 );
 
+const nuageSignoutChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("mu-central-signout-v1") : null;
+async function clearNuageSession() {
+  try { await centralAuth.auth.signOut({ scope: "local" }); }
+  catch (error) { console.warn("Mon Nuage : déconnexion locale impossible", error); }
+}
+nuageSignoutChannel?.addEventListener("message", event => {
+  if (event.data?.type === "MU_CENTRAL_SIGNOUT") clearNuageSession();
+});
 window.addEventListener("message", event => {
   if (event.source !== window.parent || !["https://mon-univers.rodolphetorrestirado.com", "https://www.mon-univers.rodolphetorrestirado.com"].includes(event.origin)) return;
   if (event.data?.type === "MU_CENTRAL_SIGNOUT") {
-    centralAuth.auth.signOut({ scope: "local" }).catch(error => console.warn("Mon Nuage : déconnexion locale impossible", error));
+    nuageSignoutChannel?.postMessage({ type: "MU_CENTRAL_SIGNOUT" });
+    clearNuageSession();
   }
 });
 
