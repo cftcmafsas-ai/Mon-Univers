@@ -1574,8 +1574,8 @@ body:after{
 }
 </style>
 
-<style id="pilotage-diagonal-uniformity-v7">
-/* Les applications utilisent exactement la grille et les trois profondeurs de la mosaïque Vue générale. */
+<style id="pilotage-diagonal-uniformity-v8">
+/* Même grille, mêmes espacements et mêmes trois profondeurs que Vue générale / Page conservée. */
 #pilotage-panel #pilotage-apps-view .pilotage-app-groups{
  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
  gap:18px!important;padding:22px 24px 32px!important;width:min(860px,100%)!important;
@@ -1586,6 +1586,7 @@ body:after{
 #pilotage-panel #pilotage-core-apps,#pilotage-panel #pilotage-core-apps .app-picker,
 #pilotage-panel #pilotage-core-apps .app-picker-grid,#pilotage-panel #pilotage-other-sites,
 #pilotage-panel #pilotage-apps-view .pilotage-app-grid{display:contents!important}
+#pilotage-panel #pilotage-apps-view .pilotage-section-title{display:none!important}
 #pilotage-panel #pilotage-apps-view .pilotage-app-card,
 #pilotage-panel #pilotage-apps-view .pilotage-site-card,
 #pilotage-panel #pilotage-apps-view .pilotage-more-apps{
@@ -1598,9 +1599,13 @@ body:after{
  transform-style:preserve-3d!important;transform-origin:left center!important;
  transition:transform .28s ease,border-color .25s ease,box-shadow .25s ease,filter .25s ease!important;
 }
-#pilotage-panel #pilotage-apps-view .pilotage-app-groups>:is(.pilotage-app-card,.pilotage-site-card,.pilotage-more-apps):nth-child(3n+1){transform:translateZ(-42px) rotateY(-13deg)!important}
-#pilotage-panel #pilotage-apps-view .pilotage-app-groups>:is(.pilotage-app-card,.pilotage-site-card,.pilotage-more-apps):nth-child(3n+2){transform:translateZ(-20px) rotateY(-8deg)!important}
-#pilotage-panel #pilotage-apps-view .pilotage-app-groups>:is(.pilotage-app-card,.pilotage-site-card,.pilotage-more-apps):nth-child(3n){transform:translateZ(0) rotateY(-3deg)!important}
+#pilotage-panel #pilotage-core-apps .pilotage-app-card:nth-child(3n+1),
+#pilotage-panel #pilotage-other-sites .pilotage-site-card:nth-child(3n+1),
+#pilotage-panel #pilotage-apps-view .pilotage-more-apps{transform:translateZ(-42px) rotateY(-13deg)!important}
+#pilotage-panel #pilotage-core-apps .pilotage-app-card:nth-child(3n+2),
+#pilotage-panel #pilotage-other-sites .pilotage-site-card:nth-child(3n+2){transform:translateZ(-20px) rotateY(-8deg)!important}
+#pilotage-panel #pilotage-core-apps .pilotage-app-card:nth-child(3n),
+#pilotage-panel #pilotage-other-sites .pilotage-site-card:nth-child(3n){transform:translateZ(0) rotateY(-3deg)!important}
 #pilotage-panel #pilotage-apps-view .pilotage-app-card:hover,
 #pilotage-panel #pilotage-apps-view .pilotage-site-card:hover,
 #pilotage-panel #pilotage-apps-view .pilotage-more-apps:hover,
@@ -1618,18 +1623,46 @@ body:after{
  box-shadow:0 0 0 1px rgba(139,232,255,.55),0 0 12px rgba(78,211,255,.52),0 0 26px rgba(78,166,255,.34),inset 0 0 10px rgba(107,220,255,.1)!important;
  filter:drop-shadow(0 0 5px rgba(87,211,255,.32))!important;
 }
-#pilotage-panel #pilotage-apps-view .pilotage-app-groups>:is(.pilotage-app-card,.pilotage-site-card,.pilotage-more-apps):nth-child(3n+1):is(:hover,:focus-visible,:active,.is-folder-open){transform:translateZ(-24px) rotateY(-8deg)!important}
-#pilotage-panel #pilotage-apps-view .pilotage-app-groups>:is(.pilotage-app-card,.pilotage-site-card,.pilotage-more-apps):nth-child(3n+2):is(:hover,:focus-visible,:active,.is-folder-open){transform:translateZ(-8px) rotateY(-4deg)!important}
-#pilotage-panel #pilotage-apps-view .pilotage-app-groups>:is(.pilotage-app-card,.pilotage-site-card,.pilotage-more-apps):nth-child(3n):is(:hover,:focus-visible,:active,.is-folder-open){transform:translateZ(8px) rotateY(0)!important}
-#pilotage-panel #pilotage-apps-view .pilotage-app-card .mu-folder-medallion,
-#pilotage-panel #pilotage-apps-view .pilotage-site-card .mu-folder-medallion,
-#pilotage-panel #pilotage-apps-view .pilotage-more-apps .mu-folder-medallion{
- position:absolute!important;top:8px!important;right:8px!important;z-index:4!important;
- display:grid!important;place-items:center!important;width:34px!important;height:34px!important;min-width:34px!important;
- padding:0!important;border:1px solid rgba(154,225,255,.78)!important;border-radius:9px!important;
- background:transparent!important;color:#eafaff!important;box-shadow:none!important;overflow:hidden!important;
+#pilotage-panel #pilotage-core-apps .pilotage-app-card:nth-child(3n+1):is(:hover,:focus-visible,:active,.is-folder-open),
+#pilotage-panel #pilotage-other-sites .pilotage-site-card:nth-child(3n+1):is(:hover,:focus-visible,:active,.is-folder-open){transform:translateZ(-24px) rotateY(-8deg)!important}
+#pilotage-panel #pilotage-core-apps .pilotage-app-card:nth-child(3n+2):is(:hover,:focus-visible,:active,.is-folder-open),
+#pilotage-panel #pilotage-other-sites .pilotage-site-card:nth-child(3n+2):is(:hover,:focus-visible,:active,.is-folder-open){transform:translateZ(-8px) rotateY(-4deg)!important}
+#pilotage-panel #pilotage-core-apps .pilotage-app-card:nth-child(3n):is(:hover,:focus-visible,:active,.is-folder-open),
+#pilotage-panel #pilotage-other-sites .pilotage-site-card:nth-child(3n):is(:hover,:focus-visible,:active,.is-folder-open){transform:translateZ(8px) rotateY(0)!important}
+#pilotage-panel #pilotage-apps-view .pilotage-more-apps:is(:hover,:focus-visible,:active,.is-folder-open){transform:translateZ(-24px) rotateY(-8deg)!important}
+#pilotage-panel #pilotage-apps-view .pilotage-app-open{
+ display:grid!important;grid-template-columns:minmax(0,1fr) 34px!important;grid-template-rows:minmax(0,1fr) 34px!important;
+ width:100%!important;height:100%!important;min-height:0!important;padding:0!important;gap:7px!important;
+ border:0!important;background:transparent!important;color:#effaff!important;
 }
-#pilotage-panel #pilotage-apps-view .mu-folder-medallion img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:7px!important}
+#pilotage-panel #pilotage-apps-view .pilotage-app-open>span,
+#pilotage-panel #pilotage-apps-view .pilotage-site-icon,
+#pilotage-panel #pilotage-apps-view .pilotage-more-apps>span:first-child{display:none!important}
+#pilotage-panel #pilotage-apps-view .pilotage-app-open strong,
+#pilotage-panel #pilotage-apps-view .pilotage-site-copy strong,
+#pilotage-panel #pilotage-apps-view .pilotage-more-apps strong{
+ grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:center!important;
+ height:34px!important;min-height:34px!important;margin:0!important;padding:5px 9px!important;
+ border:1px solid rgba(154,225,255,.62)!important;border-radius:9px!important;background:transparent!important;
+ color:#effaff!important;font-size:11px!important;line-height:1.15!important;font-weight:700!important;
+}
+#pilotage-panel #pilotage-apps-view .pilotage-site-copy,
+#pilotage-panel #pilotage-apps-view .pilotage-more-apps>span:nth-child(2){display:block!important}
+#pilotage-panel #pilotage-apps-view .pilotage-site-copy strong,
+#pilotage-panel #pilotage-apps-view .pilotage-more-apps strong{position:absolute!important;left:8px!important;right:8px!important;bottom:8px!important;box-sizing:border-box!important;width:auto!important}
+#pilotage-panel #pilotage-apps-view .pilotage-site-copy small,
+#pilotage-panel #pilotage-apps-view .pilotage-more-apps small,
+#pilotage-panel #pilotage-apps-view .pilotage-site-card>i,
+#pilotage-panel #pilotage-apps-view .pilotage-more-apps>i{display:none!important}
+#pilotage-panel #pilotage-apps-view .pilotage-app-select{
+ position:absolute!important;top:7px!important;left:7px!important;z-index:5!important;
+ width:22px!important;height:22px!important;min-width:22px!important;height:22px!important;min-height:22px!important;
+ border-radius:7px!important;background:transparent!important;color:#eafaff!important;
+}
+#pilotage-panel #pilotage-apps-view .pilotage-open-selection{
+ grid-column:1/-1!important;width:100%!important;margin:0!important;background:transparent!important;
+ border:1px solid rgba(154,225,255,.5)!important;box-shadow:none!important;backdrop-filter:none!important;
+}
 @media(max-width:900px){
  #pilotage-panel #pilotage-apps-view .pilotage-app-groups{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;padding:16px 10px 24px!important}
 }
