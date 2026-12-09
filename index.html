@@ -2536,11 +2536,15 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   navigatePilotage(tile.dataset.pilotageView);
  }
  document.addEventListener('mu-folder-activate',event=>{
+  const view=event.detail?.view;
+  const tiles=Array.from(panel.querySelectorAll('#pilotage-base-view [data-pilotage-view]'));
+  const tile=(view?tiles.find(item=>item.dataset.pilotageView===view):null)
+   ||(event.target instanceof Element?event.target.closest('#pilotage-base-view [data-pilotage-view]'):null);
+  if(tile){activatePilotageTile(tile);return;}
   const folderId=event.detail?.folderId;if(!folderId)return;
   const node=Array.from(panel.querySelectorAll('[data-folder-id]')).find(item=>item.dataset.folderId===folderId);
-  const tile=node?.closest('[data-pilotage-view]');if(tile)activatePilotageTile(tile);
+  const fallback=node?.closest('[data-pilotage-view]');if(fallback)activatePilotageTile(fallback);
  },true);
- document.addEventListener('mu-folder-open-app',event=>{
   const card=cardByKey.get(event.detail?.key);
   if(card)openWindow(card);
  },true);
