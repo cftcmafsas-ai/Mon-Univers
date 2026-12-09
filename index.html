@@ -1430,6 +1430,7 @@ body:after{
 </style>
 
 <link rel="stylesheet" href="shared/folder-mosaic.css?v=1">
+<style id="uniform-folder-mosaic-titles">#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>strong{box-sizing:border-box}</style>
 </head>
 <body>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
@@ -2076,18 +2077,18 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  panel.innerHTML=`
  <div class="pilotage-panel-head"><div><span>MON UNIVERS</span><strong id="pilotage-panel-title">Centre de pilotage</strong><small class="pilotage-panel-hint">Choisissez une rubrique ou ouvrez une application. Le bouton « Retour au pilotage » reste disponible dans chaque espace.</small></div><div class="pilotage-head-actions"><button type="button" class="pilotage-back" aria-label="Retour au centre de pilotage" hidden>←</button><button type="button" class="pilotage-panel-close" aria-label="Fermer l’interface de pilotage">×</button></div></div>
  <div id="pilotage-base-view"><div class="pilotage-mosaic" aria-label="Rubriques du centre de pilotage">
- <button type="button" class="pilotage-tile" data-pilotage-view="overview"><span>⌘</span><strong>Vue générale</strong></button>
- <button type="button" class="pilotage-tile" data-pilotage-view="apps" id="app-picker-toggle" aria-expanded="false"><span>▦</span><strong>Mes applications</strong><i>›</i></button>
- <button class="pilotage-tile" data-pilotage-view="assistant"><span>✦</span><strong>Intelligence artificielle</strong></button>
- <button type="button" class="pilotage-tile" data-pilotage-view="preserved" aria-expanded="false"><span>▣</span><strong>Pages conservées</strong><b class="pilotage-count" id="pilotage-count">0</b></button>
- <button class="pilotage-tile" data-pilotage-view="company"><span>⌂</span><strong>Entreprise</strong></button>
- <button class="pilotage-tile" data-pilotage-view="agenda"><span>☾</span><strong>Mon Agenda</strong></button>
- <button class="pilotage-tile" data-pilotage-view="contacts"><span>♧</span><strong>Contacts</strong></button>
- <button class="pilotage-tile" data-pilotage-view="team"><span>♙</span><strong>Équipe et employés</strong></button>
- <button class="pilotage-tile pilotage-tile-wide" data-pilotage-view="settings"><span>⚙</span><strong>Paramètres</strong></button>
- <button class="pilotage-tile" data-pilotage-view="users"><span>♙</span><strong>Utilisateurs et accès</strong></button>
- <button class="pilotage-tile" data-pilotage-view="storage"><span>☁</span><strong>Stockage central</strong></button>
- <button class="pilotage-tile" data-pilotage-view="permissions"><span>✦</span><strong>Autorisations des services</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="overview" data-folder-id="section:overview" data-folder-name="Vue générale" data-folder-default="⌘"><span>⌘</span><strong>Vue générale</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="apps" id="app-picker-toggle" aria-expanded="false" data-folder-id="section:apps" data-folder-name="Mes applications" data-folder-default="▦"><span>▦</span><strong>Mes applications</strong><i>›</i></button>
+ <button class="pilotage-tile" data-pilotage-view="assistant" data-folder-id="section:assistant" data-folder-name="Intelligence artificielle" data-folder-default="✦"><span>✦</span><strong>Intelligence artificielle</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="preserved" aria-expanded="false" data-folder-id="section:preserved" data-folder-name="Pages conservées" data-folder-default="▣"><span>▣</span><strong>Pages conservées</strong><b class="pilotage-count" id="pilotage-count">0</b></button>
+ <button class="pilotage-tile" data-pilotage-view="company" data-folder-id="section:company" data-folder-name="Entreprise" data-folder-default="⌂"><span>⌂</span><strong>Entreprise</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="agenda" data-folder-id="section:agenda" data-folder-name="Mon Agenda" data-folder-default="☾"><span>☾</span><strong>Mon Agenda</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="contacts" data-folder-id="section:contacts" data-folder-name="Contacts" data-folder-default="♧"><span>♧</span><strong>Contacts</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="team" data-folder-id="section:team" data-folder-name="Équipe et employés" data-folder-default="♙"><span>♙</span><strong>Équipe et employés</strong></button>
+ <button class="pilotage-tile pilotage-tile-wide" data-pilotage-view="settings" data-folder-id="section:settings" data-folder-name="Paramètres" data-folder-default="⚙"><span>⚙</span><strong>Paramètres</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="users" data-folder-id="section:users" data-folder-name="Utilisateurs et accès" data-folder-default="♙"><span>♙</span><strong>Utilisateurs et accès</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="storage" data-folder-id="section:storage" data-folder-name="Stockage central" data-folder-default="☁"><span>☁</span><strong>Stockage central</strong></button>
+ <button class="pilotage-tile" data-pilotage-view="permissions" data-folder-id="section:permissions" data-folder-name="Autorisations des services" data-folder-default="✦"><span>✦</span><strong>Autorisations des services</strong></button>
  </div><section class="pilotage-expandable" id="pilotage-preserved" hidden><div class="pilotage-section-title">Pages conservées</div><div class="pilotage-dock-items" id="pilotage-dock-items" aria-live="polite"></div></section></div>
  <section class="pilotage-apps-view" id="pilotage-apps-view" hidden><div class="pilotage-app-groups">
  <section class="pilotage-app-group"><div class="pilotage-section-title">Applications principales</div><div id="pilotage-core-apps"></div><button type="button" class="pilotage-open-selection" id="pilotage-open-selection" disabled>Sélectionnez une ou plusieurs applications</button></section>
@@ -2293,7 +2294,7 @@ async function mountAppFolders(){
   if(error)throw error;
   if(appFolderMosaicApi){appFolderMosaicApi.disconnect();appFolderMosaicApi=null;}
   if(!data.session?.user?.id)return;
-  appFolderMosaicApi=await window.MonUniversFolderMosaic.mount({client,userId:data.session.user.id,appSlug:'mon-univers',selector:'.pilotage-app-card[data-folder-id]'});
+  appFolderMosaicApi=await window.MonUniversFolderMosaic.mount({client,userId:data.session.user.id,appSlug:'mon-univers',selector:'.pilotage-app-card[data-folder-id], #pilotage-panel #pilotage-base-view .pilotage-tile[data-folder-id]'});
 }
 mountAppFolders().catch(error=>console.error('Personnalisation des dossiers d’applications Mon Univers',error));
 client.auth.onAuthStateChange((_event,session)=>{
