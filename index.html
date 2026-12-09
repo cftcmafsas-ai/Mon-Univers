@@ -1440,7 +1440,7 @@ body:after{
  grid-auto-rows:112px!important;
  grid-auto-flow:row!important;
  align-items:stretch!important;justify-items:stretch!important;
- gap:18px!important;padding:22px 24px 32px!important;
+ gap:18px!important;padding:22px 24px 32px!important;width:min(860px,100%)!important;margin:0 auto!important;
  perspective:1800px!important;perspective-origin:0% 48%!important;
  transform-style:preserve-3d!important;overflow:visible!important;
 }
@@ -1498,7 +1498,7 @@ body:after{
 /* Mes applications reprend exactement le même gabarit de dossiers. */
 #pilotage-panel #pilotage-apps-view .pilotage-app-groups{
  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
- gap:18px!important;padding:22px 24px 32px!important;
+ gap:18px!important;padding:22px 24px 32px!important;width:min(860px,100%)!important;margin:0 auto!important;
  perspective:1800px!important;perspective-origin:0% 48%!important;
 }
 #pilotage-panel #pilotage-apps-view .pilotage-app-group{display:contents!important}
@@ -1540,6 +1540,8 @@ body:after{
 }
 #pilotage-panel #pilotage-apps-view .pilotage-site-copy,
 #pilotage-panel #pilotage-apps-view .pilotage-more-apps>span:nth-child(2){display:block!important}
+#pilotage-panel #pilotage-apps-view .pilotage-site-copy strong,
+#pilotage-panel #pilotage-apps-view .pilotage-more-apps strong{position:absolute!important;left:8px!important;right:8px!important;bottom:8px!important;box-sizing:border-box!important;width:auto!important}
 #pilotage-panel #pilotage-apps-view .pilotage-site-copy small,
 #pilotage-panel #pilotage-apps-view .pilotage-more-apps small,
 #pilotage-panel #pilotage-apps-view .pilotage-site-card>i,
@@ -2233,7 +2235,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  <section class="pilotage-apps-view" id="pilotage-apps-view" hidden><div class="pilotage-app-groups">
  <section class="pilotage-app-group"><div class="pilotage-section-title">Applications principales</div><div id="pilotage-core-apps"></div><button type="button" class="pilotage-open-selection" id="pilotage-open-selection" disabled>Sélectionnez une ou plusieurs applications</button></section>
  <section class="pilotage-app-group"><div class="pilotage-section-title">Mes autres sites</div><div class="pilotage-app-grid" id="pilotage-other-sites"></div></section>
- <section class="pilotage-app-group"><div class="pilotage-section-title">Mes autres applications</div><a class="pilotage-more-apps" href="applications.html#mu-other-apps-heading"><span>▦</span><span><strong>Applications complémentaires</strong><small>Retrouver les applications supplémentaires enregistrées dans Mon Univers</small></span><i>›</i></a></section>
+ <section class="pilotage-app-group"><div class="pilotage-section-title">Mes autres applications</div><a class="pilotage-more-apps" data-folder-id="site:applications-complementaires" data-folder-name="Applications complémentaires" data-folder-default="▦" href="applications.html#mu-other-apps-heading"><span>▦</span><span><strong>Applications complémentaires</strong><small>Retrouver les applications supplémentaires enregistrées dans Mon Univers</small></span><i>›</i></a></section>
  </div></section>`;
  const baseView=panel.querySelector('#pilotage-base-view'),appsView=panel.querySelector('#pilotage-apps-view'),panelTitle=panel.querySelector('#pilotage-panel-title'),backButton=panel.querySelector('.pilotage-back');
  const dock=panel.querySelector('#pilotage-dock-items'),preserved=panel.querySelector('#pilotage-preserved'),preservedTile=panel.querySelector('[data-pilotage-view="preserved"]'),count=panel.querySelector('#pilotage-count');
@@ -2355,7 +2357,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   coreApps.append(picker);
  }
  function addOtherSite(name,description,url,icon){
-  const link=document.createElement('a');link.className='pilotage-site-card';link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+  const link=document.createElement('a');link.className='pilotage-site-card';link.dataset.folderId='site:'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-');link.dataset.folderName=name;link.dataset.folderDefault=icon;link.href=url;link.target='_blank';link.rel='noopener noreferrer';
   const mark=document.createElement('span');mark.className='pilotage-site-icon';mark.textContent=icon;
   const copy=document.createElement('span');copy.className='pilotage-site-copy';const title=document.createElement('strong');title.textContent=name;const detail=document.createElement('small');detail.textContent=description;const arrow=document.createElement('i');arrow.textContent='↗';copy.append(title,detail);link.append(mark,copy,arrow);otherSites.append(link);
  }
@@ -2434,7 +2436,7 @@ async function mountAppFolders(){
   if(error)throw error;
   if(appFolderMosaicApi){appFolderMosaicApi.disconnect();appFolderMosaicApi=null;}
   if(!data.session?.user?.id)return;
-  appFolderMosaicApi=await window.MonUniversFolderMosaic.mount({client,userId:data.session.user.id,appSlug:'mon-univers',selector:'.pilotage-app-card[data-folder-id], #pilotage-panel #pilotage-base-view .pilotage-tile[data-folder-id]'});
+  appFolderMosaicApi=await window.MonUniversFolderMosaic.mount({client,userId:data.session.user.id,appSlug:'mon-univers',selector:'.pilotage-app-card[data-folder-id], .pilotage-site-card[data-folder-id], .pilotage-more-apps[data-folder-id], #pilotage-panel #pilotage-base-view .pilotage-tile[data-folder-id]'});
 }
 mountAppFolders().catch(error=>console.error('Personnalisation des dossiers d’applications Mon Univers',error));
 client.auth.onAuthStateChange((_event,session)=>{
