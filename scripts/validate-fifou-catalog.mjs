@@ -205,7 +205,9 @@ if (!aiChat.includes('requestedSlug === "global" && currentAppSlug !== "mon-univ
 if (!aiChat.includes('scope === "global" || (allowed.has(scope) && (appSlug === "mon-univers" || appSlug === scope))')) {
   errors.push("La lecture de mémoire ne respecte pas les périmètres applicatifs.");
 }
-if (!aiChat.includes('context_app_slug: appSlug') || !aiChat.includes('row.context_app_slug !== appSlug')) {
+if (!aiChat.includes('context_app_slug: appSlug') || !aiChat.includes('row.context_app_slug !== appSlug') ||
+    !aiChat.includes('before_id === "string"') || !aiChat.includes('order("id", { ascending: false })') ||
+    !aiChat.includes('updated_at.eq.')) {
   errors.push("Le contexte applicatif des messages partagés n'est pas conservé.");
 }
 if (!aiTools.includes("workspace_ai_access_granted_at") || !aiTools.includes("revokedAt >= grantedAt")) {
