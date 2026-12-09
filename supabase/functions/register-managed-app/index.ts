@@ -42,10 +42,14 @@ Deno.serve(async (req: Request) => {
     }
 
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+    // Seul le propriétaire disposant du rôle admin sur Mon Univers peut
+    // enregistrer ou modifier le registre central des applications.
     const { data: existingAdmin, error: rightsError } = await admin.from("app_access")
-      .select("id,managed_apps!inner(owner_id)")
+      .select("id,managed_apps!inner(slug,owner_id)")
       .eq("user_id", userData.user.id)
       .eq("access_level", "admin")
+      .eq("managed_apps.slug", "mon-univers")
+      .eq("managed_apps.owner_id", userData.user.id)
       .limit(1);
     if (rightsError) throw rightsError;
     if (!existingAdmin?.length) return jsonResponse(req, 403, { ok: false, error: "Seul un administrateur central peut enregistrer une application." });
