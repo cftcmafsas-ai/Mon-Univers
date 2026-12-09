@@ -161,6 +161,7 @@ if (!aiChat.includes('action === "project_work_history"') ||
     !aiChat.includes('from("ai_project_work_events")') ||
     !aiPanel.includes('showProjectWorkHistory') ||
     !aiPanel.includes('project_work_history') ||
+    !aiPanel.includes("before_id:before?.id||") ||
     !aiPanel.includes('fifou-projects-toggle') ||
     !projectWorkMigration.includes("task_key text not null") ||
     !projectWorkMigration.includes("conversation_id uuid references public.ai_conversations") ||
