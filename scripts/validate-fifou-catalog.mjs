@@ -20,8 +20,8 @@ const memoryCapabilityMigration = await read("../supabase/migrations/20261209003
 const sharedRealtimeMigration = await read("../supabase/migrations/20261209011000_enable_shared_ai_message_realtime.sql");
 
 const errors = [];
-if (!Array.isArray(manifest.tools) || manifest.tools.length !== 66) {
-  throw new Error("Le manifeste doit déclarer 66 capacités ; reçu : " + (manifest.tools?.length ?? 0) + ".");
+if (!Array.isArray(manifest.tools) || manifest.tools.length !== 64) {
+  throw new Error("Le manifeste doit déclarer 64 capacités ; reçu : " + (manifest.tools?.length ?? 0) + ".");
 }
 const names = new Set();
 const routeStart = aiTools.indexOf("const TOOL_ROUTES: Record<string, ToolRoute> = {");
@@ -83,7 +83,7 @@ if (!aiChat.includes('"request_service_connection"')) errors.push("Route de conn
 if (!aiChat.includes('"sync_mail_account"')) errors.push("Route de synchronisation mail absente.");
 if (!aiChat.includes('"remember_workflow"')) errors.push("Route de mémoire de travail absente.");
 for (const [source, actions, label] of [
-  [github, ["list_repositories", "get_tree", "get_file", "list_workflow_runs", "create_branch", "upsert_file", "create_pull_request"], "GitHub"],
+  [github, ["list_repositories", "get_tree", "get_file", "list_workflow_runs", "upsert_file"], "GitHub"],
   [cloudflare, ["list_pages_projects", "get_pages_project", "list_pages_deployments", "get_pages_deployment", "rollback_pages_deployment", "list_workers", "list_zones"], "Cloudflare"],
 ]) {
   if (!source.includes("requiredPermissionColumns")) errors.push("Contrôle direct des permissions absent : " + label);
@@ -232,5 +232,5 @@ if (errors.length) {
   for (const error of errors) console.error("✗ " + error);
   process.exitCode = 1;
 } else {
-  console.log("Catalogue FIFOU cohérent : 66 capacités, routes et permissions sensibles vérifiées.");
+  console.log("Catalogue FIFOU cohérent : 64 capacités, routes et permissions sensibles vérifiées.");
 }
