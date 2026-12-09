@@ -13,6 +13,9 @@ Cette charte est la référence fonctionnelle et technique prioritaire. Ne jamai
 - Tester les flux d'authentification, de lecture, d'écriture, de fichiers et de permissions avant d'annoncer une intégration terminée.
 - GitHub + Cloudflare uniquement ; aucun déploiement Vercel/Netlify.
 
+## Référence obligatoire — mosaïques de dossiers
+Avant toute modification des mosaïques de dossiers de Mon Univers ou FIFOU, lire intégralement `docs/architecture/BASE-DE-REFERENCE-MOSAIQUES-DOSSIERS.md`. Cette fiche est la base commune validée ; ses angles, sa profondeur 3D et ses espacements sont à préserver hors demande explicite.
+
 
 ## RÈGLE OBLIGATOIRE AVANT TOUTE INTERVENTION
 
