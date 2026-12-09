@@ -2142,7 +2142,9 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   const accessToken=await getCentralAccessToken(),response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+accessToken},body:JSON.stringify({app:slug}),cache:'no-store'});
   const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'La connexion sécurisée à cet espace a échoué.');
   if(!result.target||!result.token_hash||result.type!=='magiclink')throw new Error('Le transfert sécurisé fourni par Mon Univers est incomplet.');
-  const target=new URL(result.target),handoff=new URLSearchParams({token_hash:result.token_hash,type:result.type});;target.hash=handoff.toString();return target.toString();
+  const target=new URL(result.target);
+  if(["mon-nuage","go-pro","espace-creatif","ma-gestion-web"].includes(slug))return target.toString();
+  const handoff=new URLSearchParams({token_hash:result.token_hash,type:result.type});target.hash=handoff.toString();return target.toString();
  }
  function showCardError(card,error,url){
   let notice=card.querySelector('.app-frame-error');
