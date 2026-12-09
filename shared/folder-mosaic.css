@@ -67,3 +67,40 @@
  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>strong{min-height:36px!important;font-size:10px!important}
  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile .mu-folder-medallion{top:8px!important;right:8px!important;width:34px!important;height:34px!important;min-width:34px!important}
 }
+
+
+/* Modèle validé — dossier transparent au repos, halo lumineux à la sélection et à l'ouverture. */
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  transition:border-color .22s ease,box-shadow .22s ease,filter .22s ease!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:active,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile.is-folder-open{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border-color:rgba(190,246,255,.98)!important;
+  box-shadow:0 0 0 1px rgba(139,232,255,.55),0 0 13px rgba(78,211,255,.52),0 0 28px rgba(78,166,255,.32),inset 0 0 13px rgba(107,220,255,.12)!important;
+  filter:drop-shadow(0 0 5px rgba(87,211,255,.3))!important;
+  transform:translateY(-2px)!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile.is-folder-open{
+  border-color:#c8f7ff!important;
+  box-shadow:0 0 0 1px rgba(173,242,255,.72),0 0 17px rgba(75,215,255,.68),0 0 34px rgba(86,145,255,.38),inset 0 0 16px rgba(107,220,255,.16)!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>strong{
+  border-radius:11px!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile .mu-folder-medallion{
+  border-radius:10px!important;
+}
+@media(prefers-reduced-motion:reduce){
+ #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{transition:none!important}
+}
