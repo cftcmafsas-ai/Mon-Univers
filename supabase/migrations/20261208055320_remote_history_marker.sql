@@ -1,0 +1,5 @@
+-- Historical migration marker.
+-- This version is recorded as already applied in the remote Supabase migration history.
+-- Its original SQL source is not present in this repository snapshot.
+-- Intentionally empty: do not add schema operations or remove this marker without
+-- reconciling the remote migration history first.
