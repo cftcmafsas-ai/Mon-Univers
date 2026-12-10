@@ -2205,7 +2205,7 @@ updateAccountState(session);
 completeNaveSsoReturn(session);
 loadCentralTheme(session);
 supabase.auth.onAuthStateChange((_event,currentSession)=>{updateAccountState(currentSession);loadCentralTheme(currentSession);completeNaveSsoReturn(currentSession);});
-if(new URLSearchParams(location.search).get('connexion')==='1'){history.replaceState(null,'',location.pathname);openAuth('login');}
+if(new URLSearchParams(location.search).get('connexion')==='1'){location.replace('/connexion.html?retour='+encodeURIComponent(location.pathname));}
 document.addEventListener('click',event=>{
  const link=event.target.closest('a.launch-link[href*="mon-nuage"],a.launch-link[href*="ma-gestion-web"],a.launch-link[href*="mon-espace-musique"],a.launch-link[href*="espace-creatif"],a.shortcut-bubble[href*="applications.html?open="]');
  if(!link)return;
