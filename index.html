@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<link rel="icon" type="image/png" href="/assets/logos/rodolphe_torres_tirado_arrondi.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/logos/rodolphe_torres_tirado_arrondi.png">
+<link rel="icon" type="image/png" href="//Logo%20Rodolphe%20arrondi.JPG">
+<link rel="apple-touch-icon" sizes="180x180" href="//Logo%20Rodolphe%20arrondi.JPG">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mon Univers">
@@ -1690,6 +1690,26 @@ body:after{
 </style>
 
 
+<style id="mu-access-and-floating-spaces-fix">
+/* Accès central : conserver la page d’accueil avant connexion, masquer le cockpit et ses bulles. */
+#cockpit[hidden]{display:none!important}
+#pilotage-toggle[hidden]{display:none!important}
+body:not(.mu-authenticated) #presentation{display:block!important}
+body:not(.mu-authenticated) #cockpit,
+body:not(.mu-authenticated) #shortcut-bubbles{display:none!important}
+body.mu-authenticated #presentation{display:none!important}
+#spatial-editor-toolbar{position:absolute;z-index:80;left:16px;right:16px;top:56px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid rgba(112,225,255,.55);border-radius:14px;background:rgba(5,18,40,.94);color:#eafaff;box-shadow:0 10px 30px #0008}
+#spatial-editor-toolbar[hidden]{display:none!important}
+#spatial-editor-toolbar label{display:flex;align-items:center;gap:6px;color:#c7e9f8;font-size:12px}
+#spatial-editor-toolbar select,#spatial-editor-toolbar button{min-height:34px;padding:6px 10px;border:1px solid #70dfff77;border-radius:9px;background:#102b49;color:#f0fbff;font:inherit;font-size:12px}
+#spatial-editor-toolbar button{cursor:pointer}
+#spatial-editor-toolbar .spatial-editor-help{flex:1 1 190px;color:#9fc8e3;font-size:11px}
+#pilotage-scene.is-space-editing{padding-top:48px;overflow:auto;touch-action:pan-y}
+#pilotage-scene.is-space-editing .spatial-window{cursor:grab;touch-action:none;user-select:none}
+#pilotage-scene.is-space-editing .spatial-window:active{cursor:grabbing}
+#pilotage-scene.is-space-editing .spatial-window[hidden]{display:none!important}
+@media(max-width:700px){#spatial-editor-toolbar{top:48px;left:8px;right:8px;padding:8px;gap:6px}#spatial-editor-toolbar select{max-width:130px}#spatial-editor-toolbar .spatial-editor-help{flex-basis:100%}}
+</style>
 </head>
 <body>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
@@ -1697,12 +1717,11 @@ body:after{
 <main class="shell">
 <header class="top">
   <div class="brand">
-    <img class="brand-logo animated-mark" src="assets/logos/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado">
+    <img class="brand-logo animated-mark" src="/Logo%20Rodolphe%20arrondi.JPG" alt="Logo Rodolphe Torres Tirado">
     <div><strong>Mon Univers</strong><small>Rodolphe Torres Tirado</small></div>
   </div>
   <div class="top-account-actions">
     <button class="top-account-btn pilotage-header-toggle" id="pilotage-toggle" type="button" aria-expanded="false" aria-controls="pilotage-panel">▦ Interface de pilotage</button>
-    <button class="top-account-btn" id="open-signup" type="button">＋ Créer un compte</button>
     <button class="top-account-btn" id="mon-univers-logout" type="button" hidden>↪ Déconnexion</button>
   </div>
 </header>
@@ -2036,12 +2055,11 @@ centralSessionBridge?.addEventListener('message',async event=>{
 const $=id=>document.getElementById(id);
 const backdrop=$('auth-backdrop'),close=$('auth-close');
 const loginCard=$('login-form').closest('.auth-card'),signupCard=$('signup-form').closest('.auth-card');
-const loginTab=$('tab-login'),signupTab=$('tab-signup'),openSignup=$('open-signup');let authenticated=false;
+const loginTab=$('tab-login'),signupTab=$('tab-signup');let authenticated=false;
 function showTab(which){const login=which==='login'||authenticated;loginCard.classList.toggle('active',login);signupCard.classList.toggle('active',!login);loginTab.classList.toggle('active',login);signupTab.classList.toggle('active',!login);loginTab.setAttribute('aria-selected',String(login));signupTab.setAttribute('aria-selected',String(!login));signupTab.hidden=authenticated;signupCard.hidden=authenticated;}
 function openAuth(which='login'){const target=authenticated?'login':which;showTab(target);backdrop.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$(target==='login'?'login-email':'signup-name').focus(),80);}
 function closeAuth(){backdrop.hidden=true;document.body.style.overflow='';}
-openSignup?.addEventListener('click',()=>{location.href='inscription.html';});
-loginTab.addEventListener('click',()=>showTab('login'));signupTab.addEventListener('click',()=>location.href='inscription.html');
+loginTab.addEventListener('click',()=>showTab('login'));signupTab.addEventListener('click',()=>showTab('signup'));
 document.addEventListener('click',async event=>{const entry=event.target.closest('[data-mon-univers-entry]');if(!entry)return;event.preventDefault();try{const {data,error}=await supabase.auth.getSession();if(error)throw error;authenticated=Boolean(data.session);if(authenticated){$('cockpit').scrollIntoView({behavior:'smooth',block:'start'});return;}openAuth('login');}catch(error){openAuth('login');message('Vérification de la connexion impossible : '+error.message);}});
 close.addEventListener('click',closeAuth);
 backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeAuth()});
@@ -2129,11 +2147,17 @@ function updateAccountState(currentSession){
  document.querySelectorAll('[data-mon-univers-entry]').forEach(entry=>entry.setAttribute('aria-label',authenticated?'Mon Univers · Accéder au tableau de bord':'Mon Univers · Se connecter'));
  // La connexion donne accès à Mon Univers ; le Centre de pilotage reste ouvert à la demande via son bouton.
  if(logoutButton)logoutButton.hidden=!authenticated;
- if(openSignup)openSignup.hidden=authenticated;
  if(signupTab)signupTab.hidden=authenticated;
  if(signupCard)signupCard.hidden=authenticated;
  const profile=$('mon-univers-profile');
  if(profile)profile.textContent=authenticated?'◉ Profil principal · Administrateur propriétaire · Connecté':'◉ Profil principal · Administrateur propriétaire · Non connecté';
+ document.body.classList.toggle('mu-authenticated',authenticated);
+ const cockpit=$('cockpit'),pilotageToggle=$('pilotage-toggle'),floatingBubbles=$('shortcut-bubbles');
+ if(cockpit)cockpit.hidden=!authenticated;
+ if(pilotageToggle)pilotageToggle.hidden=!authenticated;
+ if(!authenticated&&floatingBubbles)floatingBubbles.hidden=true;
+ if(authenticated)closeAuth();
+ else openAuth('login');
 }
 async function completeNaveSsoReturn(currentSession){
  const ssoReturnValue=new URLSearchParams(location.search).get('sso_return');
@@ -2151,7 +2175,7 @@ updateAccountState(session);
 completeNaveSsoReturn(session);
 loadCentralTheme(session);
 supabase.auth.onAuthStateChange((_event,currentSession)=>{updateAccountState(currentSession);loadCentralTheme(currentSession);completeNaveSsoReturn(currentSession);});
-backdrop.hidden=true;document.body.style.overflow='';if(new URLSearchParams(location.search).get('connexion')==='1'){history.replaceState(null,'',location.pathname);openAuth('login');}
+if(new URLSearchParams(location.search).get('connexion')==='1'){history.replaceState(null,'',location.pathname);openAuth('login');}
 document.addEventListener('click',event=>{
  const link=event.target.closest('a.launch-link[href*="mon-nuage"],a.launch-link[href*="ma-gestion-web"],a.launch-link[href*="mon-espace-musique"],a.launch-link[href*="espace-creatif"],a.shortcut-bubble[href*="applications.html?open="]');
  if(!link)return;
@@ -2264,34 +2288,7 @@ document.addEventListener('click',event=>{
  render();
 })();</script>
 
-<script>
-/* Accès direct et autonome à la création de compte Mon Univers. */
-(function(){
- const backdrop=document.getElementById('auth-backdrop');
- const login=document.getElementById('login-form');
- const signup=document.getElementById('signup-form');
- const loginTab=document.getElementById('tab-login');
- const signupTab=document.getElementById('tab-signup');
- if(!backdrop||!login||!signup||!loginTab||!signupTab)return;
- function choose(which){
-  const isSignup=which==='signup';
-  login.closest('.auth-card').classList.toggle('active',!isSignup);
-  signup.closest('.auth-card').classList.toggle('active',isSignup);
-  loginTab.classList.toggle('active',!isSignup);
-  signupTab.classList.toggle('active',isSignup);
-  loginTab.setAttribute('aria-selected',String(!isSignup));
-  signupTab.setAttribute('aria-selected',String(isSignup));
- }
- function open(which){
-  choose(which);backdrop.hidden=false;document.body.style.overflow='hidden';
-  setTimeout(()=>document.getElementById(which==='signup'?'signup-name':'login-email')?.focus(),80);
- }
- document.addEventListener('click',function(event){
-  if(event.target.closest('#open-signup')){event.preventDefault();location.href='inscription.html';}
- },true);
- if(new URLSearchParams(location.search).get('inscription')==='1')location.replace('inscription.html');
-})();
-</script>
+
 
 
 <script type="module">
@@ -2350,6 +2347,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  <button type="button" class="pilotage-tile" data-pilotage-view="users" data-folder-id="section:users" data-folder-name="Utilisateurs et accès" data-folder-default="♙"><span>♙</span><strong>Utilisateurs et accès</strong></button>
  <button type="button" class="pilotage-tile" data-pilotage-view="storage" data-folder-id="section:storage" data-folder-name="Stockage central" data-folder-default="☁"><span>☁</span><strong>Stockage central</strong></button>
  <button type="button" class="pilotage-tile" data-pilotage-view="permissions" data-folder-id="section:permissions" data-folder-name="Autorisations des services" data-folder-default="✦"><span>✦</span><strong>Autorisations des services</strong></button>
+ <button type="button" class="pilotage-tile" data-pilotage-view="spatial" data-folder-id="section:spatial" data-folder-name="Modifier les espaces flottants" data-folder-default="✧"><span>✧</span><strong>Modifier les espaces flottants</strong></button>
  </div><section class="pilotage-expandable" id="pilotage-preserved" hidden><div class="pilotage-section-title">Pages conservées</div><div class="pilotage-dock-items" id="pilotage-dock-items" aria-live="polite"></div></section></div>
  <section class="pilotage-apps-view" id="pilotage-apps-view" hidden><div class="pilotage-app-groups">
  <section class="pilotage-app-group"><div class="pilotage-section-title">Applications principales</div><div id="pilotage-core-apps"></div><button type="button" class="pilotage-open-selection" id="pilotage-open-selection" disabled>Sélectionnez une ou plusieurs applications</button></section>
@@ -2511,6 +2509,75 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  panel.querySelector('.pilotage-panel-close').addEventListener('click',closePanel);backButton.addEventListener('click',showBaseView);
 
 
+ const SPATIAL_PREF_KEY='mu-floating-spaces-v1';
+ let spatialPrefs={};
+ try{spatialPrefs=JSON.parse(localStorage.getItem(SPATIAL_PREF_KEY)||'{}')||{};}catch{}
+ let spatialSelected=cards[0]||null;
+ let spatialToolbar=null;
+ const spatialOrder=()=>cards.slice().sort((a,b)=>(Number(spatialPrefs[a.dataset.appWindow]?.order)||0)-(Number(spatialPrefs[b.dataset.appWindow]?.order)||0));
+ const saveSpatialPrefs=()=>{try{localStorage.setItem(SPATIAL_PREF_KEY,JSON.stringify(spatialPrefs));}catch(error){console.warn('Préférences des espaces flottants non enregistrées',error);}};
+ const applySpatialPrefs=()=>{
+  cards.forEach((card,index)=>{
+   const pref=spatialPrefs[card.dataset.appWindow]||{};
+   card.hidden=pref.hidden===true;
+   if(Number.isFinite(pref.x)&&Number.isFinite(pref.y)){
+    card.style.left=pref.x+'%';card.style.top=pref.y+'%';card.style.right='auto';card.style.bottom='auto';card.style.transform='none';
+   }
+   card.style.zIndex=String(Number.isFinite(pref.order)?pref.order:index+1);
+  });
+ };
+ const buildSpatialToolbar=()=>{
+  if(spatialToolbar)return spatialToolbar;
+  spatialToolbar=document.createElement('div');spatialToolbar.id='spatial-editor-toolbar';spatialToolbar.setAttribute('role','group');spatialToolbar.setAttribute('aria-label','Modifier les espaces flottants');
+  const label=document.createElement('label');label.textContent='Espace';const select=document.createElement('select');select.id='spatial-editor-select';
+  cards.forEach(card=>{const option=document.createElement('option');option.value=card.dataset.appWindow;option.textContent=card.querySelector('strong')?.textContent||card.dataset.appWindow;select.append(option);});
+  label.append(select);
+  const visibleLabel=document.createElement('label');visibleLabel.className='spatial-editor-visible';const visible=document.createElement('input');visible.type='checkbox';visible.id='spatial-editor-visible';visibleLabel.append(visible,document.createTextNode('Afficher'));
+  const up=document.createElement('button');up.type='button';up.textContent='↑ Monter';
+  const down=document.createElement('button');down.type='button';down.textContent='↓ Descendre';
+  const reset=document.createElement('button');reset.type='button';reset.textContent='Réinitialiser';
+  const help=document.createElement('span');help.className='spatial-editor-help';help.textContent='Faites glisser les fenêtres pour les repositionner.';
+  spatialToolbar.append(label,visibleLabel,up,down,reset,help);scene.append(spatialToolbar);
+  const selected=()=>cards.find(card=>card.dataset.appWindow===select.value)||cards[0];
+  const sync=()=>{spatialSelected=selected();visible.checked=!!spatialSelected&&!spatialSelected.hidden;};
+  select.addEventListener('change',sync);
+  visible.addEventListener('change',()=>{const card=selected();if(!card)return;card.hidden=!visible.checked;spatialPrefs[card.dataset.appWindow]={...(spatialPrefs[card.dataset.appWindow]||{}),hidden:card.hidden};saveSpatialPrefs();});
+  const move=(direction)=>{const card=selected();if(!card)return;const ordered=spatialOrder(),index=ordered.indexOf(card),target=index+direction;if(target<0||target>=ordered.length)return;[ordered[index],ordered[target]]=[ordered[target],ordered[index]];ordered.forEach((item,i)=>{spatialPrefs[item.dataset.appWindow]={...(spatialPrefs[item.dataset.appWindow]||{}),order:i+1};item.style.zIndex=String(i+1);});saveSpatialPrefs();};
+  up.addEventListener('click',()=>move(1));down.addEventListener('click',()=>move(-1));
+  reset.addEventListener('click',()=>{spatialPrefs={};cards.forEach(card=>{card.hidden=false;['left','top','right','bottom','transform','zIndex'].forEach(prop=>card.style.removeProperty(prop));});saveSpatialPrefs();sync();});
+  sync();return spatialToolbar;
+ };
+ const finishSpatialEditor=()=>{
+  scene.classList.remove('is-space-editing');scene.hidden=true;if(commandBar)commandBar.hidden=true;
+  scene.querySelector('#scene-return')?.setAttribute('hidden','');
+  main.classList.remove('is-spatial-editor');main.classList.add('is-overview');
+  openPanel();
+ };
+ const openSpatialEditor=()=>{
+  applySpatialPrefs();buildSpatialToolbar();spatialToolbar.hidden=false;
+  scene.hidden=false;scene.classList.add('is-space-editing');main.classList.add('is-spatial-editor');main.classList.remove('is-overview','has-full-page');
+  if(commandBar)commandBar.hidden=false;picker.hidden=true;panel.classList.remove('is-open');headerToggle.setAttribute('aria-expanded','false');
+  const done=scene.querySelector('#scene-return');if(done){done.hidden=false;done.textContent='✓ Terminer la modification';}
+  const select=spatialToolbar.querySelector('#spatial-editor-select');if(select&&spatialSelected)select.value=spatialSelected.dataset.appWindow;
+  spatialToolbar.hidden=false;
+ };
+ scene.querySelector('#scene-return')?.addEventListener('click',finishSpatialEditor);
+ cards.forEach(card=>{
+  if(card.dataset.spatialEditorBound==='1')return;card.dataset.spatialEditorBound='1';
+  card.addEventListener('pointerdown',event=>{
+   if(!scene.classList.contains('is-space-editing')||event.target.closest('button,a'))return;
+   event.preventDefault();spatialSelected=card;
+   const sceneRect=scene.getBoundingClientRect(),cardRect=card.getBoundingClientRect();
+   card.style.left=(cardRect.left-sceneRect.left)+'px';card.style.top=(cardRect.top-sceneRect.top)+'px';card.style.right='auto';card.style.bottom='auto';card.style.transform='none';
+   card.setPointerCapture?.(event.pointerId);
+   const startX=event.clientX,startY=event.clientY,startLeft=parseFloat(card.style.left)||0,startTop=parseFloat(card.style.top)||0;
+   const moveEvent=move=>{if(!card.hasPointerCapture?.(event.pointerId))return;const x=Math.max(0,Math.min(scene.clientWidth-card.offsetWidth,startLeft+move.clientX-startX));const y=Math.max(0,Math.min(scene.clientHeight-card.offsetHeight,startTop+move.clientY-startY));card.style.left=x+'px';card.style.top=y+'px';};
+   const endEvent=()=>{card.removeEventListener('pointermove',moveEvent);card.removeEventListener('pointerup',endEvent);card.removeEventListener('pointercancel',endEvent);const x=parseFloat(card.style.left)||0,y=parseFloat(card.style.top)||0;spatialPrefs[card.dataset.appWindow]={...(spatialPrefs[card.dataset.appWindow]||{}),x:x/Math.max(scene.clientWidth,1)*100,y:y/Math.max(scene.clientHeight,1)*100};saveSpatialPrefs();};
+   card.addEventListener('pointermove',moveEvent);card.addEventListener('pointerup',endEvent);card.addEventListener('pointercancel',endEvent);
+  });
+ });
+ document.addEventListener('click',event=>{if(scene.classList.contains('is-space-editing')){const card=event.target.closest('#pilotage-scene .spatial-window');if(card){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();}}},true);
+ applySpatialPrefs();
  function navigatePilotage(key){
   switch(key){
    case 'overview':showOverview();openPanel();return true;
@@ -2526,6 +2593,8 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
    case 'storage':
    case 'permissions':
     return openPage(key);
+   case 'spatial':
+    openSpatialEditor();return true;
    default:return false;
   }
  }
