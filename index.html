@@ -1721,10 +1721,10 @@ body.mu-authenticated #public-mon-univers-entry{display:none!important}
 .public-mon-univers-entry:hover{animation-play-state:paused}
 .public-mon-univers-entry:hover .public-entry-core{filter:brightness(1.2);box-shadow:0 0 34px #62dfffdd,0 0 78px #4b9dffbb,0 0 120px #806cff88}
 @keyframes publicEntryTravel{
-  0%,24%{left:14px;top:14px}
-  25%,49%{left:calc(100vw - var(--entry-size) - 14px);top:14px}
-  50%,74%{left:calc(100vw - var(--entry-size) - 14px);top:calc(100dvh - var(--entry-size) - 14px)}
-  75%,99%{left:14px;top:calc(100dvh - var(--entry-size) - 14px)}
+  0%{left:14px;top:14px}
+  25%{left:calc(100vw - var(--entry-size) - 14px);top:14px}
+  50%{left:calc(100vw - var(--entry-size) - 14px);top:calc(100dvh - var(--entry-size) - 14px)}
+  75%{left:14px;top:calc(100dvh - var(--entry-size) - 14px)}
   100%{left:14px;top:14px}
 }
 @keyframes publicEntryFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
