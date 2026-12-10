@@ -1773,7 +1773,10 @@ body:not(.mu-authenticated) .shell>.top .brand strong{
 }
 .shell>.top .brand small,
 .shell>.top .top-account-actions{
-  display:none!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:9px!important;
+  flex-wrap:wrap!important;
 }
 /* La sphère d'accès reste visible avant connexion et disparaît après authentification. */
 body:not(.mu-authenticated) #public-mon-univers-entry{display:flex!important;}
