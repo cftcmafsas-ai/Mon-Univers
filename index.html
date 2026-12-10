@@ -2127,11 +2127,7 @@ function updateAccountState(currentSession){
  const wasAuthenticated=authenticated;
  authenticated=Boolean(currentSession?.user);
  document.querySelectorAll('[data-mon-univers-entry]').forEach(entry=>entry.setAttribute('aria-label',authenticated?'Mon Univers · Accéder au tableau de bord':'Mon Univers · Se connecter'));
- // Après connexion (ou au rechargement d'une session active), ouvrir le Centre de pilotage au lieu de laisser l'utilisateur sur la page d'accueil sans ses tuiles.
- if(authenticated&&!wasAuthenticated){
-  const pilotageToggle=document.getElementById('pilotage-toggle');
-  window.setTimeout(()=>{if(pilotageToggle?.isConnected&&pilotageToggle.getAttribute('aria-expanded')!=='true')pilotageToggle.click();},180);
- }
+ // La connexion donne accès à Mon Univers ; le Centre de pilotage reste ouvert à la demande via son bouton.
  if(logoutButton)logoutButton.hidden=!authenticated;
  if(openSignup)openSignup.hidden=authenticated;
  if(signupTab)signupTab.hidden=authenticated;
