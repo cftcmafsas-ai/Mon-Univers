@@ -3181,8 +3181,16 @@ document.addEventListener('click',event=>{
  };
  const renderHidden=()=>{
   const box=document.getElementById('mu-folder-hidden-list'),items=document.getElementById('mu-folder-hidden-items');if(!box||!items)return;
-  const hidden=tiles().filter(tile=>prefs.hidden.includes(keyOf(tile)));items.replaceChildren();box.hidden=!hidden.length;
-  hidden.forEach(tile=>{const row=document.createElement('div');row.className='mu-folder-hidden-row';const label=document.createElement('span');label.textContent=prefs.names[keyOf(tile)]||originalName(tile);row.append(label,makeButton('Restaurer','',async()=>{prefs.hidden=prefs.hidden.filter(key=>key!==keyOf(tile));tile.hidden=false;await savePrefs();renderHidden();}));items.append(row);});
+  const all=tiles();items.replaceChildren();box.hidden=!all.length;
+  all.forEach(tile=>{const hidden=prefs.hidden.includes(keyOf(tile));const row=document.createElement('div');row.className='mu-folder-hidden-row';const label=document.createElement('span');label.textContent=(hidden?'Masqué · ':'')+(prefs.names[keyOf(tile)]||originalName(tile));const actions=document.createElement('span');actions.style.display='flex';actions.style.gap='6px';if(hidden)actions.append(makeButton('Restaurer','',async()=>{prefs.hidden=prefs.hidden.filter(key=>key!==keyOf(tile));tile.hidden=false;await savePrefs();renderHidden();}));actions.append(makeButton('Modifier','',()=>openManager(tile)));row.append(label,actions);items.append(row);});
+ };
+ const openManagerHome=()=>{
+  buildDialog();activeTile=null;const backdrop=document.getElementById('mu-folder-manager-backdrop'),dialog=document.getElementById('mu-folder-manager');
+  dialog.querySelector('#mu-folder-manager-title').textContent='Gérer les dossiers du pilotage';
+  dialog.querySelector('p').textContent='Modifiez, réorganisez ou restaurez les rubriques du Centre de pilotage.';
+  dialog.querySelector('label[for="mu-folder-name"]').hidden=true;dialog.querySelector('#mu-folder-name').hidden=true;
+  dialog.querySelector('label[for="mu-folder-photo"]').hidden=true;dialog.querySelector('#mu-folder-photo').hidden=true;
+  dialog.querySelector('#mu-folder-manager-actions').replaceChildren();renderHidden();backdrop.hidden=false;
  };
  const handleClick=event=>{
   if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -3197,7 +3205,9 @@ document.addEventListener('click',event=>{
   state.timer=setTimeout(()=>{if(pending!==state)return;pending=null;tile.dispatchEvent(new CustomEvent('mu-folder-activate',{bubbles:true,detail:{view:tile.dataset.pilotageView,folderId:keyOf(tile)}}));},300);
  };
  const start=()=>{
-  readPrefs();apply();
+  readPrefs();apply();buildDialog();
+  const head=document.querySelector('#pilotage-panel .pilotage-head-actions');
+  if(head&&!head.querySelector('.mu-folder-manage-all')){const manage=document.createElement('button');manage.type='button';manage.className='mu-folder-manage-all';manage.textContent='Gérer les dossiers';manage.setAttribute('aria-label','Gérer les dossiers du Centre de pilotage');manage.style.cssText='min-height:34px;padding:5px 10px;border:1px solid rgba(126,224,255,.7);border-radius:9px;background:transparent;color:#eafaff;font-weight:700;cursor:pointer';manage.addEventListener('click',openManagerHome);head.prepend(manage);}
   document.addEventListener('click',handleClick,true);
   document.addEventListener('mon-univers-central-preferences-ready',event=>{const remote=event.detail?.pilotageFolders;if(remote&&typeof remote==='object'){prefs={names:remote.names||{},hidden:Array.isArray(remote.hidden)?remote.hidden:[],order:Array.isArray(remote.order)?remote.order:[]};try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch{}apply();}});
   new MutationObserver(records=>{let changed=false;records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1&&(node.matches?.(ROOT+' > .pilotage-tile[data-folder-id]')||node.querySelector?.(ROOT+' > .pilotage-tile[data-folder-id]')))changed=true;}));if(changed)apply();}).observe(document.body,{childList:true,subtree:true});
