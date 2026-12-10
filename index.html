@@ -1732,6 +1732,9 @@ body.mu-authenticated #public-mon-univers-entry{display:none!important}
 @keyframes publicEntryPlasma{to{transform:rotate(360deg)}}
 @media(max-width:600px){.public-mon-univers-entry{--entry-size:112px;gap:4px}.public-entry-core{width:62px;height:62px}.public-entry-orbit{width:86px;height:86px}.public-entry-orbit-two{width:102px;height:102px}.public-entry-plasma{width:94px;height:94px}.public-entry-label,.public-entry-top-label{font-size:9px;padding:2px 5px}}
 @media(prefers-reduced-motion:reduce){.public-entry-core,.public-entry-orbit,.public-entry-plasma{animation:none}}
+/* FIFOU reste fixe dans l’angle supérieur droit, en face du logo et du titre. */
+.public-mon-univers-entry{left:auto!important;right:24px!important;top:18px!important;bottom:auto!important;animation:none!important;will-change:auto!important}
+@media(max-width:600px){.public-mon-univers-entry{right:10px!important;top:10px!important}}
 </style>
 
 <style id="mon-univers-accueil-identite-prioritaire">
