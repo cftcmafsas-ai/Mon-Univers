@@ -2084,7 +2084,7 @@ centralSessionBridge?.addEventListener('message',async event=>{
 const $=id=>document.getElementById(id);
 const backdrop=$('auth-backdrop'),close=$('auth-close');
 const publicEntry=$('public-mon-univers-entry');
-publicEntry?.addEventListener('click',()=>openAuth('login'));
+publicEntry?.addEventListener('click',()=>{const returnTo=location.pathname+location.search+location.hash;location.assign('/connexion.html?retour='+encodeURIComponent(returnTo));});
 const loginCard=$('login-form').closest('.auth-card'),signupCard=$('signup-form').closest('.auth-card');
 const loginTab=$('tab-login'),signupTab=$('tab-signup');let authenticated=false;
 function showTab(which){const login=which==='login'||authenticated;loginCard.classList.toggle('active',login);signupCard.classList.toggle('active',!login);loginTab.classList.toggle('active',login);signupTab.classList.toggle('active',!login);loginTab.setAttribute('aria-selected',String(login));signupTab.setAttribute('aria-selected',String(!login));signupTab.hidden=authenticated;signupCard.hidden=authenticated;}
