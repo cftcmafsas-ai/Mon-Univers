@@ -1725,6 +1725,72 @@ body.mu-authenticated #public-mon-univers-entry{display:none!important}
 @media(prefers-reduced-motion:reduce){.public-mon-univers-entry,.public-entry-core,.public-entry-orbit,.public-entry-plasma{animation:none}}
 </style>
 </style>
+
+<style id="mon-univers-accueil-identite-prioritaire">
+/* Accueil public : l'identité visuelle remplace entièrement l'ancienne sphère flottante. */
+#public-mon-univers-entry,
+.public-mon-univers-entry,
+.public-entry-core,
+.public-entry-orbit,
+.public-entry-plasma,
+.public-entry-top-label,
+.public-entry-label{display:none!important}
+body:not(.mu-authenticated) .shell>.top{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:14px!important;
+  margin:0 auto 24px!important;
+  padding:26px 12px 20px!important;
+  text-align:center!important;
+}
+body:not(.mu-authenticated) .shell>.top .brand{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:12px!important;
+  min-width:0!important;
+}
+body:not(.mu-authenticated) .shell>.top .brand-logo{
+  display:block!important;
+  width:clamp(112px,17vw,156px)!important;
+  height:clamp(112px,17vw,156px)!important;
+  object-fit:contain!important;
+  padding:5px!important;
+  border-radius:26px!important;
+  background:rgba(7,18,42,.92)!important;
+  border:1px solid rgba(112,225,255,.42)!important;
+  box-shadow:0 0 28px rgba(67,190,255,.28),0 0 75px rgba(111,91,255,.2)!important;
+}
+body:not(.mu-authenticated) .shell>.top .brand strong{
+  display:block!important;
+  color:#f3fbff!important;
+  font-size:clamp(30px,4.4vw,44px)!important;
+  line-height:1.08!important;
+  letter-spacing:.4px!important;
+  text-shadow:0 0 24px rgba(86,190,255,.24)!important;
+}
+body:not(.mu-authenticated) .shell>.top .brand small{
+  display:block!important;
+  margin-top:5px!important;
+  color:#a9c8e8!important;
+  font-size:13px!important;
+  letter-spacing:1.5px!important;
+}
+body:not(.mu-authenticated) .shell>.top .top-account-actions{
+  display:flex!important;
+  justify-content:center!important;
+  flex-wrap:wrap!important;
+}
+@media(max-width:600px){
+ body:not(.mu-authenticated) .shell>.top{padding:18px 8px 14px!important;gap:12px!important}
+ body:not(.mu-authenticated) .shell>.top .brand-logo{width:108px!important;height:108px!important;border-radius:22px!important}
+ body:not(.mu-authenticated) .shell>.top .brand strong{font-size:30px!important}
+}
+</style>
+
 </head>
 <body>
 <button id="public-mon-univers-entry" class="public-mon-univers-entry" type="button" aria-label="Mon Univers : se connecter ou créer un compte">
