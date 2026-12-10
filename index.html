@@ -1733,7 +1733,6 @@ body.mu-authenticated #public-mon-univers-entry{display:none!important}
 @media(max-width:600px){.public-mon-univers-entry{--entry-size:112px;gap:4px}.public-entry-core{width:62px;height:62px}.public-entry-orbit{width:86px;height:86px}.public-entry-orbit-two{width:102px;height:102px}.public-entry-plasma{width:94px;height:94px}.public-entry-label,.public-entry-top-label{font-size:9px;padding:2px 5px}}
 @media(prefers-reduced-motion:reduce){.public-mon-univers-entry,.public-entry-core,.public-entry-orbit,.public-entry-plasma{animation:none}}
 </style>
-</style>
 
 <style id="mon-univers-accueil-identite-prioritaire">
 /* En haut de l'accueil public : uniquement le logo arrondi et le titre, côte à côte. */
@@ -1776,10 +1775,9 @@ body:not(.mu-authenticated) .shell>.top .brand strong{
 .shell>.top .top-account-actions{
   display:none!important;
 }
-/* La sphère d'accès reste visible et parcourt le cadre de la page. */
-#public-mon-univers-entry{
-  display:flex!important;
-}
+/* La sphère d'accès reste visible avant connexion et disparaît après authentification. */
+body:not(.mu-authenticated) #public-mon-univers-entry{display:flex!important;}
+body.mu-authenticated #public-mon-univers-entry{display:none!important;}
 @media(max-width:600px){
  body:not(.mu-authenticated) .shell>.top{padding:10px 8px!important;margin-bottom:16px!important}
  body:not(.mu-authenticated) .shell>.top .brand{gap:9px!important}
