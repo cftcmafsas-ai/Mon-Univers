@@ -2346,18 +2346,12 @@ document.addEventListener('click',event=>{
  const positionBubbles=(now=performance.now())=>{
   const bubbles=[...tray.querySelectorAll('.shortcut-bubble')];if(!bubbles.length)return;
   const w=window.innerWidth,h=window.innerHeight;
-  const entry=bubbles.find(bubble=>bubble.dataset.monUniversEntry==='true');
-  if(entry){
-   entry.style.left=(w-entry.offsetWidth/2-24)+'px';
-   entry.style.top=(entry.offsetHeight/2+24)+'px';
-  }
-  const orbitBubbles=bubbles.filter(bubble=>bubble!==entry);
   const left=Math.min(76,Math.max(62,w*.18)),right=Math.max(left+36,w-left);
   const top=Math.min(116,Math.max(92,h*.14)),bottom=Math.max(top+80,h-72);
   const width=right-left,height=bottom-top,perimeter=2*(width+height);
   const elapsed=reduceMotion?0:(now-orbitStart)*.022;
-  orbitBubbles.forEach((bubble,index)=>{
-   const distance=(elapsed+index*perimeter/orbitBubbles.length)%perimeter;let x,y;
+  bubbles.forEach((bubble,index)=>{
+   const distance=(elapsed+index*perimeter/bubbles.length)%perimeter;let x,y;
    if(distance<width){x=left+distance;y=top;}
    else if(distance<width+height){x=right;y=top+distance-width;}
    else if(distance<2*width+height){x=right-(distance-width-height);y=bottom;}
