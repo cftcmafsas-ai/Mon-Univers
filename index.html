@@ -2124,8 +2124,14 @@ document.addEventListener('mon-univers-shortcuts-change',event=>saveCentralPrefe
 document.addEventListener('mon-univers-main-menu-change',event=>saveCentralPreference('mainMenu',event.detail).catch(error=>message('Menu non enregistré dans Mon Univers : '+error.message)));
 window.__monUniversSavePreference=saveCentralPreference;
 function updateAccountState(currentSession){
- authenticated=Boolean(currentSession);
+ const wasAuthenticated=authenticated;
+ authenticated=Boolean(currentSession?.user);
  document.querySelectorAll('[data-mon-univers-entry]').forEach(entry=>entry.setAttribute('aria-label',authenticated?'Mon Univers · Accéder au tableau de bord':'Mon Univers · Se connecter'));
+ // Après connexion (ou au rechargement d'une session active), ouvrir le Centre de pilotage au lieu de laisser l'utilisateur sur la page d'accueil sans ses tuiles.
+ if(authenticated&&!wasAuthenticated){
+  const pilotageToggle=document.getElementById('pilotage-toggle');
+  window.setTimeout(()=>{if(pilotageToggle?.isConnected&&pilotageToggle.getAttribute('aria-expanded')!=='true')pilotageToggle.click();},180);
+ }
  if(logoutButton)logoutButton.hidden=!authenticated;
  if(openSignup)openSignup.hidden=authenticated;
  if(signupTab)signupTab.hidden=authenticated;
@@ -3055,53 +3061,6 @@ document.addEventListener('click',event=>{
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
-</body>
-</html>
-
-
-<style id="mon-univers-brand-title-emphasis">
-/* Titre de marque réduit à côté du logo. */
-.top .brand{align-items:center;gap:12px;}
-.top .brand strong{display:block;font-size:clamp(24px,2.6vw,30px)!important;font-weight:850!important;line-height:1!important;letter-spacing:.025em!important;text-transform:uppercase!important;white-space:nowrap!important;}
-@media(max-width:700px){.top .brand{gap:8px;}.top .brand strong{font-size:clamp(19px,4.8vw,24px)!important;letter-spacing:.015em!important;}}
-</style>
-
-<style id="pilotage-overview-type-adjustment">
-/* Texte agrandi dans toutes les tuiles du Centre de pilotage.
-   Les dimensions, marges, espacements et transformations des tuiles restent inchangés. */
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>strong,
-#pilotage-panel .pilotage-app-open strong,
-#pilotage-panel .pilotage-site-copy strong,
-#pilotage-panel .pilotage-more-apps strong{
-  font-size:clamp(16px,1.35vw,19px)!important;
-  line-height:1.25!important;
-}
-#pilotage-panel .pilotage-site-copy small,
-#pilotage-panel .pilotage-more-apps small{
-  font-size:13px!important;
-  line-height:1.4!important;
-}
-.control-main.is-overview>.command-hero .hero-copy h1{
-  font-size:1.08em!important;
-}
-.control-main.is-overview>.command-hero .hero-copy>p{
-  font-size:1.08em!important;
-  line-height:1.55!important;
-}
-@media(max-width:700px){
-  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>strong,
-  #pilotage-panel .pilotage-app-open strong,
-  #pilotage-panel .pilotage-site-copy strong,
-  #pilotage-panel .pilotage-more-apps strong{
-    font-size:15px!important;
-  }
-  #pilotage-panel .pilotage-site-copy small,
-  #pilotage-panel .pilotage-more-apps small{
-    font-size:12px!important;
-  }
-}
-</style>
-
 <style id="mu-folder-management-v1">
 #mu-folder-manager-backdrop{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:18px;background:rgba(2,8,24,.78);backdrop-filter:blur(12px)}
 #mu-folder-manager-backdrop[hidden]{display:none}
@@ -3217,3 +3176,51 @@ document.addEventListener('click',event=>{
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
+</body>
+</html>
+
+
+<style id="mon-univers-brand-title-emphasis">
+/* Titre de marque réduit à côté du logo. */
+.top .brand{align-items:center;gap:12px;}
+.top .brand strong{display:block;font-size:clamp(24px,2.6vw,30px)!important;font-weight:850!important;line-height:1!important;letter-spacing:.025em!important;text-transform:uppercase!important;white-space:nowrap!important;}
+@media(max-width:700px){.top .brand{gap:8px;}.top .brand strong{font-size:clamp(19px,4.8vw,24px)!important;letter-spacing:.015em!important;}}
+</style>
+
+<style id="pilotage-overview-type-adjustment">
+/* Texte agrandi dans toutes les tuiles du Centre de pilotage.
+   Les dimensions, marges, espacements et transformations des tuiles restent inchangés. */
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>strong,
+#pilotage-panel .pilotage-app-open strong,
+#pilotage-panel .pilotage-site-copy strong,
+#pilotage-panel .pilotage-more-apps strong{
+  font-size:clamp(16px,1.35vw,19px)!important;
+  line-height:1.25!important;
+}
+#pilotage-panel .pilotage-site-copy small,
+#pilotage-panel .pilotage-more-apps small{
+  font-size:13px!important;
+  line-height:1.4!important;
+}
+.control-main.is-overview>.command-hero .hero-copy h1{
+  font-size:1.08em!important;
+}
+.control-main.is-overview>.command-hero .hero-copy>p{
+  font-size:1.08em!important;
+  line-height:1.55!important;
+}
+@media(max-width:700px){
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>strong,
+  #pilotage-panel .pilotage-app-open strong,
+  #pilotage-panel .pilotage-site-copy strong,
+  #pilotage-panel .pilotage-more-apps strong{
+    font-size:15px!important;
+  }
+  #pilotage-panel .pilotage-site-copy small,
+  #pilotage-panel .pilotage-more-apps small{
+    font-size:12px!important;
+  }
+}
+</style>
+
+
