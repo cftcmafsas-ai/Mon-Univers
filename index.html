@@ -3170,6 +3170,7 @@ document.addEventListener('click',event=>{
  };
  const openManager=tile=>{
   buildDialog();activeTile=tile;const backdrop=document.getElementById('mu-folder-manager-backdrop'),dialog=document.getElementById('mu-folder-manager'),actions=dialog.querySelector('#mu-folder-manager-actions'),name=dialog.querySelector('#mu-folder-name'),photo=dialog.querySelector('#mu-folder-photo');
+  dialog.querySelector('#mu-folder-manager-title').textContent='Gérer le dossier';dialog.querySelector('p').textContent='Modifiez son identité et organisez vos rubriques dans le Centre de pilotage.';dialog.querySelector('label[for="mu-folder-name"]').hidden=false;name.hidden=false;dialog.querySelector('label[for="mu-folder-photo"]').hidden=false;photo.hidden=false;
   name.value=prefs.names[keyOf(tile)]||originalName(tile);photo.value='';actions.replaceChildren();
   actions.append(makeButton('Enregistrer le nom','primary',async()=>{const value=name.value.trim();if(!value){name.focus();return;}prefs.names[keyOf(tile)]=value;tile.dataset.folderName=value;const strong=tile.querySelector(':scope > strong');if(strong)strong.textContent=value;await savePrefs();backdrop.hidden=true;activeTile=null;}));
   actions.append(makeButton('← Déplacer avant','',async()=>{const previous=tile.previousElementSibling;if(previous){tile.parentElement.insertBefore(tile,previous);prefs.order=tiles().map(keyOf);await savePrefs();}}));
