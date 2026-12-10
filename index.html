@@ -1709,17 +1709,19 @@ body.mu-authenticated #public-mon-univers-entry{display:none!important}
 #pilotage-scene.is-space-editing .spatial-window[hidden]{display:none!important}
 @media(max-width:700px){#spatial-editor-toolbar{top:48px;left:8px;right:8px;padding:8px;gap:6px}#spatial-editor-toolbar select{max-width:130px}#spatial-editor-toolbar .spatial-editor-help{flex-basis:100%}}
 <style id="public-mon-univers-entry-style">
-/* Une seule bulle publique : Mon Univers, pour ouvrir la connexion ou l'inscription. */
-.public-mon-univers-entry{display:none;position:fixed;z-index:2100;right:clamp(20px,4vw,54px);bottom:clamp(22px,5vh,48px);width:116px;height:116px;align-items:center;justify-content:center;flex-direction:column;gap:7px;border:0;border-radius:50%;background:transparent;color:#effcff;cursor:pointer;isolation:isolate}
-.public-entry-core{position:relative;z-index:2;width:66px;height:66px;display:grid;place-items:center;border:1px solid rgba(146,239,255,.9);border-radius:50%;background:radial-gradient(circle at 34% 28%,#d8ffff 0,#63e4ff 8%,#318acb 28%,#413b9b 62%,#111d50 82%);box-shadow:0 0 22px #62dfffba,0 0 52px #4b9dff88,0 0 90px #806cff55,inset -8px -9px 18px #02091e,inset 7px 6px 16px #b4ffff88;font-size:27px;text-shadow:0 0 18px #fff;animation:publicEntryFloat 4s ease-in-out infinite}
-.public-entry-orbit{position:absolute;z-index:1;width:90px;height:90px;border:1px solid rgba(119,232,255,.65);border-radius:50%;pointer-events:none;transform:rotateX(68deg) rotateZ(-20deg);box-shadow:0 0 15px #65dfff44;animation:publicEntrySpin 11s linear infinite}
-.public-entry-orbit-two{width:108px;height:108px;border-color:rgba(166,139,255,.7);transform:rotateX(72deg) rotateZ(52deg);animation-duration:16s;animation-direction:reverse}
-.public-entry-label{position:relative;z-index:3;padding:3px 9px;border:1px solid #78dfff66;border-radius:999px;background:rgba(5,16,39,.88);color:#eafaff;font-size:11px;font-weight:800;letter-spacing:.4px;box-shadow:0 0 16px #55dfff33}
-.public-mon-univers-entry:hover .public-entry-core{filter:brightness(1.2);box-shadow:0 0 30px #62dfffdd,0 0 72px #4b9dffbb,0 0 110px #806cff77}
-@keyframes publicEntryFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+/* Sphère flottante Mon Univers : porte d'entrée unique vers le popup de connexion/création. */
+.public-mon-univers-entry{display:none;position:fixed;z-index:2147482000;left:clamp(22px,4vw,58px);right:auto;bottom:clamp(22px,5vh,48px);width:142px;height:142px;align-items:center;justify-content:center;flex-direction:column;gap:8px;border:0;border-radius:50%;background:transparent;color:#effcff;cursor:pointer;isolation:isolate}
+.public-entry-core{position:relative;z-index:3;width:82px;height:82px;display:grid;place-items:center;border:1px solid rgba(176,248,255,.95);border-radius:50%;background:radial-gradient(circle at 34% 27%,#fff 0 2%,#d8ffff 5%,#63e4ff 12%,#318acb 29%,#413b9b 61%,#111d50 84%);box-shadow:0 0 25px #62dfffcc,0 0 58px #4b9dff99,0 0 105px #806cff66,inset -10px -12px 23px #02091e,inset 8px 7px 18px #b4ffff99;font-size:30px;text-shadow:0 0 18px #fff;animation:publicEntryFloat 4s ease-in-out infinite}
+.public-entry-orbit{position:absolute;z-index:2;width:112px;height:112px;border:1.5px solid rgba(119,232,255,.82);border-radius:50%;pointer-events:none;transform:rotateX(68deg) rotateZ(-20deg);box-shadow:0 0 17px #65dfff66;animation:publicEntrySpin 7s linear infinite}
+.public-entry-orbit-two{width:132px;height:132px;border-color:rgba(166,139,255,.85);transform:rotateX(72deg) rotateZ(52deg);animation-duration:10s;animation-direction:reverse}
+.public-entry-plasma{position:absolute;z-index:1;width:122px;height:122px;border-radius:50%;pointer-events:none;background:conic-gradient(from 15deg,transparent 0 9%,#8df7ff 12%,transparent 17% 27%,#9a8bff 32%,transparent 39% 54%,#5eeeff 60%,transparent 66% 80%,#8df7ff 86%,transparent 92%);filter:blur(1px) drop-shadow(0 0 8px #5feaff);mask:radial-gradient(circle,transparent 57%,#000 60% 63%,transparent 67%);animation:publicEntryPlasma 5s linear infinite}
+.public-entry-label{position:relative;z-index:4;padding:4px 11px;border:1px solid #78dfff88;border-radius:999px;background:rgba(5,16,39,.94);color:#eafaff;font-size:12px;font-weight:850;letter-spacing:.8px;box-shadow:0 0 18px #55dfff55}
+.public-mon-univers-entry:hover .public-entry-core{filter:brightness(1.2);box-shadow:0 0 34px #62dfffdd,0 0 78px #4b9dffbb,0 0 120px #806cff88}
+@keyframes publicEntryFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes publicEntrySpin{to{transform:rotateX(68deg) rotateZ(340deg)}}
-@media(max-width:600px){.public-mon-univers-entry{right:16px;bottom:18px;width:96px;height:96px}.public-entry-core{width:56px;height:56px}.public-entry-orbit{width:78px;height:78px}.public-entry-orbit-two{width:94px;height:94px}}
-@media(prefers-reduced-motion:reduce){.public-entry-core,.public-entry-orbit{animation:none}}
+@keyframes publicEntryPlasma{to{transform:rotate(360deg)}}
+@media(max-width:600px){.public-mon-univers-entry{left:12px;bottom:14px;width:112px;height:112px}.public-entry-core{width:66px;height:66px}.public-entry-orbit{width:90px;height:90px}.public-entry-orbit-two{width:106px;height:106px}.public-entry-plasma{width:98px;height:98px}}
+@media(prefers-reduced-motion:reduce){.public-entry-core,.public-entry-orbit,.public-entry-plasma{animation:none}}
 </style>
 </style>
 </head>
@@ -1727,7 +1729,8 @@ body.mu-authenticated #public-mon-univers-entry{display:none!important}
 <button id="public-mon-univers-entry" class="public-mon-univers-entry" type="button" aria-label="Mon Univers : se connecter ou créer un compte">
  <span class="public-entry-orbit public-entry-orbit-one" aria-hidden="true"></span>
  <span class="public-entry-orbit public-entry-orbit-two" aria-hidden="true"></span>
- <span class="public-entry-core" aria-hidden="true">⌘</span>
+ <span class="public-entry-plasma" aria-hidden="true"></span>
+ <span class="public-entry-core" aria-hidden="true">✦</span>
  <span class="public-entry-label">Mon Univers</span>
 </button>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
@@ -2175,7 +2178,7 @@ function updateAccountState(currentSession){
  const cockpit=$('cockpit'),pilotageToggle=$('pilotage-toggle'),floatingBubbles=$('shortcut-bubbles');
  if(cockpit)cockpit.hidden=false;
  if(pilotageToggle)pilotageToggle.hidden=!authenticated;
- if(!authenticated&&floatingBubbles)floatingBubbles.hidden=true;
+ if(floatingBubbles)floatingBubbles.hidden=!authenticated;
  if(authenticated)closeAuth();
 }
 async function completeNaveSsoReturn(currentSession){
