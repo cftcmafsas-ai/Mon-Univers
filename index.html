@@ -1691,13 +1691,12 @@ body:after{
 
 
 <style id="mu-access-and-floating-spaces-fix">
-/* Accès central : conserver la page d’accueil avant connexion, masquer le cockpit et ses bulles. */
+/* Accès public : conserver intégralement la page d’accueil d'origine. */
 #cockpit[hidden]{display:none!important}
 #pilotage-toggle[hidden]{display:none!important}
-body:not(.mu-authenticated) #presentation{display:block!important}
-body:not(.mu-authenticated) #cockpit,
 body:not(.mu-authenticated) #shortcut-bubbles{display:none!important}
-body.mu-authenticated #presentation{display:none!important}
+body:not(.mu-authenticated) #public-mon-univers-entry{display:flex!important}
+body.mu-authenticated #public-mon-univers-entry{display:none!important}
 #spatial-editor-toolbar{position:absolute;z-index:80;left:16px;right:16px;top:56px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid rgba(112,225,255,.55);border-radius:14px;background:rgba(5,18,40,.94);color:#eafaff;box-shadow:0 10px 30px #0008}
 #spatial-editor-toolbar[hidden]{display:none!important}
 #spatial-editor-toolbar label{display:flex;align-items:center;gap:6px;color:#c7e9f8;font-size:12px}
@@ -1709,9 +1708,28 @@ body.mu-authenticated #presentation{display:none!important}
 #pilotage-scene.is-space-editing .spatial-window:active{cursor:grabbing}
 #pilotage-scene.is-space-editing .spatial-window[hidden]{display:none!important}
 @media(max-width:700px){#spatial-editor-toolbar{top:48px;left:8px;right:8px;padding:8px;gap:6px}#spatial-editor-toolbar select{max-width:130px}#spatial-editor-toolbar .spatial-editor-help{flex-basis:100%}}
+<style id="public-mon-univers-entry-style">
+/* Une seule bulle publique : Mon Univers, pour ouvrir la connexion ou l'inscription. */
+.public-mon-univers-entry{display:none;position:fixed;z-index:2100;right:clamp(20px,4vw,54px);bottom:clamp(22px,5vh,48px);width:116px;height:116px;align-items:center;justify-content:center;flex-direction:column;gap:7px;border:0;border-radius:50%;background:transparent;color:#effcff;cursor:pointer;isolation:isolate}
+.public-entry-core{position:relative;z-index:2;width:66px;height:66px;display:grid;place-items:center;border:1px solid rgba(146,239,255,.9);border-radius:50%;background:radial-gradient(circle at 34% 28%,#d8ffff 0,#63e4ff 8%,#318acb 28%,#413b9b 62%,#111d50 82%);box-shadow:0 0 22px #62dfffba,0 0 52px #4b9dff88,0 0 90px #806cff55,inset -8px -9px 18px #02091e,inset 7px 6px 16px #b4ffff88;font-size:27px;text-shadow:0 0 18px #fff;animation:publicEntryFloat 4s ease-in-out infinite}
+.public-entry-orbit{position:absolute;z-index:1;width:90px;height:90px;border:1px solid rgba(119,232,255,.65);border-radius:50%;pointer-events:none;transform:rotateX(68deg) rotateZ(-20deg);box-shadow:0 0 15px #65dfff44;animation:publicEntrySpin 11s linear infinite}
+.public-entry-orbit-two{width:108px;height:108px;border-color:rgba(166,139,255,.7);transform:rotateX(72deg) rotateZ(52deg);animation-duration:16s;animation-direction:reverse}
+.public-entry-label{position:relative;z-index:3;padding:3px 9px;border:1px solid #78dfff66;border-radius:999px;background:rgba(5,16,39,.88);color:#eafaff;font-size:11px;font-weight:800;letter-spacing:.4px;box-shadow:0 0 16px #55dfff33}
+.public-mon-univers-entry:hover .public-entry-core{filter:brightness(1.2);box-shadow:0 0 30px #62dfffdd,0 0 72px #4b9dffbb,0 0 110px #806cff77}
+@keyframes publicEntryFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes publicEntrySpin{to{transform:rotateX(68deg) rotateZ(340deg)}}
+@media(max-width:600px){.public-mon-univers-entry{right:16px;bottom:18px;width:96px;height:96px}.public-entry-core{width:56px;height:56px}.public-entry-orbit{width:78px;height:78px}.public-entry-orbit-two{width:94px;height:94px}}
+@media(prefers-reduced-motion:reduce){.public-entry-core,.public-entry-orbit{animation:none}}
+</style>
 </style>
 </head>
 <body>
+<button id="public-mon-univers-entry" class="public-mon-univers-entry" type="button" aria-label="Mon Univers : se connecter ou créer un compte">
+ <span class="public-entry-orbit public-entry-orbit-one" aria-hidden="true"></span>
+ <span class="public-entry-orbit public-entry-orbit-two" aria-hidden="true"></span>
+ <span class="public-entry-core" aria-hidden="true">⌘</span>
+ <span class="public-entry-label">Mon Univers</span>
+</button>
 <div id="open-transition" aria-hidden="true"><span>Ouverture de votre espace</span></div>
 
 <main class="shell">
@@ -2054,6 +2072,8 @@ centralSessionBridge?.addEventListener('message',async event=>{
 });
 const $=id=>document.getElementById(id);
 const backdrop=$('auth-backdrop'),close=$('auth-close');
+const publicEntry=$('public-mon-univers-entry');
+publicEntry?.addEventListener('click',()=>openAuth('login'));
 const loginCard=$('login-form').closest('.auth-card'),signupCard=$('signup-form').closest('.auth-card');
 const loginTab=$('tab-login'),signupTab=$('tab-signup');let authenticated=false;
 function showTab(which){const login=which==='login'||authenticated;loginCard.classList.toggle('active',login);signupCard.classList.toggle('active',!login);loginTab.classList.toggle('active',login);signupTab.classList.toggle('active',!login);loginTab.setAttribute('aria-selected',String(login));signupTab.setAttribute('aria-selected',String(!login));signupTab.hidden=authenticated;signupCard.hidden=authenticated;}
@@ -2153,11 +2173,10 @@ function updateAccountState(currentSession){
  if(profile)profile.textContent=authenticated?'◉ Profil principal · Administrateur propriétaire · Connecté':'◉ Profil principal · Administrateur propriétaire · Non connecté';
  document.body.classList.toggle('mu-authenticated',authenticated);
  const cockpit=$('cockpit'),pilotageToggle=$('pilotage-toggle'),floatingBubbles=$('shortcut-bubbles');
- if(cockpit)cockpit.hidden=!authenticated;
+ if(cockpit)cockpit.hidden=false;
  if(pilotageToggle)pilotageToggle.hidden=!authenticated;
  if(!authenticated&&floatingBubbles)floatingBubbles.hidden=true;
  if(authenticated)closeAuth();
- else openAuth('login');
 }
 async function completeNaveSsoReturn(currentSession){
  const ssoReturnValue=new URLSearchParams(location.search).get('sso_return');
