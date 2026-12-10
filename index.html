@@ -3101,3 +3101,108 @@ document.addEventListener('click',event=>{
   }
 }
 </style>
+
+<style id="mu-folder-management-v1">
+#mu-folder-manager-backdrop{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:18px;background:rgba(2,8,24,.78);backdrop-filter:blur(12px)}
+#mu-folder-manager-backdrop[hidden]{display:none}
+#mu-folder-manager{width:min(480px,100%);max-height:min(86vh,760px);overflow:auto;padding:22px;border:1px solid rgba(126,224,255,.7);border-radius:20px;background:linear-gradient(145deg,#102b4b,#08172e 70%);color:#effaff;box-shadow:0 20px 70px #0009,0 0 32px #42cfff30}
+#mu-folder-manager h2{margin:0 0 6px;font-size:21px}
+#mu-folder-manager p{margin:0 0 16px;color:#c6e4f5;font-size:13px}
+#mu-folder-manager label{display:block;margin:14px 0 6px;font-size:13px;font-weight:700}
+#mu-folder-manager input,#mu-folder-manager select{box-sizing:border-box;width:100%;min-height:42px;padding:9px 11px;border:1px solid #6dcdf0a0;border-radius:10px;background:#07172c;color:#f5fbff}
+#mu-folder-manager .mu-folder-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#mu-folder-manager button{min-height:38px;padding:8px 12px;border:1px solid #79dfff88;border-radius:10px;background:#123b5b;color:#f4fcff;font-weight:700;cursor:pointer}
+#mu-folder-manager button.primary{background:#087ca5;border-color:#8cecff}
+#mu-folder-manager button.danger{border-color:#ff8c9b99;background:#572638}
+#mu-folder-manager button:disabled{opacity:.45;cursor:not-allowed}
+#mu-folder-manager .mu-folder-close{float:right;min-width:38px;padding:4px;font-size:19px}
+#mu-folder-manager .mu-folder-hidden-list{margin-top:16px;padding-top:14px;border-top:1px solid #78cce544}
+#mu-folder-manager .mu-folder-hidden-list[hidden]{display:none}
+#mu-folder-manager .mu-folder-hidden-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px}
+@media(max-width:520px){#mu-folder-manager{padding:17px}#mu-folder-manager .mu-folder-actions button{flex:1 1 42%}}
+</style>
+<script id="mu-folder-management-v1">
+(()=>{
+ const PREF_KEY='mu-pilotage-folder-prefs-v1';
+ const ROOT='#pilotage-panel #pilotage-base-view .pilotage-mosaic';
+ let prefs={names:{},hidden:[],order:[]},pending=null,activeTile=null,dbPromise=null;
+ const readPrefs=()=>{try{const raw=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');prefs={names:raw.names&&typeof raw.names==='object'?raw.names:{},hidden:Array.isArray(raw.hidden)?raw.hidden:[],order:Array.isArray(raw.order)?raw.order:[]};}catch{}};
+ const savePrefs=async()=>{try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(error){console.warn('Préférences des dossiers non enregistrées localement',error);}try{window.__monUniversSavePreference?.('pilotageFolders',prefs);}catch(error){console.warn('Synchronisation des dossiers indisponible',error);}};
+ const tiles=()=>[...document.querySelectorAll(ROOT+' > .pilotage-tile[data-folder-id]')];
+ const keyOf=tile=>tile?.dataset.folderId||'';
+ const originalName=tile=>tile?.dataset.folderName||tile?.querySelector('strong')?.textContent?.trim()||'Dossier';
+ const apply=()=>{
+  const list=tiles();
+  list.forEach(tile=>{
+   const key=keyOf(tile),label=prefs.names[key]||originalName(tile),strong=tile.querySelector(':scope > strong');
+   if(strong)strong.textContent=label;
+   tile.dataset.folderName=label;
+   tile.hidden=prefs.hidden.includes(key);
+   const badge=tile.querySelector(':scope > .mu-folder-medallion');
+   if(badge)badge.setAttribute('aria-label','Choisir ou modifier le visuel de '+label);
+  });
+  const map=new Map(list.map(tile=>[keyOf(tile),tile]));
+  prefs.order.forEach(key=>{const tile=map.get(key);if(tile)tile.parentElement.append(tile);});
+ };
+ const db=()=>dbPromise||(dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('mon-univers-tile-photos',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('photos'))req.result.createObjectStore('photos');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);}));
+ const savePhoto=async(tile,file)=>{
+  if(!file||!file.type.startsWith('image/'))return;
+  let stored=file;
+  if(window.createImageBitmap){const bitmap=await createImageBitmap(file);const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();stored=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.84))||file;}
+  const database=await db();await new Promise((resolve,reject)=>{const tx=database.transaction('photos','readwrite');tx.objectStore('photos').put(stored,keyOf(tile));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  let badge=tile.querySelector(':scope > .mu-folder-medallion');
+  if(!badge){badge=document.createElement('span');badge.className='mu-folder-medallion';badge.setAttribute('role','button');badge.setAttribute('tabindex','0');tile.append(badge);}
+  const old=badge.querySelector('img');if(old)URL.revokeObjectURL(old.src);
+  badge.classList.remove('is-empty');const img=document.createElement('img');img.alt='Visuel du dossier';img.src=URL.createObjectURL(stored);badge.replaceChildren(img);
+ };
+ const makeButton=(label,cls,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls;b.addEventListener('click',fn);return b;};
+ const buildDialog=()=>{
+  if(document.getElementById('mu-folder-manager-backdrop'))return;
+  const backdrop=document.createElement('div');backdrop.id='mu-folder-manager-backdrop';backdrop.hidden=true;
+  const dialog=document.createElement('section');dialog.id='mu-folder-manager';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','mu-folder-manager-title');
+  dialog.innerHTML='<button type="button" class="mu-folder-close" aria-label="Fermer">×</button><h2 id="mu-folder-manager-title">Gérer le dossier</h2><p>Modifiez son identité et organisez vos rubriques dans le Centre de pilotage.</p><label for="mu-folder-name">Nom du dossier</label><input id="mu-folder-name" maxlength="70" autocomplete="off"><label for="mu-folder-photo">Photo, logo ou illustration</label><input id="mu-folder-photo" type="file" accept="image/*"><div class="mu-folder-actions" id="mu-folder-manager-actions"></div><div class="mu-folder-hidden-list" id="mu-folder-hidden-list" hidden><strong>Dossiers retirés de la mosaïque</strong><div id="mu-folder-hidden-items"></div></div>';
+  backdrop.append(dialog);document.body.append(backdrop);
+  const close=()=>{backdrop.hidden=true;activeTile=null;};
+  dialog.querySelector('.mu-folder-close').addEventListener('click',close);
+  backdrop.addEventListener('click',e=>{if(e.target===backdrop)close();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!backdrop.hidden)close();});
+  dialog.querySelector('#mu-folder-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dialog.querySelector('#mu-folder-manager-actions .primary')?.click();}});
+ };
+ const openManager=tile=>{
+  buildDialog();activeTile=tile;const backdrop=document.getElementById('mu-folder-manager-backdrop'),dialog=document.getElementById('mu-folder-manager'),actions=dialog.querySelector('#mu-folder-manager-actions'),name=dialog.querySelector('#mu-folder-name'),photo=dialog.querySelector('#mu-folder-photo');
+  name.value=prefs.names[keyOf(tile)]||originalName(tile);photo.value='';actions.replaceChildren();
+  actions.append(makeButton('Enregistrer le nom','primary',async()=>{const value=name.value.trim();if(!value){name.focus();return;}prefs.names[keyOf(tile)]=value;tile.dataset.folderName=value;const strong=tile.querySelector(':scope > strong');if(strong)strong.textContent=value;await savePrefs();backdrop.hidden=true;activeTile=null;}));
+  actions.append(makeButton('← Déplacer avant','',async()=>{const previous=tile.previousElementSibling;if(previous){tile.parentElement.insertBefore(tile,previous);prefs.order=tiles().map(keyOf);await savePrefs();}}));
+  actions.append(makeButton('Déplacer après →','',async()=>{const next=tile.nextElementSibling;if(next){tile.parentElement.insertBefore(next,tile);prefs.order=tiles().map(keyOf);await savePrefs();}}));
+  actions.append(makeButton('Retirer de la mosaïque','danger',async()=>{if(!confirm('Retirer « '+originalName(tile)+' » de la mosaïque ? Vous pourrez le rétablir depuis la gestion des dossiers.'))return;prefs.hidden=[...new Set([...prefs.hidden,keyOf(tile)])];tile.hidden=true;await savePrefs();backdrop.hidden=true;activeTile=null;}));
+  photo.onchange=async()=>{try{await savePhoto(tile,photo.files?.[0]);photo.value='';}catch(error){alert('Impossible d’enregistrer ce visuel : '+(error.message||error));}};
+  renderHidden();
+  backdrop.hidden=false;name.focus();name.select();
+ };
+ const renderHidden=()=>{
+  const box=document.getElementById('mu-folder-hidden-list'),items=document.getElementById('mu-folder-hidden-items');if(!box||!items)return;
+  const hidden=tiles().filter(tile=>prefs.hidden.includes(keyOf(tile)));items.replaceChildren();box.hidden=!hidden.length;
+  hidden.forEach(tile=>{const row=document.createElement('div');row.className='mu-folder-hidden-row';const label=document.createElement('span');label.textContent=prefs.names[keyOf(tile)]||originalName(tile);row.append(label,makeButton('Restaurer','',async()=>{prefs.hidden=prefs.hidden.filter(key=>key!==keyOf(tile));tile.hidden=false;await savePrefs();renderHidden();}));items.append(row);});
+ };
+ const handleClick=event=>{
+  if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  const target=event.target;if(!(target instanceof Element))return;
+  if(target.closest('.mu-folder-medallion,input,button:not(.pilotage-tile)'))return;
+  const tile=target.closest(ROOT+' > .pilotage-tile[data-folder-id]');if(!tile||tile.hidden)return;
+  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+  const now=Date.now();
+  if(pending&&pending.tile===tile&&now-pending.time<420){clearTimeout(pending.timer);pending=null;openManager(tile);return;}
+  if(pending)clearTimeout(pending.timer);
+  const state={tile,time:now,timer:null};pending=state;
+  state.timer=setTimeout(()=>{if(pending!==state)return;pending=null;tile.dispatchEvent(new CustomEvent('mu-folder-activate',{bubbles:true,detail:{view:tile.dataset.pilotageView,folderId:keyOf(tile)}}));},300);
+ };
+ const start=()=>{
+  readPrefs();apply();
+  document.addEventListener('click',handleClick,true);
+  document.addEventListener('mon-univers-central-preferences-ready',event=>{const remote=event.detail?.pilotageFolders;if(remote&&typeof remote==='object'){prefs={names:remote.names||{},hidden:Array.isArray(remote.hidden)?remote.hidden:[],order:Array.isArray(remote.order)?remote.order:[]};try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch{}apply();}});
+  new MutationObserver(records=>{let changed=false;records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1&&(node.matches?.(ROOT+' > .pilotage-tile[data-folder-id]')||node.querySelector?.(ROOT+' > .pilotage-tile[data-folder-id]')))changed=true;}));if(changed)apply();}).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener('beforeunload',()=>{if(pending)clearTimeout(pending.timer);});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
