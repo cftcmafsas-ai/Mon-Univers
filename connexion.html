@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071329">
+<title>Connexion — Mon Univers</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:28px 16px;color:#f4f8ff;background:radial-gradient(ellipse at 18% 12%,#234b83 0,transparent 36%),radial-gradient(ellipse at 88% 82%,#492b82 0,transparent 34%),linear-gradient(145deg,#071329,#101b39 55%,#090f25)}
+.auth-shell{width:min(100%,560px);padding:clamp(24px,5vw,42px);border:1px solid #78dfff66;border-radius:28px;background:linear-gradient(145deg,#122749f7,#09152dfc);box-shadow:0 28px 100px #0009,0 0 42px #50beff24}
+.brand{text-align:center;margin-bottom:28px}.brand-mark{width:72px;height:72px;margin:0 auto 14px;display:grid;place-items:center;border:1px solid #a6f5ff;border-radius:50%;font-size:30px;background:radial-gradient(circle at 35% 25%,#fff,#65dfff 22%,#3b5fba 55%,#151b52 82%);box-shadow:0 0 32px #62dfff99}
+h1{font-size:clamp(27px,5vw,36px);margin:0 0 8px;text-align:center} .subtitle{text-align:center;color:#bdcce6;line-height:1.55;margin:0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:28px 0 22px;padding:5px;border-radius:14px;background:#071329}
+.tabs button{border:0;border-radius:10px;padding:12px 8px;color:#c5d5ef;background:transparent;font-weight:750;cursor:pointer}
+.tabs button.active{background:linear-gradient(110deg,#246da0,#6552ae);color:white;box-shadow:0 4px 18px #3ca8e955}
+form{display:grid;gap:10px}label{font-size:13px;font-weight:700;color:#d9e7ff;margin-top:5px}
+input{width:100%;padding:14px 15px;border:1px solid #8bb9df55;border-radius:12px;background:#061329;color:#fff;font:inherit;outline:none}
+input:focus{border-color:#72e4ff;box-shadow:0 0 0 3px #55dfff22}
+.submit{margin-top:12px;padding:14px;border:1px solid #9deeff;border-radius:12px;background:linear-gradient(110deg,#167da8,#6452b9);color:white;font-weight:800;font-size:15px;cursor:pointer}
+.submit:disabled{opacity:.55;cursor:wait}.secondary{display:block;width:100%;margin-top:14px;border:0;background:none;color:#a8e8ff;text-decoration:underline;cursor:pointer;padding:8px}
+.status{min-height:24px;margin:16px 0 0;color:#d7eaff;line-height:1.5;font-size:14px}.back{display:block;text-align:center;margin-top:24px;color:#b8dfff;text-decoration:none}.back:hover{text-decoration:underline}
+.note{text-align:center;color:#91a9ca;font-size:12px;line-height:1.5;margin:18px 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="auth-shell">
+<header class="brand"><div class="brand-mark" aria-hidden="true">✦</div><h1>Bienvenue dans Mon Univers</h1><p class="subtitle">Connectez-vous ou créez votre compte pour retrouver votre espace personnel.</p></header>
+<div class="tabs" role="tablist" aria-label="Choisir un accès"><button id="login-tab" class="active" type="button" role="tab" aria-selected="true">Se connecter</button><button id="signup-tab" type="button" role="tab" aria-selected="false">Créer un compte</button></div>
+<section id="login-panel">
+<form id="login-form">
+<label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username" placeholder="vous@exemple.fr" required>
+<label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required>
+<button class="submit" type="submit">Se connecter</button>
+</form>
+<button class="secondary" id="reset" type="button">Mot de passe oublié ?</button>
+</section>
+<section id="signup-panel" hidden>
+<form id="signup-form">
+<label for="name">Votre nom et prénom</label><input id="name" type="text" autocomplete="name" placeholder="Votre nom et prénom" required>
+<label for="company">Nom de votre entreprise (facultatif)</label><input id="company" type="text" autocomplete="organization" placeholder="À renseigner ou modifier plus tard">
+<label for="signup-email">Adresse e-mail</label><input id="signup-email" type="email" autocomplete="email" placeholder="vous@entreprise.fr" required>
+<label for="signup-password">Créer un mot de passe</label><input id="signup-password" type="password" autocomplete="new-password" minlength="12" placeholder="12 caractères minimum" required>
+<button class="submit" type="submit">Créer mon espace</button>
+</form>
+</section>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+<a class="back" id="back-link" href="/">← Retour à Mon Univers</a>
+<p class="note">Connexion sécurisée par Supabase. Votre mot de passe n’est jamais enregistré dans cette page.</p>
+</main>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+const supabase=createClient('https://lsvfgknxxbhpsgptfxwt.supabase.co','sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM',{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const params=new URLSearchParams(location.search);
+let returnTo=params.get('retour')||'/';
+if(!returnTo.startsWith('/')||returnTo.startsWith('//'))returnTo='/';
+const status=document.getElementById('status');
+document.getElementById('back-link').href=returnTo;
+const loginTab=document.getElementById('login-tab'),signupTab=document.getElementById('signup-tab');
+const loginPanel=document.getElementById('login-panel'),signupPanel=document.getElementById('signup-panel');
+function show(which){const login=which==='login';loginPanel.hidden=!login;signupPanel.hidden=login;loginTab.classList.toggle('active',login);signupTab.classList.toggle('active',!login);loginTab.setAttribute('aria-selected',String(login));signupTab.setAttribute('aria-selected',String(!login));status.textContent='';}
+loginTab.addEventListener('click',()=>show('login'));signupTab.addEventListener('click',()=>show('signup'));
+const {data:{session}}=await supabase.auth.getSession();
+if(session){status.textContent='Vous êtes déjà connecté. Retour à votre espace…';location.replace(returnTo); }
+document.getElementById('login-form').addEventListener('submit',async e=>{e.preventDefault();const button=e.currentTarget.querySelector('button[type=submit]');button.disabled=true;status.textContent='Connexion en cours…';try{const {error}=await supabase.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error)throw error;status.textContent='Connexion réussie. Retour à Mon Univers…';location.replace(returnTo);}catch(error){status.textContent='Connexion impossible : '+(error.message||'vérifiez vos identifiants.');button.disabled=false;}});
+document.getElementById('signup-form').addEventListener('submit',async e=>{e.preventDefault();const button=e.currentTarget.querySelector('button[type=submit]');button.disabled=true;status.textContent='Création du compte en cours…';try{const {data,error}=await supabase.auth.signUp({email:document.getElementById('signup-email').value.trim(),password:document.getElementById('signup-password').value,options:{emailRedirectTo:location.origin+returnTo,data:{full_name:document.getElementById('name').value.trim(),company:document.getElementById('company').value.trim(),company_name:document.getElementById('company').value.trim()}}});if(error)throw error;if(data.session){status.textContent='Compte créé. Ouverture de votre espace…';location.replace(returnTo);}else{status.textContent='Votre demande est enregistrée. Confirmez votre adresse e-mail, puis revenez ici pour vous connecter.';button.disabled=false;}}catch(error){status.textContent='Création impossible : '+(error.message||'veuillez réessayer.');button.disabled=false;}});
+document.getElementById('reset').addEventListener('click',async()=>{const email=document.getElementById('email').value.trim();if(!email){status.textContent='Saisissez votre adresse e-mail pour recevoir le lien de réinitialisation.';return;}status.textContent='Envoi du lien de réinitialisation…';const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+returnTo});status.textContent=error?'Envoi impossible : '+error.message:'Si cette adresse correspond à un compte, un lien de réinitialisation vient de lui être envoyé.';});
+if(params.get('mode')==='creation')show('signup');
+</script>
+</body>
+</html>
