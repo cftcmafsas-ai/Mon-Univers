@@ -1770,9 +1770,13 @@ body:not(.mu-authenticated) .shell>.top .brand strong{
   white-space:nowrap!important;
   text-shadow:0 0 24px rgba(86,190,255,.24)!important;
 }
-body:not(.mu-authenticated) .shell>.top .brand small,
-body:not(.mu-authenticated) .shell>.top .top-account-actions{
+.shell>.top .brand small,
+.shell>.top .top-account-actions{
   display:none!important;
+}
+/* La sphère d'accès reste visible et parcourt le cadre de la page. */
+#public-mon-univers-entry{
+  display:flex!important;
 }
 @media(max-width:600px){
  body:not(.mu-authenticated) .shell>.top{padding:10px 8px!important;margin-bottom:16px!important}
@@ -1798,7 +1802,7 @@ body:not(.mu-authenticated) .shell>.top .top-account-actions{
 <header class="top">
   <div class="brand">
     <img class="brand-logo animated-mark" src="/Logo%20Rodolphe%20arrondi.JPG" alt="Logo Rodolphe Torres Tirado">
-    <div><strong>Mon Univers</strong><small>Rodolphe Torres Tirado</small></div>
+    <div><strong>Mon Univers</strong></div>
   </div>
   <div class="top-account-actions">
     <button class="top-account-btn pilotage-header-toggle" id="pilotage-toggle" type="button" aria-expanded="false" aria-controls="pilotage-panel">▦ Interface de pilotage</button>
