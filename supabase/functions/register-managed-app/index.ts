@@ -7,6 +7,7 @@ function isAllowedOrigin(req: Request): boolean {
     const parsed = new URL(origin);
     return parsed.protocol === "https:" &&
       (parsed.hostname === "contact-intelligent.pages.dev" ||
+       parsed.hostname === "mon-entreprise.pages.dev" ||
        parsed.hostname === "rodolphetorrestirado.com" ||
        /^(?:www\\.)?[a-z0-9-]+\\.rodolphetorrestirado\\.com$/i.test(parsed.hostname));
   } catch { return false; }
@@ -62,7 +63,8 @@ Deno.serve(async (req: Request) => {
     if (parsedUrl.protocol !== "https:" ||
         !(parsedUrl.hostname === "rodolphetorrestirado.com" ||
           parsedUrl.hostname.endsWith(".rodolphetorrestirado.com") ||
-          parsedUrl.hostname === "contact-intelligent.pages.dev") ||
+          parsedUrl.hostname === "contact-intelligent.pages.dev" ||
+          parsedUrl.hostname === "mon-entreprise.pages.dev") ||
         parsedUrl.username || parsedUrl.password) {
       return jsonResponse(req, 400, { ok: false, error: "L’application doit utiliser un sous-domaine HTTPS officiel." });
     }
@@ -92,23 +94,9 @@ Deno.serve(async (req: Request) => {
 
     // Toute application créée par l'administrateur central rejoint le contrat
     // commun Contacts. Les autorisations restent révocables dans Mon Univers.
-    const { error: contactPermissionsError } = await admin.from("app_service_permissions")
-      .upsert(
-        ["contacts.read", "contacts.write"].map((service_scope) => ({
-          owner_id: userData.user.id,
-          app_slug: slug,
-          service_scope,
-          granted_by: userData.user.id,
-          granted_at: new Date().toISOString(),
-          revoked_at: null,
-        })),
-        { onConflict: "owner_id,app_slug,service_scope" },
-      );
-    if (contactPermissionsError) throw contactPermissionsError;
-
-    const bucket = slug + "-private";
-    const { error: bucketError } = await admin.storage.createBucket(bucket, { public: false });
-    if (bucketError && !/already exists/i.test(bucketError.message || "")) throw bucketError;
+    // Les permissions de services sont accordées séparément dans Mon Univers.
+    // Une nouvelle application ne reçoit aucun accès métier implicite.
+    const bucket = "mon-univers";
 
     return jsonResponse(req, 201, { ok: true, data: { ...app, bucket, access_level: "admin" } });
   } catch (error) {
