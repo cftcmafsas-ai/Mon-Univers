@@ -27,7 +27,7 @@ const {data:existing,error:existingError}=await supabase.auth.getSession();if(ex
 if(existing.session?.user){if(tokenHash||access||refresh)history.replaceState(null,'',location.pathname+location.search);}
 else if(access&&refresh){history.replaceState(null,'',location.pathname+location.search);const {error}=await supabase.auth.setSession({access_token:access,refresh_token:refresh});if(error)throw error;}
 else if(tokenHash&&tokenType==='magiclink'){history.replaceState(null,'',location.pathname+location.search);const {error}=await supabase.auth.verifyOtp({token_hash:tokenHash,type:tokenType});if(error)throw error;}
-else{const central=new URL('https://mon-univers.rodolphetorrestirado.com/');central.searchParams.set('sso_return',location.href);location.replace(central.toString());}
+else{location.replace('/connexion.html?retour='+encodeURIComponent('/contacts.html'));}
 const $=id=>document.getElementById(id);let user=null,contacts=[],editing=null,showArchived=false;
 function status(message,error=false){$('contact-status').textContent=message;$('contact-status').classList.toggle('error',error);}
 function reset(){editing=null;$('contact-id').value='';['contact-name','contact-email','contact-phone','contact-company','contact-job','contact-tags','contact-notes'].forEach(id=>$(id).value='');$('editor-title').textContent='Ajouter un contact';$('save-contact').textContent='Enregistrer le contact';$('cancel-edit').hidden=true;}
