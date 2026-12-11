@@ -2578,25 +2578,10 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
    card.append(open,select);original.replaceWith(card);
   });
   picker.querySelectorAll('.pilotage-app-open[data-open-app]').forEach(button=>{
-    let opening=false;
     button.addEventListener('click',event=>{
       if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-      if(opening)return;
       const card=cardByKey.get(button.dataset.openApp);
-      if(!card)return;
-      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-        openWindow(card);
-        return;
-      }
-      opening=true;
-      card.classList.remove('is-charging');
-      void card.offsetWidth;
-      card.classList.add('is-charging');
-      window.setTimeout(()=>{
-        card.classList.remove('is-charging');
-        openWindow(card);
-        opening=false;
-      },380);
+      if(card)openWindow(card);
     });
   });
   picker.querySelectorAll('[data-select-app]').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();toggleAppSelection(button.dataset.selectApp,button);}));
@@ -3361,6 +3346,57 @@ document.addEventListener('click',event=>{
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
+
+<style id="pilotage-hover-blink-and-instant-open">
+/* Retour visuel permanent au survol : toutes les tuiles du pilotage pulsent
+   jusqu'à ce que le pointeur quitte la tuile. */
+@keyframes muPilotageTileBlink{
+  0%,100%{
+    filter:brightness(1);
+    border-color:rgba(155,235,255,.82);
+    box-shadow:0 0 0 1px rgba(115,220,255,.42),0 0 9px rgba(76,214,255,.34),inset 0 0 8px rgba(107,220,255,.08);
+  }
+  50%{
+    filter:brightness(1.38);
+    border-color:#efffff;
+    box-shadow:0 0 0 2px rgba(194,248,255,.78),0 0 18px 5px rgba(76,214,255,.72),0 0 32px rgba(113,132,255,.42),inset 0 0 13px rgba(181,247,255,.22);
+  }
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible,
+#pilotage-panel #pilotage-apps-view .pilotage-app-card:hover,
+#pilotage-panel #pilotage-apps-view .pilotage-site-card:hover,
+#pilotage-panel #pilotage-apps-view .pilotage-more-apps:hover,
+#pilotage-panel #pilotage-apps-view .pilotage-app-card:focus-within,
+#pilotage-panel #pilotage-apps-view .pilotage-site-card:focus-visible,
+#pilotage-panel #pilotage-apps-view .pilotage-more-apps:focus-visible{
+  animation:muPilotageTileBlink .82s ease-in-out infinite!important;
+  cursor:pointer!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
+#pilotage-panel #pilotage-apps-view .pilotage-app-card,
+#pilotage-panel #pilotage-apps-view .pilotage-site-card,
+#pilotage-panel #pilotage-apps-view .pilotage-more-apps,
+#pilotage-panel #pilotage-apps-view .pilotage-app-open{
+  cursor:pointer!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible,
+  #pilotage-panel #pilotage-apps-view .pilotage-app-card:hover,
+  #pilotage-panel #pilotage-apps-view .pilotage-site-card:hover,
+  #pilotage-panel #pilotage-apps-view .pilotage-more-apps:hover,
+  #pilotage-panel #pilotage-apps-view .pilotage-app-card:focus-within,
+  #pilotage-panel #pilotage-apps-view .pilotage-site-card:focus-visible,
+  #pilotage-panel #pilotage-apps-view .pilotage-more-apps:focus-visible{
+    animation:none!important;
+    filter:brightness(1.3);
+    border-color:#efffff!important;
+    box-shadow:0 0 0 2px rgba(194,248,255,.78),0 0 18px 5px rgba(76,214,255,.55)!important;
+  }
+}
+</style>
+
 </body>
 </html>
 
