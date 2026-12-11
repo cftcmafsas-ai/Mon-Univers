@@ -34,6 +34,9 @@ jobs:
         with:
           version: v2.stable
 
+      - name: Link Supabase project and configure its IPv4 connection
+        run: supabase link --project-ref "$SUPABASE_PROJECT_ID" --password "$SUPABASE_DB_PASSWORD"
+
       - name: Detect database migration changes
         id: migrations
         shell: bash
