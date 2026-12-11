@@ -50,6 +50,10 @@ La fonction :
 
 Les services `app-records`, `app-preferences` et `app-storage` utilisent le registre et les droits centraux, sans liste fixe d'applications. Les fichiers restent privés, dans le dossier UUID du propriétaire. La suppression d'une application n'est pas automatisée : elle nécessite une procédure séparée d'inventaire et de conservation.
 
+## Applications indépendantes raccordées à Mon Univers
+
+**Contact Intelligent** est une application autonome hébergée sur `https://contact-intelligent.pages.dev/`. Elle garde son interface et son domaine propres, mais son accès est centralisé : le centre de pilotage appelle `create-app-session`, transmet un `token_hash` à usage unique, puis l’application échange ce code avec `verifyOtp`, contrôle son entrée `app_access` et utilise le même projet Supabase Auth, les mêmes tables centrales et le stockage commun. Un accès direct sans session renvoie vers `applications.html?open=contact-intelligent` pour obtenir le même transfert sécurisé. Le domaine Cloudflare Pages est autorisé explicitement dans CORS et dans la validation de destination ; aucune autre destination `pages.dev` n’est autorisée.
+
 ## Applications intégrées à Mon Univers
 
 - `nave-navigateur` : interface `navigateur.html`, préférences dans `mon_univers_settings.preferences.nave`.
