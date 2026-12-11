@@ -852,7 +852,17 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
  if(appDestinations[requestedApp]){
   const candidates=[...document.querySelectorAll('#mu-core-apps a.app-link')];
   const launchLink=candidates.find(link=>appDestinations[requestedApp](new URL(link.href)));
-  if(launchLink)launchLink.click();
+  if(requestedApp==='contact-intelligent'){
+   client.auth.getSession().then(({data,error})=>{
+    if(error||!data?.session?.access_token){
+     location.replace('/connexion.html?retour='+encodeURIComponent('/applications.html?open=contact-intelligent'));
+     return;
+    }
+    if(launchLink)launchLink.click();
+   }).catch(()=>{
+    location.replace('/connexion.html?retour='+encodeURIComponent('/applications.html?open=contact-intelligent'));
+   });
+  }else if(launchLink){launchLink.click();}
  }
  loadConnectedServices();
 })();
