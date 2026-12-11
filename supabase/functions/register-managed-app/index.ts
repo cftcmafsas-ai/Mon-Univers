@@ -63,6 +63,23 @@ Deno.serve(async (req: Request) => {
     const { error: accessError } = await admin.from("app_access")
       .upsert({ app_id: app.id, user_id: userData.user.id, access_level: "admin" }, { onConflict: "app_id,user_id" });
     if (accessError) throw accessError;
+
+    // Toute application créée par l'administrateur central rejoint le contrat
+    // commun Contacts. Les autorisations restent révocables dans Mon Univers.
+    const { error: contactPermissionsError } = await admin.from("app_service_permissions")
+      .upsert(
+        ["contacts.read", "contacts.write"].map((service_scope) => ({
+          owner_id: userData.user.id,
+          app_slug: slug,
+          service_scope,
+          granted_by: userData.user.id,
+          granted_at: new Date().toISOString(),
+          revoked_at: null,
+        })),
+        { onConflict: "owner_id,app_slug,service_scope" },
+      );
+    if (contactPermissionsError) throw contactPermissionsError;
+
     const bucket = slug + "-private";
     const { error: bucketError } = await admin.storage.createBucket(bucket, { public: false });
     if (bucketError && !/already exists/i.test(bucketError.message || "")) throw bucketError;
