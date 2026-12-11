@@ -7,6 +7,7 @@ export const ALLOWED_ORIGINS = new Set([
   "https://espace-creatif.rodolphetorrestirado.com",
   "https://ma-musique.rodolphetorrestirado.com",
   "https://contact-intelligent.pages.dev",
+  "https://mon-entreprise.pages.dev",
 ]);
 
 function isOfficialApplicationOrigin(origin: string): boolean {
