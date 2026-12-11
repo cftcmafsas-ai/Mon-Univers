@@ -4,6 +4,7 @@ const OFFICIAL_APPLICATION_ORIGINS = new Set([
   "https://mon-univers.rodolphetorrestirado.com",
   "https://www.mon-univers.rodolphetorrestirado.com",
   "https://contact-intelligent.pages.dev",
+  "https://mon-entreprise.pages.dev",
 ]);
 
 function isOfficialApplicationOrigin(origin: string): boolean {
@@ -74,7 +75,8 @@ Deno.serve(async (req: Request) => {
     if (destination.protocol !== "https:" ||
         !(destination.hostname === "rodolphetorrestirado.com" ||
           destination.hostname.endsWith(".rodolphetorrestirado.com") ||
-          destination.hostname === "contact-intelligent.pages.dev")) {
+          destination.hostname === "contact-intelligent.pages.dev" ||
+          destination.hostname === "mon-entreprise.pages.dev")) {
       return Response.json({ error: "Destination d’application non autorisée" }, { status: 403, headers: cors });
     }
 
