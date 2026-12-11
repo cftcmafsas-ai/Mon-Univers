@@ -145,7 +145,24 @@ async function importLegacyFile(file){
         custom_fields:{legacy_emails:emails,legacy_phones:phones,legacy_addresses:addresses,legacy_links:social,legacy_role:c.role||null,legacy_id:legacyId}
       };
       if(contactId){
-        const {error}=await supabase.from("central_contacts").update(record).eq("owner_id",user.id).eq("id",contactId);
+        const {data:existingContact,error:existingContactError}=await supabase.from("central_contacts").select("*").eq("owner_id",user.id).eq("id",contactId).maybeSingle();
+        if(existingContactError)throw existingContactError;
+        if(!existingContact)throw new Error("Fiche centrale introuvable pendant le rapprochement.");
+        const merged={
+          display_name:existingContact.display_name||record.display_name,
+          email:existingContact.email||record.email,phone:existingContact.phone||record.phone,
+          company:existingContact.company||record.company,job_title:existingContact.job_title||record.job_title,
+          notes:[existingContact.notes,record.notes].filter((v,i,a)=>v&&a.indexOf(v)===i).join("\\n\\n").slice(0,20000),
+          addresses:[...(existingContact.addresses||[]),...record.addresses].filter((v,i,a)=>a.findIndex(x=>JSON.stringify(x)===JSON.stringify(v))===i),
+          social_links:[...(existingContact.social_links||[]),...record.social_links].filter((v,i,a)=>a.findIndex(x=>JSON.stringify(x)===JSON.stringify(v))===i),
+          tags:[...new Set([...(existingContact.tags||[]),...record.tags])],
+          favorite:!!existingContact.favorite||record.favorite,
+          source_app:existingContact.source_app||record.source_app,
+          source_ref:existingContact.source_ref||record.source_ref,
+          relationship_type:existingContact.relationship_type||record.relationship_type,
+          custom_fields:{...(existingContact.custom_fields||{}),...record.custom_fields}
+        };
+        const {error}=await supabase.from("central_contacts").update(merged).eq("owner_id",user.id).eq("id",contactId);
         if(error)throw error;
       }else{
         const {data:created,error}=await supabase.from("central_contacts").insert({...record,owner_id:user.id}).select("id").single();
@@ -158,7 +175,7 @@ async function importLegacyFile(file){
       },{onConflict:"owner_id,source_app,source_ref"});
       if(sourceUpsertError)throw sourceUpsertError;
       if(c.photo){
-        try{const photo=await saveBinary(c.photo,"photo-"+legacyId+".jpg","image/jpeg",contactId);
+        try{const photoMime=String(c.photo).match(/^data:([^;,]+)/)?.[1]||"image/jpeg";const photo=await saveBinary(c.photo,"photo-"+legacyId,photoMime,contactId);
           if(photo){const {error}=await supabase.from("central_contacts").update({photo_file_id:photo.fileIndex.id}).eq("owner_id",user.id).eq("id",contactId);if(error)throw error;}
         }catch(error){errors++;console.warn("Photo non importée:",error.message);}
       }
@@ -180,13 +197,17 @@ async function importLegacyFile(file){
             direction,status:String(event.status||"").slice(0,100)||null,subject:String(event.subject||"").slice(0,500)||null,
             summary:String(event.summary||"").slice(0,20000),occurred_at:event.date||new Date().toISOString(),
             source_app:"contact-intelligent",source_ref:eventRef,
-            metadata:{duration:event.duration||null,source:event.source||null,recording:event.recording||null,legacy_event_id:eventRef}
+            metadata:{duration:event.duration||null,source:event.source||null,legacy_event_id:eventRef}
           }).select("id").single();
           if(error)throw error;interactionId=interaction.id;interactions++;
         }
         for(const attachment of (Array.isArray(event.attachments)?event.attachments:[])){
           try{await linkDocument(attachment.data,attachment.name,attachment.type,contactId,interactionId,"interaction-attachment");}
           catch(error){errors++;console.warn("Pièce jointe non importée:",attachment.name,error.message);}
+        }
+        if(event.recording){
+          try{await linkDocument(event.recording,"enregistrement-"+eventRef+".webm","audio/webm",contactId,interactionId,"call-recording");}
+          catch(error){errors++;console.warn("Enregistrement non importé:",error.message);}
         }
       }
       status("Import en cours : "+(i+1)+" / "+sourceContacts.length+" contacts…");
