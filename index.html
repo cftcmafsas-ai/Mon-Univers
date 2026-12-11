@@ -3393,6 +3393,32 @@ document.addEventListener('click',event=>{
 }
 </style>
 
+
+<style id="pilotage-mac-crisp-text">
+/* Mac / Retina : supprimer la composition par flou sur les surfaces qui portent le texte. */
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
+#pilotage-panel .pilotage-app-group,
+#pilotage-panel .pilotage-app-card,
+#pilotage-panel .pilotage-site-card,
+#pilotage-panel .pilotage-more-apps{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+/* Garder les graisses existantes, mais revenir au lissage natif des glyphes. */
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile>strong,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:after,
+#pilotage-panel .pilotage-app-card,
+#pilotage-panel .pilotage-app-card strong,
+#pilotage-panel .pilotage-app-card span,
+#pilotage-panel .pilotage-app-card small,
+#pilotage-panel .pilotage-site-card,
+#pilotage-panel .pilotage-site-card strong,
+#pilotage-panel .pilotage-more-apps{
+  -webkit-font-smoothing:auto!important;
+  text-shadow:none!important;
+}
+</style>
+
 </body>
 </html>
 
