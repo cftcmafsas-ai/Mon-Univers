@@ -1,5 +1,30 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { corsHeaders, isAllowedOrigin, jsonResponse } from "../_shared/cors.ts";
+
+function isAllowedOrigin(req: Request): boolean {
+  const origin = req.headers.get("Origin");
+  if (!origin) return true;
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" &&
+      (parsed.hostname === "contact-intelligent.pages.dev" ||
+       parsed.hostname === "rodolphetorrestirado.com" ||
+       /^(?:www\\.)?[a-z0-9-]+\\.rodolphetorrestirado\\.com$/i.test(parsed.hostname));
+  } catch { return false; }
+}
+function corsHeaders(req: Request): Record<string,string> {
+  const origin=req.headers.get("Origin")||"";
+  return {
+    ...(isAllowedOrigin(req)?{"Access-Control-Allow-Origin":origin}:{}),
+    "Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info",
+    "Access-Control-Allow-Methods":"POST, OPTIONS",
+    "Vary":"Origin",
+    "Content-Type":"application/json; charset=utf-8"
+  };
+}
+function jsonResponse(req:Request,status:number,body:Record<string,unknown>):Response {
+ return new Response(JSON.stringify(body),{status,headers:corsHeaders(req)});
+}
+
 
 function textValue(value: unknown, max: number): value is string {
   return typeof value === "string" && value.trim().length > 0 && value.trim().length <= max;
