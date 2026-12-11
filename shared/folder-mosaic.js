@@ -361,7 +361,25 @@
     };
     document.addEventListener("click",onFolderClick,true);document.addEventListener("dblclick",onFolderDoubleClick,true);
     refresh();
-    const observer = new MutationObserver(refresh);
+    // Observer uniquement les nouveaux dossiers. Observer chaque mutation interne
+    // relançait render(), qui repeignait les médaillons et déclenchait une boucle
+    // infinie de mutations, rendant les clics de navigation inopérants.
+    const observer = new MutationObserver(records => {
+      const addedFolders = new Set();
+      for (const record of records) {
+        for (const added of record.addedNodes) {
+          if (!(added instanceof Element)) continue;
+          if (added.matches(selector)) addedFolders.add(added);
+          added.querySelectorAll(selector).forEach(node => addedFolders.add(node));
+        }
+      }
+      addedFolders.forEach(node => {
+        render(node).catch(error => {
+          console.error("Dossier Mon Univers", error);
+          announce("Actualisation impossible : " + (error.message || "erreur inconnue"));
+        });
+      });
+    });
     observer.observe(roots === document ? document.body : roots, { childList: true, subtree: true });
     return {
       refresh,
