@@ -3254,7 +3254,7 @@ document.addEventListener('click',event=>{
 (()=>{
  const PREF_KEY='mu-pilotage-folder-prefs-v1';
  const ROOT='#pilotage-panel #pilotage-base-view .pilotage-mosaic';
- let prefs={names:{},hidden:[],order:[]},pending=null,activeTile=null,dbPromise=null;
+ let prefs={names:{},hidden:[],order:[]},activeTile=null,dbPromise=null;
  const readPrefs=()=>{try{const raw=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');prefs={names:raw.names&&typeof raw.names==='object'?raw.names:{},hidden:Array.isArray(raw.hidden)?raw.hidden:[],order:Array.isArray(raw.order)?raw.order:[]};}catch{}};
  const savePrefs=async()=>{try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(error){console.warn('Préférences des dossiers non enregistrées localement',error);}try{window.__monUniversSavePreference?.('pilotageFolders',prefs);}catch(error){console.warn('Synchronisation des dossiers indisponible',error);}};
  const tiles=()=>[...document.querySelectorAll(ROOT+' > .pilotage-tile[data-folder-id]')];
@@ -3328,11 +3328,9 @@ document.addEventListener('click',event=>{
   if(target.closest('.mu-folder-medallion,input,button:not(.pilotage-tile)'))return;
   const tile=target.closest(ROOT+' > .pilotage-tile[data-folder-id]');if(!tile||tile.hidden)return;
   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
-  const now=Date.now();
-  if(pending&&pending.tile===tile&&now-pending.time<420){clearTimeout(pending.timer);pending=null;openManager(tile);return;}
-  if(pending)clearTimeout(pending.timer);
-  const state={tile,time:now,timer:null};pending=state;
-  state.timer=setTimeout(()=>{if(pending!==state)return;pending=null;tile.dispatchEvent(new CustomEvent('mu-folder-activate',{bubbles:true,detail:{view:tile.dataset.pilotageView,folderId:keyOf(tile)}}));},300);
+  // Une seule activation immédiate pour toutes les rubriques du Centre de pilotage.
+  // La personnalisation reste accessible par le médaillon, sans double-clic.
+  tile.dispatchEvent(new CustomEvent('mu-folder-activate',{bubbles:true,detail:{view:tile.dataset.pilotageView,folderId:keyOf(tile)}}));
  };
  const start=()=>{
   readPrefs();apply();buildDialog();
@@ -3341,7 +3339,6 @@ document.addEventListener('click',event=>{
   document.addEventListener('click',handleClick,true);
   document.addEventListener('mon-univers-central-preferences-ready',event=>{const remote=event.detail?.pilotageFolders;if(remote&&typeof remote==='object'){prefs={names:remote.names||{},hidden:Array.isArray(remote.hidden)?remote.hidden:[],order:Array.isArray(remote.order)?remote.order:[]};try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch{}apply();}});
   new MutationObserver(records=>{let changed=false;records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1&&(node.matches?.(ROOT+' > .pilotage-tile[data-folder-id]')||node.querySelector?.(ROOT+' > .pilotage-tile[data-folder-id]')))changed=true;}));if(changed)apply();}).observe(document.body,{childList:true,subtree:true});
-  window.addEventListener('beforeunload',()=>{if(pending)clearTimeout(pending.timer);});
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
