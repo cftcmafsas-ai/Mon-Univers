@@ -349,15 +349,29 @@
     }
     function refresh(){roots.querySelectorAll(selector).forEach(n=>render(n).catch(error=>{console.error("Dossier Mon Univers",error);announce("Actualisation impossible : "+(error.message||"erreur inconnue"));}));}
     const onFolderClick=event=>{
-      if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;const node=folderFromTarget(event.target);if(!node)return;
-      if(event.target.closest(".pilotage-app-select,[data-select-app],.mu-folder-medallion"))return;
-      event.preventDefault();event.stopImmediatePropagation();global.clearTimeout(pendingClicks.get(node));
-      pendingClicks.set(node,global.setTimeout(()=>{pendingClicks.delete(node);activateFolder(node);},250));
+      if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      const node=folderFromTarget(event.target);
+      if(!node)return;
+      // Les commandes d'ouverture et de sélection des applications gardent leurs
+      // propres gestionnaires : ne pas les neutraliser au niveau document.
+      if(event.target.closest(".pilotage-app-select,[data-select-app],.pilotage-app-open,.mu-folder-medallion"))return;
+      // Déclencher la navigation pendant le geste utilisateur : un délai rendait
+      // window.open() bloqué par les protections anti-pop-up des navigateurs.
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      activateFolder(node);
     };
     const onFolderDoubleClick=event=>{
-      const node=folderFromTarget(event.target);if(!node)return;global.clearTimeout(pendingClicks.get(node));pendingClicks.delete(node);
-      const medallion=event.target.closest(".mu-folder-medallion");if(medallion)global.clearTimeout(medallion._muChooserTimer);
-      event.preventDefault();event.stopImmediatePropagation();openEditor(node);
+      const node=folderFromTarget(event.target);
+      if(!node)return;
+      // Les tuiles de navigation disposent déjà de leur médaillon de personnalisation.
+      // Un double-clic ne doit donc pas remplacer l'ouverture de leur page.
+      if(node.matches(".pilotage-tile,.pilotage-app-card,.pilotage-site-card,.pilotage-more-apps"))return;
+      const medallion=event.target.closest(".mu-folder-medallion");
+      if(medallion)global.clearTimeout(medallion._muChooserTimer);
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      openEditor(node);
     };
     document.addEventListener("click",onFolderClick,true);document.addEventListener("dblclick",onFolderDoubleClick,true);
     refresh();
