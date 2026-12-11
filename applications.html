@@ -772,13 +772,6 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
     const {data,error}=await client.auth.getSession();
     if(error)throw error;
     if(!data.session?.access_token)throw new Error('Votre connexion à Mon Univers a expiré. Reconnectez-vous.');
-    const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{
-     method:'POST',
-     headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},
-     body:JSON.stringify({app,ai_trust_token:sessionStorage.getItem('mu_ai_trust_token')||''}),
-     cache:'no-store'
-    });
-    const result=await response.json().catch(()=>({}));
     if(app==='contact-intelligent'){
      const workspace=document.getElementById('mu-app-workspace');
      const frame=document.getElementById('mu-workspace-frame');
@@ -789,6 +782,13 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
      if(status)status.textContent='Application ouverte dans Mon Univers';
      return;
     }
+    const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{
+     method:'POST',
+     headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},
+     body:JSON.stringify({app,ai_trust_token:sessionStorage.getItem('mu_ai_trust_token')||''}),
+     cache:'no-store'
+    });
+    const result=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(result.error||'La création de la connexion à '+(link.querySelector('h3')?.textContent||'l’application')+' a échoué.');
     if(!result.token_hash||result.type!=='magiclink'||!result.target)throw new Error('Le code de connexion inter-application est incomplet.');
     const target=new URL(result.target);
