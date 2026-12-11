@@ -853,15 +853,32 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   const candidates=[...document.querySelectorAll('#mu-core-apps a.app-link')];
   const launchLink=candidates.find(link=>appDestinations[requestedApp](new URL(link.href)));
   if(requestedApp==='contact-intelligent'){
-   client.auth.getSession().then(({data,error})=>{
-    if(error||!data?.session?.access_token){
-     location.replace('/connexion.html?retour='+encodeURIComponent('/applications.html?open=contact-intelligent'));
-     return;
+   (async()=>{
+    try{
+     const {data,error}=await client.auth.getSession();
+     if(error)throw error;
+     if(!data?.session?.access_token){
+      location.replace('/connexion.html?retour='+encodeURIComponent('/applications.html?open=contact-intelligent'));
+      return;
+     }
+     const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},
+      body:JSON.stringify({app:'contact-intelligent'}),
+      cache:'no-store'
+     });
+     const result=await response.json().catch(()=>({}));
+     if(!response.ok||!result.token_hash||result.type!=='magiclink'||!result.target)throw new Error(result.error||'Connexion sécurisée à Contact Intelligent impossible.');
+     const target=new URL(result.target);
+     if(target.origin!=='https://contact-intelligent.pages.dev')throw new Error('La destination de Contact Intelligent est incorrecte.');
+     target.hash=new URLSearchParams({token_hash:result.token_hash,type:result.type}).toString();
+     location.replace(target.toString());
+    }catch(error){
+     console.error('Ouverture directe de Contact Intelligent impossible:',error);
+     const status=document.querySelector('#mu-core-apps .status');
+     if(status)status.textContent=error?.message||'Connexion à Contact Intelligent impossible.';
     }
-    if(launchLink)launchLink.click();
-   }).catch(()=>{
-    location.replace('/connexion.html?retour='+encodeURIComponent('/applications.html?open=contact-intelligent'));
-   });
+   })();
   }else if(launchLink){launchLink.click();}
  }
  loadConnectedServices();
