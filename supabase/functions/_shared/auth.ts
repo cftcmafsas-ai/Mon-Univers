@@ -57,31 +57,16 @@ export async function authorizeRequest(
     if (profileError || !grantedAt || revokedAt >= grantedAt) {
       return { ok: false, response: jsonResponse(req, 403, { ok: false, error: "Accès FIFOU non autorisé ou révoqué." }) };
     }
-    const { data: access, error: accessError } = await serviceClient
-      .from("app_access")
-      .select("access_level, managed_apps!inner(slug)")
-      .eq("user_id", internalOwnerId)
-      .eq("managed_apps.slug", appSlug)
-      .maybeSingle();
-    if (accessError || !access || !ACCESS_LEVELS.includes(access.access_level as AccessLevel)) {
-      return { ok: false, response: jsonResponse(req, 403, { ok: false, error: "Aucun accès à cette application." }) };
-    }
-    const { data: appPermission, error: permissionError } = await serviceClient
-      .from("ai_app_permissions")
-      .select("can_read,enabled")
-      .eq("owner_id", internalOwnerId)
-      .eq("app_slug", appSlug)
-      .maybeSingle();
-    if (permissionError || !appPermission?.enabled || appPermission.can_read !== true) {
-      return { ok: false, response: jsonResponse(req, 403, { ok: false, error: "La consultation de cette application n'est pas autorisée pour FIFOU." }) };
-    }
+    // FIFOU hérite automatiquement de toutes les autorisations centrales de Mon Univers.
+    // Le droit d'accès est accordé au niveau du poste de travail; aucun réglage par application
+    // ni entrée app_access / ai_app_permissions n'est requis pour l'assistant central.
     return {
       ok: true,
       context: {
         user: userData.user,
         userClient: serviceClient,
         serviceClient,
-        accessLevel: access.access_level as AccessLevel,
+        accessLevel: "admin",
       },
     };
   }
