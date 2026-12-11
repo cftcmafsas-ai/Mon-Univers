@@ -2480,7 +2480,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   if(!isEmbeddedApplication)return;
   let childOrigin;
   try{childOrigin=new URL(origin);}catch{return;}
-  if(childOrigin.protocol!=='https:'||!(childOrigin.hostname==='rodolphetorrestirado.com'||childOrigin.hostname.endsWith('.rodolphetorrestirado.com')||childOrigin.hostname==='contact-intelligent.pages.dev'||childOrigin.hostname==='mon-entreprise.pages.dev'))return;
+  if(childOrigin.protocol!=='https:'||!(childOrigin.hostname==='rodolphetorrestirado.com'||childOrigin.hostname.endsWith('.rodolphetorrestirado.com')||childOrigin.hostname==='contact-intelligent.pages.dev'||childOrigin.hostname==='mon-entreprise.pages.dev'||childOrigin.hostname==='calendrier-egyptien.pages.dev'))return;
   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(request.app))return;
   try{
    const accessToken=await getCentralAccessToken();
