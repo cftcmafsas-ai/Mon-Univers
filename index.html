@@ -2446,7 +2446,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
  const dock=panel.querySelector('#pilotage-dock-items'),preserved=panel.querySelector('#pilotage-preserved'),preservedTile=panel.querySelector('[data-pilotage-view="preserved"]'),count=panel.querySelector('#pilotage-count');
  const coreApps=panel.querySelector('#pilotage-core-apps'),otherSites=panel.querySelector('#pilotage-other-sites'),openSelection=panel.querySelector('#pilotage-open-selection');
  const appConfig={cloud:{slug:'mon-nuage',kind:'managed'},management:{slug:'ma-gestion-web',kind:'managed'},browser:{url:'navigateur.html',kind:'internal'},mail:{url:'messagerie.html',kind:'internal'},creative:{slug:'espace-creatif',kind:'managed'},music:{slug:'ma-musique',kind:'managed'}};
- const pageConfig={assistant:{title:'Intelligence artificielle',url:'assistant.html?v=20261208-2'},company:{title:'Entreprise',url:'entreprises.html'},agenda:{title:'Mon Agenda',url:'agenda.html'},contacts:{title:'Contact Intelligent',url:'contacts.html?v=20261211-3'},team:{title:'Équipe et employés',url:'employes.html'},settings:{title:'Paramètres',url:'settings.html'},users:{title:'Utilisateurs et accès',url:'utilisateurs.html'},storage:{title:'Stockage central',url:'stockage-central.html'},permissions:{title:'Autorisations des services',url:'autorisations.html'}};
+ const pageConfig={assistant:{title:'Intelligence artificielle',url:'assistant.html?v=20261208-2'},company:{title:'Entreprise',url:'entreprises.html'},agenda:{title:'Mon Agenda',url:'agenda.html'},contacts:{title:'Contact Intelligent',url:'https://contact-intelligent.pages.dev/'},team:{title:'Équipe et employés',url:'employes.html'},settings:{title:'Paramètres',url:'settings.html'},users:{title:'Utilisateurs et accès',url:'utilisateurs.html'},storage:{title:'Stockage central',url:'stockage-central.html'},permissions:{title:'Autorisations des services',url:'autorisations.html'}};
  const cards=[...scene.querySelectorAll('[data-app-window]')],cardByKey=new Map(cards.map(card=>[card.dataset.appWindow,card])),selectedApps=new Set();
  let activeCard=null;
  function showBaseView(){baseView.hidden=false;appsView.hidden=true;backButton.hidden=true;panelTitle.textContent='Centre de pilotage';panel.querySelector('#app-picker-toggle')?.setAttribute('aria-expanded','false');}
@@ -2514,7 +2514,34 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   const timer=setTimeout(()=>{if(settled||!frame.isConnected)return;settled=true;frame.remove();loading.remove();showCardError(card,new Error('Le chargement prend trop de temps. Vous pouvez ouvrir cet espace séparément.'),destinationUrl||undefined);},25000);
   frame.addEventListener('load',()=>{settled=true;clearTimeout(timer);loading.remove();try{const doc=frame.contentDocument;if(doc&&!doc.documentElement.dataset.muPilotageReturnBound){doc.documentElement.dataset.muPilotageReturnBound='true';doc.addEventListener('click',event=>{const anchor=event.target.closest('a[href]');if(!anchor)return;let target;try{target=new URL(anchor.href,doc.location.href);}catch{return;}if(target.origin===location.origin&&(target.pathname.endsWith('/index.html')||target.pathname==='/'||target.hash==='#cockpit')){event.preventDefault();event.stopPropagation();showOverview();openPanel();}},true);}}catch(error){/* Les applications externes restent isolées dans leur iframe. */}});
   frame.addEventListener('error',()=>{settled=true;clearTimeout(timer);frame.remove();loading.remove();showCardError(card,new Error('Le navigateur n’a pas pu charger cette page.'),destinationUrl||undefined);});
-  if(card.dataset.pageUrl){destinationUrl=new URL(card.dataset.pageUrl,location.href).toString();card.dataset.resolvedUrl=destinationUrl;frame.src=destinationUrl;return;}
+  if(card.dataset.pageUrl){
+   destinationUrl=new URL(card.dataset.pageUrl,location.href).toString();card.dataset.resolvedUrl=destinationUrl;
+   const destination=new URL(destinationUrl);
+   if(destination.hostname==='contact-intelligent.pages.dev'){
+    (async()=>{
+     try{
+      const {data,error}=await client.auth.getSession();if(error)throw error;
+      if(!data.session?.access_token)throw new Error('Votre session Mon Univers a expiré. Reconnectez-vous.');
+      const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{
+       method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},
+       body:JSON.stringify({app:'contact-intelligent'}),cache:'no-store'
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.token_hash||result.type!=='magiclink'||!result.target)throw new Error(result.error||'La connexion sécurisée à Contact Intelligent a échoué.');
+      const target=new URL(result.target);
+      if(target.origin!==destination.origin)throw new Error('La destination de Contact Intelligent ne correspond pas au domaine autorisé.');
+      target.hash=new URLSearchParams({token_hash:result.token_hash,type:'magiclink'}).toString();
+      destinationUrl=target.toString();card.dataset.resolvedUrl=destinationUrl;
+      if(frame.isConnected&&card.isConnected)frame.src=destinationUrl;
+     }catch(error){
+      clearTimeout(timer);
+      if(frame.isConnected){frame.remove();loading.remove();showCardError(card,error,destinationUrl);}
+     }
+    })();
+    return;
+   }
+   frame.src=destinationUrl;return;
+  }
   const config=appConfig[card.dataset.appWindow];
   if(!config){clearTimeout(timer);loading.remove();frame.remove();showCardError(card,new Error('Cette application n’a pas encore de destination configurée.'));return;}
   if(config.kind==='internal'){destinationUrl=new URL(config.url,location.href).toString();card.dataset.resolvedUrl=destinationUrl;frame.src=destinationUrl;return;}
