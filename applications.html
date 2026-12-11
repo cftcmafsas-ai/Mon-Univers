@@ -756,7 +756,8 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
    'www.espace-creatif.rodolphetorrestirado.com':'espace-creatif',
    'www.ma-musique.rodolphetorrestirado.com':'ma-musique',
    'www.go-pro.rodolphetorrestirado.com':'go-pro',
-   'www.guerisseur-dame.rodolphetorrestirado.com':'guerisseur-de-lame'
+   'www.guerisseur-dame.rodolphetorrestirado.com':'guerisseur-de-lame',
+   'contact-intelligent.pages.dev':'contact-intelligent'
   };
   const app=appByHost[destination.hostname];
   if(!app)return;
@@ -814,6 +815,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   'ma-musique':url=>url.hostname==='www.ma-musique.rodolphetorrestirado.com',
   'go-pro':url=>url.hostname==='www.go-pro.rodolphetorrestirado.com',
   'guerisseur-de-lame':url=>url.hostname==='www.guerisseur-dame.rodolphetorrestirado.com',
+  'contact-intelligent':url=>url.hostname==='contact-intelligent.pages.dev',
   'nave-navigateur':url=>url.origin===location.origin&&url.pathname==='/navigateur.html'
  };
  if(appDestinations[requestedApp]){
@@ -821,7 +823,6 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
   const launchLink=candidates.find(link=>appDestinations[requestedApp](new URL(link.href)));
   if(launchLink)launchLink.click();
  }
- loadConnectedApps();
  loadConnectedServices();
 })();
 </script>
