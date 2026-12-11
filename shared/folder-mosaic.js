@@ -91,8 +91,10 @@
     const roots = options.root || document;
     const loaded = await client.from("app_preferences").select("value")
       .eq("owner_id", userId).eq("app_slug", appSlug).eq("preference_key", PREF_KEY).maybeSingle();
-    if (loaded.error) throw loaded.error;
-    let values = loaded.data?.value && typeof loaded.data.value === "object" && !Array.isArray(loaded.data.value)
+    // La lecture des préférences ne doit jamais bloquer les clics de navigation.
+    // En cas d'indisponibilité de la table, on monte les interactions avec les valeurs par défaut.
+    if (loaded.error) console.warn("Préférences des dossiers indisponibles ; navigation conservée avec les valeurs par défaut.", loaded.error);
+    let values = !loaded.error && loaded.data?.value && typeof loaded.data.value === "object" && !Array.isArray(loaded.data.value)
       ? loaded.data.value : {};
     const centralLoaded = await client.from("mon_univers_settings").select("preferences")
       .eq("user_id", userId).maybeSingle();
