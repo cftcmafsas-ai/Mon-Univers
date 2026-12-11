@@ -2614,6 +2614,18 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   updateCount();openWindow(chosen[0]);
  }
  headerToggle.addEventListener('click',event=>{event.preventDefault();togglePanel();});
+ // Secours en phase capture : le clic du bouton ouvre directement le panneau, même si un autre gestionnaire l'intercepte.
+ document.addEventListener('click',event=>{
+  const trigger=event.target instanceof Element?event.target.closest('#pilotage-toggle'):null;
+  if(!trigger)return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const isOpen=panel.classList.contains('is-open');
+  if(isOpen){closePanel();return;}
+  showBaseView();
+  panel.classList.add('is-open');
+  trigger.setAttribute('aria-expanded','true');
+ },true);
  panel.querySelector('.pilotage-panel-close').addEventListener('click',closePanel);backButton.addEventListener('click',showBaseView);
 
 
