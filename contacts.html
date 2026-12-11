@@ -6,7 +6,7 @@
 main{max-width:1120px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.brand img{width:48px;height:48px;object-fit:contain}.brand strong{display:block}.brand small{color:var(--muted)}a{color:var(--cyan);text-decoration:none}.action,button{border:1px solid #70dfff66;border-radius:11px;padding:10px 14px;background:#143454;color:#effaff;font-weight:750;cursor:pointer}.action{display:inline-flex;align-items:center}.hero,.panel{padding:clamp(18px,3vw,28px);border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#102847ef,#09182ff2);box-shadow:0 18px 48px #0005;margin:14px 0}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:800}h1{font-size:clamp(27px,4vw,40px);margin:7px 0}.muted{color:var(--muted)}.count{color:var(--cyan);font-weight:800}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:15px 0}.toolbar input,.toolbar select{flex:1;min-width:210px;padding:11px 12px;border:1px solid #76cfff44;border-radius:11px;background:#07172c;color:#f5fbff;font:14px system-ui}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:5px;color:#cfeaff;font-size:12px;font-weight:700}.field input,.field textarea{width:100%;padding:11px 12px;border:1px solid #76cfff44;border-radius:11px;background:#07172c;color:#f5fbff;font:14px system-ui}.field textarea{min-height:84px;resize:vertical}.list{display:grid;gap:9px;margin-top:14px}.entry{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border:1px solid #65dfff32;border-radius:13px;background:#0a1a31}.entry strong{display:block}.entry small{display:block;margin-top:4px;color:var(--muted);overflow-wrap:anywhere}.entry-actions{display:flex;gap:7px;flex-wrap:wrap}.entry-actions button{padding:7px 10px;font-size:11px}.entry-actions .favorite{color:#ffe49a}.empty,.status{padding:12px;border:1px solid #65dfff32;border-radius:12px;background:#0a1a31;color:var(--muted)}.status{margin-top:13px}.status.error{border-color:#ff8cae88;color:#ffd2df}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button[aria-pressed="true"]{border-color:#9af0ff;background:linear-gradient(100deg,#176c91,#5144a0)}@media(max-width:600px){.field-grid{grid-template-columns:1fr}.entry{align-items:flex-start;flex-direction:column}.entry-actions{width:100%}.entry-actions button{flex:1}}
 </style></head><body><main>
 <header class="top"><div class="brand"><img src="assets/logos/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado"><div><strong>Mon Univers</strong><small>Carnet central de contacts</small></div></div><a class="action" href="index.html">← Retour à Mon Univers</a></header>
-<section class="hero"><div class="eyebrow">Gestion centralisée</div><h1>Vos contacts</h1><p class="muted">Le carnet d’adresses central de Mon Univers. Les fiches restent dans votre compte et peuvent être utilisées par les applications connectées qui disposent des autorisations nécessaires.</p><div class="count" id="contact-count">Chargement du carnet…</div></section>
+<section class="hero"><div class="eyebrow">Gestion centralisée</div><h1>Vos contacts</h1><p class="muted">Le carnet d’adresses central de Mon Univers. Les fiches restent dans votre compte et peuvent être utilisées par les applications connectées qui disposent des autorisations nécessaires.</p><div class="toolbar" style="margin-top:14px"><div class="count" id="contact-count">Chargement du carnet…</div><button type="button" id="import-legacy">Importer l’ancien répertoire Contact Intelligent</button><input id="legacy-file" type="file" accept="application/json,.json" hidden></div></section>
 <section class="panel"><h2 id="editor-title">Ajouter un contact</h2><form id="contact-form">
 <input id="contact-id" type="hidden"><div class="field-grid">
 <label class="field">Nom et prénom<input id="contact-name" maxlength="180" required placeholder="Nom du contact"></label>
@@ -40,5 +40,163 @@ $('show-archived').addEventListener('click',async()=>{if(!showArchived){showArch
 $('contact-form').addEventListener('submit',async event=>{event.preventDefault();const button=$('save-contact'),displayName=$('contact-name').value.trim(),email=$('contact-email').value.trim(),phone=$('contact-phone').value.trim();if(!displayName){status('Indiquez au minimum le nom du contact.',true);return;}if(email&&!/^\S+@\S+\.\S+$/.test(email)){status('Vérifiez l’adresse e-mail du contact.',true);return;}button.disabled=true;status('Enregistrement du contact…');try{const tags=$('contact-tags').value.split(',').map(x=>x.trim()).filter(Boolean);if(tags.length>50||tags.some(x=>x.length>60))throw new Error('Limitez les catégories à 50 étiquettes de 60 caractères maximum.');const record={display_name:displayName,email:email||null,phone:phone||null,company:$('contact-company').value.trim()||null,job_title:$('contact-job').value.trim()||null,notes:$('contact-notes').value.trim(),tags};let result;if(editing)result=await supabase.from('central_contacts').update(record).eq('id',editing.id).eq('owner_id',user.id).is('archived_at',null).select('id').maybeSingle();else result=await supabase.from('central_contacts').insert({...record,owner_id:user.id,source_app:'mon-univers'}).select('id').single();if(result.error)throw result.error;if(editing&&!result.data)throw new Error('Ce contact n’est plus disponible dans le carnet actif.');const wasEditing=!!editing;reset();await load();status(wasEditing?'Contact modifié dans le carnet central.':'Contact ajouté au carnet central.');}catch(error){status('Enregistrement impossible : '+error.message,true);}finally{button.disabled=false;}});
 async function archiveContact(c,archive){const action=archive?'archiver':'restaurer';if(archive&&!confirm('Archiver « '+c.display_name+' » ? La fiche sera conservée et pourra être restaurée.'))return;try{const patch={archived_at:archive?new Date().toISOString():null};const {data,error}=await supabase.from('central_contacts').update(patch).eq('id',c.id).eq('owner_id',user.id).select('id').maybeSingle();if(error)throw error;if(!data)throw new Error('Contact introuvable.');if(editing?.id===c.id)reset();await load();status('Contact '+(archive?'archivé':'restauré')+' dans le carnet central.');}catch(error){status('Impossible de '+action+' ce contact : '+error.message,true);}}
 async function toggleFavorite(c){try{const {error}=await supabase.from('central_contacts').update({favorite:!c.favorite}).eq('id',c.id).eq('owner_id',user.id);if(error)throw error;await load();}catch(error){status('Mise à jour du favori impossible : '+error.message,true);}}
+
+async function importLegacyFile(file){
+  if(!file)return;
+  let parsed;
+  try{parsed=JSON.parse(await file.text());}catch{throw new Error("Le fichier JSON n'est pas valide.");}
+  if(!Array.isArray(parsed?.contacts))throw new Error("Ce fichier ne contient pas d'export Contact Intelligent.");
+  if(!user)throw new Error("La session Mon Univers n'est pas active.");
+  const sourceContacts=parsed.contacts;
+  if(!confirm("Importer "+sourceContacts.length+" contact(s) dans le carnet central Mon Univers ? Les fiches existantes seront conservées et les doublons identifiables seront rattachés."))return;
+  const button=$('import-legacy');button.disabled=true;
+  let imported=0,updated=0,interactions=0,documents=0,errors=0;
+  const blobCache=new Map();
+  function dataUrlBlob(data){
+    if(typeof data!=="string"||!data.startsWith("data:"))return null;
+    const match=data.match(/^data:([^;,]+)?(;base64)?,(.*)$/s);if(!match)return null;
+    const mime=match[1]||"application/octet-stream";
+    const bytes=match[2]?Uint8Array.from(atob(match[3]),c=>c.charCodeAt(0)):new TextEncoder().encode(decodeURIComponent(match[3]));
+    return new Blob([bytes],{type:mime});
+  }
+  function cleanName(value){return String(value||"document").normalize("NFKC").replace(/[^a-zA-Z0-9._-]+/g,"_").slice(-120)||"document";}
+  async function saveBinary(data,name,mime,contactId){
+    const blob=dataUrlBlob(data);if(!blob)return null;
+    const digest=await crypto.subtle.digest("SHA-256",await blob.arrayBuffer());
+    const sha=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+    if(blobCache.has(sha))return blobCache.get(sha);
+    let {data:existing,error:findError}=await supabase.from("storage_file_index").select("id,canonical_path,file_name,mime_type,size_bytes,sha256").eq("owner_id",user.id).eq("sha256",sha).limit(1).maybeSingle();
+    if(findError)throw findError;
+    let fileIndex=existing;
+    if(!fileIndex){
+      const unique=crypto.randomUUID()+"-"+cleanName(name);
+      const objectPath=user.id+"/mon-univers/contact-intelligent/"+contactId+"/"+unique;
+      const bucket="mon-univers-private";
+      const {error:uploadError}=await supabase.storage.from(bucket).upload(objectPath,blob,{contentType:mime||blob.type||"application/octet-stream",upsert:false});
+      if(uploadError)throw uploadError;
+      const canonicalPath="contact-intelligent/"+contactId+"/"+unique;
+      const {data:created,error:indexError}=await supabase.from("storage_file_index").insert({
+        owner_id:user.id,app_slug:"mon-univers",canonical_path:canonicalPath,file_name:name||"document",
+        mime_type:mime||blob.type||null,size_bytes:blob.size,sha256:sha,metadata:{source:"contact-intelligent-import"}
+      }).select("id,canonical_path,file_name,mime_type,size_bytes,sha256").single();
+      if(indexError){await supabase.storage.from(bucket).remove([objectPath]);throw indexError;}
+      fileIndex=created;
+      const {error:replicaError}=await supabase.from("storage_file_replicas").insert({
+        owner_id:user.id,file_id:fileIndex.id,target:"cloud",bucket_id:bucket,object_path:objectPath,
+        relative_path:canonicalPath,size_bytes:blob.size,sha256:sha,replica_status:"verified",verified_at:new Date().toISOString(),last_checked_at:new Date().toISOString()
+      });
+      if(replicaError)console.warn("Index central créé; manifeste de stockage à compléter:",replicaError.message);
+    }
+    let {data:document,error:documentError}=await supabase.from("central_documents").select("id").eq("owner_id",user.id).eq("storage_file_id",fileIndex.id).maybeSingle();
+    if(documentError)throw documentError;
+    if(!document){
+      const {data:created,error:createError}=await supabase.from("central_documents").insert({
+        owner_id:user.id,storage_file_id:fileIndex.id,source_app:"contact-intelligent",
+        source_ref:sha,original_name:name||fileIndex.file_name,mime_type:mime||blob.type||null,
+        size_bytes:blob.size,sha256:sha,processing_status:"queued",
+        metadata:{imported_from:"contact-intelligent",original_file_name:name||fileIndex.file_name}
+      }).select("id").single();
+      if(createError)throw createError;document=created;
+    }
+    const result={fileIndex,documentId:document.id,sha};
+    blobCache.set(sha,result);return result;
+  }
+  async function linkDocument(data,name,mime,contactId,interactionId,relation){
+    if(!data)return;
+    const stored=await saveBinary(data,name,mime,contactId);if(!stored)return;
+    const {error}=await supabase.from("central_contact_documents").upsert({
+      owner_id:user.id,contact_id:contactId,document_id:stored.documentId,
+      interaction_id:interactionId||null,relation_type:relation||"attachment"
+    },{onConflict:"owner_id,contact_id,document_id,relation_type"});
+    if(error)throw error;
+    documents++;
+  }
+  try{
+    for(let i=0;i<sourceContacts.length;i++){
+      const c=sourceContacts[i]||{};
+      const legacyId=String(c.id||("legacy-"+i));
+      const displayName=String(c.name||c.display_name||"Contact importé").trim().slice(0,180);
+      const emails=Array.isArray(c.emails)?c.emails.map(x=>typeof x==="string"?x:x?.value).filter(Boolean):[];
+      const phones=Array.isArray(c.phones)?c.phones.map(x=>typeof x==="string"?x:x?.value).filter(Boolean):[];
+      const email=String(emails[0]||c.email||"").trim()||null;
+      const phone=String(phones[0]||c.phone||"").trim()||null;
+      let contactId=null;
+      const {data:sourceMatch,error:sourceError}=await supabase.from("central_contact_sources").select("contact_id").eq("owner_id",user.id).eq("source_app","contact-intelligent").eq("source_ref",legacyId).maybeSingle();
+      if(sourceError)throw sourceError;
+      if(sourceMatch?.contact_id){contactId=sourceMatch.contact_id;updated++;}
+      if(!contactId&&email){
+        const {data:match,error}=await supabase.from("central_contacts").select("id").eq("owner_id",user.id).eq("normalized_email",email.toLowerCase()).is("archived_at",null).limit(1).maybeSingle();
+        if(error)throw error;if(match)contactId=match.id;
+      }
+      if(!contactId&&phone){
+        const normalized=phone.replace(/[^0-9+]/g,"");
+        const {data:match,error}=await supabase.from("central_contacts").select("id").eq("owner_id",user.id).eq("normalized_phone",normalized).is("archived_at",null).limit(1).maybeSingle();
+        if(error)throw error;if(match)contactId=match.id;
+      }
+      const social=[...(Array.isArray(c.links)?c.links:[])];
+      if(c.facebook&&!social.some(x=>String(x?.value||x).toLowerCase()===String(c.facebook).toLowerCase()))social.push({value:c.facebook,type:"Facebook"});
+      const addresses=(Array.isArray(c.addresses)?c.addresses:[]).map(x=>typeof x==="string"?{value:x,type:"Autre"}:x).filter(Boolean);
+      const record={
+        display_name:displayName,email,phone,company:String(c.company||"").slice(0,180)||null,
+        job_title:String(c.role||c.job_title||"").slice(0,180)||null,notes:String(c.notes||"").slice(0,20000),
+        addresses,social_links:social,tags:[...new Set([...(Array.isArray(c.tags)?c.tags:[]),c.category].filter(Boolean).map(String))],
+        favorite:!!c.favorite,source_app:"contact-intelligent",source_ref:legacyId,
+        relationship_type:String(c.category||"").slice(0,80)||null,
+        custom_fields:{legacy_emails:emails,legacy_phones:phones,legacy_addresses:addresses,legacy_links:social,legacy_role:c.role||null,legacy_id:legacyId}
+      };
+      if(contactId){
+        const {error}=await supabase.from("central_contacts").update(record).eq("owner_id",user.id).eq("id",contactId);
+        if(error)throw error;
+      }else{
+        const {data:created,error}=await supabase.from("central_contacts").insert({...record,owner_id:user.id}).select("id").single();
+        if(error)throw error;contactId=created.id;imported++;
+      }
+      const {error:sourceUpsertError}=await supabase.from("central_contact_sources").upsert({
+        owner_id:user.id,contact_id:contactId,source_app:"contact-intelligent",source_ref:legacyId,
+        source_updated_at:c.updatedAt||c.createdAt||null,last_seen_at:new Date().toISOString(),
+        metadata:{legacy_category:c.category||null}
+      },{onConflict:"owner_id,source_app,source_ref"});
+      if(sourceUpsertError)throw sourceUpsertError;
+      if(c.photo){
+        try{const photo=await saveBinary(c.photo,"photo-"+legacyId+".jpg","image/jpeg",contactId);
+          if(photo){const {error}=await supabase.from("central_contacts").update({photo_file_id:photo.fileIndex.id}).eq("owner_id",user.id).eq("id",contactId);if(error)throw error;}
+        }catch(error){errors++;console.warn("Photo non importée:",error.message);}
+      }
+      for(const doc of (Array.isArray(c.documents)?c.documents:[])){
+        try{await linkDocument(doc.data,doc.name,doc.type,contactId,null,"contact-document");}
+        catch(error){errors++;console.warn("Document non importé:",doc.name,error.message);}
+      }
+      for(const event of (Array.isArray(c.events)?c.events:[])){
+        const eventRef=String(event.id||crypto.randomUUID());
+        let interactionId=null;
+        const {data:oldInteraction,error:oldInteractionError}=await supabase.from("central_contact_interactions").select("id").eq("owner_id",user.id).eq("source_app","contact-intelligent").eq("source_ref",eventRef).maybeSingle();
+        if(oldInteractionError)throw oldInteractionError;
+        if(oldInteraction){interactionId=oldInteraction.id;}
+        else{
+          const dir=String(event.direction||"").toLowerCase();
+          const direction=dir.includes("entrant")||dir==="incoming"?"incoming":dir.includes("sortant")||dir==="outgoing"?"outgoing":dir==="internal"?"internal":"unknown";
+          const {data:interaction,error}=await supabase.from("central_contact_interactions").insert({
+            owner_id:user.id,contact_id:contactId,interaction_type:String(event.type||"Échange").slice(0,100),
+            direction,status:String(event.status||"").slice(0,100)||null,subject:String(event.subject||"").slice(0,500)||null,
+            summary:String(event.summary||"").slice(0,20000),occurred_at:event.date||new Date().toISOString(),
+            source_app:"contact-intelligent",source_ref:eventRef,
+            metadata:{duration:event.duration||null,source:event.source||null,recording:event.recording||null,legacy_event_id:eventRef}
+          }).select("id").single();
+          if(error)throw error;interactionId=interaction.id;interactions++;
+        }
+        for(const attachment of (Array.isArray(event.attachments)?event.attachments:[])){
+          try{await linkDocument(attachment.data,attachment.name,attachment.type,contactId,interactionId,"interaction-attachment");}
+          catch(error){errors++;console.warn("Pièce jointe non importée:",attachment.name,error.message);}
+        }
+      }
+      status("Import en cours : "+(i+1)+" / "+sourceContacts.length+" contacts…");
+    }
+    await load();
+    status("Import terminé : "+imported+" nouveau(x) contact(s), "+updated+" fiche(s) déjà rapprochée(s), "+interactions+" échange(s), "+documents+" lien(s) documentaire(s). "+errors+" fichier(s) à vérifier.");
+    alert("Import central terminé.\nNouveaux contacts : "+imported+"\nFiches rapprochées : "+updated+"\nÉchanges importés : "+interactions+"\nDocuments liés : "+documents+"\nFichiers à vérifier : "+errors+"\n\nLes originaux locaux n'ont pas été supprimés.");
+  }finally{button.disabled=false;}
+}
+$('import-legacy').addEventListener('click',()=>$('legacy-file').click());
+$('legacy-file').addEventListener('change',async event=>{const file=event.target.files?.[0];event.target.value="";try{await importLegacyFile(file);}catch(error){status("Import impossible : "+error.message,true);alert("Import impossible : "+error.message);}});
 await load();
 </script></body></html>
