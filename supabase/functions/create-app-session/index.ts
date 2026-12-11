@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const OFFICIAL_APPLICATION_ORIGINS = new Set([
   "https://mon-univers.rodolphetorrestirado.com",
   "https://www.mon-univers.rodolphetorrestirado.com",
+  "https://contact-intelligent.pages.dev",
 ]);
 
 function isOfficialApplicationOrigin(origin: string): boolean {
@@ -72,7 +73,8 @@ Deno.serve(async (req: Request) => {
     const destination = new URL(appInfo.base_url);
     if (destination.protocol !== "https:" ||
         !(destination.hostname === "rodolphetorrestirado.com" ||
-          destination.hostname.endsWith(".rodolphetorrestirado.com"))) {
+          destination.hostname.endsWith(".rodolphetorrestirado.com") ||
+          destination.hostname === "contact-intelligent.pages.dev")) {
       return Response.json({ error: "Destination d’application non autorisée" }, { status: 403, headers: cors });
     }
 
