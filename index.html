@@ -1789,6 +1789,19 @@ body.mu-authenticated #public-mon-univers-entry{display:none!important;}
 }
 </style>
 
+<style id="pilotage-header-click-layer-fix">
+/* Le bandeau supérieur doit rester au-dessus des bulles flottantes pour recevoir les clics. */
+body.mu-authenticated .shell>.top{
+  position:relative!important;
+  z-index:2206!important;
+  isolation:isolate!important;
+}
+body.mu-authenticated .shell>.top #pilotage-toggle{
+  position:relative!important;
+  z-index:2207!important;
+  pointer-events:auto!important;
+}
+</style>
 </head>
 <body>
 <button id="public-mon-univers-entry" class="public-mon-univers-entry" type="button" aria-label="Mon Univers : se connecter ou créer un compte">
