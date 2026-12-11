@@ -36,7 +36,8 @@ Deno.serve(async (req: Request) => {
     const parsedUrl = new URL(baseUrl);
     if (parsedUrl.protocol !== "https:" ||
         !(parsedUrl.hostname === "rodolphetorrestirado.com" ||
-          parsedUrl.hostname.endsWith(".rodolphetorrestirado.com")) ||
+          parsedUrl.hostname.endsWith(".rodolphetorrestirado.com") ||
+          parsedUrl.hostname === "contact-intelligent.pages.dev") ||
         parsedUrl.username || parsedUrl.password) {
       return jsonResponse(req, 400, { ok: false, error: "L’application doit utiliser un sous-domaine HTTPS officiel." });
     }
