@@ -3351,52 +3351,24 @@ document.addEventListener('click',event=>{
 </script>
 
 <style id="pilotage-hover-blink-and-instant-open">
-/* Retour visuel permanent au survol : toutes les tuiles du pilotage pulsent
-   jusqu'à ce que le pointeur quitte la tuile. */
-@keyframes muPilotageTileBlink{
-  0%,100%{
-    filter:brightness(1);
-    border-color:rgba(155,235,255,.82);
-    box-shadow:0 0 0 1px rgba(115,220,255,.42),0 0 9px rgba(76,214,255,.34),inset 0 0 8px rgba(107,220,255,.08);
-  }
-  50%{
-    filter:brightness(1.38);
-    border-color:#efffff;
-    box-shadow:0 0 0 2px rgba(194,248,255,.78),0 0 18px 5px rgba(76,214,255,.72),0 0 32px rgba(113,132,255,.42),inset 0 0 13px rgba(181,247,255,.22);
-  }
-}
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
-#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible,
-#pilotage-panel #pilotage-apps-view .pilotage-app-card:hover,
-#pilotage-panel #pilotage-apps-view .pilotage-site-card:hover,
-#pilotage-panel #pilotage-apps-view .pilotage-more-apps:hover,
-#pilotage-panel #pilotage-apps-view .pilotage-app-card:focus-within,
-#pilotage-panel #pilotage-apps-view .pilotage-site-card:focus-visible,
-#pilotage-panel #pilotage-apps-view .pilotage-more-apps:focus-visible{
-  animation:muPilotageTileBlink .82s ease-in-out infinite!important;
-  cursor:pointer!important;
-}
+/* Les tuiles des rubriques du centre de pilotage restent totalement statiques. */
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
-#pilotage-panel #pilotage-apps-view .pilotage-app-card,
-#pilotage-panel #pilotage-apps-view .pilotage-site-card,
-#pilotage-panel #pilotage-apps-view .pilotage-more-apps,
-#pilotage-panel #pilotage-apps-view .pilotage-app-open{
-  cursor:pointer!important;
-}
-@media(prefers-reduced-motion:reduce){
-  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
-  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible,
-  #pilotage-panel #pilotage-apps-view .pilotage-app-card:hover,
-  #pilotage-panel #pilotage-apps-view .pilotage-site-card:hover,
-  #pilotage-panel #pilotage-apps-view .pilotage-more-apps:hover,
-  #pilotage-panel #pilotage-apps-view .pilotage-app-card:focus-within,
-  #pilotage-panel #pilotage-apps-view .pilotage-site-card:focus-visible,
-  #pilotage-panel #pilotage-apps-view .pilotage-more-apps:focus-visible{
-    animation:none!important;
-    filter:brightness(1.3);
-    border-color:#efffff!important;
-    box-shadow:0 0 0 2px rgba(194,248,255,.78),0 0 18px 5px rgba(76,214,255,.55)!important;
-  }
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile *,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile::before,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile::after,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:active,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile.is-active,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile.is-folder-open,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile.is-charging {
+  animation: none !important;
+  animation-name: none !important;
+  animation-duration: 0s !important;
+  transition: none !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
 }
 </style>
  
