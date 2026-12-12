@@ -70,24 +70,7 @@ input,select,textarea{background:rgba(8,30,56,.25)!important;color:#f2faff!impor
  <h3 style="margin-top:22px">Données présentes dans les applications</h3><div id="fifou-data-inventory" class="cap-apps"></div>
  <h3 style="margin-top:22px">État des connexions externes</h3><div id="fifou-connections" class="cap-apps"></div>
  <h3 style="margin-top:22px">Disponibilité des fournisseurs</h3><div id="fifou-provider-status" class="cap-apps"><p class="muted">Vérification automatique des configurations OAuth…</p></div>
- <div class="cap-head"><div><h3>Catalogue des capacités</h3><p class="muted">Lecture, écriture, gestion des fichiers, contacts, communications, automatisations et services externes.</p></div>
- <div class="cap-toolbar"><input id="fifou-search" type="search" placeholder="Rechercher une capacité…"><select id="fifou-filter"><option value="all">Toutes les capacités</option><option value="read">Lecture</option><option value="write">Écriture</option><option value="delete">Suppression</option></select></div></div>
- <div id="fifou-capabilities" class="cap-list"></div>
- <section class="cap-runner" aria-labelledby="cap-runner-title">
-  <h3 id="cap-runner-title">Utiliser une capacité directement dans Mon Univers</h3>
-  <p class="muted">Cette console utilise le même catalogue et le même moteur d'exécution que FIFOU. Choisissez une capacité, renseignez ses paramètres puis lancez-la sans passer par une conversation.</p>
-  <label for="capability-runner-select">Capacité centrale</label>
-  <select id="capability-runner-select"><option value="">Chargement du catalogue…</option></select>
-  <div id="capability-runner-description" class="muted" style="margin:8px 0"></div>
-  <div id="capability-runner-app-wrap" hidden><label for="capability-runner-app">Application cible</label><select id="capability-runner-app"></select></div>
-  <label for="capability-runner-params">Paramètres JSON</label>
-  <textarea id="capability-runner-params" rows="8" spellcheck="false">{}</textarea>
-  <pre id="capability-runner-schema" class="cap-schema">Sélectionnez une capacité pour afficher son schéma.</pre>
-  <button class="action" id="capability-runner-execute" type="button">Exécuter la capacité</button>
-  <pre id="capability-runner-result" class="cap-result" aria-live="polite">Le résultat apparaîtra ici.</pre>
- </section>
  <div id="fifou-activity" class="cap-log"></div>
- <p class="notice" style="margin-top:17px">Le catalogue affiche les fonctions déclarées dans Mon Univers. Une capacité est réellement exécutable lorsque son connecteur et l’accès à l’application concernée sont opérationnels.</p>
 </div></details>
 <details class="panel assistant-details" id="commandes"><summary><span>Commandes et automatisations</span><small>Déplier pour consulter les consignes et les tâches.</small></summary><div class="assistant-details-body"><div class="eyebrow">Commandes mémorisées</div><h2>Consignes et automatisations</h2><p class="muted">Les commandes récurrentes, les tâches IA et leur historique sont pilotés par le moteur central. Demandez à l’assistant de consulter les automatisations existantes, d’en préparer une nouvelle ou de vérifier son exécution. Les actions qui exigent un accord restent soumises à votre validation.</p><a class="action" href="assistant.html?ouvrir=1&v=20261212-1#assistant">Gérer avec l’assistant</a></div></details>
 <details class="panel assistant-details" id="tests"><summary><span>Essais et diagnostics</span><small>Déplier pour consulter les exemples et diagnostics.</small></summary><div class="assistant-details-body"><div class="eyebrow">Zone d’essai intégrée</div><h2>Tester l’assistant au même endroit</h2><p class="muted">Il n’y a plus besoin d’une page « Test IA » séparée : les essais utilisent exactement le même assistant et le même moteur central.</p><div class="prompts"><div class="prompt">« Présente-moi les applications auxquelles mon compte a accès. »</div><div class="prompt">« Fais le point sur mes connexions et les services autorisés. »</div><div class="prompt">« Quelles automatisations sont enregistrées ? »</div><div class="prompt">« Prépare une tâche récurrente et explique-moi ce qu’elle fera. »</div></div><p style="margin-top:16px"><a class="action" href="assistant.html?ouvrir=1&v=20261212-1#assistant">Lancer un essai dans l’assistant</a></p></div></details>
@@ -114,71 +97,8 @@ function render(){
  const connectionLabels={connected:'Jeton valide',expired:'Jeton expiré',revoked:'Révoquée',attention:'À vérifier'};
  for(const connection of snapshot.service_connections||[]){const d=document.createElement('div');d.className='cap-app';const n=document.createElement('strong');n.textContent=(connection.provider||'Service')+' · '+(connection.account_label||'Compte');const details=document.createElement('span');details.className='muted';const expiry=connection.token_expires_at?' · expiration : '+new Date(connection.token_expires_at).toLocaleString('fr-FR'):' · expiration non renseignée';details.textContent=(connection.scopes||[]).length+' autorisation(s)'+expiry;const status=document.createElement('span');status.className='cap-tag '+(connection.health==='connected'?'read':'delete');status.textContent=connectionLabels[connection.health]||'À vérifier';d.append(n,details,status);connectionRoot.append(d);}
  if(!connectionRoot.children.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Aucun fournisseur externe connecté.';connectionRoot.append(empty);}
- const query=$('fifou-search').value.trim().toLowerCase(),filter=$('fifou-filter').value;
- const root=$('fifou-capabilities');root.replaceChildren();
- for(const c of snapshot.capabilities.filter(x=>(filter==='all'||x.risk_level===filter)&&(!query||[x.capability_key,x.description,x.provider||''].join(' ').toLowerCase().includes(query)))){
- const card=document.createElement('article');card.className='cap-item';const name=document.createElement('strong');name.textContent=c.capability_key;const desc=document.createElement('p');desc.textContent=c.description;const meta=document.createElement('div');meta.className='cap-meta';
- const tags=[[niceRisk[c.risk_level]||c.risk_level,c.risk_level],[c.permission_level,''],[c.provider||'Service central',''],[c.is_enabled?'Activée':'Désactivée',c.is_enabled?'':'delete']];
- for(const [label,kind] of tags){const tag=document.createElement('span');tag.className='cap-tag '+kind;tag.textContent=label;meta.append(tag);}
- card.append(name,desc,meta);root.append(card);}
- if(!root.children.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Aucune capacité ne correspond à la recherche.';root.append(empty);}
- populateCapabilityRunner();
  const a=snapshot.assistant;const activity=$('fifou-activity');activity.replaceChildren();const summary=document.createElement('span');summary.textContent='FIFOU : '+(a.name||'FIFOU')+' · Accès propriétaire : '+(a.workspace_access_granted?'autorisé':'à autoriser')+' · Connexion centrale : active'+' · Appels réussis : '+t.successful_calls+' · Appels en erreur : '+t.failed_calls;activity.append(summary);
 }
-
-function capabilityTemplate(capability){
- const params=capability?.params&&typeof capability.params==='object'?capability.params:{},template={};
- for(const [key,descriptor] of Object.entries(params)){
-  if(String(descriptor).trim().endsWith('?'))continue;
-  const type=String(descriptor).replace(/\?$/,'').trim().toLowerCase();
-  template[key]=type==='string'?'':type==='number'||type==='integer'?0:type==='boolean'?false:type==='object'?{}:type==='array'?[]:null;
- }
- if(Object.prototype.hasOwnProperty.call(params,'app_slug')&&!template.app_slug)template.app_slug='mon-univers';
- return template;
-}
-function populateCapabilityRunner(){
- const select=$('capability-runner-select');if(!select||!snapshot)return;
- const capabilities=(snapshot.capabilities||[]).filter(c=>c.is_enabled);
- const current=select.value;select.replaceChildren(new Option('Choisir une capacité…',''));
- for(const c of capabilities)select.add(new Option(c.capability_key+' · '+(niceRisk[c.risk_level]||c.risk_level),c.capability_key));
- if(current&&capabilities.some(c=>c.capability_key===current))select.value=current;
- if(!select.value&&capabilities.length)select.value=capabilities[0].capability_key;
- showCapabilityTemplate();
-}
-function showCapabilityTemplate(){
- const key=$('capability-runner-select')?.value,cap=(snapshot?.capabilities||[]).find(c=>c.capability_key===key);
- $('capability-runner-description').textContent=cap?cap.description+' · '+cap.permission_level+' · '+cap.endpoint:'';
- const appWrap=$('capability-runner-app-wrap'),appSelect=$('capability-runner-app'),requiresApp=!!cap&&Object.prototype.hasOwnProperty.call(cap.params||{},'app_slug');
- appWrap.hidden=!requiresApp;
- if(requiresApp){
-  const currentApp=appSelect.value,apps=[{slug:'mon-univers',name:'Mon Univers'},...(snapshot.applications||[]).filter(a=>a.slug!=='mon-univers')];
-  appSelect.replaceChildren();for(const app of apps)appSelect.add(new Option(app.name+' · '+app.slug,app.slug));
-  appSelect.value=apps.some(a=>a.slug===currentApp)?currentApp:'mon-univers';
- }
- const template=capabilityTemplate(cap);if(requiresApp)template.app_slug=appSelect.value;
- $('capability-runner-params').value=JSON.stringify(template,null,2);
- $('capability-runner-schema').textContent=cap?'Paramètres attendus :\n'+JSON.stringify(cap.params,null,2)+'\nRisque : '+cap.risk_level+' · Route : '+cap.endpoint+' · Action : '+cap.tool_name:'Sélectionnez une capacité.';
- $('capability-runner-result').textContent='Prêt.';
-}
-$('capability-runner-select')?.addEventListener('change',showCapabilityTemplate);
-$('capability-runner-app')?.addEventListener('change',()=>{
- try{const params=JSON.parse($('capability-runner-params').value||'{}');params.app_slug=$('capability-runner-app').value;$('capability-runner-params').value=JSON.stringify(params,null,2);}catch{}
-});
-$('capability-runner-execute')?.addEventListener('click',async()=>{
- const key=$('capability-runner-select').value,cap=(snapshot?.capabilities||[]).find(c=>c.capability_key===key);
- if(!cap||!currentSession){$('capability-runner-result').textContent='Session ou capacité indisponible.';return;}
- let params;try{params=JSON.parse($('capability-runner-params').value||'{}');if(!params||typeof params!=='object'||Array.isArray(params))throw new Error('Les paramètres doivent être un objet JSON.');}catch(e){$('capability-runner-result').textContent='Paramètres invalides : '+e.message;return;}
- if(Object.prototype.hasOwnProperty.call(cap.params||{},'app_slug'))params.app_slug=$('capability-runner-app').value||params.app_slug;
- const confirmed=cap.risk_level==='write'||cap.risk_level==='delete';
- if(confirmed&&!window.confirm('Confirmez-vous cette opération ?\n\nCapacité : '+cap.capability_key+'\nRisque : '+cap.risk_level+'\n\nVérifiez les paramètres avant de poursuivre.'))return;
- const output=$('capability-runner-result'),button=$('capability-runner-execute');button.disabled=true;button.textContent='Exécution…';output.textContent='Exécution de '+key+'…';
- try{
-  const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/ai-chat',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+currentSession.access_token},body:JSON.stringify({action:'execute_capability',app_slug:'mon-univers',tool_name:key,params,confirmed})});
-  const result=await response.json().catch(()=>({ok:false,error:'Réponse serveur illisible.'}));
-  output.textContent=JSON.stringify(result,null,2);
- }catch(e){output.textContent='Erreur de communication : '+e.message;}
- finally{button.disabled=false;button.textContent='Exécuter la capacité';}
-});
 
 async function load(){const {data,error}=await supabase.auth.getSession();if(error)throw error;currentSession=data.session||null;if(!data.session){$('fifou-status').textContent='Connectez-vous à Mon Univers pour afficher le pilotage central.';$('fifou-status').classList.add('cap-error');return;}
  const response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/fifou-control',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+data.session.access_token},body:JSON.stringify({action:'overview'})});
@@ -228,7 +148,6 @@ $('check-google-fifou').addEventListener('click',async()=>{
  }catch(error){status.textContent=String(error.message||error);status.classList.add('cap-error');}
  finally{button.disabled=false;button.textContent='Tester Google et Drive';}
 });
-$('fifou-search').addEventListener('input',render);$('fifou-filter').addEventListener('change',render);
 supabase.auth.onAuthStateChange((_event,session)=>{if(session)load().catch(e=>{$('fifou-status').textContent=e.message;});});
 load().catch(e=>{$('fifou-status').textContent=e.message;$('fifou-status').classList.add('cap-error');});
 </script><script src="/ai-panel.js"></script><script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-1" defer></script>
