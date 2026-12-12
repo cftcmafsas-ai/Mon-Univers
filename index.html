@@ -2690,7 +2690,6 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
    case 'company':
    case 'agenda':
    case 'contacts':
-   case 'team':
    case 'settings':
    case 'users':
    case 'storage':
@@ -2701,20 +2700,33 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
    default:return false;
   }
  }
+ function showPilotageNavigationError(tile){
+  let status=panel.querySelector('.pilotage-navigation-status');
+  if(!status){
+   status=document.createElement('p');status.className='pilotage-navigation-status';
+   status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+   status.style.cssText='margin:10px 0;padding:10px 13px;border:1px solid rgba(255,170,130,.7);border-radius:10px;background:rgba(70,24,34,.72);color:#ffe2dc;font-size:13px';
+   panel.querySelector('#pilotage-base-view')?.append(status);
+  }
+  status.textContent='Ouverture impossible pour « '+(tile.dataset.folderName||tile.querySelector('strong')?.textContent||'cette rubrique')+' ». La destination ou son accès central doit être vérifié.';
+ }
  function activatePilotageTile(tile){
   if(!tile||tile.hidden)return false;
   const view=tile.dataset.pilotageView;
   if(!view)return false;
+  let opened=false;
+  try{opened=navigatePilotage(view)===true;}
+  catch(error){console.error('Ouverture de la rubrique Mon Univers',view,error);}
+  if(!opened){showPilotageNavigationError(tile);return false;}
   panel.querySelectorAll('#pilotage-base-view .pilotage-tile.is-folder-open').forEach(item=>{
    item.classList.remove('is-folder-open');item.removeAttribute('aria-current');
   });
   tile.classList.add('is-folder-open');
   tile.setAttribute('aria-current','page');
-  return navigatePilotage(view);
+  panel.querySelector('.pilotage-navigation-status')?.remove();
+  return true;
  }
- // Point d'entrée unique en phase capture : le clic est traité avant les
- // autres gestionnaires globaux susceptibles de l'intercepter.
- window.__muNavigatePilotage=key=>navigatePilotage(key);
+ // Gestionnaire unique des tuiles : les dossiers partagés ignorent ces boutons.
  document.addEventListener('click',event=>{
   const target=event.target;
   if(!(target instanceof Element))return;
@@ -3327,16 +3339,6 @@ document.addEventListener('click',event=>{
   dialog.querySelector('label[for="mu-folder-name"]').hidden=true;dialog.querySelector('#mu-folder-name').hidden=true;
   dialog.querySelector('label[for="mu-folder-photo"]').hidden=true;dialog.querySelector('#mu-folder-photo').hidden=true;
   dialog.querySelector('#mu-folder-manager-actions').replaceChildren();renderHidden();backdrop.hidden=false;
- };
- const handleClick=event=>{
-  if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-  const target=event.target;if(!(target instanceof Element))return;
-  if(target.closest('.mu-folder-medallion,input,button:not(.pilotage-tile)'))return;
-  const tile=target.closest(ROOT+' > .pilotage-tile[data-folder-id]');if(!tile||tile.hidden)return;
-  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
-  // Une seule activation immédiate pour toutes les rubriques du Centre de pilotage.
-  // La personnalisation reste accessible par le médaillon, sans double-clic.
-  tile.dispatchEvent(new CustomEvent('mu-folder-activate',{bubbles:true,detail:{view:tile.dataset.pilotageView,folderId:keyOf(tile)}}));
  };
  const start=()=>{
   readPrefs();apply();buildDialog();
