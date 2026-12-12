@@ -2498,7 +2498,7 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   }
  });
  async function resolveManagedTarget(slug){
-  const postMessageSso=["mon-nuage","go-pro","espace-creatif","ma-gestion-web","ma-musique","mon-entreprise","contact-intelligent"].includes(slug);
+  const postMessageSso=["mon-nuage","go-pro","espace-creatif","ma-gestion-web","ma-musique","mon-entreprise","contact-intelligent","mon-univers-agenda"].includes(slug);
   const accessToken=await getCentralAccessToken(),response=await fetch('https://lsvfgknxxbhpsgptfxwt.supabase.co/functions/v1/create-app-session',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM','Authorization':'Bearer '+accessToken},body:JSON.stringify({app:slug,issue_token:!postMessageSso}),cache:'no-store'});
   const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'La connexion sécurisée à cet espace a échoué.');
   if(!result.target)throw new Error('La destination sécurisée fournie par Mon Univers est incomplète.');
