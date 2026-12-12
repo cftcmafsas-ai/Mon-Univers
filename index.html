@@ -1776,68 +1776,6 @@ document.addEventListener('click',event=>{
 },true);
 </script>
 
-<style id="mu-tile-photo-picker-v1">
-</style>
-<script id="mu-tile-photo-picker-v1-script">
-(()=>{
- const start=()=>{
-  const dbOpen=indexedDB.open('mon-univers-tile-photos',1);
-  dbOpen.onupgradeneeded=()=>{const db=dbOpen.result;if(!db.objectStoreNames.contains('photos'))db.createObjectStore('photos');};
-  dbOpen.onerror=()=>console.warn('Stockage des photos indisponible.');
-  dbOpen.onsuccess=()=>{
-   const db=dbOpen.result;
-   const read=key=>new Promise((resolve,reject)=>{const tx=db.transaction('photos','readonly');const req=tx.objectStore('photos').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});
-   const write=(key,value)=>new Promise((resolve,reject)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(value,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
-   const attach=tile=>{
-    if(tile.dataset.muPhotoReady==='1')return;
-    const key=tile.dataset.folderId||tile.dataset.pilotageView;
-    if(!key)return;
-    tile.dataset.muPhotoReady='1';
-    const badge=document.createElement('span');
-    badge.className='mu-folder-medallion is-empty';badge.setAttribute('role','button');badge.setAttribute('tabindex','0');
-    badge.setAttribute('aria-label','Choisir ou modifier la photo de '+(tile.dataset.folderName||tile.querySelector('strong')?.textContent?.trim()||'cette tuile'));
-    badge.setAttribute('title','Choisir ou modifier la photo');
-    badge.textContent='＋';
-    const input=document.createElement('input');input.type='file';input.accept='image/*';input.hidden=true;
-    const open=event=>{event.preventDefault();event.stopPropagation();input.click();};
-    badge.addEventListener('click',open);
-    badge.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){open(event);}});
-    input.addEventListener('click',event=>event.stopPropagation());
-    input.addEventListener('change',async()=>{
-     const file=input.files?.[0];if(!file)return;
-     if(!file.type.startsWith('image/')){input.value='';return;}
-     try{
-      let stored=file;
-      if(window.createImageBitmap){
-       const bitmap=await createImageBitmap(file);
-       const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
-       const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-       canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
-       stored=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.84))||file;
-      }
-      await write(key,stored);show(stored);
-     }catch(error){console.error(error);alert('La photo n’a pas pu être enregistrée sur cet appareil.');}
-     input.value='';
-    });
-    function show(blob){
-     const old=badge.querySelector('img');if(old)URL.revokeObjectURL(old.src);
-     badge.replaceChildren();badge.classList.remove('is-empty');
-     const img=document.createElement('img');img.alt='Photo personnalisée';img.src=URL.createObjectURL(blob);badge.append(img);
-    }
-    tile.append(badge,input);
-    read(key).then(blob=>{if(blob)show(blob);}).catch(error=>console.warn('Lecture de la photo impossible',error));
-   };
-   const scan=root=>{
-    if(root.matches?.('#pilotage-panel .pilotage-mosaic .pilotage-tile[data-folder-id]'))attach(root);
-    root.querySelectorAll?.('#pilotage-panel .pilotage-mosaic .pilotage-tile[data-folder-id]').forEach(attach);
-   };
-   scan(document);
-   new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)scan(node);}))).observe(document.body,{childList:true,subtree:true});
-  };
- };
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-})();
-</script>
 <style id="mu-folder-management-v1">#mu-folder-manager-backdrop{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:18px;background:rgba(2,8,24,.78);backdrop-filter:blur(12px)}#mu-folder-manager-backdrop[hidden]{display:none}#mu-folder-manager{width:min(480px,100%);max-height:min(86vh,760px);overflow:auto;padding:22px;border:1px solid rgba(126,224,255,.7);border-radius:20px;background:linear-gradient(145deg,#102b4b,#08172e 70%);color:#effaff;box-shadow:0 20px 70px #0009,0 0 32px #42cfff30}#mu-folder-manager h2{margin:0 0 6px;font-size:21px}#mu-folder-manager p{margin:0 0 16px;color:#c6e4f5;font-size:13px}#mu-folder-manager label{display:block;margin:14px 0 6px;font-size:13px;font-weight:700}#mu-folder-manager input,#mu-folder-manager select{box-sizing:border-box;width:100%;min-height:42px;padding:9px 11px;border:1px solid #6dcdf0a0;border-radius:10px;background:#07172c;color:#f5fbff}#mu-folder-manager .mu-folder-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#mu-folder-manager button{min-height:38px;padding:8px 12px;border:1px solid #79dfff88;border-radius:10px;background:#123b5b;color:#f4fcff;font-weight:700;cursor:pointer}#mu-folder-manager button.primary{background:#087ca5;border-color:#8cecff}#mu-folder-manager button.danger{border-color:#ff8c9b99;background:#572638}#mu-folder-manager button:disabled{opacity:.45;cursor:not-allowed}#mu-folder-manager .mu-folder-close{float:right;min-width:38px;padding:4px;font-size:19px}#mu-folder-manager .mu-folder-hidden-list{margin-top:16px;padding-top:14px;border-top:1px solid #78cce544}#mu-folder-manager .mu-folder-hidden-list[hidden]{display:none}#mu-folder-manager .mu-folder-hidden-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px}
 @media(max-width:520px){#mu-folder-manager{padding:17px}#mu-folder-manager .mu-folder-actions button{flex:1 1 42%}}
 </style>
