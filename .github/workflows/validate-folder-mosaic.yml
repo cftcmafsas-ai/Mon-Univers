@@ -9,7 +9,7 @@ on:
       - "index.html"
       - ".github/workflows/validate-folder-mosaic.yml"
   push:
-    branches: ["fifou/**"]
+    branches: [main, "fifou/**"]
     paths:
       - "shared/folder-mosaic.js"
       - "shared/folder-mosaic.css"
