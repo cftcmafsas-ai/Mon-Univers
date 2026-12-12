@@ -2712,14 +2712,20 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   tile.setAttribute('aria-current','page');
   return navigatePilotage(view);
  }
- // Gestion directe des clics sur les boutons-tuiles : pas de relais par événement
- // personnalisé, afin que chaque tuile conserve un chemin d'ouverture unique.
- panel.addEventListener('click',event=>{
-  const tile=event.target instanceof Element?event.target.closest('#pilotage-base-view .pilotage-mosaic > .pilotage-tile[data-pilotage-view]'):null;
+ // Point d'entrée unique en phase capture : le clic est traité avant les
+ // autres gestionnaires globaux susceptibles de l'intercepter.
+ window.__muNavigatePilotage=key=>navigatePilotage(key);
+ document.addEventListener('click',event=>{
+  const target=event.target;
+  if(!(target instanceof Element))return;
+  if(target.closest('.mu-folder-medallion,input,button:not(.pilotage-tile)'))return;
+  const tile=target.closest('#pilotage-panel #pilotage-base-view .pilotage-tile[data-pilotage-view]');
   if(!tile||tile.hidden)return;
   event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
   activatePilotageTile(tile);
- });
+ },true);
  document.addEventListener('mu-folder-open-app',event=>{
   const card=cardByKey.get(event.detail?.key);
   if(card)openWindow(card);
