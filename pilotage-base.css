@@ -227,24 +227,44 @@ body.mu-page-window-open #cockpit>.control-main>.spatial-window.is-selected>.app
 }
 
 
-/* Halo bleu électrique réservé aux rectangles des applications et à leurs logos. */
+/* Halo bleu électrique renforcé pour le nom des applications et leur logo. */
 #pilotage-panel #pilotage-base-view .pilotage-mosaic.is-app-list-open>.pilotage-application-tile{
-  border-color:rgba(75,205,255,.92)!important;
-  box-shadow:0 0 8px rgba(45,190,255,.46),0 0 20px rgba(35,155,255,.30),inset 0 0 12px rgba(45,180,255,.10)!important;
-  animation:mu-app-tile-blue-halo 2.8s ease-in-out infinite alternate!important;
+  position:relative!important;
+  border:2px solid rgba(75,205,255,.98)!important;
+  box-shadow:
+    0 0 4px rgba(110,235,255,.98),
+    0 0 10px rgba(45,205,255,.95),
+    0 0 22px rgba(25,165,255,.82),
+    0 0 38px rgba(20,125,255,.58),
+    inset 0 0 8px rgba(95,225,255,.34),
+    inset 0 0 18px rgba(35,165,255,.22)!important;
+  animation:mu-app-tile-blue-halo 2.2s ease-in-out infinite alternate!important;
 }
 #pilotage-panel #pilotage-base-view .pilotage-mosaic.is-app-list-open>.pilotage-application-tile .mu-folder-medallion{
-  border-color:rgba(85,215,255,.98)!important;
-  box-shadow:0 0 7px rgba(45,195,255,.62),0 0 16px rgba(35,145,255,.48),inset 0 0 9px rgba(65,195,255,.18)!important;
-  animation:mu-app-logo-blue-halo 2.8s ease-in-out infinite alternate!important;
+  border:2px solid rgba(105,230,255,1)!important;
+  box-shadow:
+    0 0 4px rgba(135,245,255,1),
+    0 0 10px rgba(55,210,255,1),
+    0 0 20px rgba(35,165,255,.94),
+    0 0 32px rgba(20,125,255,.72),
+    inset 0 0 8px rgba(100,225,255,.36)!important;
+  animation:mu-app-logo-blue-halo 2.0s ease-in-out infinite alternate!important;
 }
 @keyframes mu-app-tile-blue-halo{
-  from{filter:drop-shadow(0 0 3px rgba(35,175,255,.30))}
-  to{filter:drop-shadow(0 0 9px rgba(45,195,255,.72))}
+  from{
+    filter:drop-shadow(0 0 5px rgba(35,175,255,.62));
+  }
+  to{
+    filter:drop-shadow(0 0 15px rgba(45,205,255,1)) drop-shadow(0 0 25px rgba(20,135,255,.78));
+  }
 }
 @keyframes mu-app-logo-blue-halo{
-  from{filter:drop-shadow(0 0 2px rgba(35,175,255,.36))}
-  to{filter:drop-shadow(0 0 8px rgba(45,195,255,.82))}
+  from{
+    filter:drop-shadow(0 0 4px rgba(35,175,255,.68));
+  }
+  to{
+    filter:drop-shadow(0 0 13px rgba(65,220,255,1)) drop-shadow(0 0 22px rgba(20,135,255,.9));
+  }
 }
 @media(prefers-reduced-motion:reduce){
   #pilotage-panel #pilotage-base-view .pilotage-mosaic.is-app-list-open>.pilotage-application-tile,
