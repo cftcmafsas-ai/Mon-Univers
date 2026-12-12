@@ -1,22 +1,47 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const OFFICIAL_APPLICATION_ORIGINS = new Set([
-  "https://mon-univers.rodolphetorrestirado.com",
-  "https://www.mon-univers.rodolphetorrestirado.com",
-  "https://contact-intelligent.pages.dev",
-  "https://mon-entreprise.pages.dev",
-]);
+const CENTRAL_ORIGIN = "https://mon-univers.rodolphetorrestirado.com";
 
-function isOfficialApplicationOrigin(origin: string): boolean {
-  return OFFICIAL_APPLICATION_ORIGINS.has(origin);
+function normalizeOrigin(value: string): string | null {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+function isCentralOrigin(origin: string): boolean {
+  const normalized = normalizeOrigin(origin);
+  if (!normalized) return false;
+  const host = new URL(normalized).hostname;
+  return normalized === CENTRAL_ORIGIN ||
+    normalized === "https://www.mon-univers.rodolphetorrestirado.com" ||
+    host.endsWith(".rodolphetorrestirado.com");
+}
+
+async function isRegisteredApplicationOrigin(origin: string, admin: ReturnType<typeof createClient>): Promise<boolean> {
+  const normalized = normalizeOrigin(origin);
+  if (!normalized) return false;
+  if (isCentralOrigin(normalized)) return true;
+
+  // New app origins become eligible only after registration in Mon Univers.
+  const { data, error } = await admin.from("managed_apps").select("base_url");
+  if (error) throw error;
+  return (data || []).some((row: { base_url?: string | null }) =>
+    row.base_url ? normalizeOrigin(row.base_url) === normalized : false
+  );
 }
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") || "";
-  const originAllowed = !origin || isOfficialApplicationOrigin(origin);
-  const allowedOrigin = isOfficialApplicationOrigin(origin)
-    ? origin
-    : "https://mon-univers.rodolphetorrestirado.com";
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const originAllowed = !origin || await isRegisteredApplicationOrigin(origin, admin);
+  const allowedOrigin = origin && originAllowed ? normalizeOrigin(origin)! : CENTRAL_ORIGIN;
   const cors = {
     "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -28,17 +53,13 @@ Deno.serve(async (req: Request) => {
     if (!originAllowed) return new Response("Origine refusée", { status: 403, headers: cors });
     return new Response("ok", { headers: cors });
   }
-  // L'absence d'Origin est tolérée pour les appels serveur à serveur :
-  // le JWT reste vérifié ci-dessous et l'accès à l'application est contrôlé dans app_access.
+  // Le JWT et les droits app_access restent obligatoires pour toute ouverture.
   if (!originAllowed) {
     return Response.json({ error: "Origine refusée" }, { status: 403, headers: cors });
   }
-  if (req.method !== "POST") return Response.json({ error: "Méthode refusée" }, { status: 405, headers: cors });
+  if (req.method !== "POST") return Response.json({ error: "Méthode refusée", headers: cors });
 
   try {
-    const url = Deno.env.get("SUPABASE_URL")!;
-    const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const body = await req.json().catch(() => ({}));
     const authorization = req.headers.get("Authorization") || "";
     const token = authorization.replace(/^Bearer\s+/i, "") || String(body?.access_token || "");
@@ -55,7 +76,6 @@ Deno.serve(async (req: Request) => {
       return Response.json({ error: "Identifiant d’application invalide" }, { status: 400, headers: cors });
     }
 
-    const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: access, error: accessError } = await admin
       .from("app_access")
       .select("access_level, managed_apps!inner(slug,base_url,owner_id)")
