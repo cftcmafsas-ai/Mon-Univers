@@ -225,3 +225,28 @@ body.mu-page-window-open #cockpit>.control-main>.spatial-window.is-selected>.app
 @media(prefers-reduced-motion:reduce){
   #mu-workspace-dock::before{animation:none!important;opacity:.46!important}
 }
+
+
+/* Halo bleu électrique réservé aux rectangles des applications et à leurs logos. */
+#pilotage-panel #pilotage-base-view .pilotage-mosaic.is-app-list-open>.pilotage-application-tile{
+  border-color:rgba(75,205,255,.92)!important;
+  box-shadow:0 0 8px rgba(45,190,255,.46),0 0 20px rgba(35,155,255,.30),inset 0 0 12px rgba(45,180,255,.10)!important;
+  animation:mu-app-tile-blue-halo 2.8s ease-in-out infinite alternate!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic.is-app-list-open>.pilotage-application-tile .mu-folder-medallion{
+  border-color:rgba(85,215,255,.98)!important;
+  box-shadow:0 0 7px rgba(45,195,255,.62),0 0 16px rgba(35,145,255,.48),inset 0 0 9px rgba(65,195,255,.18)!important;
+  animation:mu-app-logo-blue-halo 2.8s ease-in-out infinite alternate!important;
+}
+@keyframes mu-app-tile-blue-halo{
+  from{filter:drop-shadow(0 0 3px rgba(35,175,255,.30))}
+  to{filter:drop-shadow(0 0 9px rgba(45,195,255,.72))}
+}
+@keyframes mu-app-logo-blue-halo{
+  from{filter:drop-shadow(0 0 2px rgba(35,175,255,.36))}
+  to{filter:drop-shadow(0 0 8px rgba(45,195,255,.82))}
+}
+@media(prefers-reduced-motion:reduce){
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic.is-app-list-open>.pilotage-application-tile,
+  #pilotage-panel #pilotage-base-view .pilotage-mosaic.is-app-list-open>.pilotage-application-tile .mu-folder-medallion{animation:none!important}
+}
