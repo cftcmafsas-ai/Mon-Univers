@@ -1,5 +1,4 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { authorizeRequest } from "../_shared/auth.ts";
 import { corsHeaders, isAllowedOrigin } from "../_shared/cors.ts";
 
 type JsonObject = Record<string, unknown>;
@@ -113,7 +112,7 @@ type AccessibleApp = { id: string; slug: string; name: string; base_url?: string
 
 async function authorizeGlobalRequest(req: Request, requestedAppSlug: string) {
   const authorization = req.headers.get("Authorization") ?? "";
-  const match = authorization.match(/^Bearer\\s+(.+)$/i);
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
   if (!match) return { ok: false as const, response: reply(req, 401, { ok: false, error: "Session centrale Mon Univers requise." }) };
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
@@ -149,24 +148,6 @@ async function authorizeGlobalRequest(req: Request, requestedAppSlug: string) {
     return { ok: false as const, response: reply(req, 403, { ok: false, error: "Cette application n'est pas encore enregistrée dans Mon Univers." }) };
   }
   return { ok: true as const, context: { user: userData.user, userClient, accessibleApps, accessLevel: "admin" as const } };
-}
-
-
-async function resolveSingleAccessibleApp(userId: string, slug: string): Promise<AccessibleApp | null> {
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !serviceRoleKey) return null;
-  const serviceClient = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data, error } = await serviceClient.from("app_access")
-    .select("access_level, managed_apps!inner(id, slug, name, base_url)")
-    .eq("user_id", userId).eq("managed_apps.slug", slug).maybeSingle();
-  if (error || !data) return null;
-  const app = data.managed_apps as unknown as JsonObject;
-  return {
-    id: String(app.id), slug: String(app.slug), name: String(app.name),
-    base_url: typeof app.base_url === "string" ? app.base_url : null,
-    access_level: data.access_level as AccessibleApp["access_level"]
-  };
 }
 
 
