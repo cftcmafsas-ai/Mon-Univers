@@ -56,3 +56,89 @@
  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile .mu-folder-medallion{top:9px!important;right:9px!important;width:34px!important;height:34px!important;min-width:34px!important}
 }
 @media(prefers-reduced-motion:reduce){#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile{transition:none!important}}
+
+/* Dock vertical Mon Univers et affichage plein écran des espaces ouverts */
+#mu-workspace-dock{
+ position:fixed!important;left:8px!important;top:50%!important;z-index:12050!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;
+ width:238px!important;max-width:calc(100vw - 20px)!important;max-height:calc(100dvh - 28px)!important;
+ box-sizing:border-box!important;padding:12px 10px!important;overflow-y:auto!important;overflow-x:hidden!important;
+ border:1px solid rgba(151,226,255,.38)!important;border-radius:22px!important;
+ background:rgba(13,31,57,.22)!important;box-shadow:0 12px 40px rgba(0,0,0,.12),inset 0 1px rgba(255,255,255,.2)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(145%)!important;backdrop-filter:blur(22px) saturate(145%)!important;
+ transform:translate(-88%,-50%)!important;opacity:.22!important;
+ transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .22s ease,background .22s ease!important;
+ scrollbar-width:thin;scrollbar-color:rgba(153,226,255,.28) transparent;
+}
+#mu-workspace-dock:hover,#mu-workspace-dock:focus-within{
+ transform:translate(0,-50%)!important;opacity:1!important;background:rgba(13,31,57,.58)!important;
+}
+#mu-workspace-dock button{
+ appearance:none!important;display:flex!important;align-items:center!important;gap:12px!important;
+ width:100%!important;min-height:48px!important;margin:0!important;padding:6px 9px!important;
+ border:1px solid transparent!important;border-radius:14px!important;background:transparent!important;
+ color:#f0fbff!important;text-align:left!important;cursor:pointer!important;
+ transition:background .18s ease,border-color .18s ease,box-shadow .18s ease!important;
+}
+#mu-workspace-dock button:hover,#mu-workspace-dock button:focus-visible{
+ border-color:rgba(160,235,255,.62)!important;background:rgba(93,187,226,.17)!important;
+ box-shadow:0 0 18px rgba(83,203,255,.18)!important;outline:none!important;
+}
+#mu-workspace-dock button.is-current{
+ border-color:rgba(178,242,255,.76)!important;background:rgba(96,198,239,.2)!important;
+ box-shadow:inset 0 0 15px rgba(100,211,255,.13),0 0 16px rgba(83,203,255,.16)!important;
+}
+#mu-workspace-dock .mu-workspace-dock-icon{
+ display:grid!important;place-items:center!important;flex:0 0 34px!important;width:34px!important;height:34px!important;
+ border:1px solid rgba(162,230,255,.48)!important;border-radius:11px!important;
+ background:rgba(73,147,190,.18)!important;color:#effcff!important;font-size:19px!important;line-height:1!important;
+}
+#mu-workspace-dock .mu-workspace-dock-label{
+ display:block!important;min-width:0!important;overflow:hidden!important;color:#f0fbff!important;
+ font-size:12px!important;font-weight:650!important;line-height:1.25!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+#mu-workspace-dock .mu-workspace-dock-divider{
+ height:1px!important;margin:2px 5px 3px!important;background:rgba(176,231,255,.28)!important;
+}
+#mu-workspace-dock .mu-workspace-dock-items{display:grid!important;gap:6px!important}
+#mu-workspace-dock .mu-workspace-dock-items:empty{display:none!important}
+body:not(.mu-authenticated) #mu-workspace-dock{display:none!important}
+body.mu-page-window-open{overflow:hidden!important}
+body.mu-page-window-open .shell>.top,
+body.mu-page-window-open .shell>header,
+body.mu-page-window-open #pilotage-toggle{display:none!important}
+body.mu-page-window-open #cockpit{
+ position:fixed!important;inset:0!important;z-index:11000!important;width:100vw!important;height:100dvh!important;
+ max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;
+}
+body.mu-page-window-open #cockpit>.control-main,
+body.mu-page-window-open #cockpit>.control-main.has-full-page{
+ position:fixed!important;inset:0!important;z-index:11001!important;
+ width:100vw!important;height:100dvh!important;min-width:0!important;min-height:0!important;
+ max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+body.mu-page-window-open #cockpit>.control-main>.spatial-window.is-selected{
+ position:fixed!important;inset:0!important;z-index:11002!important;
+ display:flex!important;flex-direction:column!important;width:100vw!important;height:100dvh!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;transform:none!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+body.mu-page-window-open #cockpit>.control-main>.spatial-window.is-selected>.window-top,
+body.mu-page-window-open #cockpit>.control-main>.spatial-window.is-selected>.window-icon,
+body.mu-page-window-open #cockpit>.control-main>.spatial-window.is-selected>strong,
+body.mu-page-window-open #cockpit>.control-main>.spatial-window.is-selected>small,
+body.mu-page-window-open #cockpit>.control-main>.spatial-window.is-selected>.window-actions{display:none!important}
+body.mu-page-window-open #cockpit>.control-main>.spatial-window.is-selected>.app-frame{
+ display:block!important;flex:1 1 auto!important;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:#071326!important;
+}
+body.mu-page-window-open #cockpit>.control-main>.spatial-window.is-selected>.app-frame-loading,
+body.mu-page-window-open #cockpit>.control-main>.spatial-window.is-selected>.app-frame-loading{margin:auto!important}
+@media(max-width:700px){
+ #mu-workspace-dock{left:4px!important;width:min(224px,calc(100vw - 12px))!important;padding:9px 7px!important}
+ #mu-workspace-dock button{min-height:44px!important}
+}
+@media(prefers-reduced-motion:reduce){#mu-workspace-dock{transition:none!important}}
