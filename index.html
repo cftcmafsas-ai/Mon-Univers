@@ -172,30 +172,11 @@ body[data-theme="light"] #presentation{background:radial-gradient(ellipse at 86%
 }/* Les bulles restent visibles même si le téléphone limite les animations système. */
 
 /* V10 — alignement strict du cockpit sur la largeur réelle des mobiles */
-@media(max-width:700px){
- html,body{width:100%;max-width:100%;overflow-x:clip}
- .shell{width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding-left:12px;padding-right:12px}
- #cockpit,.control-shell,.control-main,.command-hero,.command-bar,.dash-grid{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
- .control-shell{grid-template-columns:minmax(0,1fr)}
- .control-main{grid-column:1;overflow:visible}
- .command-hero{grid-template-columns:minmax(0,1fr);padding-left:16px;padding-right:16px;gap:8px}
- .hero-copy,.hero-copy h1,.hero-copy p,.hero-kpis{min-width:0;max-width:100%;overflow-wrap:anywhere}
- .hero-copy h1{font-size:clamp(27px,7.2vw,34px);letter-spacing:-.8px;line-height:1.12}
- .hero-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
- .hero-kpi{min-width:0;width:100%;box-sizing:border-box}
- .holo-stage{width:100%;min-width:0}
- .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:700px){html,body{width:100%;max-width:100%;overflow-x:clip}.shell{width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding-left:12px;padding-right:12px}#cockpit,.control-shell,.control-main,.command-hero,.command-bar,.dash-grid{width:100%;max-width:100%;min-width:0;box-sizing:border-box}.control-shell{grid-template-columns:minmax(0,1fr)}.control-main{grid-column:1;overflow:visible}.command-hero{grid-template-columns:minmax(0,1fr);padding-left:16px;padding-right:16px;gap:8px}.hero-copy,.hero-copy h1,.hero-copy p,.hero-kpis{min-width:0;max-width:100%;overflow-wrap:anywhere}.hero-copy h1{font-size:clamp(27px,7.2vw,34px);letter-spacing:-.8px;line-height:1.12}.hero-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.hero-kpi{min-width:0;width:100%;box-sizing:border-box}.holo-stage{width:100%;min-width:0}.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:390px){.shell{padding-left:9px;padding-right:9px}.command-hero{padding-left:13px;padding-right:13px}.hero-copy h1{font-size:27px}.dash-grid{grid-template-columns:minmax(0,1fr)}
 }/* V11 — animations immersives actives même si Android réduit les mouvements système */
- @media(prefers-reduced-motion:reduce){
-  .shortcut-bubbles{display:block!important}
-  #cockpit .command-hero .holo-stage .holo-core{animation:coreFloat 3.5s ease-in-out infinite,coreRadiance 2.4s ease-in-out infinite!important}
-  #cockpit .command-hero .holo-stage .holo-core:before{animation:coreRing 10s linear infinite!important}
-  #cockpit .command-hero .holo-stage .holo-core:after{animation:ringSpin 12s linear infinite!important}
-  #cockpit .command-hero .holo-stage .holo-orbit{animation:ringSpin 14s linear infinite!important}
-  #cockpit .command-hero .holo-stage:before,#cockpit .command-hero .holo-stage:after{animation:holoPulse 3.2s ease-in-out infinite!important}
-  #cockpit .command-hero .holo-stage .holo-point{animation:pointBlink 1.8s ease-in-out infinite!important}
+ @media(prefers-reduced-motion:reduce){.shortcut-bubbles{display:block!important}#cockpit .command-hero .holo-stage .holo-core{animation:coreFloat 3.5s ease-in-out infinite,coreRadiance 2.4s ease-in-out infinite!important}#cockpit .command-hero .holo-stage .holo-core:before{animation:coreRing 10s linear infinite!important}#cockpit .command-hero .holo-stage .holo-core:after{animation:ringSpin 12s linear infinite!important}#cockpit .command-hero .holo-stage .holo-orbit{animation:ringSpin 14s linear infinite!important}#cockpit .command-hero .holo-stage:before,#cockpit .command-hero .holo-stage:after{animation:holoPulse 3.2s ease-in-out infinite!important}#cockpit .command-hero .holo-stage .holo-point{animation:pointBlink 1.8s ease-in-out infinite!important}
  }
 
 </style>
@@ -1657,10 +1638,6 @@ client.auth.onAuthStateChange((_event,session)=>{
  }#pilotage-panel #pilotage-apps-view .pilotage-app-card,#pilotage-panel #pilotage-apps-view .pilotage-site-card,#pilotage-panel #pilotage-apps-view .pilotage-more-apps{height:104px!important;min-height:104px!important;max-height:104px!important;transform:none!important}
 }/* Sur petit écran,conserver le comportement mobile sans inclinaison. */
  @media(max-width:600px){
-  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
-  #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:nth-child(n){
-   transform:none!important;
-  }
  }
  </style>
 
@@ -1697,36 +1674,14 @@ client.auth.onAuthStateChange((_event,session)=>{
   left:auto!important;
   z-index:2;
 }/* Mobile : conservation de la référence sans transformation 3D. */
-@media(max-width:600px){
-  #pilotage-panel#pilotage-panel #pilotage-base-view#pilotage-base-view .pilotage-mosaic > *,
-  #pilotage-panel#pilotage-panel #pilotage-base-view#pilotage-base-view .pilotage-mosaic > *:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging),
-  #pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view .pilotage-app-card.pilotage-app-card,
-  #pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view .pilotage-app-card.pilotage-app-card:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging),
-  #pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view a.pilotage-site-card.pilotage-site-card,
-  #pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view a.pilotage-site-card.pilotage-site-card:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging),
-  #pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view a.pilotage-more-apps.pilotage-more-apps,
-  #pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view a.pilotage-more-apps.pilotage-more-apps:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging){
+@media(max-width:600px){#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view .pilotage-app-card.pilotage-app-card,#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view .pilotage-app-card.pilotage-app-card:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging),#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view a.pilotage-site-card.pilotage-site-card,#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view a.pilotage-site-card.pilotage-site-card:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging),#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view a.pilotage-more-apps.pilotage-more-apps,#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view a.pilotage-more-apps.pilotage-more-apps:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging){
     transform:none!important;
   }
 }/* Accessibilité : aucune impulsion ni redressement animé ; les angles de référence restent appliqués. */
-@media(prefers-reduced-motion:reduce){
-  #pilotage-panel#pilotage-panel #pilotage-base-view#pilotage-base-view .pilotage-mosaic > *,
-  #pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view .pilotage-app-card.pilotage-app-card,
-  #pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view a.pilotage-site-card.pilotage-site-card,
-  #pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view a.pilotage-more-apps.pilotage-more-apps{
+@media(prefers-reduced-motion:reduce){#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view .pilotage-app-card.pilotage-app-card,#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view a.pilotage-site-card.pilotage-site-card,#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view a.pilotage-more-apps.pilotage-more-apps{
     transition:none!important;
     animation:none!important;
-  }
-  #pilotage-panel#pilotage-panel #pilotage-base-view#pilotage-base-view .pilotage-mosaic > *:nth-child(3n+1):is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging),
-  #pilotage-panel#pilotage-panel #pilotage-base-view#pilotage-base-view .pilotage-mosaic > *:nth-child(3n+2):is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging){
-    transform:translateZ(-42px) rotateY(-20deg) scaleX(1.0642)!important;
-  }
-  #pilotage-panel#pilotage-panel #pilotage-base-view#pilotage-base-view .pilotage-mosaic > *:nth-child(3n):is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging){
-    transform:translateZ(-42px) rotateY(-30deg) scaleX(1.1547)!important;
-  }
-  #pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view .pilotage-app-card.pilotage-app-card:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging),
-  #pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view a.pilotage-site-card.pilotage-site-card:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging),
-  #pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view a.pilotage-more-apps.pilotage-more-apps:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging){
+  }#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view .pilotage-app-card.pilotage-app-card:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging),#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view a.pilotage-site-card.pilotage-site-card:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging),#pilotage-panel#pilotage-panel #pilotage-apps-view#pilotage-apps-view a.pilotage-more-apps.pilotage-more-apps:is(:hover,:focus-visible,:focus-within,:active,.is-folder-open,.is-charging){
     transform:translateZ(-42px) rotateY(-13deg)!important;
   }
 }
