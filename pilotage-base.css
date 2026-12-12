@@ -154,3 +154,25 @@ body.mu-page-window-open #cockpit>.control-main>.spatial-window.is-selected>.app
 #mu-workspace-dock .mu-workspace-dock-label{opacity:0!important;transform:translateX(-6px)!important;transition:opacity .2s ease,transform .2s ease!important}
 #mu-workspace-dock:hover .mu-workspace-dock-label,
 #mu-workspace-dock:focus-within .mu-workspace-dock-label{opacity:1!important;transform:translateX(0)!important}
+
+
+/* Fond commun du dock et transparence des fenêtres d’applications. */
+#mu-workspace-dock{
+ background-color:transparent!important;
+ background-image:linear-gradient(rgba(7,20,42,.16),rgba(7,20,42,.16)),url("Centre%20de%20pilotage.jpeg")!important;
+ background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
+}
+#mu-workspace-dock:hover,#mu-workspace-dock:focus-within{
+ background-color:transparent!important;
+ background-image:linear-gradient(rgba(7,20,42,.08),rgba(7,20,42,.08)),url("Centre%20de%20pilotage.jpeg")!important;
+ background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
+}
+body.mu-page-window-open #cockpit,
+body.mu-page-window-open #cockpit>.control-main,
+body.mu-page-window-open #cockpit>.control-main>.spatial-window.is-selected,
+body.mu-page-window-open #cockpit>.control-main>.spatial-window.is-selected>.app-frame{
+ background:transparent!important;background-color:transparent!important;
+}
+body.mu-page-window-open #cockpit>.control-main>.spatial-window.is-selected>.app-frame{
+ border:0!important;box-shadow:none!important;
+}
