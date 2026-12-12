@@ -57,7 +57,7 @@ Deno.serve(async (req: Request) => {
   if (!originAllowed) {
     return Response.json({ error: "Origine refusée" }, { status: 403, headers: cors });
   }
-  if (req.method !== "POST") return Response.json({ error: "Méthode refusée", headers: cors });
+  if (req.method !== "POST") return Response.json({ error: "Méthode refusée" }, { status: 405, headers: cors });
 
   try {
     const body = await req.json().catch(() => ({}));
@@ -92,11 +92,8 @@ Deno.serve(async (req: Request) => {
       return Response.json({ error: "Destination centrale non configurée" }, { status: 403, headers: cors });
     }
     const destination = new URL(appInfo.base_url);
-    if (destination.protocol !== "https:" ||
-        !(destination.hostname === "rodolphetorrestirado.com" ||
-          destination.hostname.endsWith(".rodolphetorrestirado.com") ||
-          destination.hostname === "contact-intelligent.pages.dev" ||
-          destination.hostname === "mon-entreprise.pages.dev")) {
+    if (destination.protocol !== "https:" || destination.username || destination.password ||
+        destination.hostname === "localhost" || destination.hostname.endsWith(".localhost")) {
       return Response.json({ error: "Destination d’application non autorisée" }, { status: 403, headers: cors });
     }
 
