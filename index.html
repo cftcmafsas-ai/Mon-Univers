@@ -2702,23 +2702,24 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   }
  }
  function activatePilotageTile(tile){
+  if(!tile||tile.hidden)return false;
+  const view=tile.dataset.pilotageView;
+  if(!view)return false;
   panel.querySelectorAll('#pilotage-base-view .pilotage-tile.is-folder-open').forEach(item=>{
    item.classList.remove('is-folder-open');item.removeAttribute('aria-current');
   });
   tile.classList.add('is-folder-open');
   tile.setAttribute('aria-current','page');
-  navigatePilotage(tile.dataset.pilotageView);
+  return navigatePilotage(view);
  }
- document.addEventListener('mu-folder-activate',event=>{
-  const view=event.detail?.view;
-  const tiles=Array.from(panel.querySelectorAll('#pilotage-base-view [data-pilotage-view]'));
-  const tile=(view?tiles.find(item=>item.dataset.pilotageView===view):null)
-   ||(event.target instanceof Element?event.target.closest('#pilotage-base-view [data-pilotage-view]'):null);
-  if(tile){activatePilotageTile(tile);return;}
-  const folderId=event.detail?.folderId;if(!folderId)return;
-  const node=Array.from(panel.querySelectorAll('[data-folder-id]')).find(item=>item.dataset.folderId===folderId);
-  const fallback=node?.closest('[data-pilotage-view]');if(fallback)activatePilotageTile(fallback);
- },true);
+ // Gestion directe des clics sur les boutons-tuiles : pas de relais par événement
+ // personnalisé, afin que chaque tuile conserve un chemin d'ouverture unique.
+ panel.addEventListener('click',event=>{
+  const tile=event.target instanceof Element?event.target.closest('#pilotage-base-view .pilotage-mosaic > .pilotage-tile[data-pilotage-view]'):null;
+  if(!tile||tile.hidden)return;
+  event.preventDefault();
+  activatePilotageTile(tile);
+ });
  document.addEventListener('mu-folder-open-app',event=>{
   const card=cardByKey.get(event.detail?.key);
   if(card)openWindow(card);
@@ -3335,7 +3336,7 @@ document.addEventListener('click',event=>{
   readPrefs();apply();buildDialog();
   const head=document.querySelector('#pilotage-panel .pilotage-head-actions');
   if(head&&!head.querySelector('.mu-folder-manage-all')){const manage=document.createElement('button');manage.type='button';manage.className='mu-folder-manage-all';manage.textContent='Gérer les dossiers';manage.setAttribute('aria-label','Gérer les dossiers du Centre de pilotage');manage.style.cssText='min-height:34px;padding:5px 10px;border:1px solid rgba(126,224,255,.7);border-radius:9px;background:transparent;color:#eafaff;font-weight:700;cursor:pointer';manage.addEventListener('click',openManagerHome);head.prepend(manage);}
-  document.addEventListener('click',handleClick,true);
+  // Les clics d'ouverture sont gérés directement par le Centre de pilotage.
   document.addEventListener('mon-univers-central-preferences-ready',event=>{const remote=event.detail?.pilotageFolders;if(remote&&typeof remote==='object'){prefs={names:remote.names||{},hidden:Array.isArray(remote.hidden)?remote.hidden:[],order:Array.isArray(remote.order)?remote.order:[]};try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch{}apply();}});
   new MutationObserver(records=>{let changed=false;records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1&&(node.matches?.(ROOT+' > .pilotage-tile[data-folder-id]')||node.querySelector?.(ROOT+' > .pilotage-tile[data-folder-id]')))changed=true;}));if(changed)apply();}).observe(document.body,{childList:true,subtree:true});
  };
