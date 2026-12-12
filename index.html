@@ -2732,7 +2732,6 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   if(!(target instanceof Element))return;
   const tile=target.closest('#pilotage-base-view .pilotage-tile[data-pilotage-view]');
   if(!tile||tile.hidden||!panel.classList.contains('is-open'))return;
-  if(target.closest('.mu-folder-medallion,input'))return;
   event.preventDefault();
   activatePilotageTile(tile);
  });
