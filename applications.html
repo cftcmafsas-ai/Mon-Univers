@@ -829,7 +829,7 @@ try{document.body.dataset.theme=localStorage.getItem('mon-administration-theme-v
    });
    const result=await response.json().catch(()=>({}));
    if(!response.ok||!result.token_hash||result.type!=='magiclink'||!result.target)throw new Error(result.error||'Session applicative indisponible.');
-   if(new URL(result.target).origin!==event.origin)throw new Error('Destination de Contact Intelligent non autorisée.');
+   if(new URL(result.target).origin!==event.origin)throw new Error('Destination de l’application non autorisée.');
    event.source.postMessage({type:'MU_CENTRAL_APP_SESSION_RESPONSE',nonce:request.nonce,app:request.app,token_hash:result.token_hash,otp_type:result.type},event.origin);
   }catch(error){
    event.source?.postMessage({type:'MU_CENTRAL_APP_SESSION_ERROR',nonce:request.nonce,app:request.app,error:error?.message||'Connexion centrale impossible.'},event.origin);
