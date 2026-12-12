@@ -143,8 +143,14 @@ body.mu-page-window-open #cockpit>.control-main>.spatial-window.is-selected>.app
 }
 @media(prefers-reduced-motion:reduce){#mu-workspace-dock{transition:none!important}}
 
-/* Ajustements du dock : rail pleine hauteur, libellés révélés à l’approche. */
-#mu-workspace-dock{height:calc(100dvh - 28px)!important;justify-content:center!important}
+/* Rail du dock : colonne continue sur toute la hauteur, révélée depuis le bord gauche. */
+#mu-workspace-dock{
+ top:14px!important;bottom:14px!important;height:auto!important;max-height:none!important;
+ justify-content:center!important;transform:translateX(-88%)!important;
+}
+#mu-workspace-dock:hover,#mu-workspace-dock:focus-within{
+ transform:translateX(0)!important;opacity:1!important;background:rgba(13,31,57,.58)!important;
+}
 #mu-workspace-dock .mu-workspace-dock-label{opacity:0!important;transform:translateX(-6px)!important;transition:opacity .2s ease,transform .2s ease!important}
 #mu-workspace-dock:hover .mu-workspace-dock-label,
 #mu-workspace-dock:focus-within .mu-workspace-dock-label{opacity:1!important;transform:translateX(0)!important}
