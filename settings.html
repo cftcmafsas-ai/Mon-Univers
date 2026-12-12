@@ -2,13 +2,13 @@
 <html lang="fr"><head><meta charset="utf-8"><link rel="icon" type="image/jpeg" href="assets/logos/rodolphe-r-bleu.jpeg">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070d20"><title>Paramètres — Mon Univers</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;background:radial-gradient(ellipse at 50% -10%,rgba(54,91,185,.42),transparent 42%),linear-gradient(145deg,#060b19,#0a1430 55%,#070d20);color:#edf5ff;font:15px/1.5 Inter,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;background:radial-gradient(ellipse at 50% -12%,rgba(54,91,185,.42),transparent 42%),radial-gradient(ellipse at 8% 32%,rgba(91,48,171,.2),transparent 38%),radial-gradient(ellipse at 95% 70%,rgba(0,177,220,.13),transparent 34%),linear-gradient(145deg,#060b19,#0a1430 48%,#070d20);color:#edf5ff;font:15px/1.5 Inter,system-ui,sans-serif}
 main{width:min(100%,980px);margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}.top h1{font-size:clamp(25px,4vw,36px);margin:0}.top a,.cockpit-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #6aaaff55;border-radius:13px;padding:10px 15px;background:linear-gradient(110deg,#176c88,#6252a9);color:#f4fbff;font-weight:700;cursor:pointer}.panel{padding:24px;border:1px solid rgba(112,164,255,.25);border-radius:22px;background:linear-gradient(145deg,rgba(13,24,49,.95),rgba(17,31,61,.94));box-shadow:0 18px 48px rgba(0,0,0,.28)}.panel h2{margin:0 0 8px}.panel p{color:#b5c8e4}.theme-options{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.theme-choice{min-width:140px;padding:12px 16px;border:1px solid #78bfff66;border-radius:14px;background:#142c50;color:#eaf7ff;font:inherit;font-weight:750;cursor:pointer}.theme-choice[aria-pressed=true]{background:linear-gradient(110deg,#176c88,#6252a9);border-color:#68e7ff}.theme-description{margin-top:12px}.employee-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}.employee-item{padding:15px;border:1px solid #6aaaff40;border-radius:14px;background:#122342}.employee-item strong,.employee-item span{display:block}.employee-item span{font-size:13px;color:#b5c8e4;margin-top:6px}.employee-item input{display:block;width:100%;margin-top:8px;padding:10px 12px;border:1px solid #6aaaff55;border-radius:10px;background:#102344;color:#eaf8ff;font:inherit}.employee-item input[readonly]{opacity:.78;cursor:not-allowed}.access-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 0;border-top:1px solid #6aaaff30}.access-row span{display:block;color:#b5c8e4;font-size:13px}.access-row select{padding:10px;border-radius:10px;background:#102344;color:#eaf8ff;border:1px solid #6aaaff55}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.secondary{background:#142444!important}.footer{margin-top:24px;text-align:center;color:#8da5c8;font-size:12px}
-body[data-theme=light]{background:linear-gradient(145deg,#f4f8ff,#e7efff);color:#24324b}body[data-theme=light] .panel{background:rgba(255,255,255,.94);color:#24324b}body[data-theme=light] .panel p,body[data-theme=light] .employee-item span,body[data-theme=light] .access-row span{color:#52617d}body[data-theme=light] .employee-item{background:#f3f7ff;border-color:#d5e2f5}
+body[data-theme=light]{color:#24324b}body[data-theme=light] .panel{background:rgba(255,255,255,.94);color:#24324b}body[data-theme=light] .panel p,body[data-theme=light] .employee-item span,body[data-theme=light] .access-row span{color:#52617d}body[data-theme=light] .employee-item{background:#f3f7ff;border-color:#d5e2f5}
 @media(max-width:600px){body{padding:16px}.panel{padding:18px}.top{align-items:flex-start;flex-direction:column}}
 
 /* Mode clair : inversion cohérente de la palette bleu nuit / cyan / violet */
-body[data-theme=light]{background:radial-gradient(ellipse at 50% -10%,rgba(119,139,220,.13),transparent 42%),linear-gradient(145deg,#ffffff,#f0f4ff 56%,#faf3fc);color:#29385b}
+body[data-theme=light]{color:#29385b}
 body[data-theme=light] .top h1,body[data-theme=light] .panel h2{color:#29385b}
 body[data-theme=light] .top-kicker{color:#62518f;background:#f2edff;border:1px solid #ded5f5;border-radius:999px;padding:5px 10px;display:inline-flex;letter-spacing:1.5px}
 body[data-theme=light] .top a,body[data-theme=light] .cockpit-btn{background:#fff;color:#365b83;border:1px solid #b9cce8;box-shadow:0 5px 16px rgba(62,86,145,.09)}
@@ -49,8 +49,8 @@ body[data-theme=light] .settings-savebar{background:#f5f7ff;border-color:#d4def0
 
 .mu-page-brand{display:flex;align-items:center;gap:12px;min-width:0}.mu-page-brand>div{min-width:0}.mu-page-logo{width:42px;height:42px;flex:none;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(65,111,190,.28))}
 </style><style id="mu-pilotage-transparent-mosaic">
-html,body{min-height:100%;background:#071326!important}
-body{padding:clamp(12px,2vw,24px)!important;background-image:linear-gradient(115deg,rgba(3,10,24,.12),rgba(4,12,30,.08) 52%,rgba(5,10,25,.14)),url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-position:center!important;background-size:cover!important;background-attachment:fixed!important}
+html,body{min-height:100%}
+body{padding:clamp(12px,2vw,24px)!important}
 main{width:min(100%,1500px)!important;display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:clamp(10px,1.2vw,18px)!important}
 .top,.settings-nav,.settings-savebar,.footer{grid-column:1/-1!important}
 .top{padding:12px 16px!important;border:1px solid rgba(157,226,255,.38)!important;border-radius:18px!important;background:rgba(8,27,53,.10)!important;backdrop-filter:blur(4px)!important}
@@ -66,8 +66,8 @@ main{width:min(100%,1500px)!important;display:grid!important;grid-template-colum
 
 <style id="mu-diagonal-total-transparent-v5">
 /* Paramètres — panneaux totalement transparents en mosaïque diagonale */
-html,body{min-height:100%;background:#050b19!important}
-body{padding:clamp(12px,2vw,24px)!important;background-image:url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-position:center!important;background-size:cover!important;background-attachment:fixed!important}
+html,body{min-height:100%}
+body{padding:clamp(12px,2vw,24px)!important}
 main{width:min(100%,1600px)!important;display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:clamp(14px,1.8vw,26px)!important;align-items:start!important}
 main>.top,main>.settings-nav,main>.settings-savebar,main>.footer{grid-column:1/-1!important}
 .top,.settings-nav,.settings-savebar,.panel,.app-settings-card,.employee-item,.settings-connection,.settings-connection-panel,.access-row,.theme-choice,.settings-coming{background:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
@@ -87,8 +87,8 @@ input,select,textarea,button{background:transparent!important;backdrop-filter:no
 <style id="mu-diagonal-total-transparent-v6">
 
 /* V6 — mosaïque diagonale, transparence absolue */
-html,body{min-height:100%;background:transparent!important}
-body{background-image:url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+html,body{min-height:100%}
+
 main{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:clamp(15px,1.8vw,26px)!important;align-items:start!important}
 main>*{background:transparent!important;background-color:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
 main>.top,main>.settings-nav,main>.settings-savebar,main>.footer{grid-column:1/-1!important;border:1px solid var(--mosaic-line,rgba(184,229,255,.68))!important;transform:rotate(-.7deg)!important}
@@ -100,6 +100,13 @@ input,select,textarea,button{background:transparent!important;backdrop-filter:no
 @media(max-width:760px){main{grid-template-columns:repeat(2,minmax(0,1fr))!important}main>.panel,main>.app-settings-card{grid-column:span 1!important}}
 @media(max-width:480px){main{grid-template-columns:1fr!important}main>.panel,main>.app-settings-card{grid-column:1/-1!important}}
 
+</style>
+<style id="mu-settings-home-background">
+/* Fond unique de Paramètres — identique à l’accueil Mon Univers */
+html,body{min-height:100%;background:#070d20!important}
+body{background:radial-gradient(ellipse at 50% -12%,rgba(54,91,185,.42),transparent 42%),radial-gradient(ellipse at 8% 32%,rgba(91,48,171,.2),transparent 38%),radial-gradient(ellipse at 95% 70%,rgba(0,177,220,.13),transparent 34%),linear-gradient(145deg,#060b19,#0a1430 48%,#070d20)!important;background-attachment:fixed!important}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.38;background-image:radial-gradient(1px 1px at 12% 18%,#d9f7ff 98%,transparent),radial-gradient(1px 1px at 74% 12%,#9fbfff 98%,transparent),radial-gradient(1.5px 1.5px at 88% 42%,#c9b8ff 98%,transparent),radial-gradient(1px 1px at 33% 67%,#9beaff 98%,transparent),radial-gradient(1px 1px at 61% 83%,#fff 98%,transparent),radial-gradient(1px 1px at 18% 91%,#9bbcff 98%,transparent);background-size:380px 320px}
+body>main{position:relative;z-index:1}
 </style>
 </head><body><main><header class="top"><div class="mu-page-brand"><img class="mu-page-logo" src="assets/logos/rodolphe-r-bleu.jpeg" alt="Logo officiel R bleu Rodolphe Torres Tirado"><div><p class="top-kicker">Centre de contrôle</p><h1>Paramètres</h1><p style="margin:6px 0 0;color:#b5c8e4">Tous les réglages de votre environnement, de vos connexions et de vos applications sont regroupés ici.</p></div></div><a href="index.html">← Retour au tableau de bord</a></header>
 <nav class="settings-nav" aria-label="Catégories de paramètres">
