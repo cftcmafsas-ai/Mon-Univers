@@ -215,7 +215,9 @@
     async function render(node){
       const id=node.dataset.folderId;if(!id)return;applyFolderRecord(node);
       const isPilotageTile=node.matches(".pilotage-tile[data-pilotage-view]");
-      let medallion=node.querySelector(".mu-folder-medallion");
+      const medallions=Array.from(node.querySelectorAll(".mu-folder-medallion"));
+      let medallion=medallions[0]||null;
+      medallions.slice(1).forEach(extra=>extra.remove());
       if(isPilotageTile&&medallion?.tagName==="BUTTON"){
         const display=document.createElement("span");display.className="mu-folder-medallion";medallion.replaceWith(display);medallion=display;
       }
@@ -364,6 +366,7 @@
       try{
         database=await new Promise((resolve,reject)=>{
           const request=indexedDB.open("mon-univers-tile-photos",1);
+          request.onupgradeneeded=()=>{const database=request.result;if(!database.objectStoreNames.contains("photos"))database.createObjectStore("photos");};
           request.onsuccess=()=>resolve(request.result);
           request.onerror=()=>reject(request.error);
         });
