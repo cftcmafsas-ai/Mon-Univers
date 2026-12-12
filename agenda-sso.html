@@ -32,12 +32,26 @@ function fail(text){loader.hidden=true;title.textContent='Connexion à Mon Unive
 try{
  const {data,error}=await supabase.auth.getSession();
  if(error)throw error;
- if(!data.session?.access_token){
+ let accessToken=data.session?.access_token||null;
+ if(!accessToken&&typeof BroadcastChannel!=='undefined'){
+  accessToken=await new Promise(resolve=>{
+   const channel=new BroadcastChannel('mu-central-session-bridge-v1');
+   const nonce=crypto.randomUUID();let finished=false;
+   const finish=value=>{if(finished)return;finished=true;clearTimeout(timer);channel.close();resolve(value);};
+   const timer=setTimeout(()=>finish(null),3500);
+   channel.addEventListener('message',event=>{
+    const packet=event.data||{};
+    if(packet.type==='MU_CENTRAL_SESSION_RESPONSE'&&packet.nonce===nonce&&typeof packet.access_token==='string')finish(packet.access_token);
+   });
+   channel.postMessage({type:'MU_CENTRAL_SESSION_REQUEST',nonce});
+  });
+ }
+ if(!accessToken){
   location.replace('/connexion.html?retour='+encodeURIComponent('/agenda-sso.html'));
  }else{
   const response=await fetch(CENTRAL_URL+'/functions/v1/create-app-session',{
    method:'POST',
-   headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY,'Authorization':'Bearer '+data.session.access_token},
+   headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY,'Authorization':'Bearer '+accessToken},
    body:JSON.stringify({app:APP}),
    cache:'no-store',
    credentials:'omit'
