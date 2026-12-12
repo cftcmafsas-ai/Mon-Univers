@@ -6,10 +6,10 @@ function isAllowedOrigin(req: Request): boolean {
   try {
     const parsed = new URL(origin);
     return parsed.protocol === "https:" &&
-      (parsed.hostname === "contact-intelligent.pages.dev" ||
-       parsed.hostname === "mon-entreprise.pages.dev" ||
-       parsed.hostname === "rodolphetorrestirado.com" ||
-       /^(?:www\\.)?[a-z0-9-]+\\.rodolphetorrestirado\\.com$/i.test(parsed.hostname));
+      !!parsed.hostname &&
+      parsed.hostname !== "localhost" &&
+      !parsed.hostname.endsWith(".localhost") &&
+      !parsed.username && !parsed.password;
   } catch { return false; }
 }
 function corsHeaders(req: Request): Record<string,string> {
@@ -55,18 +55,16 @@ Deno.serve(async (req: Request) => {
     const name = String(body?.name || "").trim();
     const baseUrl = String(body?.base_url || "").trim();
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 48 ||
-        ["go-pro", "guerisseur-de-lame"].includes(slug) ||
         !textValue(name, 100) || !textValue(baseUrl, 300)) {
       return jsonResponse(req, 400, { ok: false, error: "Identifiant, nom ou adresse d’application invalide." });
     }
     const parsedUrl = new URL(baseUrl);
     if (parsedUrl.protocol !== "https:" ||
-        !(parsedUrl.hostname === "rodolphetorrestirado.com" ||
-          parsedUrl.hostname.endsWith(".rodolphetorrestirado.com") ||
-          parsedUrl.hostname === "contact-intelligent.pages.dev" ||
-          parsedUrl.hostname === "mon-entreprise.pages.dev") ||
+        !parsedUrl.hostname ||
+        parsedUrl.hostname === "localhost" ||
+        parsedUrl.hostname.endsWith(".localhost") ||
         parsedUrl.username || parsedUrl.password) {
-      return jsonResponse(req, 400, { ok: false, error: "L’application doit utiliser un sous-domaine HTTPS officiel." });
+      return jsonResponse(req, 400, { ok: false, error: "L’application doit utiliser une adresse HTTPS valide, sans identifiants intégrés." });
     }
 
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
