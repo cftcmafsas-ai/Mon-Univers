@@ -24,12 +24,13 @@ main{max-width:1180px;margin:auto}.top{display:flex;align-items:center;justify-c
 @media(max-width:760px){.cap-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cap-apps{grid-template-columns:repeat(2,minmax(0,1fr))}.cap-list{grid-template-columns:1fr}}
 
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:1fr}}@media(max-width:520px){.grid,.prompts{grid-template-columns:1fr}.tile{min-height:155px}.hero{padding:20px}}
-#fifou-access{display:flex;align-items:center;justify-content:flex-start;gap:16px;min-height:104px;margin-top:12px;padding:8px 0}
-#fifou-access>span{color:#d9f4ff;font-weight:750;letter-spacing:.2px}
-.hero,.panel,.tile,.prompt,.step,.notice,.top-links a,.action,button,input,textarea,select{border-radius:24px!important}
-.tile,.prompt,.step,.notice{background:rgba(8,27,53,.11)!important;border:1px solid rgba(157,226,255,.38)!important;box-shadow:0 9px 24px rgba(0,0,0,.08),inset 0 1px rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(4px) saturate(115%)!important;backdrop-filter:blur(4px) saturate(115%)!important}
+#fifou-access{display:flex;align-items:center;justify-content:center;flex:0 0 94px;width:94px;min-height:104px;margin:0;padding:0}
+.hero,.panel,.section-head[aria-labelledby="capacites-title"],.tile,.prompt,.step,.notice,.top-links a,.action,button,input,textarea,select{border-radius:28px!important}
+.section-head[aria-labelledby="capacites-title"]{padding:17px 20px;border:1px solid rgba(157,226,255,.38);background:rgba(8,27,53,.11);box-shadow:0 9px 24px rgba(0,0,0,.08),inset 0 1px rgba(255,255,255,.14)}
+.tile,.prompt,.step,.notice{border-radius:26px!important;background:rgba(8,27,53,.11)!important;border:1px solid rgba(157,226,255,.38)!important;box-shadow:0 9px 24px rgba(0,0,0,.08),inset 0 1px rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(4px) saturate(115%)!important;backdrop-filter:blur(4px) saturate(115%)!important}
+.prompts{gap:12px}
 .assistant-details>summary:after{border-radius:50%!important}
-@media(max-width:600px){#fifou-access{min-height:96px;gap:10px;flex-wrap:wrap}}
+@media(max-width:600px){#fifou-access{min-height:92px;flex-basis:82px;width:82px}.top{align-items:center}.brand{min-width:0}.brand small{font-size:11px}}
 </style><style id="mu-pilotage-transparent-mosaic">
 html,body{min-height:100%;background:#071326!important}
 body{background-image:linear-gradient(115deg,rgba(3,10,24,.12),rgba(4,12,30,.08) 52%,rgba(5,10,25,.14)),url("/Centre%20de%20Pilotage%20Mon%20Nuage.JPEG")!important;background-position:center!important;background-size:cover!important;background-attachment:fixed!important;color:#edf5ff!important}
@@ -50,7 +51,7 @@ input,select,textarea{background:rgba(8,30,56,.25)!important;color:#f2faff!impor
 
 
 </head><body><main>
-<header class="top"><div class="brand"><img src="assets/logos/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado"><div><strong>Mon Univers</strong><small>Centre intelligent et assistant personnel</small></div></div></header>
+<header class="top"><div class="brand"><img src="assets/logos/rodolphe_torres_tirado_arrondi.png" alt="Logo Rodolphe Torres Tirado"><div><strong>Mon Univers</strong><small>Centre intelligent et assistant personnel</small></div></div><div class="fifou-access" id="fifou-access" aria-label="Parler à FIFOU"></div></header>
 <section class="hero" id="assistant">
   <div class="eyebrow">UN SEUL CERVEAU CENTRAL · TOUT MON UNIVERS</div>
   <h1>FIFOU, l’intelligence artificielle de Mon Univers</h1>
@@ -58,7 +59,7 @@ input,select,textarea{background:rgba(8,30,56,.25)!important;color:#f2faff!impor
   <p>Connecté directement à Mon Univers, FIFOU comprend les demandes de l’utilisateur, analyse les besoins et réalise lui-même les actions nécessaires : organiser les informations, gérer les données, administrer les applications, coordonner les services et exécuter les tâches demandées.</p>
   <p>FIFOU agit directement au sein de Mon Univers, sans multiplier les assistants, les comptes ou les systèmes indépendants. Mon Univers constitue son environnement central et lui donne accès aux ressources et aux fonctions nécessaires à son fonctionnement.</p>
   <p><strong>L’utilisateur exprime ce qu’il souhaite. FIFOU comprend, décide des opérations nécessaires et les réalise. Un seul cerveau central pour tout Mon Univers.</strong></p>
-  <p class="muted">Vous lui dites simplement ce que vous souhaitez. FIFOU s’occupe de le réaliser.</p><div class="fifou-access" id="fifou-access" aria-label="Accès direct à FIFOU"><span>Parler directement à FIFOU</span></div>
+  <p class="muted">Vous lui dites simplement ce que vous souhaitez. FIFOU s’occupe de le réaliser.</p>
 </section>
 <section class="section-head" aria-labelledby="capacites-title">
   <h2 id="capacites-title">Ce que FIFOU peut faire</h2>
