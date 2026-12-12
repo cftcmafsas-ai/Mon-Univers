@@ -217,16 +217,26 @@
       const isPilotageTile=node.matches(".pilotage-tile[data-pilotage-view]");
       let medallion=node.querySelector(".mu-folder-medallion");
       if(isPilotageTile&&medallion?.tagName==="BUTTON"){
-        const display=document.createElement("span");display.className="mu-folder-medallion";display.setAttribute("aria-hidden","true");medallion.replaceWith(display);medallion=display;
+        const display=document.createElement("span");display.className="mu-folder-medallion";medallion.replaceWith(display);medallion=display;
       }
       if(!medallion){
         medallion=document.createElement(isPilotageTile?"span":"button");medallion.className="mu-folder-medallion";
-        if(isPilotageTile){medallion.setAttribute("aria-hidden","true");}
-        else{
-          medallion.type="button";medallion.title="Personnaliser le visuel du dossier";medallion.setAttribute("aria-label","Personnaliser le visuel du dossier");
-          medallion.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();global.clearTimeout(medallion._muChooserTimer);medallion._muChooserTimer=global.setTimeout(()=>chooser(id,node.dataset.folderName||folderTitle(node).textContent.trim()||"Dossier"),250);});
-        }
         (node.querySelector("[data-folder-medallion-slot]")||node).append(medallion);
+      }
+      if(isPilotageTile){
+        medallion.setAttribute("role","button");medallion.setAttribute("tabindex","0");
+        medallion.setAttribute("aria-label","Choisir ou modifier le visuel de "+(node.dataset.folderName||folderTitle(node).textContent.trim()||"cette tuile"));
+        medallion.title="Choisir ou modifier la photo";
+        if(!medallion.dataset.muChooserReady){
+          medallion.dataset.muChooserReady="1";
+          const open=event=>{event.preventDefault();event.stopPropagation();chooser(id,node.dataset.folderName||folderTitle(node).textContent.trim()||"Dossier");};
+          medallion.addEventListener("click",open);
+          medallion.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){open(event);}});
+        }
+      }else if(!medallion.dataset.muChooserReady){
+        medallion.type="button";medallion.title="Personnaliser le visuel du dossier";medallion.setAttribute("aria-label","Personnaliser le visuel du dossier");
+        medallion.dataset.muChooserReady="1";
+        medallion.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();global.clearTimeout(medallion._muChooserTimer);medallion._muChooserTimer=global.setTimeout(()=>chooser(id,node.dataset.folderName||folderTitle(node).textContent.trim()||"Dossier"),250);});
       }
       mounted.set(node,true);await paint(medallion,folderCatalog[catalogKey(id)]?.icon||values[id],node.dataset.folderDefault||"📁");
     }
@@ -346,6 +356,48 @@
       };
     }
 
+    async function migrateLegacyTilePhotos(){
+      if(appSlug!=="mon-univers"||typeof indexedDB==="undefined"||typeof File==="undefined")return;
+      const tiles=Array.from(roots.querySelectorAll(selector)).filter(node=>node.matches(".pilotage-tile[data-pilotage-view]"));
+      if(!tiles.length)return;
+      let database;
+      try{
+        database=await new Promise((resolve,reject)=>{
+          const request=indexedDB.open("mon-univers-tile-photos",1);
+          request.onsuccess=()=>resolve(request.result);
+          request.onerror=()=>reject(request.error);
+        });
+        const read=key=>new Promise((resolve,reject)=>{
+          const transaction=database.transaction("photos","readonly");
+          const request=transaction.objectStore("photos").get(key);
+          request.onsuccess=()=>resolve(request.result||null);
+          request.onerror=()=>reject(request.error);
+        });
+        for(const node of tiles){
+          const id=node.dataset.folderId||node.dataset.pilotageView;
+          if(!id||values[id]||folderCatalog[catalogKey(id)]?.icon)continue;
+          const legacyBlob=await read(id);
+          if(!legacyBlob||!String(legacyBlob.type||"").startsWith("image/"))continue;
+          const extension=String(legacyBlob.type).split("/")[1]?.replace(/[^a-z0-9]/gi,"")||"webp";
+          const asset=new File([legacyBlob],"photo-tuile."+extension,{type:legacyBlob.type,lastModified:Date.now()});
+          const path=userId+"/"+appSlug+"/folder-customizations/"+safeSegment(id)+"/"+crypto.randomUUID()+"-"+safeSegment(asset.name);
+          const uploaded=await client.storage.from(BUCKET).upload(path,asset,{upsert:false,cacheControl:"3600",contentType:asset.type});
+          if(uploaded.error)throw uploaded.error;
+          try{
+            const hash=await verifyUpload(client,path,asset);
+            await catalog(client,userId,appSlug,path,asset,hash);
+            const record={kind:"file",path,name:asset.name,mimeType:asset.type,size:Number(asset.size)||0,sha256:hash,updatedAt:new Date().toISOString()};
+            await save(id,record);
+            await saveFolderIcon(id,record);
+          }catch(error){
+            const cleanup=await client.storage.from(BUCKET).remove([path]);
+            if(cleanup.error)console.warn("Nettoyage de la photo historique impossible",cleanup.error);
+            throw error;
+          }
+        }
+      }finally{database?.close();}
+    }
+
     function folderFromTarget(target){if(!(target instanceof Element))return null;const n=target.closest(selector);return n&&(roots===document||roots.contains(n))?n:null;}
     function activateFolder(node){
       if(!node?.isConnected)return;
@@ -384,6 +436,7 @@
     };
     document.addEventListener("click",onFolderClick,true);document.addEventListener("dblclick",onFolderDoubleClick,true);
     refresh();
+    migrateLegacyTilePhotos().catch(error=>console.warn("Migration des anciennes photos des tuiles non terminée",error));
     // Observer uniquement les nouveaux dossiers. Observer chaque mutation interne
     // relançait render(), qui repeignait les médaillons et déclenchait une boucle
     // infinie de mutations, rendant les clics de navigation inopérants.
