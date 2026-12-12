@@ -598,6 +598,21 @@ body.mu-authenticated .shell>.top{
   pointer-events:auto!important;
 }
 </style>
+
+<style id="pilotage-active-page-isolation-v1">
+/* Une rubrique ouverte occupe la zone de travail : aucun élément animé de l'accueil ne passe devant ou derrière. */
+body.mu-page-window-open #shortcut-bubbles,
+body.mu-page-window-open #public-mon-univers-entry,
+body.mu-page-window-open #mon-univers-ai-panel-host,
+body.mu-page-window-open .auth-backdrop,
+body.mu-page-window-open .auth-modal{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body.mu-page-window-open #cockpit>.control-main>.command-bar,
+body.mu-page-window-open #cockpit>.control-main>.command-hero,
+body.mu-page-window-open #cockpit>.control-main>.dash-grid,
+body.mu-page-window-open #cockpit>.control-main>.pilotage-scene{display:none!important}
+#cockpit>.control-main.has-active-page>.spatial-window.is-selected{background:#071326!important;background-image:linear-gradient(145deg,#071326,#0a1730)!important;isolation:isolate}
+#cockpit>.control-main.has-active-page>.spatial-window.is-selected>.app-frame{background:#071326!important}
+</style>
 </head>
 <body>
 <button id="public-mon-univers-entry" class="public-mon-univers-entry" type="button" aria-label="Mon Univers : se connecter ou créer un compte">
@@ -1217,7 +1232,7 @@ byId('fifou-day-refresh')?.addEventListener('click',()=>loadFifouDay().catch(()=
 fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient.auth.onAuthStateChange((_event,session)=>{if(session)loadFifouDay().catch(()=>{});else if(byId('fifou-day-widget'))byId('fifou-day-widget').hidden=true;});
 </script>
 
-<script src="/ai-panel.js?v=20261212-4" defer></script>
+<script src="/ai-panel.js?v=20261212-5" defer></script>
 
 <script type="module" src="assets/i18n.js"></script>
 <script>
@@ -1352,10 +1367,10 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   if(!card.isConnected||card.dataset.closed==='true')dock.append(card);
   card.classList.remove('is-docked');card.classList.add('is-selected');card.dataset.closed='false';
   main.append(card);addActions(card);activeCard=card;
-  main.classList.add('has-active-page','has-full-page');main.classList.remove('is-overview');
+  main.classList.add('has-active-page','has-full-page');main.classList.remove('is-overview');document.body.classList.add('mu-page-window-open');
   openCardContent(card);closePanel();preserved.hidden=true;updateCount();return true;
  }
- function showOverview(){if(activeCard){sendToDock(activeCard);activeCard=null;}main.classList.remove('has-active-page','has-full-page');main.classList.add('is-overview');preserved.hidden=true;closePanel();updateCount();}
+ function showOverview(){if(activeCard){sendToDock(activeCard);activeCard=null;}document.body.classList.remove('mu-page-window-open');main.classList.remove('has-active-page','has-full-page');main.classList.add('is-overview');preserved.hidden=true;closePanel();updateCount();}
  function openPage(key){const cfg=pageConfig[key];if(!cfg||!cfg.url)return false;let card=activeCard?.dataset.pageCard===key?activeCard:dock.querySelector('[data-page-card="'+key+'"]');if(!card)card=makePageCard(key);return openWindow(card);}
  function refreshSelectionButton(){openSelection.disabled=selectedApps.size===0;openSelection.textContent=selectedApps.size?'Ouvrir les '+selectedApps.size+' applications sélectionnées':'Sélectionnez une ou plusieurs applications';}
  function toggleAppSelection(key,button){
