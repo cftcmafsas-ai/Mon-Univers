@@ -3448,3 +3448,31 @@ document.addEventListener('click',event=>{
 #pilotage-panel.is-open #pilotage-base-view .pilotage-mosaic>.pilotage-tile[data-pilotage-view]>*{pointer-events:auto!important;}
 #pilotage-panel.is-open #pilotage-base-view .pilotage-mosaic>.pilotage-tile[data-pilotage-view]::before,#pilotage-panel.is-open #pilotage-base-view .pilotage-mosaic>.pilotage-tile[data-pilotage-view]::after{pointer-events:none!important;}
 </style>
+
+<style id="pilotage-final-static-tiles">
+/*
+ * Correctif définitif des 12 rubriques de la vue principale.
+ * Sélecteurs volontairement plus spécifiques que les anciens styles
+ * electric-hover-redress-v4 et shared/folder-mosaic.css.
+ * Ne cible jamais la vue « Mes applications ».
+ */
+#pilotage-panel#pilotage-panel #pilotage-base-view#pilotage-base-view .pilotage-mosaic > *,
+#pilotage-panel#pilotage-panel #pilotage-base-view#pilotage-base-view .pilotage-mosaic > * *,
+#pilotage-panel#pilotage-panel #pilotage-base-view#pilotage-base-view .pilotage-mosaic > *::before,
+#pilotage-panel#pilotage-panel #pilotage-base-view#pilotage-base-view .pilotage-mosaic > *::after,
+#pilotage-panel#pilotage-panel #pilotage-base-view#pilotage-base-view .pilotage-mosaic > *:is(:hover,:focus,:focus-visible,:focus-within,:active,.is-active,.is-folder-open,.is-charging,.is-selected,[aria-pressed="true"]) {
+  animation: none !important;
+  animation-name: none !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition: none !important;
+  transition-property: none !important;
+  transition-duration: 0s !important;
+}
+#pilotage-panel#pilotage-panel #pilotage-base-view#pilotage-base-view .pilotage-mosaic > *:is(:hover,:focus,:focus-visible,:focus-within,:active,.is-active,.is-folder-open,.is-charging,.is-selected,[aria-pressed="true"]) {
+  transform: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+</style>
