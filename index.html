@@ -2721,8 +2721,6 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   panel.querySelectorAll('#pilotage-base-view .pilotage-tile.is-folder-open').forEach(item=>{
    item.classList.remove('is-folder-open');item.removeAttribute('aria-current');
   });
-  tile.classList.add('is-folder-open');
-  tile.setAttribute('aria-current','page');
   panel.querySelector('.pilotage-navigation-status')?.remove();
   return true;
  }
@@ -3402,6 +3400,28 @@ document.addEventListener('click',event=>{
 }
 </style>
  
+<style id="pilotage-simple-click-reset">
+/* Rubriques du centre de pilotage : ouverture directe, sans animation ni halo persistant. */
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:active,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile.is-active,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile.is-folder-open,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile.is-charging{
+ animation:none!important;transition:none!important;filter:none!important;
+}
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:hover,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:focus-visible,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile:active,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile.is-active,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile.is-folder-open,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile.is-charging{
+ box-shadow:none!important;outline:none!important;filter:none!important;
+}
+</style>
 </body>
 </html>
 
