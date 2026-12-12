@@ -214,10 +214,18 @@
 
     async function render(node){
       const id=node.dataset.folderId;if(!id)return;applyFolderRecord(node);
+      const isPilotageTile=node.matches(".pilotage-tile[data-pilotage-view]");
       let medallion=node.querySelector(".mu-folder-medallion");
+      if(isPilotageTile&&medallion?.tagName==="BUTTON"){
+        const display=document.createElement("span");display.className="mu-folder-medallion";display.setAttribute("aria-hidden","true");medallion.replaceWith(display);medallion=display;
+      }
       if(!medallion){
-        medallion=document.createElement("button");medallion.type="button";medallion.className="mu-folder-medallion";medallion.title="Personnaliser le visuel du dossier";medallion.setAttribute("aria-label","Personnaliser le visuel du dossier");
-        medallion.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();global.clearTimeout(medallion._muChooserTimer);medallion._muChooserTimer=global.setTimeout(()=>chooser(id,node.dataset.folderName||folderTitle(node).textContent.trim()||"Dossier"),250);});
+        medallion=document.createElement(isPilotageTile?"span":"button");medallion.className="mu-folder-medallion";
+        if(isPilotageTile){medallion.setAttribute("aria-hidden","true");}
+        else{
+          medallion.type="button";medallion.title="Personnaliser le visuel du dossier";medallion.setAttribute("aria-label","Personnaliser le visuel du dossier");
+          medallion.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();global.clearTimeout(medallion._muChooserTimer);medallion._muChooserTimer=global.setTimeout(()=>chooser(id,node.dataset.folderName||folderTitle(node).textContent.trim()||"Dossier"),250);});
+        }
         (node.querySelector("[data-folder-medallion-slot]")||node).append(medallion);
       }
       mounted.set(node,true);await paint(medallion,folderCatalog[catalogKey(id)]?.icon||values[id],node.dataset.folderDefault||"📁");
