@@ -2726,19 +2726,18 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   panel.querySelector('.pilotage-navigation-status')?.remove();
   return true;
  }
- // Gestionnaire prioritaire au niveau de window : il passe avant les gestionnaires
- // de document qui peuvent neutraliser les clics des tuiles.
- window.addEventListener('click',event=>{
+ // Ouverture des rubriques par délégation sur le panneau lui-même.
+ // Le médaillon photo conserve son clic indépendant (son gestionnaire arrête
+ // la propagation) ; tous les autres clics dans une tuile ouvrent sa rubrique.
+ panel.addEventListener('click',event=>{
   const target=event.target;
   if(!(target instanceof Element))return;
-  if(target.closest('.mu-folder-medallion,input,button:not(.pilotage-tile)'))return;
-  const tile=target.closest('#pilotage-panel #pilotage-base-view .pilotage-tile[data-pilotage-view]');
+  const tile=target.closest('#pilotage-base-view .pilotage-tile[data-pilotage-view]');
   if(!tile||tile.hidden||!panel.classList.contains('is-open'))return;
+  if(target.closest('.mu-folder-medallion,input'))return;
   event.preventDefault();
-  event.stopPropagation();
-  event.stopImmediatePropagation();
   activatePilotageTile(tile);
- },true);
+ });
  document.addEventListener('mu-folder-open-app',event=>{
   const card=cardByKey.get(event.detail?.key);
   if(card)openWindow(card);
