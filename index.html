@@ -2726,13 +2726,14 @@ fifouClient.auth.getSession().then(()=>loadFifouDay()).catch(()=>{});fifouClient
   panel.querySelector('.pilotage-navigation-status')?.remove();
   return true;
  }
- // Gestionnaire unique des tuiles : les dossiers partagés ignorent ces boutons.
- document.addEventListener('click',event=>{
+ // Gestionnaire prioritaire au niveau de window : il passe avant les gestionnaires
+ // de document qui peuvent neutraliser les clics des tuiles.
+ window.addEventListener('click',event=>{
   const target=event.target;
   if(!(target instanceof Element))return;
   if(target.closest('.mu-folder-medallion,input,button:not(.pilotage-tile)'))return;
   const tile=target.closest('#pilotage-panel #pilotage-base-view .pilotage-tile[data-pilotage-view]');
-  if(!tile||tile.hidden)return;
+  if(!tile||tile.hidden||!panel.classList.contains('is-open'))return;
   event.preventDefault();
   event.stopPropagation();
   event.stopImmediatePropagation();
@@ -3450,3 +3451,9 @@ document.addEventListener('click',event=>{
 </style>
 
 
+
+<style id="mu-pilotage-tiles-click-recovery">
+#pilotage-panel.is-open #pilotage-base-view .pilotage-mosaic>.pilotage-tile[data-pilotage-view]{pointer-events:auto!important;position:relative!important;z-index:2!important;cursor:pointer!important;}
+#pilotage-panel.is-open #pilotage-base-view .pilotage-mosaic>.pilotage-tile[data-pilotage-view]>*{pointer-events:auto!important;}
+#pilotage-panel.is-open #pilotage-base-view .pilotage-mosaic>.pilotage-tile[data-pilotage-view]::before,#pilotage-panel.is-open #pilotage-base-view .pilotage-mosaic>.pilotage-tile[data-pilotage-view]::after{pointer-events:none!important;}
+</style>
