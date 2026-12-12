@@ -340,8 +340,7 @@
 
     function folderFromTarget(target){if(!(target instanceof Element))return null;const n=target.closest(selector);return n&&(roots===document||roots.contains(n))?n:null;}
     function activateFolder(node){
-      if(!node?.isConnected)return;const view=node.dataset.pilotageView;
-      if(view){node.dispatchEvent(new CustomEvent("mu-folder-activate",{bubbles:true,composed:true,detail:{folderId:node.dataset.folderId,view}}));return;}
+      if(!node?.isConnected)return;
       const id=node.dataset.folderId||"";
       if(node.classList.contains("pilotage-app-card")&&id.startsWith("app:")){node.dispatchEvent(new CustomEvent("mu-folder-open-app",{bubbles:true,composed:true,detail:{key:id.slice(4)}}));return;}
       const link=node.matches("a[href]")?node:node.querySelector("a[href]");
@@ -352,6 +351,8 @@
       if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
       const node=folderFromTarget(event.target);
       if(!node)return;
+      // Les tuiles du Centre de pilotage sont pilotées exclusivement par index.html.
+      if(node.matches(".pilotage-tile[data-pilotage-view]"))return;
       // Les commandes d'ouverture et de sélection des applications gardent leurs
       // propres gestionnaires : ne pas les neutraliser au niveau document.
       if(event.target.closest(".pilotage-app-select,[data-select-app],.pilotage-app-open,.mu-folder-medallion"))return;
