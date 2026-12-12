@@ -639,14 +639,8 @@ Deno.serve(async (req: Request) => {
   const operationsInstruction = appSlug === "mon-univers"
     ? "\nPour les tâches de développement et de maintenance, utilise les outils github_* et cloudflare_* : inspecte d’abord le dépôt, les projets Pages, les déploiements et les Workers ; effectue les modifications directement sur la branche main lorsque la demande du propriétaire le prévoit, sans créer de branche de travail ni de pull request brouillon. Avant chaque écriture, relis le fichier et préserve les changements existants ; après chaque commit, contrôle les validations GitHub Actions et l’état du déploiement Cloudflare. Ne lis jamais de fichiers de secrets. N’utilise jamais Vercel ni Netlify. Ne lance un rollback que sur un déploiement explicitement désigné."
     : "";
-  let accessibleApps: AccessibleApp[];
-  if ("accessibleApps" in auth.context) {
-    accessibleApps = auth.context.accessibleApps;
-  } else {
-    const singleApp = await resolveSingleAccessibleApp(user.id, appSlug);
-    accessibleApps = singleApp ? [singleApp] : [];
-  }
-  if (!accessibleApps.length) return reply(req, 403, { ok: false, error: "Aucun accès confirmé à cette application." });
+  const accessibleApps = auth.context.accessibleApps;
+  if (!accessibleApps.length) return reply(req, 403, { ok: false, error: "Aucune application enregistrée dans Mon Univers." });
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
