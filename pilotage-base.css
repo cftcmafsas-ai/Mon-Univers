@@ -43,6 +43,7 @@
   border-radius:999px!important;background:transparent!important;color:#eafaff!important;font-size:12px!important;
 }
 #pilotage-panel #pilotage-base-view .pilotage-mosaic:not(.is-app-list-open)>.pilotage-application-tile,
+#pilotage-panel #pilotage-base-view .pilotage-mosaic.is-app-list-open>.pilotage-tile:not(.pilotage-application-tile),
 #pilotage-panel #pilotage-base-view .pilotage-mosaic>.pilotage-tile[hidden]{display:none!important}
 @media(max-width:900px){
  #pilotage-panel #pilotage-base-view .pilotage-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:142px!important;gap:12px!important}
