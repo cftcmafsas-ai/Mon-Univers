@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Connexion sécurisée — Mon Univers</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;color:#eff8ff;background:radial-gradient(ellipse at 20% 15%,#194c76,transparent 42%),radial-gradient(ellipse at 85% 85%,#40246d,transparent 38%),#071329}
+main{width:min(92vw,480px);padding:32px;border:1px solid #70dfff88;border-radius:24px;background:#0b1c35eF;box-shadow:0 20px 70px #0009,0 0 32px #4bdcff22;text-align:center}
+h1{font-size:22px;margin:0 0 12px;color:#e8faff}p{color:#c1d9ee;line-height:1.6;margin:0}.orb{width:48px;height:48px;margin:0 auto 18px;border-radius:50%;border:2px solid #74eaff;border-top-color:#e9c27b;box-shadow:0 0 22px #58dfff88;animation:spin 1.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}[hidden]{display:none!important}
+a{color:#8feaff}
+</style>
+</head>
+<body>
+<main>
+<div class="orb" id="loader" aria-hidden="true"></div>
+<h1 id="title">Ouverture de votre agenda…</h1>
+<p id="message" role="status" aria-live="polite">Connexion silencieuse à votre espace Mon Univers.</p>
+</main>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+const CENTRAL_URL='https://lsvfgknxxbhpsgptfxwt.supabase.co';
+const PUBLIC_KEY='sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM';
+const CALENDAR_ORIGIN='https://calendrier-egyptien.pages.dev';
+const APP='mon-univers-agenda';
+const supabase=createClient(CENTRAL_URL,PUBLIC_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const title=document.getElementById('title'),message=document.getElementById('message'),loader=document.getElementById('loader');
+function fail(text){loader.hidden=true;title.textContent='Connexion à Mon Univers requise';message.textContent=text;}
+try{
+ const {data,error}=await supabase.auth.getSession();
+ if(error)throw error;
+ if(!data.session?.access_token){
+  location.replace('/connexion.html?retour='+encodeURIComponent('/agenda-sso.html'));
+ }else{
+  const response=await fetch(CENTRAL_URL+'/functions/v1/create-app-session',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY,'Authorization':'Bearer '+data.session.access_token},
+   body:JSON.stringify({app:APP}),
+   cache:'no-store',
+   credentials:'omit'
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'Accès à Mon Agenda indisponible.');
+  if(result.app!==APP||result.type!=='magiclink'||!result.token_hash||!result.target)throw new Error('Le transfert sécurisé vers Mon Agenda est incomplet.');
+  const target=new URL(result.target);
+  if(target.origin!==CALENDAR_ORIGIN)throw new Error('La destination de Mon Agenda n’est pas autorisée.');
+  target.hash=new URLSearchParams({token_hash:result.token_hash,type:'magiclink'}).toString();
+  location.replace(target.toString());
+ }
+}catch(error){
+ console.error('Agenda SSO:',error);
+ fail(error?.message||'La connexion sécurisée a échoué. Rechargez cette page.');
+}
+</script>
+</body>
+</html>
